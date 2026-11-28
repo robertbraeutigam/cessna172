@@ -43,12 +43,13 @@ tact = [6, 3.5, 1.5];        // tactile switch 6 x 6: body square, body height, 
 drv_board = [32, 32];        // MAX7219 8x8 matrix kit board: x, y (lying on the floor)
 drv_high = 14;               // the parts on it, above the board
 
-// --- Arduino Nano (lib/nano.inc.scad: the board, its pinout and its rails) ---
+// --- Arduino Nano (lib/nano.inc.scad: the board, its pinout, its holder) ---
 // Every unit has its own, running MobiFlight, with a USB cable out of the
 // open back to the powered USB hub (README.md, Connections); along y, the
 // USB jack at the back end
 include <nano.inc.scad>
-// The USB cable, tied onto a tie post beside the Nano (lib/usb.inc.scad)
+// The USB cable, tied onto a tie post beside the logic board where the
+// Nano sits on one (lib/usb.inc.scad); a Nano of its own is in lib's holder
 include <usb.inc.scad>
 nano_high = 14;              // MEASURE: on a logic board: female header, board, USB jack
 
@@ -225,18 +226,37 @@ module driver_board_part() {
          translate([dx, 4, board_t]) cube([2.5, 20.3, 8.5]);
 }
 
-// The Nano's floor rails (lib/nano.inc.scad) with a stop at the front; it
-// slides in from the open back, its USB jack at y1, centered on x = cx (a
-// dab of hot glue keeps it there)
-module unit_nano_rails(cx, y1) {
-   translate([cx, y1 - nano_board.y / 2, wall])
-      nano_rails(far_stop = true);
+// A Nano of its own in lib's holder on the floor (lib/nano.inc.scad:
+// dropped in from above, its far end clamped by the keeper, one screw),
+// the jack stops' back at y1 (the open back), centered on x = cx. On a pad
+// where the floor is thinner than the keeper's screw needs.
+unit_nano_pad = max(0, nano_holder_surface - wall);
+unit_nano_z = wall + unit_nano_pad;                   // the holder's surface
+unit_nano_top = unit_nano_z + nano_holder_h;          // the Nano with its holder, its top
+// its footprint on the floor: [x0, y0, x1, y1]
+function unit_nano_box(cx, y1) = [cx + nano_holder_box[0], y1 - nano_rail_end + nano_holder_box[1], cx + nano_holder_box[2], y1];
+
+module on_unit_nano(cx, y1) {
+   translate([cx, y1 - nano_rail_end, unit_nano_z]) children();
 }
 
-// The Nano in its floor rails (view only)
+module unit_nano_holder(cx, y1) {
+   b = unit_nano_box(cx, y1);
+   if (unit_nano_pad > 0) translate([b[0], b[1], wall - 0.01]) cube([b[2] - b[0], b[3] - b[1], unit_nano_pad + 0.01]);
+   on_unit_nano(cx, y1) nano_holder();
+}
+
+// its keeper's pilot hole, in the body's difference
+module unit_nano_holes(cx, y1) {
+   on_unit_nano(cx, y1) nano_holder_holes();
+}
+
+// The Nano in its holder with the keeper (view only)
 module unit_nano_part(cx, y1) {
-   translate([cx, y1 - nano_board.y / 2, wall])
+   on_unit_nano(cx, y1) {
       nano_part();
+      color(c_plate) nano_holder_keeper();
+   }
 }
 
 // Tactile switch, the button's top at y=0, pressed along +y, centered on x/z

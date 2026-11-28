@@ -25,14 +25,15 @@
 // digit boards with jumpers. The encoders and the pots are nutted onto the
 // face, the flip buttons press tactile switches on small perfboard pieces.
 // Everything goes to an Arduino Nano of its own running MobiFlight, in
-// rails on the floor right of the driver boards (under the NAV encoder),
-// its USB jack at the open back; the USB cable to the powered USB hub is
-// tied onto `tie_post` beside it. Each pin is a line of its own
+// lib's holder on the floor right of the driver boards (under the NAV
+// encoder), its USB jack at the open back: dropped in, its far end
+// clamped by a printed keeper with one screw, so the USB cable to the
+// powered USB hub plugs in and out without moving it. Each pin is a line of its own
 // (nano_pins; the README has the table), so each unit is tested alone.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up, the knobs on
-// their front, the flip caps on their flange.
+// their front, the flip caps on their flange, the Nano's keeper flat.
 //
 // Parts to buy, per unit:
 // - 2 dual concentric encoders with push switch (EC11EBB24C03 type, enc_*)
@@ -40,19 +41,20 @@
 // - 2 tactile switches 6 x 6 mm, 5 mm high (tact)
 // - 8 7 segment modules, 0.28", 3 digits, common cathode, red (dig_*)
 // - 4 MAX7219 8x8 matrix kit boards (drv_board), leave the matrix off
-// - 1 Arduino Nano (ATmega328P, 5 V, nano_*), a mini USB cable, a cable tie
+// - 1 Arduino Nano (ATmega328P, 5 V, nano_*), a mini USB cable
 // - 4 red transparent acrylic pieces, filter_t thick (filter_size)
 // - perfboard: 2 digit boards, 2 flip switch boards
 // - M3: 4x M3x10 pan head + nuts (face onto the sheet), 8x M3x8 self
-//   tapping (boards onto the bosses)
+//   tapping (boards onto the bosses), 1x M3x8 button head self tapping
+//   (the Nano's keeper)
 //
 // Assembly: filters into their frames on the plate back, digit boards
 // onto their bosses (digits against the filters), flip caps in from the
 // back, their switch boards onto the bosses. Face onto the plate, then the
 // encoders and pots through both from the back, nuts on the front (the
-// face is clamped by them). Driver boards and the Nano into their rails
-// from the back, wiring, the USB cable plugged in and tied onto the tie
-// block. Knobs pressed on last. Into the
+// face is clamped by them). Driver boards into their rails from the
+// back, the Nano into its holder, its keeper screwed on, wiring, the USB
+// cable plugged in. Knobs pressed on last. Into the
 // sheet, the 4 screws through the end flanges.
 
 $fn = 64;
@@ -187,9 +189,9 @@ drv_pitch = drv_board.x - 2 * drv_over + 2 * fit + rail.x;
 drv_span = drv_n * drv_pitch + rail.x;
 drv_x0 = x_in0 + 1;                          // driver boards at the left wall
 unit_d = drv_y0 + drv_board.y + 4;
-nano_x = drv_x0 + drv_span + 1 + nano_rail_hw;   // right of them
-nano_y1 = unit_d - 0.3;                      // its USB jack at the open back
-tie_x = nano_x + nano_rail_hw + 3;
+nano_x = drv_x0 + drv_span + drv_over + fit + 1 + nano_rail_hw;   // right of them (and of the last rail's groove)
+nano_y1 = unit_d;                            // its holder's jack stops at the open back
+nano_box = unit_nano_box(nano_x, nano_y1);
 
 bed = [255, 255];
 
@@ -232,12 +234,15 @@ assert(drv_span <= x_in1 - x_in0 - 1, "Driver boards do not fit side by side");
 assert(drv_y0 >= plate_t + max(pot_body[1], enc_body.y + enc_pins, flip_board_y + board_t) + 3, "Driver boards too close to the parts on the face");
 assert(wall + rail.y + drv_high <= board_z0 || drv_y0 >= board_y + board_t + 3, "Driver boards hit the digit boards");
 assert(dig_mods * dig_n >= groups[0][1] && dig_mods * dig_n >= groups[2][1], "Not enough digits for a frequency");
-assert(tie_x + tie_post.x <= x_in1 - 0.5, "Nano and tie post do not fit right of the driver boards");
-assert(nano_y1 - nano_board.y / 2 - nano_rail_end >= flip_board_y + board_t + 0.5, "Nano runs into the NAV flip switch board");
-assert(wall + nano_under + nano_t + 1.5 <= row_z - enc_body.z / 2 - 0.5
-       || nano_y1 - nano_board.y / 2 - nano_rail_end >= plate_t + enc_body.y + enc_pins + 0.5, "Nano runs into the NAV encoder");
-assert(nano_x - nano_rail_hw >= row_x(k_vol, 1) + pot_body[0] / 2 + 0.5
-       || nano_y1 - nano_board.y / 2 - nano_rail_end >= plate_t + pot_body[1] + 0.5, "Nano runs into the NAV pot");
+assert(nano_box[2] <= x_in1 - 0.5, "Nano's holder does not fit right of the driver boards");
+assert(nano_box[1] >= flip_board_y + board_t + 0.5
+       || nano_box[0] >= row_x(k_flip, 1) + flip_board.x / 2 + 0.5 || unit_nano_top <= flip_z - flip_board.y / 2 - 0.5,
+       "Nano's holder runs into the NAV flip switch board");
+assert(unit_nano_top <= row_z - enc_body.z / 2 - 0.5 || nano_box[2] <= row_x(k_freq, 1) - enc_body.x / 2 - 0.5
+       || nano_box[1] >= plate_t + enc_body.y + enc_pins + 0.5, "Nano's holder runs into the NAV encoder");
+assert(nano_box[0] >= row_x(k_vol, 1) + pot_body[0] / 2 + 0.5
+       || nano_box[1] >= plate_t + pot_body[1] + 0.5 || unit_nano_top <= row_z - pot_body[0] / 2 - 0.5, "Nano's holder runs into the NAV pot");
+assert(unit_nano_top <= unit_h - wall - 0.5, "Nano's holder hits the top");
 assert(len(nano_pins) == 19, "A pin per line: 17 digital, 2 analog");
 
 // --- 2D shapes in x/z ---
@@ -307,11 +312,8 @@ module unit_body() {
                cube([rail.x, unit_d - drv_y0 + 2, rail.y + 0.01]);
          translate([drv_x0, drv_y0 - 2, wall - 0.01])
             cube([drv_span, 2, rail.y + 0.01]);
-         // The Nano's rails
-         unit_nano_rails(nano_x, nano_y1);
-         // Cable tie post, at the back right of the Nano
-         translate([tie_x + tie_post.x / 2, unit_d - tie_post.y / 2, wall])
-            tie_post();
+         // The Nano's holder
+         unit_nano_holder(nano_x, nano_y1);
       }
       // Windows, a bit bigger than the face's
       ext_y(-1, plate_t + 1.01)
@@ -322,6 +324,7 @@ module unit_body() {
             flip_slots_2d(flip_play);
             mount_holes_2d(unit_w);
          }
+      unit_nano_holes(nano_x, nano_y1);
       // Grooves in the rails for the driver board edges
       for (i = [0 : drv_n])
          translate([drv_x0 + i * drv_pitch - drv_over - fit, drv_y0, wall + rail.y - 1.6 - board_t - fit])
@@ -564,6 +567,7 @@ translate([0, 0, o_len]) rotate([180, 0, 0]) knob_outer(); // Make module knob_o
 translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(); // Make module knob_inner
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 flip_cap(); // Make module flip_cap
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 //assembled_view(); // Ignore module
 

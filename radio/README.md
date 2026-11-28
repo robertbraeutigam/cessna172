@@ -190,14 +190,16 @@ switches that radio off (a pot with a switch).
   MAX7219s are the cheap 8x8 matrix kit boards with the matrix left off,
   slid into rails on the floor from the open back (at the left wall) and
   wired to the digit boards with jumpers from their matrix sockets.
-- **Its own board**: an Arduino Nano running MobiFlight lies in rails on
-  the floor right of the driver boards (it reaches under the NAV encoder,
-  lower than its body), its USB jack at the open back; it slides in from
-  there up to a stop (a dab of hot glue keeps it; the rails are the shared
-  ones of [`lib/nano.inc.scad`](../lib/nano.inc.scad)). Its USB cable to the
-  powered USB hub is tied onto the tie post beside it (`tie_post`, in
-  [`lib/usb.inc.scad`](../lib/usb.inc.scad)). Every line has a
-  pin of its own (see [Wiring](#wiring-1)).
+- **Its own board**: an Arduino Nano running MobiFlight sits in the
+  shared Nano holder of [`lib/nano.inc.scad`](../lib/nano.inc.scad) on the
+  floor right of the driver boards, its USB jack at the open back. It drops
+  into the holder's pocket from above (walls along its long edges, stops
+  beside the plug at the back, a stop at the front), and a printed keeper
+  (`kx155_nano_keeper.stl`, printed flat) clamps its front end down with
+  one screw from above. So its USB cable to the powered USB hub plugs in
+  and out without moving it. The holder stands on a 0.8 mm pad, so the
+  floor under the keeper's screw is thick enough. Every line has a pin of
+  its own (see [Wiring](#wiring-1)).
 - **Knobs**: printed, ribbed like the real ones, pressed on: the outer and
   volume knobs onto round shafts (crush ribs in the bore), the inner knob
   onto the D shaft. Print them on their front.
@@ -224,11 +226,12 @@ Per KX155:
 | 2 | tactile switch, 6 x 6 mm, 5 mm high | flip-flop buttons |
 | 8 | 7 segment module, 0.28", 3 digits, common cathode, red (e.g. Lumex LDT-N2804RI) | the four frequencies |
 | 4 | MAX7219 8x8 dot matrix kit board (without the matrix) | digit drivers |
-| 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable, cable tie | MobiFlight board of the unit |
+| 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable | MobiFlight board of the unit |
 | 4 | red transparent acrylic, 2 mm, cut to the window plus 1.5 mm all round | display filters |
 | - | perfboard | 2 digit boards, 2 flip switch boards |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 8 | M3 x 8 self tapping screw | boards onto the bosses |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 
 ### Wiring
