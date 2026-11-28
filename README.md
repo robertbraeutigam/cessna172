@@ -76,21 +76,23 @@ Values and modules shared by several files of a component go into a
 `*.inc.scad` file that the others `include`. It is not rendered itself, and
 changing it renders the whole component again. Bought parts that every
 component uses are in [`lib/`](lib/): [`lib/nano.inc.scad`](lib/nano.inc.scad)
-has the Arduino Nano (its sizes, pinout and a view model) and the shallow
-rails it slides into, whose ledges and lips stay clear of the pin rows'
-solder. The Makefile copies `lib/*.inc.scad` into every component's
+has the Arduino Nano (its sizes, pinout and a view model) and the holder
+every component holds it in: the board drops into a pocket (walls with
+ledges clear of the pin rows' solder, stops beside the plug and at the
+far end) and a printed keeper clamps its far end over the unsoldered
+ICSP pads with one M3 screw, so plugging the cable in or pulling it out
+does not move it. Each component keeps the holder's footprint free and
+prints its keeper (`<file>_nano_keeper.stl`). The Makefile copies `lib/*.inc.scad` into every component's
 `target/` with its own includes, and changing one renders every
-component again. The rails are snug (0.15 mm a side): measure your Nano's
+component again. The pocket is snug (0.15 mm a side): measure your Nano's
 width (`nano_board`) before printing, clones differ.
 [`lib/stepper.inc.scad`](lib/stepper.inc.scad) has the stepper drive of
 the compass and the instruments: the 28BYJ-48, the ULN2003 board (with
 the places of its standoffs), the A3144 hall sensor and the homing
 magnet, their sizes and view models.
 [`lib/usb.inc.scad`](lib/usb.inc.scad) has the USB cable (plug, cable and
-tie sizes) and what it is tied onto, so that pulling it does not lever
-the Nano's jack: the tie block in line behind the plug (the cable in a
-groove on its top, the tie through a slot at its foot) and, where there
-is no room behind the plug, the tie post beside it (the radio units).
+tie sizes) and the tie post the cable is tied onto where the Nano is not
+in the holder (the KT 76C's and KMA 26's logic boards).
 
 The printer is an Anycubic Kobra 3 V2 (255 x 255 mm bed). Large parts must
 fit on it, and the files check it. Values that depend on bought parts
@@ -123,8 +125,8 @@ component's README has its pins, its wiring and what it takes from USB.
   told apart whichever COM port Windows gives them. The configuration
   (one file for the whole cockpit) refers to them by that name.
 - **The USB cable** plugs into the Nano at the component (no connector of
-  our own), with a cable tie next to the plug where the cable could pull
-  on it. USB 2.0 is good for 5 m, plenty from the panel to the desk.
+  our own); the Nano's holder takes the pull and the push (the radio's
+  logic boards: a cable tie next to the plug). USB 2.0 is good for 5 m, plenty from the panel to the desk.
 
 ### MobiFlight
 

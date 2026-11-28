@@ -1,5 +1,6 @@
 // Arduino Nano: the bought board (sizes, pinout, a view model) and the
-// shallow rails it slides into (and a keeper closing their jack end),
+// shallow rails it slides into and the holder built on them (the one way
+// every component holds it),
 // shared by every component with a Nano.
 // The Makefiles copy lib/*.inc.scad into each component's target/, so a
 // file includes it as <nano.inc.scad> (or through its component's include).
@@ -90,116 +91,6 @@ module nano_rails(y0 = -nano_board.y / 2, y1 = nano_board.y / 2, far_stop = fals
    if (far_stop)
       translate([-nano_rail_in, -nano_rail_end, -0.01])
          cube([2 * nano_rail_in, nano_rail_stop, nano_top_h + 0.01]);
-}
-
-// --- A keeper for the rails' open jack end: the board slides in jack end
-// last (a far stop takes a plug pushed in, the lips hold it down), the
-// rails end at the board's jack end and a printed keeper screwed onto two
-// bosses beside them (screws: their places, nano_keeper_screws by
-// default; a component moves them where the default ones do not fit) closes it: two fingers in front of the board's
-// corners beside the plug (a plug pulled out pulls the board against
-// them), joined by a bridge over the jack (behind its mouth, the plug's
-// housing is beyond it). It lies on the rails and the bosses; printed
-// upside down (its top flat on the bed). ---
-nano_keeper_plug_w = 12;     // the plug's housing, width (MEASURE, lib/usb.inc.scad's usb_plug)
-nano_keeper_reach = 3;       // over the board, from its jack end (short of the first pins)
-nano_keeper_finger = 1.5;    // the fingers, along the board
-nano_keeper_finger_gap = 0.2;   // their foot over the surface
-nano_keeper_gap = 0.3;       // the bridge over the jack
-nano_keeper_bridge_t = 1.2;
-nano_keeper_sx = 13.5;       // its two screws (M3 x 8 button head, self tapping, from above), from the middle
-nano_keeper_dy = 3.5;        // and in from the keeper's end
-nano_keeper_boss_d = 5.5;    // the bosses
-nano_keeper_hole = 6;        // pilot hole depth, from the boss top
-nano_keeper_screw = 8;       // the screws' length
-nano_keeper_bite = 5;        // in the boss, at least
-nano_keeper_head = [5.7, 1.65];   // button head: diameter, height
-nano_keeper_pilot_d = 2.8;   // M3 self tapping
-nano_keeper_clear_d = 3.3;
-// Derived
-nano_keeper_ye = nano_board.y / 2 + nano_rail_end_clear;    // the rails' end, the fingers' faces
-nano_keeper_y0 = nano_board.y / 2 - nano_keeper_reach;      // the keeper, along y
-nano_keeper_y1 = nano_keeper_ye + nano_keeper_finger;
-nano_keeper_z = nano_rail_h;                                 // its underside (on the rails and the bosses)
-nano_keeper_h = nano_top_h + nano_usb[1] + nano_keeper_gap + nano_keeper_bridge_t;   // its top: the Nano's height with it
-nano_keeper_stop_x = nano_keeper_plug_w / 2 + 0.5;          // the fingers' inner faces
-nano_keeper_x0 = nano_usb.x / 2 + 0.5;                       // clear over the board's middle (the jack) under the bridge
-nano_keeper_sy = nano_keeper_y1 - nano_keeper_dy;
-nano_keeper_screws = [for (s = [-1, 1]) [s * nano_keeper_sx, nano_keeper_sy]];
-nano_keeper_cb = max(0, nano_keeper_h - nano_keeper_z - (nano_keeper_screw - nano_keeper_bite));   // the heads' counterbores
-
-assert(nano_board.y / 2 - (nano_row_pins - 1) / 2 * nano_pin_pitch - nano_pad_d / 2 >= nano_keeper_reach + 0.3, "Nano keeper reaches onto the pin rows");
-assert(nano_keeper_stop_x <= nano_rail_in - 1.5, "Nano keeper's fingers too narrow beside the plug");
-assert(nano_keeper_x0 <= nano_keeper_stop_x - 1, "Nano keeper's bridge has no legs beside the jack");
-assert(nano_keeper_h - nano_keeper_z - nano_keeper_cb >= 2, "Nano keeper too thin under the screws' heads");
-
-// The rails for the keeper (the far stop, the rails ending at the board's
-// jack end) and its bosses. Its pilot holes go nano_keeper_hole down from
-// the bosses' tops: nano_keeper_holes() in the part's difference (the
-// surface under them at least nano_keeper_hole - nano_keeper_z + 0.6 thick).
-module nano_kept_rails(screws = nano_keeper_screws) {
-   nano_keeper_check(screws);
-   nano_rails(y1 = nano_keeper_ye, far_stop = true);
-   for (s = screws) translate([s.x, s.y, -0.01]) cylinder(d = nano_keeper_boss_d, h = nano_keeper_z + 0.01);
-}
-
-module nano_keeper_holes(screws = nano_keeper_screws) {
-   for (s = screws) translate([s.x, s.y, nano_keeper_z - nano_keeper_hole])
-      cylinder(d = nano_keeper_pilot_d, h = nano_keeper_hole + 1);
-}
-
-// The keeper's footprint on the surface: rectangles [x0, y0, x1, y1] (the
-// keeper, the ears) and circles [[x, y], r] (the bosses, the heads)
-function nano_keeper_rects(screws = nano_keeper_screws) = concat(
-   [[-nano_rail_hw, nano_keeper_y0, nano_rail_hw, nano_keeper_y1]],
-   [for (s = screws) let(r = nano_keeper_boss_d / 2)
-      s.x > 0 ? [nano_rail_hw, s.y - r, s.x, s.y + r] : [s.x, s.y - r, -nano_rail_hw, s.y + r]]);
-function nano_keeper_circles(screws = nano_keeper_screws) =
-   [for (s = screws) [s, max(nano_keeper_boss_d, nano_keeper_head[0] + 0.6) / 2]];
-
-// a screw place: beside the rails, its boss clear of the grooves, its ear
-// joined to the keeper's end
-module nano_keeper_check(screws) {
-   assert(len(screws) == 2 && screws[0].x < 0 && screws[1].x > 0, "Nano keeper: one screw on each side");
-   for (s = screws) {
-      assert(abs(s.x) - nano_keeper_boss_d / 2 >= nano_rail_in + 0.3, "Nano keeper's bosses run into the rails' grooves");
-      assert(abs(s.x) - nano_keeper_head[0] / 2 >= nano_rail_hw - 0.5, "Nano keeper's screw heads over the rails' grooves");
-      assert(s.y - nano_keeper_boss_d / 2 <= nano_keeper_y1 && s.y + nano_keeper_boss_d / 2 >= nano_keeper_y0, "Nano keeper's screw off its end");
-   }
-}
-
-module nano_keeper_2d(screws = nano_keeper_screws) {
-   translate([-nano_rail_hw, nano_keeper_y0]) square([2 * nano_rail_hw, nano_keeper_y1 - nano_keeper_y0]);
-   // the ears: a bar from the rails to each boss
-   for (s = screws) hull() {
-      translate(s) circle(d = nano_keeper_boss_d);
-      let(y = [max(nano_keeper_y0, s.y - nano_keeper_boss_d / 2), min(nano_keeper_y1, s.y + nano_keeper_boss_d / 2)])
-         translate([s.x > 0 ? nano_rail_in : -nano_rail_hw, y[0]]) square([nano_rail_hw - nano_rail_in, y[1] - y[0]]);
-   }
-}
-
-// in place (on the rails); print = true: upside down, its top on z=0
-module nano_keeper(print = false, screws = nano_keeper_screws) {
-   module shape() difference() {
-      union() {
-         translate([0, 0, nano_keeper_z]) linear_extrude(nano_keeper_h - nano_keeper_z) nano_keeper_2d(screws);
-         // the fingers, in front of the board's corners beside the plug
-         for (s = [-1, 1]) mirror([s > 0 ? 0 : 1, 0, 0])
-            translate([nano_keeper_stop_x, nano_keeper_ye, nano_keeper_finger_gap])
-               cube([nano_rail_hw - nano_keeper_stop_x, nano_keeper_y1 - nano_keeper_ye, nano_keeper_z - nano_keeper_finger_gap + 0.01]);
-      }
-      // the plug's housing, beyond the board's end
-      translate([-nano_keeper_stop_x, nano_board.y / 2, -1]) cube([2 * nano_keeper_stop_x, nano_keeper_y1, nano_keeper_h + 2]);
-      // over the board's middle: the jack under the bridge
-      translate([-nano_keeper_x0, nano_keeper_y0 - 1, -1])
-         cube([2 * nano_keeper_x0, nano_keeper_y1, nano_top_h + nano_usb[1] + nano_keeper_gap + 1]);
-      for (s = screws) {
-         translate([s.x, s.y, -1]) cylinder(d = nano_keeper_clear_d, h = nano_keeper_h + 2);
-         translate([s.x, s.y, nano_keeper_h - nano_keeper_cb]) cylinder(d = nano_keeper_head[0] + 0.6, h = nano_keeper_cb + 1);
-      }
-   }
-   if (print) translate([0, 0, nano_keeper_h]) rotate([0, 180, 0]) shape();
-   else shape();
 }
 
 // --- The holder: the one way every component holds its Nano. No wider

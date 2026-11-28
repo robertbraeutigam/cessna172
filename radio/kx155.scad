@@ -280,7 +280,7 @@ module labels_2d() {
 
 // --- Printed parts ---
 
-// The body: face plate, walls, filter frames, bosses, driver rails, tie post
+// The body: face plate, walls, filter frames, bosses, driver rails
 module unit_body() {
    difference() {
       union() {

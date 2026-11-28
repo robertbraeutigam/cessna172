@@ -9,9 +9,9 @@ its own top-level directory; new components should follow the same layout.
 - `throttle/` — throttle quadrant: throttle, mixture and carb heat controls.
   - `throttle_box.scad` — the main box. Linear potentiometers sit on stands
     inside, 6 mm rods (one per control) exit the front. The pots are read
-    by MobiFlight on an Arduino Nano of its own in rails on the floor (A0
-    throttle, A1 mixture, A2 carb heat), its USB jack behind a window in
-    the back wall (`usb_plug`), the cable plugged in from outside. It is printed in one piece and has no lid: it goes
+    by MobiFlight on an Arduino Nano of its own in `lib/`'s holder on the
+    floor (A0 throttle, A1 mixture, A2 carb heat), its USB jack behind a
+    window in the back wall (`usb_plug`), the cable plugged in from outside. It is printed in one piece and has no lid: it goes
     through a cut-out in the frame's sheet (below the desk top), its front wall is the face with
     a flange (top and sides, `flange_w`) screwed onto the sheet, and two M5
     bolts through the floor go into the frame's throttle bar; `frame/frame.inc.scad`
@@ -46,8 +46,9 @@ its own top-level directory; new components should follow the same layout.
   onto its post behind the strip, its horizontal slot driven by a pin on
   an SG90's arm (scotch yoke, D9, `arm_r`), the servo's shaft along y, on
   a rib off the left wall; the servo's interpolation table is echoed
-  (`indicator_table`) and in the README. Nano in rails on the foot at the
-  left, jack back, `tie_block`. `sv_*` MEASURE (the NAV indicator's).
+  (`indicator_table`) and in the README. Nano in `lib/`'s holder on the foot
+  at the left behind the servo and its rib, jack back, the plug and cable
+  out behind the body. `sv_*` MEASURE (the NAV indicator's).
 - `pedestal/` — `pedestal.scad`: the top of the pedestal under the
   throttle, the elevator trim wheel and the trim indicator, mounted like
   the throttle box but with no housing (it is behind the sheet): a front
@@ -68,9 +69,9 @@ its own top-level directory; new components should follow the same layout.
   tongues press a felt pad (`pad_*`) for resistance. The indicator: a
   rack in a channel on the front plate's back, its pointer through the
   slot, driven by an SG90 (D9) on a `bracket` through a pinion
-  (`sv_sweep` for the travel). The Nano in rails on the plate's back
-  right of the encoder, its jack up, the cable tied onto a `tie_block`
-  above the plug. The `enc_*`
+  (`sv_sweep` for the travel). The Nano in `lib/`'s holder on the
+  plate's back right of the encoder, its jack up, its keeper's screw
+  over the foot, reached from behind. The `enc_*`
   (the heading indicator's) and `sv_*` (the NAV indicator's) values are
   MEASURE; `gear_2d` is a
   copy of `instruments/instrument.inc.scad`'s, keep them the same.
@@ -114,10 +115,10 @@ its own top-level directory; new components should follow the same layout.
     toggles is a row of printed dummy circuit breakers (`breakers`, for
     show only, glued into hex holes in the face). An Arduino Nano reads
     all switches (`switch_pins`, D2..), the ignition (`ignition_pins`,
-    A0..A4) and the primer (A7), each on a pin of its own; its USB cable
-    is tied onto `tie_block` behind the plug. The Nano (slid into shallow rails from the left, held by the tied cable) and the
-    tie block are on a separate printed carrier (`nano_carrier`) screwed
-    onto two bosses on the panel back, so it can be wired and tested
+    A0..A4) and the primer (A7), each on a pin of its own. The Nano sits
+    in `lib/`'s holder on a separate printed carrier (`nano_carrier`)
+    screwed onto two bosses on the panel back (one beyond the holder's
+    far end, one beyond the plug), so it can be wired and tested
     before the panel exists. The switch list
     (`groups`) drives the layout. The `rk_*` values come from the rocker
     listing; `tg_*` are guesses until the switches are measured.
@@ -154,16 +155,19 @@ its own top-level directory; new components should follow the same layout.
   each head's inner side. A printed collar bolted
   onto the hub front holds the bought aluminium control tube (cross
   bolts); the USB cable runs through the tube. Inside: an Arduino Nano
-  in a pocket in the hub (D2..D5), its jack up, and a cable tie block
-  over the plug. Only
+  in `lib/`'s holder (on a 0.3 mm pad on the back center piece) in the
+  hub (D2..D5), its jack up, the plug's end just under the tube's hole. Only
   the wheel and the tube end, not the base the tube goes into.
 
 - `radio/` — the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs
   and the KT 76C transponder (top to bottom) stacked without gaps in one
   cut-out of the sheet; every unit has its own Arduino Nano running
-  MobiFlight (USB out of its open back, tied onto `tie_post`).
-  `radio.inc.scad` places the Nano in its floor rails (`unit_nano_rails`,
-  the shared ones of `lib/`) and has the mux board's size.
+  MobiFlight (USB out of its open back). The KX155's Nano is in `lib/`'s
+  holder on the floor (`unit_nano_holder` in `radio.inc.scad`, on a pad
+  `unit_nano_pad` where the floor is thinner than `nano_holder_surface`);
+  the KT 76C's and KMA 26's sit on female headers on a logic board in
+  floor rails, the cable tied onto `tie_post`. `radio.inc.scad` also has
+  the mux board's size.
   - `radio.inc.scad` — the stack's standard, included by every unit:
     unit width (`unit_w`, the KX155's, which checks it; every unit is as
     wide), the KX155's height (`unit_h`, 2.00"; each unit has its real
@@ -179,8 +183,8 @@ its own top-level directory; new components should follow the same layout.
     the real one; dual concentric frequency knobs (outer MHz, inner kHz,
     printed outer, inner and volume knobs), volume pots with switch,
     flip buttons on tactile switches. `groups` drives the display layout,
-    `row` the bottom row. Its Nano lies in floor rails right of the
-    driver boards (at the left wall), every line on a pin of its own
+    `row` the bottom row. Its Nano is in `lib/`'s holder on the
+    floor right of the driver boards (clear of the last rail's groove), every line on a pin of its own
     (`nano_pins`: 17 digital, the pots on A6/A7). The `enc_*`, `pot_*`,
     `tact`, `drv_*` values are MEASURE.
   - `kt76c.scad` — the KT 76C transponder, 1.65" high: IDT, display
@@ -223,9 +227,11 @@ its own top-level directory; new components should follow the same layout.
   (drum marks, bezel lettering, lubber line) are `*_white` modules in the
   same print place, filling pockets in the black parts. MobiFlight on an
   Arduino Nano of its own (USB to the powered USB hub) drives the ULN2003 board;
-  the base alone holds the Nano (the shell only clears it): its jack end
-  under hooks on the jack stops, its far end under a printed keeper
-  (`keeper_*`) screwed onto the base. The coils stay on, so the floor (under the drum) and the
+  the base alone holds the Nano (the shell only clears it) in `lib/`'s
+  holder (on a pad where the floor is too thin for its screw, `z_hold`),
+  the jack stops in pockets in the back wall's foot; the keeper's screw
+  is reached from above past the drum (`nano_reach`), which sets how far
+  back the Nano lies and the case's depth. The coils stay on, so the floor (under the drum) and the
   shell's top have vent slots; a wall under the drum's front half (the
   wire shield, the sensor post in it) hides the wires from the window. Parts: base (everything is
   mounted on it), shell, bezel (window, dummy compensator screws, the
@@ -242,8 +248,10 @@ its own top-level directory; new components should follow the same layout.
     axle, a 1:1 pair of printed gears to a 28BYJ-48, a magnet in the motor gear over an
     A3144 hall sensor for homing, and a carrier with the ULN2003 board
     and an Arduino Nano of its own (MobiFlight, USB to the powered USB
-    hub; in rails closed by `lib/`'s screwed keeper, like every
-    instrument's, `nano_keeper_fits` checks its footprint on a carrier). The face is a colour `Make print`: drawn in `ink(colour)`,
+    hub; in `lib/`'s holder like every instrument's, `nano_holder_fits`
+    checks its footprint and the plug's zone on a carrier, `nano_holder_pad`
+    thickens the 2.5 mm plate under its screw where the plate's other side
+    is inside the instrument). The face is a colour `Make print`: drawn in `ink(colour)`,
     `print_page()` adds the glass template and the registration dots.
     The motor, board, sensor and magnet values are `lib/stepper.inc.scad`'s
     (MEASURE), the compass's too; `frame/frame.inc.scad` repeats the case's sizes and depth.
@@ -266,7 +274,8 @@ its own top-level directory; new components should follow the same layout.
     by motor B's pinion in its internal ring gear (5:1), homed by a magnet
     in the disc over a sensor in the dial's front; the dial
     (`twin_dial`), the back plate with both motors slanted side by side,
-    the carrier (two ULN2003s, the Nano, USB up), their checks and view
+    the carrier (two ULN2003s, the Nano, USB up, its holder's keeper end
+    on the carrier's bottom edge, an angled plug bent back), their checks and view
     parts (`twin_drive_parts`). The instrument draws its case, the axle's
     part and the papers.
   - `rpm.scad` — the RPM indicator (tachometer): 0-35 hundred RPM over
@@ -384,12 +393,17 @@ its own top-level directory; new components should follow the same layout.
     (`nano_rails`: walls with a groove whose ledge and lip reach only
     `nano_rail_reach` over the board, clear of the pin rows' solder;
     `far_stop`, `jack_stop`, `lips = false` to drop it in from above),
-    fitted to a real board in the switch panel's carrier, and a printed
-    keeper for the rails' open jack end (`nano_kept_rails`, `nano_keeper`:
-    fingers in front of the board's corners beside the plug, a bridge over
-    the jack, two screws; `screws` moves them where the default places do
-    not fit), so a plug pushed in or pulled out does not move the board
-    (every instrument). In its own
+    fitted to a real board, and the holder built on them, the one way
+    every component holds its Nano (`nano_holder`): the board drops into a
+    pocket (walls and ledges, stops beside the plug at the jack end and at
+    the far end, the walls `nano_holder_over` above the board), a printed
+    keeper (`nano_holder_keeper`, `// Make module nano_keeper` in each
+    component) clamps its far end over the unsoldered ICSP pads with one
+    screw past the far stop, preloaded (`nano_holder_preload`) so the
+    screw sets the grip. A component keeps `nano_holder_box` free
+    (`nano_holder_h` high) and `nano_holder_plug_box` for the plug, the
+    surface at least `nano_holder_surface` thick (a pad where it is
+    thinner), and room above to drop it in and drive the screw. In its own
     coordinates (middle at the origin, on z=0, component side up, the
     jack at +y); each component places it with a proper rotation (a
     mirror swaps the pin rows). Every component with a Nano includes it:
@@ -406,12 +420,10 @@ its own top-level directory; new components should follow the same layout.
     (`magnet`), all MEASURE. The holders (motor posts and plates,
     carriers, sensor pockets) stay in the components.
   - `usb.inc.scad` — the USB cable: plug (`usb_plug`), cable (`cable_d`)
-    and tie (`tie`, `tie_slot`) sizes (MEASURE), and what it is tied onto:
-    `tie_block` (in line behind the plug, the cable in a groove on its
-    top at `tie_cable_h`, the tie through a slot at its foot; switch
-    panel, yoke, pedestal, flaps), `tie_post` (beside the cable with a tunnel along it;
-    the radio units), a view of the tie (`tie_part`). Both in their own
-    coordinates (foot on z=0, middle over the origin, cable along x).
+    and tie (`tie`, `tie_slot`) sizes (MEASURE), and `tie_post` (beside
+    the cable with a tunnel along it, in its own coordinates: foot on z=0,
+    middle over the origin, cable along x) for the KT 76C's and KMA 26's
+    logic boards, the only Nanos not in `lib/`'s holder.
     The throttle and the compass take `usb_plug` for their back wall
     windows; the instruments do not include it (their `usb_plug` is a
     length).
