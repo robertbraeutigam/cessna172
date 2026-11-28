@@ -203,85 +203,81 @@ module nano_keeper(print = false, screws = nano_keeper_screws) {
 }
 
 // --- The holder: the one way every component holds its Nano. No wider
-// than the rails, nothing to slide past: the board drops in from above.
-// Rails without lips (walls and ledges along the long edges); at the jack
-// end two stops beside the plug (a plug pulled out pulls the board
-// against them) with hooks over the board's corners; at the far end a
-// stop (a plug pushed in pushes against it) and a printed keeper
-// (nano_holder_keeper) over the far corners, the middle left free for an
-// ICSP header, screwed down past the far end with two M3 x 8 button head
-// self tapping screws within the rails' width. The jack end goes in under
-// the hooks, the far end drops in, the keeper goes on. A component keeps
-// nano_holder_box free for it (nano_holder_h high), nano_holder_plug_box
-// for the plug and its cable, and room above to drop it in and drive the
-// screws. ---
+// than the rails, nothing to slide past: the board drops straight down
+// into a pocket. Walls with ledges along its long edges (no lips), two
+// stops beside the plug at the jack end (a plug pulled out pulls the board
+// against them), a stop at the far end (a plug pushed in pushes against
+// it). A printed keeper (nano_holder_keeper) clamps the far end down
+// across its full width (the ICSP header there is not soldered); it lies
+// on the board between the walls (so it cannot turn) and is screwed down
+// past the far end with one M3 x 8 button head self tapping screw. It
+// stands nano_holder_preload over its seat: the screw bends it down onto
+// the board, so the screw sets how hard it holds. Clamped at its far end,
+// the board does not lift at either end (a plug pulled out would lift the
+// far end, one pushed in the jack end, both round the stops). A component
+// keeps nano_holder_box free for it (nano_holder_h high),
+// nano_holder_plug_box for the plug, and room above to drop it in and
+// drive the screw. ---
 nano_holder_plug = [12, 9, 28];   // the plug: width, height, length with its strain relief (MEASURE, lib/usb.inc.scad's usb_plug)
-nano_holder_reach = 3;       // hooks and keeper over the board, from its ends (short of the pin rows)
-nano_holder_x0 = 4.5;        // from the middle: hooks clear of the jack, the keeper of an ICSP header
-nano_holder_hook_t = 1.2;
-nano_holder_keeper_t = 2;
-nano_holder_sx = 5.5;        // the keeper's two screws, from the middle
-nano_holder_boss_d = 6;      // round them, past the far stop
-nano_holder_hole = 6;        // pilot hole depth, from the bosses' top
+nano_holder_reach = 3;       // the keeper over the board, from its far end (short of the pin rows)
+nano_holder_keeper_t = 2.2;
+nano_holder_keeper_clear = 0.2;   // to the walls, each side
+nano_holder_preload = 0.3;   // the keeper's seat under the board's top
+nano_holder_boss = 6;        // past the far stop, round the screw
+nano_holder_hole = 6;        // pilot hole depth, from the seat
 nano_holder_head = [5.7, 1.65];   // button head: diameter, height
 nano_holder_pilot_d = 2.8;   // M3 self tapping
 nano_holder_clear_d = 3.3;
 // Derived
-nano_holder_z = nano_top_h + nano_rail_gap;                  // the keeper's and the hooks' underside
-nano_holder_hook_z1 = nano_holder_z + nano_holder_hook_t;    // the hooks' top
+nano_holder_seat = nano_top_h - nano_holder_preload;        // the far stop's and the seat's top
+nano_holder_wall_h = nano_top_h + nano_holder_keeper_t;     // the walls beside the keeper
 nano_holder_stop_x = nano_holder_plug.x / 2 + 0.5;           // the jack stops' inner faces
-nano_holder_y0 = -nano_rail_end - nano_holder_boss_d;        // its far end
-nano_holder_sy = -nano_rail_end - nano_holder_boss_d / 2;    // the keeper's screws
-nano_holder_screws = [for (s = [-1, 1]) [s * nano_holder_sx, nano_holder_sy]];
+nano_holder_y0 = -nano_rail_end - nano_holder_boss;          // its far end
+nano_holder_screw = [0, -nano_rail_end - nano_holder_boss / 2];
 nano_holder_keeper_y1 = -nano_board.y / 2 + nano_holder_reach;   // the keeper's edge over the board
+nano_holder_keeper_hw = nano_rail_in - nano_holder_keeper_clear;
 nano_holder_box = [-nano_rail_hw, nano_holder_y0, nano_rail_hw, nano_rail_end];   // [x0, y0, x1, y1] on the surface
-nano_holder_h = max(nano_top_h + nano_usb[1],               // the jack, or the keeper's screw heads
-                    nano_holder_z + nano_holder_keeper_t + nano_holder_head[1]);
+nano_holder_h = max(nano_top_h + nano_usb[1],               // the jack, or the keeper's screw head
+                    nano_top_h + nano_holder_keeper_t + nano_holder_head[1]);
 nano_holder_plug_box = [-nano_holder_plug.x / 2, nano_board.y / 2 + nano_usb_out,   // the plug, beyond the jack end
                         nano_holder_plug.x / 2, nano_board.y / 2 + nano_usb_out + nano_holder_plug.z];
-nano_holder_surface = nano_holder_hole - nano_holder_z + 0.6;   // the surface under it at least this thick (the pilot holes)
+nano_holder_surface = nano_holder_hole - nano_holder_seat + 0.6;   // the surface under it at least this thick (the pilot hole)
 
-assert(nano_board.y / 2 - (nano_row_pins - 1) / 2 * nano_pin_pitch - nano_pad_d / 2 >= nano_holder_reach + 0.3, "Nano holder's hooks or keeper reach onto the pin rows");
-assert(nano_holder_x0 >= nano_usb.x / 2 + 0.4 && nano_holder_x0 <= nano_rail_in - 2, "Nano holder's hooks run into the jack, or too narrow");
+assert(nano_board.y / 2 - (nano_row_pins - 1) / 2 * nano_pin_pitch - nano_pad_d / 2 >= nano_holder_reach + 0.3, "Nano holder's keeper reaches onto the pin rows");
 assert(nano_holder_stop_x <= nano_rail_in - 1.5, "Nano holder's jack stops too narrow beside the plug");
-assert(nano_holder_sx + nano_holder_boss_d / 2 <= nano_rail_hw && nano_holder_sx - nano_holder_head[0] / 2 >= 0.5, "Nano holder's screws off its width, or their heads meet");
-assert(nano_holder_keeper_t + nano_holder_hole >= 8, "Nano holder's pilot holes too short for 8 mm screws");
+assert(nano_holder_seat >= nano_under + nano_t / 2, "Nano holder's far stop too low for the board's edge");
+assert(nano_holder_boss >= nano_holder_head[0] && nano_holder_keeper_hw >= nano_holder_head[0] / 2 + 1, "Nano holder's screw head off the keeper");
+assert(nano_holder_keeper_t + nano_holder_preload + nano_holder_hole >= 8, "Nano holder's pilot hole too short for an 8 mm screw");
 
-// The holder on the surface (z=0, the jack towards +y). Its pilot holes go
+// The holder on the surface (z=0, the jack towards +y). Its pilot hole goes
 // into the surface: nano_holder_holes() in the part's difference.
 module nano_holder() {
-   nano_rails(far_stop = true, jack_stop = true, plug_w = nano_holder_plug.x, lips = false);
-   // the far stop up to the keeper, the bosses behind it
-   translate([-nano_rail_hw, nano_holder_y0, 0]) cube([2 * nano_rail_hw, -nano_rail_end + nano_rail_stop - nano_holder_y0, nano_holder_z]);
-   for (s = [-1, 1]) mirror([s > 0 ? 0 : 1, 0, 0]) {
-      // the hook, over the board's corner beside the jack, up to the board's end
-      translate([nano_holder_x0, nano_board.y / 2 - nano_holder_reach, nano_holder_z])
-         cube([nano_rail_in - nano_holder_x0 + 0.01, nano_holder_reach + nano_rail_end_clear, nano_holder_hook_t]);
-      // the wall and the stop up to the hook's top
-      translate([nano_rail_in, nano_board.y / 2 - nano_holder_reach, 0])
-         cube([nano_rail_w, nano_rail_end - nano_board.y / 2 + nano_holder_reach, nano_holder_hook_z1]);
-      translate([nano_holder_stop_x, nano_rail_end - nano_rail_stop, 0])
-         cube([nano_rail_in - nano_holder_stop_x + 0.01, nano_rail_stop, nano_holder_hook_z1]);
-   }
+   nano_rails(jack_stop = true, plug_w = nano_holder_plug.x, lips = false);
+   // the far stop and the keeper's seat behind it, walls either side of the keeper
+   translate([-nano_rail_in - 0.01, nano_holder_y0, 0])
+      cube([2 * nano_rail_in + 0.02, -nano_board.y / 2 - nano_rail_end_clear - nano_holder_y0, nano_holder_seat]);
+   for (s = [-1, 1]) mirror([s > 0 ? 0 : 1, 0, 0])
+      translate([nano_rail_in, nano_holder_y0, 0])
+         cube([nano_rail_w, nano_holder_keeper_y1 - nano_holder_y0, nano_holder_wall_h]);
 }
 
 module nano_holder_holes() {
-   for (s = nano_holder_screws) translate([s.x, s.y, nano_holder_z - nano_holder_hole])
+   translate([nano_holder_screw.x, nano_holder_screw.y, nano_holder_seat - nano_holder_hole])
       cylinder(d = nano_holder_pilot_d, h = nano_holder_hole + 1);
 }
 
-// The keeper: a plate on the far stop over the board's far corners
+// The keeper: a plate on the board's far end and over its seat
 module nano_holder_keeper_2d() {
    difference() {
-      translate([-nano_rail_hw, nano_holder_y0]) square([2 * nano_rail_hw, nano_holder_keeper_y1 - nano_holder_y0]);
-      translate([-nano_holder_x0, -nano_board.y / 2 - nano_rail_end_clear]) square([2 * nano_holder_x0, nano_board.y]);
-      for (s = nano_holder_screws) translate(s) circle(d = nano_holder_clear_d);
+      translate([-nano_holder_keeper_hw, nano_holder_y0 + nano_holder_keeper_clear])
+         square([2 * nano_holder_keeper_hw, nano_holder_keeper_y1 - nano_holder_y0 - nano_holder_keeper_clear]);
+      translate(nano_holder_screw) circle(d = nano_holder_clear_d);
    }
 }
 
-// in place; print = true: flat on z=0
+// in place (on the board, not yet bent down); print = true: flat on z=0
 module nano_holder_keeper(print = false) {
-   translate([0, 0, print ? 0 : nano_holder_z]) linear_extrude(nano_holder_keeper_t) nano_holder_keeper_2d();
+   translate([0, 0, print ? 0 : nano_top_h]) linear_extrude(nano_holder_keeper_t) nano_holder_keeper_2d();
 }
 
 // The board for the views: pin holes, mounting holes, the chip, the jack
