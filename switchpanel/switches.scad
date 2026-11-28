@@ -37,15 +37,13 @@
 //   The ignition sits higher, with the primer under its key (frame/), so
 //   both are panels of their own, each with a flange all round.
 // - An Arduino Nano running MobiFlight reads all of it (the switches, the
-//   ignition and the primer): it lies in rails on a separate carrier
-//   plate (`nano_carrier`), with a block for a cable tie next to its USB
-//   jack. It slides in from the left end, USB end first, wires and all,
-//   up to two stops beside the plug: the rails hold its long edges only
-//   in a shallow groove, outside the pin rows' solder. Once the cable is
-//   plugged in and tied, it cannot slide back out.
+//   ignition and the primer): it sits in the shared holder
+//   (lib/nano.inc.scad: dropped into a pocket, stops beside the plug and
+//   at the far end, a keeper screwed down over its far end with one
+//   screw) on a separate carrier plate (`nano_carrier`), its USB jack to
+//   the right, so the cable plugs in and out without moving it.
 //   One USB cable runs to the powered USB hub (README.md,
-//   Connections); it plugs into the Nano and the tie holds it on the
-//   block, so pulling the cable does not lever the jack. The carrier can
+//   Connections). The carrier can
 //   be wired up on its own (ignition, primer) and tested before the panel
 //   is made, and is then screwed onto two bosses on the panel back, in the
 //   strip behind the breaker labels.
@@ -66,18 +64,20 @@
 // - 6 toggle switches, M12 neck (2 pin ON-OFF or 6 pin ON-ON)
 // - mount_count x M3 screws to mount the panel
 // - Arduino Nano (ATmega328P, 5 V, mini USB), a mini USB cable to the
-//   powered USB hub, a cable tie
+//   powered USB hub
 // - 2 x M3 x 8 self tapping screws: carrier onto the panel
+// - 1 x M3 x 8 button head self tapping screw: the Nano's keeper
 // - glue for the printed dummy breakers and the rocker caps (CA or epoxy)
 // - wire: one GND wire daisy chained over all switches, one wire per switch
 //
-// Assembly: slide the Nano into its rails on the carrier (the ignition and
+// Assembly: drop the Nano into its holder on the carrier, screw its keeper
+// on (the ignition and
 // the primer can be soldered on now too). Then solder the wires to the
 // switches (the rockers are hard to get out again), glue the caps onto
 // the rocker paddles, put the toggles in
 // from the back and tighten their nuts, snap the rockers in from the
 // front, screw the carrier onto its bosses, solder the other wire ends to
-// the Nano, plug the USB cable in and tie it onto its block, glue the
+// the Nano, plug the USB cable in, glue the
 // dummy breakers into their pockets, then mount the panel. The face goes on before the
 // toggle nuts and the rockers.
 
@@ -157,7 +157,7 @@ tg_pocket_depth = 1;         // body pocket in the back, keeps the toggle from t
 
 // --- Arduino Nano (lib/nano.inc.scad: the board, its pinout and its
 // rails). It lies along x, its USB jack to the right (+x), its component
-// side away from the panel; it slides into its rails from the left. Seen
+// side away from the panel. Seen
 // from the back, the jack pointing left, the digital row is the upper one.
 switch_pins = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12"];   // in label order; not D13 (its LED pulls it down)
 ignition_inputs = 5;         // OFF, R, L, BOTH, START
@@ -166,13 +166,15 @@ primer_pin = "A7";           // analog only
 nano_x = 45;                 // board center; left half, the ignition is left of the panel
 nano_clear = 0.3;
 
-// --- USB cable (lib/usb.inc.scad): tied onto a tie block next to the plug ---
+// --- USB cable (lib/usb.inc.scad): the plug beyond the jack end ---
 
-// --- Nano carrier: a plate with the Nano's rails and the tie block,
-// screwed onto two bosses on the panel back ---
+// --- Nano carrier: a plate with the Nano's holder (lib/nano.inc.scad),
+// screwed onto two bosses on the panel back, one beyond the holder's far
+// end, one beyond the plug ---
 carrier_t = 3;               // plate
-carrier_rim = 0;             // plate beyond the rails, top and bottom
-carrier_end = 9;             // plate beyond the board and the block, for the screws
+carrier_rim = 0;             // plate beyond the holder, top and bottom
+carrier_end = 9;             // plate beyond the holder and the plug, for the screws
+carrier_plug_gap = 2;        // the plug's end to the right screw's boss
 carrier_r = 2;               // plate corners
 carrier_screw_hole = 3.2;    // M3, in the plate
 carrier_screw_len = 8;       // M3 x 8 self tapping
@@ -334,9 +336,10 @@ mount_count = len(mount_holes);
 // Nano carrier. Its own coordinates: the Nano's middle at x=y=0, the
 // plate's panel side at z=0, +z away from the panel (as printed). On the
 // panel it is as high as the rim allows; carrier_z is its panel side.
-tie_lx = nano_board.y / 2 + nano_usb_out + usb_plug.z + tie_gap + tie_block.x / 2;   // tie block center
-carrier_x0 = -nano_board.y / 2 - carrier_end;
-carrier_size = [tie_lx + tie_block.x / 2 + carrier_end - carrier_x0, 2 * (nano_rail_hw + carrier_rim)];
+// the holder's box and the plug's, along x (the jack to +x)
+plug_lx1 = nano_board.y / 2 + nano_usb_out + usb_plug.z;   // the plug's end
+carrier_x0 = nano_holder_box[1] - carrier_end;
+carrier_size = [plug_lx1 + carrier_plug_gap + carrier_end - carrier_x0, 2 * (nano_holder_box[2] + carrier_rim)];
 carrier_holes = [[carrier_x0 + carrier_end / 2, 0], [carrier_x0 + carrier_size.x - carrier_end / 2, 0]];
 nano_y = panel_y1 - rim_w - nano_clear - carrier_size.y / 2;
 carrier_z = -panel_t - carrier_boss_h;
@@ -355,10 +358,6 @@ module on_nano() {
       multmatrix([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, -1, 0], [0, 0, 0, 1]])
          children();
 }
-// Cable tie block, right of the Nano; the cable runs along x on its top
-tie_x = nano_x + tie_lx;
-tie_y = nano_y;
-tie_z = carrier_z - carrier_t;   // foot of the block
 
 // Distance from a point to a centered box
 function box_dist(p, c, size) = norm([max(0, abs(p.x - c.x) - size.x / 2), max(0, abs(p.y - c.y) - size.y / 2)]);
@@ -406,14 +405,17 @@ assert(switch_count <= len(switch_pins), "More switches than Nano pins for them"
 assert(nano_y - carrier_size.y / 2 >= nano_switch_y + nano_clear, "Nano carrier runs into the switches, increase margin_top");
 assert(nano_x + carrier_x0 >= panel_x0 + rim_w + nano_clear && nano_x + carrier_x0 + carrier_size.x <= panel_x1 - rim_w - nano_clear,
        "Nano carrier does not fit inside the rim, move nano_x");
-assert(abs(carrier_t + tie_cable_h - usb_lz) <= 1.5, "The tie block holds the cable off the jack's height");
 assert(usb_lz - usb_plug.y / 2 >= carrier_t, "USB plug runs into the carrier plate");
 assert(carrier_end >= carrier_boss_d && carrier_end / 2 - carrier_screw_hole / 2 >= 2, "Carrier too short at the ends for its screws");
-assert(carrier_size.y >= carrier_boss_d && carrier_size.y >= tie_block.y, "Carrier too narrow for its bosses or the tie block");
+assert(carrier_size.y >= carrier_boss_d, "Carrier too narrow for its bosses");
+assert(carrier_t >= nano_holder_surface, "Carrier plate too thin for the Nano keeper's pilot hole");
+assert(nano_holder_plug.x <= usb_plug.x + 0.01 && nano_holder_plug.x >= usb_plug.x - 0.01, "The Nano holder's plug is not usb_plug");
+assert(carrier_holes[1].x - carrier_boss_d / 2 >= plug_lx1 + carrier_plug_gap - 0.01, "Right carrier screw under the USB plug");
+assert(abs(carrier_holes[0].x - (-nano_holder_screw.y)) >= (carrier_boss_d + nano_holder_head[0]) / 2 + 0.5,
+       "Left carrier screw runs into the Nano keeper's screw");
 assert(carrier_boss_d >= carrier_pilot + 3, "Carrier boss wall too thin");
 assert(carrier_screw_len - carrier_t >= 4 && carrier_screw_len - carrier_t <= carrier_pilot_len - 0.5,
        "Carrier screws too short for the bosses or too long for the pilot holes");
-assert(tie_lx - tie_block.x / 2 >= nano_rail_end, "Tie block runs into the Nano's stops");
 assert(len(breakers) <= len(tg_xs), "More breakers than toggles below them");
 assert(min_on_dist >= 1 && min_on_cb_dist >= 1, "A rocker's ON label runs into a toggle or a breaker, increase group_space");
 assert(min_cb_rk_dist >= 1, "A breaker runs into a rocker, increase group_space or lower rk_raise");
@@ -778,11 +780,8 @@ module toggle_nut_part(cut = false) {
 
 
 // Nano carrier in its own coordinates (see carrier_size), as printed:
-// plate on the bed, the Nano's rails (a wall along each long edge, a
-// shallow groove in it for the board's edge, open at the left end, a stop
-// beside the plug at the USB end) and the tie block on top. The Nano
-// slides in from the left, USB end first, wires and all: the ledges and
-// lips stay outside the pin rows' solder.
+// plate on the bed, the Nano's holder on top (lib/nano.inc.scad): the
+// Nano drops in, wires and all, its keeper is screwed on over the far end.
 module nano_carrier() {
    difference() {
       union() {
@@ -791,10 +790,11 @@ module nano_carrier() {
                rrect(carrier_size, carrier_r);
          translate([0, 0, carrier_t])
             rotate([0, 0, -90])
-               nano_rails(jack_stop = true, plug_w = usb_plug.x);
-         translate([tie_lx, 0, carrier_t])
-            tie_block();
+               nano_holder();
       }
+      translate([0, 0, carrier_t])
+         rotate([0, 0, -90])
+            nano_holder_holes();
       for (h = carrier_holes)
          translate([h.x, h.y, -1])
             cylinder(d = carrier_screw_hole, h = carrier_t + 2);
@@ -810,8 +810,10 @@ module carrier_placed() {
 
 // The Nano, its component side at nano_top_z
 module switch_nano_part() {
-   on_nano()
+   on_nano() {
       nano_part(c_pcb);
+      color(c_panel) nano_holder_keeper();
+   }
 }
 
 module carrier_screws() {
@@ -926,30 +928,25 @@ module wires_part() {
    cable_part();
 }
 
-// The USB cable: plugged into the Nano, tied onto its block, then over the
-// top rim
+// The USB cable: plugged into the Nano, over the right carrier screw, then
+// over the top rim
 module cable_part() {
    zj = carrier_z - usb_lz;                                   // the jack's middle
-   zt = tie_z - tie_cable_h;                                  // cable axis on the block
    x_plug = nano_x + nano_board.y / 2 + nano_usb_out;
    color(c_cable) {
       translate([x_plug, nano_y - usb_plug.x / 2, zj - usb_plug.y / 2])
          cube([usb_plug.z, usb_plug.x, usb_plug.y]);
    }
-   x_bend = tie_x + tie_block.x / 2 + cable_d;
-   z_over = min(zt, -panel_t - rim_h - cable_d / 2 - 1);
-   path = [[x_plug + usb_plug.z, tie_y, zj], [tie_x - tie_block.x / 2, tie_y, zt], [x_bend, tie_y, zt],
-           [x_bend + 4, tie_y, z_over], [x_bend + 4, panel_y1 + 20, z_over]];
+   x_bend = nano_x + carrier_x0 + carrier_size.x + cable_d;
+   z_over = min(zj, -panel_t - rim_h - cable_d / 2 - 1);
+   path = [[x_plug + usb_plug.z, nano_y, zj], [x_bend, nano_y, zj],
+           [x_bend + 4, nano_y, z_over], [x_bend + 4, panel_y1 + 20, z_over]];
    color(c_cable)
       for (i = [1 : len(path) - 1])
          hull() {
             translate(path[i - 1]) sphere(d = cable_d, $fn = 16);
             translate(path[i]) sphere(d = cable_d, $fn = 16);
          }
-   // The tie around the cable and through the block
-   translate([tie_x, tie_y, tie_z])
-      mirror([0, 0, 1])
-         tie_part(c_gnd);
 }
 
 module dashed_line(from_z, to_z, d = 0.5) {
@@ -1025,7 +1022,7 @@ module rockers_view() {
          rocker2_part(u[3], r == 0 ? [false, true] : [true, false], u[5]);
 }
 
-// The Nano carrier on its own, from the back: the Nano, the cable tied on
+// The Nano carrier on its own, from the back: the Nano, its keeper, the cable
 module carrier_view() {
    carrier_part();
    carrier_screws();
@@ -1051,6 +1048,7 @@ rotate([0, 180, 0]) panel(); // Make module panel
 translate([0, 0, -30]) face(); // Make module face
 breakers_plate(); // Make module breakers
 nano_carrier(); // Make module carrier
+nano_holder_keeper(print = true); // Make module nano_keeper
 rocker_cap(); // Make module cap
 
 //switches_part(); // Ignore module

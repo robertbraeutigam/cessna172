@@ -172,10 +172,10 @@ it.
 | 6 | M3 x 10 pan head screw + nut | panel onto the cockpit sheet (`mount_count`) |
 | 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | all inputs, see [Nano](#nano) |
 | 2 | M3 x 8 self tapping screw | carrier (`switches_carrier.stl`) onto the panel |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper (`switches_nano_keeper.stl`) |
 | 4 | printed rocker cap (`switches_cap.stl`, 2 in red, 2 in white) + CA glue or epoxy | the Cessna look, see [Rocker caps](#rocker-caps) |
 | 6 | printed dummy breaker (`switches_breakers.stl`) + glue | circuit breakers, see [Circuit breakers](#circuit-breakers) |
 | 1 | mini USB cable, long enough to the powered USB hub | the Nano to the PC |
-| 1 | cable tie, up to 3.6 mm wide | the USB cable onto its block (`tie`) |
 | 1 | 7 pin Dupont or JST connector (optional) | ignition cable, so the panels can be separated, see [Wiring](#wiring) |
 | - | wire, heat shrink | see [Wiring](#wiring) |
 
@@ -292,33 +292,36 @@ that cable.
 ignition and the primer: the Nano about 50 mA, the ignition's five hall
 sensors a few mA each, under 100 mA in all.
 
-The Nano lies in rails on a small printed carrier plate
-(`switches_carrier.stl`, printed plate down), component side out, its USB
-jack to the right, without screws (M2 screws do not go through its
-1.8 mm holes, and there is no room to drill them out). A wall along each
-long edge holds the board's edge in a shallow groove: the ledge under it
-and the lip over it reach only 0.35 mm over the board (`nano_rail_reach`),
-short of the pin rows' pads, so the solder joints pass them. The rails are
-open at the left end: the Nano slides in from there, USB end first, wires
-and all, up to the two stops beside the plug. It cannot come out of the
-rails up or sideways, and once the cable is plugged in and tied onto its
-block it cannot slide back out either; to take it off, cut the tie. The
-groove is tight on purpose (`nano_rail_clear`, 0.15 mm a side): measure
-your Nano's width (`nano_board`), clones differ. The rails are the shared
-ones of [`lib/nano.inc.scad`](../lib/nano.inc.scad). Right of the plug is the block for the
-cable tie: the tie goes through the slot at the plate and around the
-cable in the groove on top, so pulling the cable does not lever the jack.
+The Nano sits in the shared holder of
+[`lib/nano.inc.scad`](../lib/nano.inc.scad) on a small printed carrier
+plate (`switches_carrier.stl`, printed plate down), component side out,
+its USB jack to the right, without screws through the board (M2 screws do
+not go through its 1.8 mm holes). It drops straight down into a pocket,
+wires and all: walls with ledges along its long edges (2.2 mm higher than
+the board, outside the pin rows' solder), two stops beside the plug at
+the jack end and one at the far end. A printed keeper
+(`switches_nano_keeper.stl`, printed flat) lies across the far end (over
+the ICSP pads, which stay unsoldered) between the walls and is screwed
+down past it with one M3 x 8 button head self tapping screw; it stands
+0.3 mm over its seat, so tightening the screw bends it onto the board and
+sets how hard it holds. A cable pulled out pulls the board against the
+stops beside the plug, one pushed in against the far stop, and the clamp
+keeps either end from lifting, so the cable plugs in and out without
+moving the Nano. The walls are tight on purpose (`nano_rail_clear`,
+0.15 mm a side): measure your Nano's width (`nano_board`), clones differ.
 The carrier is a part of its own, so the ignition and the primer can be
 wired up before the switch panel is printed; it is then screwed with two
-M3 x 8 self tapping screws onto two bosses on the panel back, in the
-strip behind the breaker labels, on the left (pilot side) half, where the
-ignition cable comes in. `assert`s check that the carrier clears the
-switches, fits inside the rim and holds the cable at the jack's height.
+M3 x 8 self tapping screws onto two bosses on the panel back (one beyond
+the holder's far end, one beyond the plug), in the strip behind the
+breaker labels, on the left (pilot side) half, where the ignition cable
+comes in. `assert`s check that the carrier clears the switches and fits
+inside the rim, that its right screw is beyond the plug and its left one
+clear of the keeper's, and that the plug clears the plate.
 
 **MEASURE**: the USB plug (`usb_plug`: width, height and length with its
-strain relief, the tie block sits behind it) and the cable (`cable_d`,
-4 mm); the tie (`tie`, 3.6 x 1.3 mm). They and the tie block are the
-shared ones of [`lib/usb.inc.scad`](../lib/usb.inc.scad). The Nano's values, pinout and rails
+strain relief, the carrier's right screw sits beyond it) and the cable
+(`cable_d`, 4 mm), the shared ones of
+[`lib/usb.inc.scad`](../lib/usb.inc.scad). The Nano's values, pinout and holder
 are in [`lib/nano.inc.scad`](../lib/nano.inc.scad) (`nano_*`), shared by
 every component; its mounting holes (`nano_holes`, `nano_hole_d`)
 are the official Nano's (1.8 mm, 40.64 x 15.24 mm, in line with the pin
@@ -376,9 +379,9 @@ into one before the pin, with solder and heat shrink.
 
 ### Assembly
 
-1. Slide the Nano into its rails on the carrier from the left end, USB
-   end first, up to the stops; plug the cable in and tie it onto its
-   block, which keeps the Nano in. The ignition cable (or
+1. Drop the Nano into its holder on the carrier, USB jack to the right,
+   and screw its keeper down over the far end until the board is snug;
+   plug the cable in. The ignition cable (or
    its connector) and the primer can be soldered on now; the carrier does
    not need the panel yet, and it can be tested on the bench over USB.
 2. Solder the wires to the switches; the rockers are hard to get out
@@ -387,8 +390,7 @@ into one before the pin, with solder and heat shrink.
    tighten their nuts.
 4. Snap the rockers in from the front.
 5. Screw the carrier onto its bosses on the panel back and solder the
-   switch wires to the Nano. Plug the USB cable in and tie it onto its
-   block.
+   switch wires to the Nano. Plug the USB cable in.
 6. Glue the dummy breakers into their pockets.
 7. Mount the panel.
 
