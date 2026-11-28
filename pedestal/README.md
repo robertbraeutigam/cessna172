@@ -50,13 +50,15 @@ of it for a paint pen, goes in front of the flange on the same screws.
 
 | File | Parts |
 |------|-------|
-| `pedestal.scad` | body (front plate and flange, foot, cheeks, the encoder's plate, the rack's channel, the Nano's rails), face, wheel, coupler, left and right keeper, rack, servo bracket, pinion |
+| `pedestal.scad` | body (front plate and flange, foot, cheeks, the encoder's plate, the rack's channel, the Nano's holder), face, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
 
 The build checks that the wheel clears the foot, the top and the
 slot, that everything behind the sheet stays within the cut-out (the
 encoder's wires, the pinion, the servo), the encoder's nut the coupler,
-the bracket's posts the pinion, the rack and the servo, the Nano, its
-plug and its tie block the encoder and its plate, the foot's bolt heads
+the bracket's posts the pinion, the rack and the servo, the Nano's
+holder and its plug the encoder and its plate (and the cut-out), the
+front plate is thick enough for the holder's screw and the screw is
+reached from behind over the foot, the foot's bolt heads
 the cheeks, and that the face fits the printer.
 
 ## Hardware
@@ -73,7 +75,7 @@ the cheeks, and that the face fits the printer.
 | 4 | M3 x 10 self tapping screw | keepers onto the cheeks |
 | 4 | M3 x 12 self tapping screw | servo bracket onto its posts |
 | 7 | M3 x 12 pan head screw + nut | face and flange onto the cockpit sheet |
-| 1 | cable tie | the USB cable onto its block |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | - | hookup wire, stranded; CA glue | |
 | 2 | M5 x 10 button head screw + washer + T-nut | foot into the lower bar (counted in the frame) |
 
@@ -91,18 +93,18 @@ Print the body on its face (the front plate on the bed: the foot, the
 cheeks, the channel, the posts and the Nano's rails all stand on it),
 the face front side up, the wheel on its web, the rack on its side, the
 bracket on its front, the pinion and the keepers flat, the coupler on
-its collar. The face is dark grey; paint the lettering and the pointer's
+its collar, the Nano's keeper flat. The face is dark grey; paint the lettering and the pointer's
 front white.
 
 ## Wiring
 
-The Nano stands in its rails (the shared ones of
+The Nano stands in its holder (the shared one of
 [`lib/nano.inc.scad`](../lib/nano.inc.scad)) on the front plate's back,
-right of the encoder, component side back, its USB jack up. It slides
-down into them from the top until it stops at their bottom end; the
-cable goes up behind the sheet and is tied onto the block above the
-plug (`tie_block` of [`lib/usb.inc.scad`](../lib/usb.inc.scad)), which
-also keeps the Nano in, and pulling it does not lever the jack.
+right of the encoder, component side back, its USB jack up: it drops
+into the pocket between the walls and the stops, and a printed keeper
+clamps its far end (at the bottom) down with one screw from behind, so
+the cable plugs in and out without moving it. The cable goes up behind
+the sheet.
 
 | Nano pin | To |
 |----------|----|
@@ -141,8 +143,8 @@ the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Connections](../R
    pinion onto its spline with the rack at its middle (the pointer half
    way) and screw it on with the servo's horn screw; screw the bracket
    onto its posts.
-5. The Nano into its rails, the wires to it, the USB cable plugged in and
-   tied onto its block.
+5. The Nano into its holder, the keeper on (one screw, until the Nano
+   sits still), the wires to it, the USB cable plugged in.
 
 ## MobiFlight
 

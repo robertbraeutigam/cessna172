@@ -30,9 +30,11 @@
 //   plate's back, its pointer through the indicator slot. An SG90 servo
 //   on a bracket behind it turns the pinion (sv_sweep for the full
 //   travel); MobiFlight drives it from X-Plane's elevator trim.
-// - An Arduino Nano of its own (MobiFlight) in rails on the front plate's
-//   back, right of the encoder, its USB jack up, the cable tied onto a
-//   block above the plug (README.md, Connections).
+// - An Arduino Nano of its own (MobiFlight) in the shared holder
+//   (lib/nano.inc.scad) on the front plate's back, right of the encoder,
+//   its USB jack up: dropped into a pocket, its far end (at the bottom)
+//   clamped by a printed keeper with one screw from behind, so the cable
+//   plugs in and out without moving it (README.md, Connections).
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; y = 0 is the face's front, z = 0 the foot's underside
@@ -42,10 +44,11 @@
 // the channel, the posts and the rails stand on it), the face front side
 // up (lettering for a paint pen), the wheel on its web, the rack on its
 // side, the bracket on its front, the pinion and the keepers flat, the
-// coupler on its collar.
+// coupler on its collar, the Nano's keeper flat.
 //
 // Parts to buy (README.md): 6 mm rod (rod_len), EC11 rotary encoder,
-// SG90 servo, Arduino Nano, felt pad, M3 screws (face, bracket, keepers),
+// SG90 servo, Arduino Nano, felt pad, M3 screws (face, bracket, keepers,
+// the Nano's keeper),
 // 2 M5 bolts + T-nuts (frame).
 
 $fn = 60;
@@ -203,10 +206,9 @@ br_z = [chan_z[0], chan_z[1]];
 br_posts = [for (x = [-side_in + 6, pin_c.x + 4], z = [br_z[0] + 6, br_z[1] - 6]) [x, z]];
 
 // the Nano on the front plate's back right of the encoder's plate, [x, z] of its middle, the jack up
-nano_c = [side_in - nano_rail_hw - 0.5, wall + nano_rail_end + 1];
+nano_c = [side_in - nano_rail_hw - 0.5, wall - nano_holder_y0 + 1];   // the holder (lib/nano.inc.scad) over the foot
 usb_y = y_in + nano_top_h + nano_usb.y / 2;            // the jack's axis
 nano_jack_z = nano_c.y + nano_board.y / 2 + nano_usb_out;
-tie_z = nano_jack_z + usb_plug.z + tie_gap + tie_block.x / 2;
 
 mount_holes = [for (z = [mount_inset + 4, body.z / 2], s = [-1, 1]) [s * (face_w / 2 - mount_inset), z],
                for (x = [-face_w / 2 + mount_inset, 0, face_w / 2 - mount_inset]) [x, face_h - mount_inset]];
@@ -238,8 +240,11 @@ for (p = br_posts) {
 }
 assert(nano_c.x - nano_rail_hw >= enc_pl[1] + 1, "The Nano's rails run into the encoder's plate");
 assert(usb_y + usb_plug.y / 2 + 1 <= y_ax - enc_body[0] / 2, "The USB plug and cable run into the encoder");
-assert(nano_c.x - tie_block.y / 2 >= enc_pl[1] + 0.5, "The USB tie block runs into the encoder's plate");
-assert(tie_z + tie_block.x / 2 <= top_in, "The USB tie block above the cut-out");
+assert(nano_c.x - nano_holder_box[2] >= enc_pl[1] + 1 && nano_c.x + nano_holder_box[2] <= side_in, "The Nano's holder runs into the encoder's plate or out of the cut-out");
+assert(nano_c.y + nano_holder_plug_box[3] <= top_in, "The USB plug above the cut-out");
+assert(plate_t >= nano_holder_surface, "The front plate too thin for the Nano's keeper's screw");
+assert(nano_c.y + nano_holder_screw.y - nano_holder_head[0] / 2 >= wall + 0.5, "The Nano's keeper's screw not reached from behind over the foot");
+assert(usb_plug.x <= nano_holder_plug.x, "The USB plug wider than the Nano's holder takes");
 for (b = floor_bolts, c = [ch_l, ch_r, enc_pl, [-side_in, -side_in]])
    assert(b.x + m5_head_d / 2 + 0.5 <= c[0] || b.x - m5_head_d / 2 - 0.5 >= c[1], "A floor bolt's head runs into a cheek or the encoder's plate");
 assert(max([for (b = floor_bolts) abs(b.x)]) + m5_head_d / 2 <= side_in && floor_bolt_y + m5_head_d / 2 <= foot_d, "Floor bolts off the foot");
@@ -337,11 +342,8 @@ module body() {
             translate([rack_tip - rack_play - chan_wall, y_in - 0.01, z[0]]) cube([chan_wall, rack_y[1] - y_in + 0.01, z[1] - z[0]]);
          // the bracket's posts
          for (p = br_posts) along_y(y_in - 0.01, y_br[0]) translate(p) circle(d = 7);
-         // the Nano's rails and the USB cable's tie block
-         on_nano() nano_rails(far_stop = true);
-         translate([nano_c.x, usb_y - tie_cable_h, tie_z]) rotate([0, -90, -90]) tie_block();
-         if (usb_y - tie_cable_h > y_in)
-            translate([nano_c.x - tie_block.y / 2, y_in - 0.01, tie_z - tie_block.x / 2]) cube([tie_block.y, usb_y - tie_cable_h - y_in + 0.02, tie_block.x]);
+         // the Nano's holder (lib/nano.inc.scad)
+         on_nano() nano_holder();
       }
       // through the front
       translate([0, y_pl - 1, 0]) along_y(0, y_in - y_pl + 2) front_holes();
@@ -356,6 +358,8 @@ module body() {
       for (p = br_posts) translate([p.x, y_in + 1, p.y]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = 20);
       // the foot's bolts
       for (b = floor_bolts) translate([b.x, b.y, -1]) cylinder(d = m5_d, h = wall + 2);
+      // the Nano's keeper's screw
+      on_nano() nano_holder_holes();
    }
 }
 
@@ -524,7 +528,7 @@ module nano_view() {
       translate([nano_c.x - usb_plug.x / 2, usb_y - usb_plug.y / 2, nano_jack_z]) cube([usb_plug.x, usb_plug.y, usb_plug.z]);
       translate([nano_c.x, usb_y, nano_jack_z + usb_plug.z]) cylinder(d = cable_d, h = body.z - nano_jack_z - usb_plug.z + 40);
    }
-   translate([nano_c.x, usb_y - tie_cable_h, tie_z]) rotate([0, -90, -90]) tie_part();
+   on_nano() color(c_body) nano_holder_keeper();
 }
 module bolts_part() {
    color(c_steel) for (b = floor_bolts) translate([b.x, b.y, wall]) cylinder(d = m5_head_d, h = 3);
@@ -602,6 +606,7 @@ keeper(coupler_hole, coupler_d / 2); // Make module keeper_right
 translate([0, 0, rack_xr]) rotate([0, 90, 0]) rack(); // Make module rack
 rotate([90, 0, 0]) bracket(); // Make module bracket
 pinion(); // Make module pinion
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 //assembled(); // Make view main 70,0,-35
 //assembled(); // Make view front 90,0,0
