@@ -65,7 +65,8 @@
 // - M3 x 8 button head, black (3, through the sheet into the case),
 //   M3 x 8 countersunk self tapping (3, back plate into the case; 4, the
 //   carrier onto the back plate's posts), M3 x 8 countersunk + nut (2,
-//   motor ears), M3 x 6 self tapping (4, ULN2003 board; 2, AS5600 board)
+//   motor ears), M3 x 6 self tapping (4, ULN2003 board; 2, AS5600 board),
+//   M3 x 8 button head self tapping (2, the Nano's keeper)
 //
 // Assembly: see the README.
 //
@@ -254,7 +255,7 @@ y_kr = [y_kr0, y_kr0 + car_t];                        // carrier
 y_axle = [y_nd[0] + needle_skin, y_bp[1] - 0.8];
 axle_len = y_axle[1] - y_axle[0];
 y_ks = [y_sheet1 + 0.2, y_bp[0] + 2.5];               // the knob's shaft: its pinion's hub's front, its end in the back plate
-nav_depth = y_kr[1] + max(uln_standoff + uln_t + uln_plug_room, nano_under + nano_t + nano_usb[1]) - y_sheet1;
+nav_depth = y_kr[1] + max(uln_standoff + uln_t + uln_plug_room, nano_keeper_h) - y_sheet1;
 // MobiFlight: the needle's steps at X-Plane's dots (+-2.5 full scale: one of them is two of the face's)
 function nav_steps(xd) = round(dev_a(2 * xd) * sec_ratio * 2038 / 360);
 
@@ -343,6 +344,8 @@ assert(abs(uln_c.x - nav_nano_c.x) >= uln_board.x / 2 + nano_rail_hw + 1 || abs(
        "The ULN2003 board over the Nano");
 assert(nav_nano_c.x - nano_rail_hw >= car_box[0] + 0.5 && nav_nano_c.x + nano_rail_hw <= car_box[2] - 0.5
        && nav_nano_c.y - nano_board.y / 2 - 1 >= car_box[1] && nav_nano_c.y + nano_board.y / 2 + 2 <= car_box[3], "Nano off the carrier");
+nano_keeper_fits("NAV", nav_nano_c, "down", car_box, [[uln_c.x - uln_board.x / 2, uln_c.y - uln_board.y / 2, uln_c.x + uln_board.x / 2, uln_c.y + uln_board.y / 2]],
+                 [for (p = car_posts) [p, csk_d / 2]]);
 assert(min([for (c = cover_pts(mA)) c.x]) >= car_box[0] && m_body(mA).x - motor_d / 2 >= car_box[0] && sv_body_c.x - sv_body[1] / 2 >= car_box[0],
        "Deeper than the back plate left of nav_deep_x (car_box[0]): the force feedback yoke's housing is there");
 assert(car_box[3] <= inst_pitch.y / 2 - 1 && -car_box[1] <= inst_pitch.y / 2 - 1, "The carrier runs into the other NAV indicator's");
@@ -603,9 +606,10 @@ module cdi_carrier() {
       union() {
          along_y(y_kr[0], y1) translate([car_box[0], car_box[1]]) square([car_box[2] - car_box[0], car_box[3] - car_box[1]]);
          for (h = uln_holes_c) along_xz(h, y1 - 0.01, y1 + uln_standoff) circle(d = uln_standoff_d);
-         on_board_plate(nav_nano_c, y1, "down") nano_rails(y1 = nano_board.y / 2 + 1, far_stop = true);
+         on_board_plate(nav_nano_c, y1, "down") nano_kept_rails();   // lib/nano.inc.scad, the jack down
       }
       for (h = uln_holes_c) along_xz(h, y1 - 1, y1 + uln_standoff + 1) circle(d = pilot_d);
+      on_board_plate(nav_nano_c, y1, "down") nano_keeper_holes();
       for (p = car_posts) translate([p.x, y1, p.y]) rotate([-90, 0, 0]) csk_hole();
    }
 }
@@ -732,7 +736,7 @@ module as5600_part() {
 
 module cdi_boards_part() {
    on_board_plate(uln_c, y_kr[1], "up") uln_part();
-   on_board_plate(nav_nano_c, y_kr[1], "down") nano_part(c_board);
+   on_board_plate(nav_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_keeper(); }
 }
 
 module cdi_sheet_part(w = 150, h = 120, x0 = -75) {
@@ -833,6 +837,7 @@ translate([0, 0, -y_l1[0]]) rotate([90, 0, 0]) translate([-sg_c.x, 0, -sg_c.y]) 
 translate([0, 0, -y_fl[1]]) rotate([90, 0, 0]) translate([-sv_c.x, 0, -sv_c.y]) cdi_flag(); // Make module flag
 translate([0, 0, -y_bp[0]]) rotate([90, 0, 0]) cdi_back_plate(); // Make module back
 translate([0, 0, -y_kr[0]]) rotate([90, 0, 0]) cdi_carrier(); // Make module carrier
+nano_keeper(print = true); // Make module nano_keeper
 translate([0, 0, knob_gap + kn[1]]) rotate([90, 0, 0]) translate([-knob_c.x, 0, -knob_c.y]) cdi_knob(); // Make module knob
 
 cdi_print(); // Make print face black,red,white

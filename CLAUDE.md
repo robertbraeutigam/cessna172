@@ -242,7 +242,8 @@ its own top-level directory; new components should follow the same layout.
     axle, a 1:1 pair of printed gears to a 28BYJ-48, a magnet in the motor gear over an
     A3144 hall sensor for homing, and a carrier with the ULN2003 board
     and an Arduino Nano of its own (MobiFlight, USB to the powered USB
-    hub). The face is a colour `Make print`: drawn in `ink(colour)`,
+    hub; in rails closed by `lib/`'s screwed keeper, like every
+    instrument's, `nano_keeper_fits` checks its footprint on a carrier). The face is a colour `Make print`: drawn in `ink(colour)`,
     `print_page()` adds the glass template and the registration dots.
     The motor, board, sensor and magnet values are `lib/stepper.inc.scad`'s
     (MEASURE), the compass's too; `frame/frame.inc.scad` repeats the case's sizes and depth.
@@ -383,7 +384,12 @@ its own top-level directory; new components should follow the same layout.
     (`nano_rails`: walls with a groove whose ledge and lip reach only
     `nano_rail_reach` over the board, clear of the pin rows' solder;
     `far_stop`, `jack_stop`, `lips = false` to drop it in from above),
-    fitted to a real board in the switch panel's carrier. In its own
+    fitted to a real board in the switch panel's carrier, and a printed
+    keeper for the rails' open jack end (`nano_kept_rails`, `nano_keeper`:
+    fingers in front of the board's corners beside the plug, a bridge over
+    the jack, two screws; `screws` moves them where the default places do
+    not fit), so a plug pushed in or pulled out does not move the board
+    (every instrument). In its own
     coordinates (middle at the origin, on z=0, component side up, the
     jack at +y); each component places it with a proper rotation (a
     mirror swaps the pin rows). Every component with a Nano includes it:

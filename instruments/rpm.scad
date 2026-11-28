@@ -127,6 +127,7 @@ translate([0, 0, -y_gear0]) rotate([90, 0, 0]) needle_gear(); // Make module nee
 translate([0, 0, -y_gear0]) rotate([90, 0, 0]) translate([-drive_a, 0, 0]) motor_gear(); // Make module motor_gear
 translate([0, 0, -y_needle0]) rotate([90, 0, 0]) needle(); // Make module needle
 carrier_print(); // Make module carrier
+nano_keeper(print = true, screws = car_nano_screws); // Make module nano_keeper
 
 rpm_print(); // Make print face black,#1f9e3a,white,#e02020
 

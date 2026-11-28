@@ -20,7 +20,8 @@
 //   the back plate in the case (back_cols). A board carrier on four posts
 //   (twin_posts) behind them holds two ULN2003 boards (upright, A right of
 //   the Nano, B left) and the Arduino Nano (in rails along z, the USB jack
-//   up), facing back.
+//   up, its keeper screwed on over the jack: lib/nano.inc.scad), facing
+//   back.
 //
 // Include it after instrument.inc.scad and after these, which the
 // instrument defines:
@@ -60,7 +61,7 @@ back_cols = [cols[0], cols[1], [0, -ear_r]];
 
 // --- Board carrier: on the back plate's posts behind the motors, the boards facing back ---
 uln_r = [uln_board.y, uln_board.x];   // the ULN2003 boards turned upright
-twin_car_z = [-24, 24];      // the carrier plate's bottom and top
+twin_car_z = [-24, 25];      // the carrier plate's bottom and top
 usb_plug = 20;               // the plug over the Nano's end (a straight mini USB plug, then the cable bends back)
 
 // --- Calculated ---
@@ -86,7 +87,7 @@ y_sh = y_p[1] - shaft_len;                          // the motors' shafts' ends
 y_mb = y_p[1] + motor_flange_t + motor_h;           // their bodies' backs
 y_k = [y_mb + 1, y_mb + 1 + car_t];                 // the carrier
 // behind the sheet's back: all of it, the case and the back plate; the motors and the carrier are above twin_deep_z (from the axis)
-twin_depth = y_k[1] + max(uln_standoff + uln_t + uln_plug_room, nano_under + nano_t + nano_usb[1]) - y_sheet1;
+twin_depth = y_k[1] + max(uln_standoff + uln_t + uln_plug_room, nano_keeper_h) - y_sheet1;
 twin_case_depth = y_p[1] - y_sheet1;
 twin_deep_z = min(concat([twin_car_z[0]], [for (m = [mA, mB]) m_body(m).y - motor_d / 2],
                          [for (m = [mA, mB], e = m_ears(m)) e.y - motor_ear_w / 2],
@@ -165,6 +166,8 @@ for (p = twin_posts) {
 }
 for (b = uln_xz) assert(b.y >= twin_car_z[0] + 0.5 && b.y + uln_r.y <= twin_car_z[1] - 0.5, "ULN2003 board off the carrier");
 assert(nano_z0 + nano_board.y <= twin_car_z[1] + 1, "Nano off the carrier");
+nano_keeper_fits("The twin drive", [twin_nano_x, nano_zc], "up", [twin_car_x[0], twin_car_z[0], twin_car_x[1], twin_car_z[1]],
+                 [for (b = uln_xz) [b.x, b.y, b.x + uln_r.x, b.y + uln_r.y]], [for (p = twin_posts) [p, csk_d / 2]]);
 assert(uln_xz[0].x >= twin_nano_x + nano_rail_hw + 1 && uln_xz[1].x + uln_r.x <= twin_nano_x - nano_rail_hw - 1,
        "A ULN2003 board over the Nano's rails");
 // the instrument above it: the USB plug stays under its case
@@ -288,11 +291,11 @@ module twin_carrier() {
       union() {
          along_y(y_k[0], y1) translate([twin_car_x[0], twin_car_z[0]]) square([twin_car_x[1] - twin_car_x[0], twin_car_z[1] - twin_car_z[0]]);
          for (h = uln_holes_a) along_xz(h, y1 - 0.01, y1 + uln_standoff) circle(d = uln_standoff_d);
-         // Nano rails along z (lib/nano.inc.scad), a stop at the bottom end
-         on_board_plate([twin_nano_x, nano_zc], y1, "up")
-            nano_rails(y1 = twin_car_z[1] - nano_zc, far_stop = true);
+         // the Nano's holder along z (lib/nano.inc.scad), the jack up
+         on_board_plate([twin_nano_x, nano_zc], y1, "up") nano_kept_rails();
       }
       for (h = uln_holes_a) along_xz(h, y1 - 1, y1 + uln_standoff + 1) circle(d = pilot_d);
+      on_board_plate([twin_nano_x, nano_zc], y1, "up") nano_keeper_holes();
       for (p = twin_posts) translate([p.x, y1, p.y]) rotate([-90, 0, 0]) csk_hole();
    }
 }
@@ -306,7 +309,7 @@ module paper_part(y, a, colors) {
 
 module twin_boards_part() {
    for (b = uln_xz) on_board_plate(b + uln_r / 2, y_k[1], "right") uln_part();
-   on_board_plate([twin_nano_x, nano_zc], y_k[1], "up") nano_part(c_board);
+   on_board_plate([twin_nano_x, nano_zc], y_k[1], "up") { nano_part(c_board); color(c_case) nano_keeper(); }
 }
 
 // the drive's parts: the axle at aa, the disc at ad (clockwise); children: the disc's paper (2D, in colors) and the disc

@@ -54,7 +54,8 @@
 // - M3 x 8 button head, black (4, through the sheet into the case),
 //   M3 x 8 countersunk self tapping (3, back plate into the case; 4, the
 //   carrier onto the back plate's posts), M3 x 8 countersunk + nut (4,
-//   motor ears), M3 x 6 self tapping (8, ULN2003 boards)
+//   motor ears), M3 x 6 self tapping (8, ULN2003 boards), M3 x 8 button
+//   head self tapping (2, the Nano's keeper)
 //
 // Assembly: see the README.
 //
@@ -384,6 +385,7 @@ translate([0, 0, -y_g[0]]) rotate([90, 0, 0]) translate([-mA[0].x, 0, -mA[0].y])
 translate([0, 0, -y_pn[0]]) rotate([90, 0, 0]) translate([-mB[0].x, 0, -mB[0].y]) twin_pinion(); // Make module pinion
 translate([0, 0, -y_p[0]]) rotate([90, 0, 0]) twin_back_plate(); // Make module back
 translate([0, 0, -y_k[0]]) rotate([90, 0, 0]) twin_carrier(); // Make module carrier
+nano_keeper(print = true); // Make module nano_keeper
 translate([0, 0, -y_pl[0]]) rotate([90, 0, 0]) tc_plane(); // Make module airplane
 
 tc_print(); // Make print face black,white

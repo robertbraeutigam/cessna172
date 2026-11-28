@@ -7,7 +7,9 @@
 // panel). The needle is turned by a 28BYJ-48 geared stepper through two
 // printed gears (1:1). A disc magnet in the motor gear passes a hall
 // sensor, which homes the needle. MobiFlight on an Arduino Nano of its own
-// drives it through the ULN2003 board; both sit on a printed carrier.
+// drives it through the ULN2003 board; both sit on a printed carrier, the
+// Nano in rails closed by a screwed keeper at its jack end (lib/nano.inc.scad:
+// a plug pushed in or pulled out does not move it).
 //
 // Small gears, the motor behind the case (its body over the needle's
 // axis), the carrier on posts behind the motor, its boards facing forward;
@@ -32,8 +34,9 @@
 //   with registration dots in every layer (the PDF export centers each
 //   layer on its own outline, so all of them need the same one).
 // - Parts: the case (printed back side down), the dial (back down), the
-//   back plate (back down), the two gears, the needle (front down) and the
-//   board carrier. Everything black but the needle (white).
+//   back plate (back down), the two gears, the needle (front down), the
+//   board carrier and the Nano's keeper (nano_keeper, top down; every
+//   instrument has one). Everything black but the needle (white).
 //
 // Coordinates: x to the right, y away from the pilot, z up. The origin is
 // the needle's axis on the sheet's front face.
@@ -49,12 +52,14 @@
 //   M3 x 8 countersunk self tapping (4, back plate into the case),
 //   M3 x 8 countersunk + nut (2, motor ears), M3 x 6 self tapping
 //   (4, ULN2003 board), M3 x 8 countersunk self tapping (4, board carrier:
-//   from the back plate's front into its posts)
+//   from the back plate's front into its posts), M3 x 8 button head self
+//   tapping (2, the Nano's keeper)
 //
 // Assembly: magnet into the motor gear's pocket (check which face pulls
 // the sensor low), sensor into its pocket on the back plate (flat face
 // out, legs through the slot), motor onto the back plate, boards onto
-// their carrier, the carrier onto the back plate, wire it. Gear onto the
+// their carrier (the Nano slid into its rails jack end last, the keeper
+// screwed on over its jack), the carrier onto the back plate, wire it. Gear onto the
 // axle, the axle into the back plate. Glass into the case from behind,
 // the dial behind it, the back plate on (the gears mesh as it goes on),
 // screwed into the case. Flash and set up MobiFlight, let it home, press
@@ -85,6 +90,33 @@ module on_board_plate(c, y, dir) {
    translate([c.x, y, c.y])
       multmatrix(board_plate_m(dir))
          children();
+}
+
+// A point [x, y] of a board's own coordinates on such a plate, as [x, z]
+function board_xz(c, dir, p) = let(m = board_plate_m(dir)) c + [m[0][0] * p.x + m[0][1] * p.y, m[2][0] * p.x + m[2][1] * p.y];
+function board_rect(c, dir, r) = let(a = board_xz(c, dir, [r[0], r[1]]), b = board_xz(c, dir, [r[2], r[3]]))
+   [min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y)];
+function rect_dist(r, p) = norm([max(r[0] - p.x, 0, p.x - r[2]), max(r[1] - p.y, 0, p.y - r[3])]);
+function rects_apart(a, b) = max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+
+// The Nano's keeper (lib/nano.inc.scad) on a carrier, the Nano at c
+// pointing dir: its footprint on the plate (box, [x0, z0, x1, z1]), clear by
+// 0.5 of the rectangles rects ([x0, z0, x1, z1]: boards) and circles circs
+// ([[x, z], r]: posts, screw heads) [x, z]
+module nano_keeper_fits(name, c, dir, box, rects = [], circs = [], screws = nano_keeper_screws) {
+   kr = [for (r = nano_keeper_rects(screws)) board_rect(c, dir, r)];
+   kc = [for (k = nano_keeper_circles(screws)) [board_xz(c, dir, k[0]), k[1]]];
+   for (r = kr) {
+      assert(r[0] >= box[0] && r[1] >= box[1] && r[2] <= box[2] && r[3] <= box[3], str(name, ": the Nano's keeper off the carrier"));
+      for (q = rects) assert(rects_apart(r, q) >= 0.5, str(name, ": the Nano's keeper runs into a board"));
+      for (q = circs) assert(rect_dist(r, q[0]) >= q[1] + 0.5, str(name, ": the Nano's keeper runs into a post or a screw"));
+   }
+   for (k = kc) {
+      assert(k[0].x - k[1] >= box[0] && k[0].y - k[1] >= box[1] && k[0].x + k[1] <= box[2] && k[0].y + k[1] <= box[3],
+             str(name, ": the Nano's keeper's boss off the carrier"));
+      for (q = rects) assert(rect_dist(q, k[0]) >= k[1] + 0.5, str(name, ": the Nano's keeper's boss runs into a board"));
+      for (q = circs) assert(norm(k[0] - q[0]) >= k[1] + q[1] + 0.5, str(name, ": the Nano's keeper's boss runs into a post or a screw"));
+   }
 }
 
 // --- Other bought parts, MEASURE ---
@@ -187,8 +219,7 @@ uln_x0 = cover_x1 - board_gap - uln_board.x;
 car_x0 = uln_x0 - 1;
 nano_x = cover_x1 + nano_rail_hw;   // its middle; along z, USB down
 car_x1 = nano_x + nano_rail_hw + 1;
-car_h = max(uln_board.y, nano_board.y + 3) + 4;
-y_car0 = y_back1 + max(motor_flange_t + motor_h + 1 + nano_under + nano_t + nano_usb[1],   // the carrier plate: the Nano over the motor,
+y_car0 = y_back1 + max(motor_flange_t + motor_h + 1 + nano_top_h + nano_usb[1],   // the carrier plate: the Nano over the motor,
                        1 + uln_plug_room + uln_t + uln_standoff);   // the Dupont plugs on the ULN2003 board before the back plate
 y_car1 = y_car0 + car_t;
 uln_holes = [for (x = [0, 1], z = [-1, 1])
@@ -199,6 +230,11 @@ post_z = ceil(sqrt(max(0, pow(motor_d / 2 + car_post_d / 2 + 1, 2) - pow(post_x 
                           pow(gear_ra + csk_d / 2 + 0.5, 2) - pow(post_x - drive_a, 2))));
 car_screws = [for (s = [-1, 1]) each [[uln_x0 + uln_board.x / 2, s * (uln_board.y / 2 + 1 + car_post_d / 2)],
                                        [post_x, s * post_z]]];
+// the Nano's keeper (lib/nano.inc.scad, the jack down): its right screw under the lower right post
+car_nano_screws = let(p = [post_x - nano_x, post_z], r = nano_keeper_circles()[0][1], d = r + car_post_d / 2 + 0.6)
+   [nano_keeper_screws[0], [nano_keeper_sx, max(nano_keeper_sy, p.y + sqrt(max(0, d * d - pow(p.x - nano_keeper_sx, 2))))]];
+car_h = max(uln_board.y, nano_board.y + 3) + 4;
+car_keeper_z = -max([for (k = nano_keeper_circles(car_nano_screws)) k[0].y + k[1]]) - 0.5;   // the plate's outline takes in the keeper's bosses
 instrument_depth = y_car1 - y_sheet1;         // behind the sheet's back (the frame's inst_depth)
 
 echo(instrument_depth = instrument_depth, case_depth = depth, drive_a = drive_a,
@@ -249,7 +285,7 @@ for (s = car_screws) {
    assert(s.x - car_post_d / 2 >= car_x1 - 1 || s.x + car_post_d / 2 <= car_x0 + 1
           || abs(s.y) - car_post_d / 2 >= uln_board.y / 2 + 0.5, "A carrier post runs into the ULN2003 board");
 }
-assert(y_car0 - y_back1 - motor_flange_t - motor_h >= nano_under + nano_t + nano_usb[1] + 0.9, "Nano runs into the motor");
+assert(y_car0 - y_back1 - motor_flange_t - motor_h >= nano_top_h + nano_usb[1] + 0.9, "Nano runs into the motor");
 assert(y_car0 - uln_standoff - uln_t - uln_plug_room >= y_back1 + 1, "ULN2003 board's plugs run into the back plate");
 assert(uln_x0 + uln_board.x + 1 <= cover_x1, "ULN2003 board runs into the motor's cover");
 // between the six-pack's neighbours (they are as big), clear of the case screws' heads
@@ -257,6 +293,13 @@ assert(max(abs(car_x0), post_x + car_post_d / 2, car_x1) <= inst_pitch.x / 2 - 1
        "Board carrier runs into the next instrument");
 for (i = [0 : 3]) let(c = cols[i], q = [min(max(c.x, car_x0), car_x1), min(max(c.y, -car_h / 2), car_h / 2)])
    assert(norm(c - q) >= csk_d / 2 + 2, "Board carrier over a case screw");
+for (c = cols, k = nano_keeper_circles(car_nano_screws))
+   assert(norm(c - board_xz([nano_x, 0], "down", k[0])) >= k[1] + 0.5 + csk_d / 2 + 2, "Board carrier (the Nano's keeper) over a case screw");
+assert(-car_keeper_z <= inst_pitch.y / 2 - 1, "Board carrier (the Nano's keeper) runs into the next instrument");
+// the keeper is higher than the Nano's jack: off the motor
+nano_keeper_fits("The standard", [nano_x, 0], "down", [car_x0, min(-car_h / 2, car_keeper_z), post_x + car_post_d / 2, car_h / 2],
+                 [[uln_x0, -uln_board.y / 2, uln_x0 + uln_board.x, uln_board.y / 2]],
+                 concat([for (s = car_screws) [s, car_post_d / 2]], [[motor_c, motor_d / 2]]), car_nano_screws);
 
 // --- The carriers side by side (frame/): behind the cases, neighbours' board carriers share the width between their
 // axes. Each carrier's place, x from its own axis, is here; each instrument checks that its carrier is in it
@@ -491,6 +534,7 @@ module carrier_outline() {
    hull() {
       translate([car_x0, -car_h / 2]) square([car_x1 - car_x0, car_h]);
       for (s = car_screws) translate(s) circle(d = car_post_d);
+      for (k = nano_keeper_circles(car_nano_screws)) translate(board_xz([nano_x, 0], "down", k[0])) circle(r = k[1] + 0.5);
    }
 }
 
@@ -500,14 +544,13 @@ module carrier() {
       union() {
          along_y(-car_t, 0) carrier_outline();
          for (h = uln_holes) translate([h.x, -0.01, h.y]) rotate([-90, 0, 0]) cylinder(d = uln_standoff_d, h = uln_standoff + 0.01);
-         // Nano rails (lib/nano.inc.scad), a stop at the top end; it slides
-         // in from below, USB end last
-         on_board_plate([nano_x, 0], 0, "down")
-            nano_rails(y1 = nano_board.y / 2 + 1, far_stop = true);
+         // the Nano's holder (lib/nano.inc.scad), the jack down
+         on_board_plate([nano_x, 0], 0, "down") nano_kept_rails(car_nano_screws);
          // the posts to the back plate
          for (s = car_screws) translate([s.x, -0.01, s.y]) rotate([-90, 0, 0]) cylinder(d = car_post_d, h = post_h + 0.01);
       }
       for (h = uln_holes) translate([h.x, -1, h.y]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = uln_standoff + 2);
+      on_board_plate([nano_x, 0], 0, "down") nano_keeper_holes(car_nano_screws);
       for (s = car_screws) translate([s.x, post_h - back_screw + back_t - 1, s.y]) rotate([-90, 0, 0])
          cylinder(d = pilot_d, h = back_screw - back_t + 2);
    }
@@ -582,7 +625,7 @@ module carrier_uln_part() {
 }
 
 module carrier_nano_part() {
-   on_carrier() on_board_plate([nano_x, 0], 0, "down") nano_part(c_board);
+   on_carrier() on_board_plate([nano_x, 0], 0, "down") { nano_part(c_board); color(c_case) nano_keeper(screws = car_nano_screws); }
 }
 
 module sensor_part() {
