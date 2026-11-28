@@ -208,7 +208,7 @@ module nano_keeper(print = false, screws = nano_keeper_screws) {
 // stops beside the plug at the jack end (a plug pulled out pulls the board
 // against them), a stop at the far end (a plug pushed in pushes against
 // it). The walls and the jack stops stand nano_holder_over above the
-// board (a chamfer at their top leads it in), so a jack end levered up
+// board, so a jack end levered up
 // round the clamp stays in them. A printed keeper (nano_holder_keeper) clamps the far end down
 // across its full width (the ICSP header there is not soldered); it lies
 // on the board between the walls (so it cannot turn) and is screwed down
@@ -224,7 +224,6 @@ nano_holder_plug = [12, 9, 28];   // the plug: width, height, length with its st
 nano_holder_reach = 3;       // the keeper over the board, from its far end (short of the pin rows)
 nano_holder_keeper_t = 2.2;
 nano_holder_over = 2.2;      // the walls and the jack stops over the board's top
-nano_holder_lead = 0.6;      // the chamfer at their top, inside
 nano_holder_keeper_clear = 0.2;   // to the walls, each side
 nano_holder_preload = 0.3;   // the keeper's seat under the board's top
 nano_holder_boss = 6;        // past the far stop, round the screw
@@ -251,7 +250,6 @@ assert(nano_board.y / 2 - (nano_row_pins - 1) / 2 * nano_pin_pitch - nano_pad_d 
 assert(nano_holder_stop_x <= nano_rail_in - 1.5, "Nano holder's jack stops too narrow beside the plug");
 assert(nano_holder_seat >= nano_under + nano_t / 2, "Nano holder's far stop too low for the board's edge");
 assert(nano_holder_wall_h <= nano_holder_h, "Nano holder's walls higher than the jack");
-assert(nano_holder_lead < nano_holder_over, "Nano holder's chamfer reaches below the board's top");
 assert(nano_holder_boss >= nano_holder_head[0] && nano_holder_keeper_hw >= nano_holder_head[0] / 2 + 1, "Nano holder's screw head off the keeper");
 assert(nano_holder_keeper_t + nano_holder_preload + nano_holder_hole >= 8, "Nano holder's pilot hole too short for an 8 mm screw");
 
@@ -262,22 +260,13 @@ module nano_holder() {
    // the far stop and the keeper's seat behind it, walls either side of the keeper
    translate([-nano_rail_in - 0.01, nano_holder_y0, 0])
       cube([2 * nano_rail_in + 0.02, -nano_board.y / 2 - nano_rail_end_clear - nano_holder_y0, nano_holder_seat]);
-   for (s = [-1, 1]) mirror([s > 0 ? 0 : 1, 0, 0]) difference() {
-      union() {
-         // the walls, their whole length
-         translate([nano_rail_in, nano_holder_y0, 0])
-            cube([nano_rail_w, nano_rail_end - nano_holder_y0, nano_holder_wall_h]);
-         // the jack stop
-         translate([nano_holder_stop_x, nano_rail_end - nano_rail_stop, 0])
-            cube([nano_rail_in - nano_holder_stop_x + 0.01, nano_rail_stop, nano_holder_wall_h]);
-      }
-      // the lead-in chamfers: along the wall, and on the jack stop
-      translate([nano_rail_in, nano_holder_y0 - 1, nano_holder_wall_h])
-         rotate([-90, 0, 0]) linear_extrude(nano_rail_end - nano_holder_y0 + 2)
-            polygon([[-0.01, -0.01], [nano_holder_lead, -0.01], [-0.01, nano_holder_lead]]);
-      translate([nano_holder_stop_x - 1, nano_rail_end - nano_rail_stop, nano_holder_wall_h])
-         rotate([0, 90, 0]) linear_extrude(nano_rail_in - nano_holder_stop_x + 2)
-            polygon([[0.01, -0.01], [0.01, nano_holder_lead], [nano_holder_lead, -0.01]]);
+   for (s = [-1, 1]) mirror([s > 0 ? 0 : 1, 0, 0]) {
+      // the walls, their whole length
+      translate([nano_rail_in, nano_holder_y0, 0])
+         cube([nano_rail_w, nano_rail_end - nano_holder_y0, nano_holder_wall_h]);
+      // the jack stop
+      translate([nano_holder_stop_x, nano_rail_end - nano_rail_stop, 0])
+         cube([nano_rail_in - nano_holder_stop_x + 0.01, nano_rail_stop, nano_holder_wall_h]);
    }
 }
 
