@@ -26,7 +26,7 @@ throttle bar's top slot, so pulling a knob does not load the sheet alone.
 
 | File | Parts |
 |------|-------|
-| `throttle_box.scad` | the box with its face flange and the Nano's rails (printed in one piece), pot holder |
+| `throttle_box.scad` | the box with its face flange and the Nano's holder (printed in one piece), the Nano's keeper (printed flat), pot holder |
 | `carb_heat_knob.scad` | carb heat knob and button |
 | `clamp.scad` | rod clamps for the pot sliders |
 | `pin.scad` | pot hold-down pins |
@@ -44,15 +44,19 @@ throttle bar's top slot, so pulling a knob does not load the sheet alone.
 | - | M3 screws | pot hold-downs, one in each rod clamp (M3 x 10) |
 | 2 | throttle and mixture knob, printed from other sources (not in this repo; the views only show them) | on the throttle and mixture rods |
 | 5 | M3 x 10 pan head screw + nut | face flange onto the cockpit sheet |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 2 | M5 x 10 button head screw + washer + T-nut | floor into the throttle bar (counted in the frame) |
 
 ## Wiring
 
-The Nano lies in its rails (the shared ones of
+The Nano lies in its holder (the shared one of
 [`lib/nano.inc.scad`](../lib/nano.inc.scad)) on the floor between the carb
 heat pot and the throttle pot, component side up, its USB jack against the
-back wall. It slides in from the front; a dab of hot glue at its front end keeps it
-there when the plug goes in. The USB cable plugs in from behind, through
+back wall. It drops in from above between the holder's walls; the back
+wall beside the plug's window stops it when the plug is pulled, a stop at
+its front end when the plug goes in, and the keeper screwed down over its
+front end (one screw, tightened until the board sits firmly) holds it
+down, so plugging the cable in and out does not move it. The USB cable plugs in from behind, through
 a window in the back wall (`usb_plug` is the plug's body, measure it; it
 is in [`lib/usb.inc.scad`](../lib/usb.inc.scad), shared), so
 the box has no cable of its own: pulling the cable only unplugs it. The

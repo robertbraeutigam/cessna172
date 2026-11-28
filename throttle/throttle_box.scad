@@ -9,10 +9,12 @@
 // the throttle bar's top slot. The box is behind the sheet, so it needs no
 // lid; its top stays open.
 //
-// Read by MobiFlight on an Arduino Nano of its own, in rails on the floor
-// between the carb heat and the throttle pot, its USB jack at the back
-// wall: the USB cable to the powered USB hub plugs in through a window in
-// it (README.md, Connections). Wires, soldered to the Nano's pins:
+// Read by MobiFlight on an Arduino Nano of its own, in the shared holder
+// (lib/nano.inc.scad) on the floor between the carb heat and the throttle
+// pot, its USB jack at the back wall: the USB cable to the powered USB hub
+// plugs in through a window in it (README.md, Connections). The Nano drops
+// into the holder from above, the keeper is screwed on over its front end
+// (one M3 x 8 button head self tapping screw). Wires, soldered to the Nano's pins:
 // - 5 V and GND to the carb heat pot's end tabs, then on with two short
 //   wires to the same tabs of the throttle and the mixture pot (the same
 //   end of each pot to 5 V, so all read the same way)
@@ -71,7 +73,7 @@ big_pot_full_width = 16;
 big_pot_module_height = 6;
 big_pot_full_length = 130;
 
-// Arduino Nano (lib/nano.inc.scad: the board, its pinout and its rails)
+// Arduino Nano (lib/nano.inc.scad: the board, its pinout and its holder)
 nano_x = 46;                 // its middle, between the carb heat pot's legs and the throttle pot's
 
 // Small linear pot dimensions
@@ -109,8 +111,8 @@ module box_underside() {
          face();
          // Rod supports
          rod_supports();
-         // The Nano's rails
-         box_nano_rails();
+         // The Nano's holder
+         on_nano() nano_holder();
       }
       // Face mount holes
       for (h = mount_holes)
@@ -129,6 +131,8 @@ module box_underside() {
       translate([roundness+end_gap+2*control_gap, wall_thickness*2, wall_thickness+big_pot_stand_height+big_pot_module_height+15+7])
          rotate([90, 0, 0])
             cylinder(d=11.2, h=wall_thickness*2);
+      // The Nano keeper's pilot hole
+      on_nano() nano_holder_holes();
       // Window for the USB plug, in front of the Nano's jack
       translate([nano_x - usb_plug.x / 2, back_in - 1, usb_z - usb_plug.y / 2])
          cube([usb_plug.x, wall_thickness + 2, usb_plug.y]);
@@ -168,11 +172,11 @@ module face() {
 }
 
 // The Nano: component side up, its USB jack against the back wall's
-// inside. It slides in from the front, jack first, into its shallow rails
-// (lib/nano.inc.scad); a dab of hot glue at its front end keeps it there
-// when the plug goes in.
+// inside, in the shared holder (lib/nano.inc.scad): it drops in from
+// above, the keeper clamps its front end. The back wall beside the window
+// is its jack end's stop (the holder's own jack stops are inside it).
 back_in = depth + 2 * roundness - wall_thickness;   // the back wall's inside
-nano_y0 = back_in - 0.3 - nano_board.y;
+nano_y0 = back_in - nano_rail_end_clear - nano_board.y;
 nano_z = wall_thickness + nano_under;               // the board's underside
 usb_z = nano_z + nano_t + nano_usb.y / 2;           // the jack's middle
 
@@ -182,16 +186,13 @@ module on_nano() {
       children();
 }
 
-module box_nano_rails() {
-   on_nano()
-      nano_rails();
-}
-
 // Between the carb heat pot's legs and the throttle pot's (with its legs)
-nano_rail_x = [nano_x - nano_rail_hw, nano_x + nano_rail_hw];
+nano_rail_x = [nano_x + nano_holder_box[0], nano_x + nano_holder_box[2]];
 assert(nano_rail_x[0] >= roundness + end_gap + small_pot_full_width + 1, "Nano runs into the carb heat pot's legs");
 assert(nano_rail_x[1] <= roundness + end_gap + control_gap - big_pot_full_width + 3 - 1, "Nano runs into the throttle pot's legs");
-assert(nano_y0 >= 55 + small_pot_stand_distance + 2 + 10 + 1, "Nano runs into the carb heat pot's back legs");
+assert(nano_y0 + nano_board.y / 2 + nano_holder_box[1] >= 55 + small_pot_stand_distance + 2 + 10 + 1, "Nano's holder runs into the carb heat pot's back legs");
+assert(nano_y0 + nano_board.y / 2 + nano_rail_end <= back_in + wall_thickness - 0.5, "Nano holder's jack stops through the back wall");
+assert(wall_thickness >= nano_holder_surface, "Floor too thin for the Nano keeper's pilot hole");
 assert(usb_z - usb_plug.y / 2 >= wall_thickness + 1 && usb_z + usb_plug.y / 2 <= height - 3, "USB window off the back wall");
 assert(nano_x - usb_plug.x / 2 >= roundness + 1, "USB window in the back wall's rounded corner");
 
@@ -569,8 +570,10 @@ function box_nano_pin(k) = let(p = nano_pin(["5V", "GND", "A0", "A1", "A2"][k], 
    [nano_x + p.x, nano_y0 + nano_board.y / 2 + p.y, nano_z + nano_t + 0.5];
 
 module box_nano_part() {
-   on_nano()
+   on_nano() {
       nano_part(c_nano);
+      color(c_box) nano_holder_keeper();
+   }
 }
 
 module wires_part() {
@@ -661,6 +664,7 @@ module small_pot_holder_part() {
 }
 
 box_underside(); // Make module underside
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 //small_pot_holder(); // Make module holder_small_pot
 
