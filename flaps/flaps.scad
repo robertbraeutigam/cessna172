@@ -43,9 +43,11 @@
 //   The servo (its shaft along y) is on a rib off the left wall. MobiFlight
 //   drives it (D9) from the flaps' actual position through an interpolation
 //   table (indicator_table, echoed).
-// - An Arduino Nano of its own (MobiFlight) in rails on the foot at the
-//   left, its USB jack back, the cable tied onto a block behind the plug
-//   (README.md, Connections).
+// - An Arduino Nano of its own (MobiFlight) in the shared holder on the
+//   foot at the left (lib/nano.inc.scad), its USB jack back: it drops in
+//   from above, a keeper screwed down over its front end (one M3 x 8
+//   button head self tapping screw) holds it, so the cable plugs in and
+//   out without moving it (README.md, Connections).
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; y = 0 is the face's front, z = 0 the foot's underside
@@ -54,7 +56,7 @@
 // Prints: the body on its face (front plate down), the face front side
 // up (lettering for a paint pen), the lever on its left side, the paddle
 // on its underside, the pinion on its end, the carrier on its left side,
-// the yoke, the strip and the servo arm flat.
+// the yoke, the strip, the servo arm and the Nano's keeper flat.
 
 $fn = 48;
 
@@ -221,11 +223,12 @@ sv_holes = [for (s = [-1, 1]) sv_bc + s * sv_tab_hole / 2];      // z, at x_s
 rib_y = [sv_ty + sv_tab[2] - rib_t, sv_ty + sv_tab[2]];
 rib_z = [sv_bc - sv_tab[0] / 2 - 2, sv_bc + sv_tab[0] / 2 + 2];
 function arm_a(d) = asin((lever_z(d) - z_mid) / arm_r);  // the servo arm's angle for the pointer at d, from +x, up positive
-// Nano on the foot at the left, the jack back
-nano_c = [-side + nano_rail_hw + 0.5, strip_y[1] + 1 + nano_rail_end];
+// Nano in its holder on the foot at the left, the jack back, behind the
+// servo and its rib: nothing over it, so it drops in and its keeper's
+// screw is driven from above; the plug and the cable stand out behind the body
+nano_c = [-side - nano_holder_box[0] + 0.5, max(sv_ty + sv_body[2], rib_y[1]) + 0.5 - nano_holder_box[1]];
 usb_z = foot_t + nano_top_h + nano_usb.y / 2;
 nano_jack_y = nano_c.y + nano_board.y / 2 + nano_usb_out;
-tie_y = nano_jack_y + usb_plug.z + tie_gap + tie_block.x / 2;
 
 mount_holes = [for (s = [-1, 1], z = [-flange_w / 2, body.z - 5]) [s * (face_w / 2 - mount_inset), z]];
 
@@ -263,14 +266,19 @@ assert(x_s + sv_body[1] / 2 + 0.5 <= pot_face - pot_body[1] || sv_ty + sv_body[2
 assert(yk_x[1] + 0.5 <= lever_xs[0] - stem / 2 - stem_clear, "The yoke runs into the lever");
 assert(ind_x >= yk_x[0] + 3 && ind_x <= yk_x[1] - 3, "The carrier's post off the yoke");
 assert(arm_y[1] + pin_head[1] + 0.5 <= wall_y0, "The servo arm's pin runs into the walls");
-assert(rib_z[0] >= foot_t + nano_top_h + nano_usb.y + 1, "The servo's rib runs into the Nano");
+assert(rib_z[0] >= foot_t + nano_holder_h + 1, "The servo's rib runs into the Nano");
 assert(travel / 2 < arm_r * 0.97, "The servo arm too short for the travel");
-assert(z_mid - arm_r * sin(a_max) - arm_w / 2 - 1 >= foot_t + nano_top_h + nano_usb.y + 0.5, "The servo arm runs into the Nano");
-assert(lever_z(40) - yk_h / 2 >= foot_t + nano_top_h + nano_usb.y + 0.5, "The yoke runs into the Nano");
-assert(nano_c.x + nano_rail_hw <= lw[0] - 0.5, "The Nano runs into the left wall");
+assert(z_mid - arm_r * sin(a_max) - arm_w / 2 - 1 >= foot_t + nano_holder_h + 0.5, "The servo arm runs into the Nano");
+assert(lever_z(40) - yk_h / 2 >= foot_t + nano_holder_h + 0.5, "The yoke runs into the Nano");
+assert(nano_c.x + nano_holder_box[2] <= lw[0] - 0.5, "The Nano's holder runs into the left wall");
 assert(nano_c.x + usb_plug.x / 2 + 0.5 <= pot_face - pot_body[1] || usb_z + usb_plug.y / 2 + 0.5 <= pin_c[1] - pot_body[0] / 2, "The USB plug runs into the pot");
-assert(nano_c.y - nano_rail_end >= strip_y[1] + 0.5, "The Nano runs into the strip");
-assert(tie_y + tie_block.x / 2 <= body.y, "The USB tie block off the foot");
+assert(nano_c.y + nano_holder_box[1] >= max(sv_ty + sv_body[2], rib_y[1], arm_y[1], yk_y[1], strip_y[1]) + 0.5 - 0.01,
+       "Something over the Nano's holder (servo, rib, arm, yoke, strip): it no longer drops in, its screw is not reached");
+assert(nano_c.y + nano_holder_box[3] <= body.y, "The Nano's holder off the foot");
+assert(foot_t >= nano_holder_surface, "The foot too thin for the Nano keeper's pilot hole");
+// the pot's body overhangs the holder's right edge (the board goes in tilted under it), not the keeper's screw
+assert(nano_c.x + nano_holder_screw.x + nano_holder_head[0] / 2 + 2 <= pot_face - pot_body[1]
+       || abs(nano_c.y + nano_holder_screw.y - pin_c[0]) >= pot_body[0] / 2 + nano_holder_head[0] / 2 + 2, "The pot over the Nano keeper's screw");
 for (b = foot_bolt_xs) {
    assert(b - m5_head_d / 2 >= lw[1] + 0.5 && b + m5_head_d / 2 <= rw[0] - 0.5, "A foot bolt's head runs into the walls");
 }
@@ -337,7 +345,7 @@ module front_holes() {
    stadium([ind_x, z_mid], ind_slot_w, ind_hl);
 }
 
-// --- Body: front plate, foot, the carrier's channel, the rod's walls (the left one the pot's plate), the servo's rib, the Nano's rails ---
+// --- Body: front plate, foot, the carrier's channel, the rod's walls (the left one the pot's plate), the servo's rib, the Nano's holder ---
 module body() {
    difference() {
       union() {
@@ -353,11 +361,8 @@ module body() {
             box([-side, lw[0] + 0.01], rib_y, rib_z);
             box([x_s - sv_body[1] / 2 - play, x_s + sv_body[1] / 2 + play], [rib_y[0] - 1, rib_y[1] + 1], [sv_z[0] - play, sv_z[1] + play]);
          }
-         // the Nano's rails and the USB cable's tie block
-         translate([nano_c.x, nano_c.y, foot_t]) nano_rails(far_stop = true);
-         translate([nano_c.x, tie_y, usb_z - tie_cable_h]) rotate(90) tie_block();
-         if (usb_z - tie_cable_h > foot_t)
-            translate([nano_c.x - tie_block.y / 2, tie_y - tie_block.x / 2, foot_t - 0.01]) cube([tie_block.y, tie_block.x, usb_z - tie_cable_h - foot_t + 0.02]);
+         // the Nano's holder
+         translate([nano_c.x, nano_c.y, foot_t]) nano_holder();
       }
       translate([0, y_pl - 1, 0]) along_y(0, plate_t + 2) front_holes();
       // the rod: through the left wall, blind in the right one
@@ -371,6 +376,8 @@ module body() {
       for (z = sv_holes) translate([x_s, rib_y[1] + 1, z]) rotate([90, 0, 0]) cylinder(d = sv_pilot, h = rib_t + 2);
       // the foot's bolts
       for (x = foot_bolt_xs) translate([x, bolt_y, -1]) cylinder(d = m5_d, h = foot_t + 2);
+      // the Nano keeper's pilot hole
+      translate([nano_c.x, nano_c.y, foot_t]) nano_holder_holes();
    }
 }
 
@@ -553,7 +560,7 @@ module nano_view() {
       translate([nano_c.x - usb_plug.x / 2, nano_jack_y, usb_z - usb_plug.y / 2]) cube([usb_plug.x, usb_plug.z, usb_plug.y]);
       translate([nano_c.x, nano_jack_y + usb_plug.z, usb_z]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = body.y - nano_jack_y - usb_plug.z + 30);
    }
-   translate([nano_c.x, tie_y, usb_z - tie_cable_h]) rotate(90) tie_part();
+   translate([nano_c.x, nano_c.y, foot_t]) color(c_body) nano_holder_keeper();
 }
 module bolts_part() {
    color(c_steel) for (x = foot_bolt_xs) translate([x, bolt_y, foot_t]) cylinder(d = m5_head_d, h = 3);
@@ -631,6 +638,7 @@ translate([0, 0, -cx[0]]) rotate([0, -90, 0]) carrier(); // Make module carrier
 translate([0, 0, yk_y[1]]) rotate([-90, 0, 0]) yoke(); // Make module yoke
 translate([0, 0, strip_y[1]]) rotate([-90, 0, 0]) strip(); // Make module strip
 arm(); // Make module arm
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 //assembled(); // Make view main 70,0,-35
 //assembled(); // Make view front 90,0,0

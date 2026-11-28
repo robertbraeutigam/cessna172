@@ -64,15 +64,16 @@ does not load the sheet alone.
 
 | File | Parts |
 |------|-------|
-| `flaps.scad` | body (front plate and flange, foot, the carrier's channel, the rod's walls (the left one holds the pot), the servo's rib, the Nano's rails), face, lever, paddle, pinion, strip, carrier, yoke, servo arm |
+| `flaps.scad` | body (front plate and flange, foot, the carrier's channel, the rod's walls (the left one holds the pot), the servo's rib, the Nano's holder), face, lever, paddle, pinion, strip, carrier, yoke, servo arm, the Nano's keeper |
 
 The build checks that the carrier's channel and the walls fit the body,
 the pot turns less than its range and its shaft reaches across the
 pinion, the lever's spring has a preload at the left and does not go
 solid at the right, the lever's arm clears the pinion at 40°, the paddle
 clears the face at 0° and at 40°, the servo, its arm and the yoke clear
-the lever and the pot, the Nano and its plug clear the walls, the pot,
-the servo's arm and the yoke, the foot's bolts clear the walls, and that
+the lever and the pot, the Nano's holder and its plug clear the walls,
+the pot, the servo, its rib, its arm and the yoke (nothing over the
+holder but the pot's edge, nothing over the keeper's screw), the foot's bolts clear the walls, and that
 the face fits the printer. It echoes the lever's and the servo's tables
 (`lever_table`, `indicator_table`).
 
@@ -92,7 +93,7 @@ the face fits the printer. It echoes the lever's and the servo's tables
 | 1 | M3 x 10 countersunk self tapping screw | the yoke onto the carrier |
 | 2 | M3 x 10 self tapping screw | the strip |
 | 4 | M3 x 12 pan head screw + nut | face and plate onto the cockpit sheet |
-| 1 | cable tie | the USB cable onto its block |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | - | hookup wire, stranded | |
 | 2 | M5 x 10 button head screw + washer + T-nut | foot into the throttle bar (counted in the frame) |
 
@@ -106,22 +107,24 @@ makes the lever heavier. The servo's sizes (`sv_*`) are the same as the
 ## Print
 
 The body on its face (the front plate on the bed: the foot, the channel,
-the walls, the servo's rib and the Nano's rails stand on it), the face
+the walls, the servo's rib and the Nano's holder stand on it), the face
 front side up, the lever on its left side, the paddle on its underside,
-the pinion on its end, the carrier on its left side, the yoke, the strip
-and the servo arm flat. The face is dark grey; paint the lettering and
+the pinion on its end, the carrier on its left side, the yoke, the strip,
+the servo arm and the Nano's keeper flat. The face is dark grey; paint the lettering and
 the pointer's front white, print the paddle white and the lever black (it
 shows through the slot).
 
 ## Wiring
 
-The Nano lies in its rails (the shared ones of
-[`lib/nano.inc.scad`](../lib/nano.inc.scad)) on the foot behind the
-strip, at the left, component side up, its USB jack to the back. It
-slides in from the back until it stops at the rails' front end. The cable
-is tied onto the block behind the plug (`tie_block` of
-[`lib/usb.inc.scad`](../lib/usb.inc.scad)), so pulling it does not lever
-the jack.
+The Nano lies in its holder (the shared one of
+[`lib/nano.inc.scad`](../lib/nano.inc.scad)) on the foot at the left,
+behind the servo and its rib, component side up, its USB jack to the
+back. It drops in from above (its front end tilted in under the pot's
+edge, which overhangs the holder a little); the keeper is screwed down
+over its front end (one screw, tightened until the board sits firmly).
+Stops beside the plug take a pull on the cable, a stop at the front a
+push, so the cable plugs in and out without moving it. The plug and the
+cable stand out behind the body.
 
 | Nano pin | To |
 |----------|----|
@@ -161,8 +164,8 @@ about 25 mA, the servo 0.15-0.3 A while it moves, up to 0.7 A stalled
    degrees) with the carrier half way, press the arm onto its spline
    pointing right, and screw the pin through the arm into the yoke's slot,
    its head behind the arm.
-7. The Nano into its rails, the wires to it, the USB cable plugged in
-   and tied onto its block.
+7. The Nano into its holder, its keeper on (one screw), the wires to it,
+   the USB cable plugged in.
 
 ## MobiFlight
 
