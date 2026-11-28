@@ -42,7 +42,8 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   157 mm) reaches over both joints of the back half and holds the back
   horn pieces, the front horn pieces sit on the back horn pieces. All six
   print outer face down, without supports (the rounded edges are printed
-  in 4 steps, `edge_steps`); a back horn piece is 119 x 172 mm.
+  in 4 steps, `edge_steps`); a back horn piece is 119 x 172 mm. The
+  Nano's keeper (`yoke_nano_keeper.stl`) prints flat.
 - **Screws:** 22 M3 x 12 socket head screws from the front, the side the
   pilot does not see, through bosses in the front pieces into bosses in
   the back pieces (self tapping). The bosses in the bar are above and below
@@ -75,19 +76,20 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   momentary (ON)-OFF-(ON) mini rocker for the electric trim, as on the
   real wheel (the right pad is blank, room for one more button). Their nuts are inside the heads; the wires run down the inner
   side of the arms and along the bar into the hub.
-- **Nano:** an Arduino Nano running MobiFlight stands in a pocket on the
-  back center piece's inside, under the tube's hole, its USB jack up (the
-  shared rails of [`lib/nano.inc.scad`](../lib/nano.inc.scad) without
-  their lips: a shallow ledge under each long edge, clear of the pin rows'
-  solder, a wall beside it, and a stop under it; it goes in from the front
-  and a dab of hot glue holds it). Inputs, all to
+- **Nano:** an Arduino Nano running MobiFlight stands in its holder on
+  the back center piece's inside, under the tube's hole, its USB jack up
+  (the shared holder of [`lib/nano.inc.scad`](../lib/nano.inc.scad), on a
+  0.3 mm pad so the wall is thick enough for its screw): it drops in from
+  the front between walls with a ledge under each long edge, two stops
+  beside the plug at the top and one at the bottom; a printed keeper
+  across the bottom end, one screw, clamps it. So plugging the cable in or
+  pulling it out does not move it. Inputs, all to
   GND (active low, the Nano's internal pull-ups): D2 left PTT, D3 trim
   nose down, D4 trim nose up, D5 right PTT. The other pins are free (an
   analog one, e.g. A0, could take a map light dimmer pot). So the yoke is
   tested on its own with nothing but its USB cable.
-- **Cable:** the USB cable comes out of the tube, is tied onto the block
-  between the hole and the plug with a cable tie (strain relief, so a pull
-  does not lever the jack) and plugs into the Nano. It runs through the
+- **Cable:** the USB cable comes out of the tube and bends down into the
+  plug, whose end is just under the tube's hole. It runs through the
   tube to the powered USB hub (see
   [Connections](../README.md#connections)); the plug fits through the
   tube (21 mm inside). In a base that turns and slides the tube, leave
@@ -106,20 +108,21 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 | 1 | aluminium round tube, 25 x 2 mm | control tube, the length the base needs |
 | 2 | 12 mm momentary push button | PTT, left and right |
 | 1 | momentary (ON)-OFF-(ON) mini rocker, 13 x 19 mm cut-out | electric trim |
-| 1 | Arduino Nano (ATmega328P, 5 V, mini USB), hot glue | MobiFlight board of the yoke |
-| 1 | mini USB cable, long enough through the tube to the powered USB hub; cable tie | to the PC |
+| 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the yoke |
+| 1 | mini USB cable, long enough through the tube to the powered USB hub | to the PC |
 | 22 | M3 x 12 socket head screw | shell pieces |
 | 2 | M3 x 10 screw | heads |
 | 4 | M3 x 8 socket head screw | thumb rests |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
 | 2 | M4 x 40 screw, nut | cross bolts through collar and tube |
 
 **MEASURE:** the tube (`tube_od`, `tube_wall`), the buttons (`ptt_*`:
 hole, body length, nut size; the head's 2.5 mm top must be within their
 panel range), the rocker (`trim_*`: cut-out and body depth), the USB
-plug and cable (`usb_plug`, `cable_d`; the plug sits between the Nano and
-the tie block: they and the block are in
-[`lib/usb.inc.scad`](../lib/usb.inc.scad)); the Nano's values are in
+plug and cable (`usb_plug`, `cable_d`, in
+[`lib/usb.inc.scad`](../lib/usb.inc.scad); the plug must fit the holder's
+plug zone); the Nano's and its holder's values are in
 [`lib/nano.inc.scad`](../lib/nano.inc.scad) (`nano_*`).
 
 ## Assembly
@@ -133,8 +136,8 @@ the tie block: they and the block are in
    hub, drill it through the cross bolt holes and bolt it.
 4. Lay the back pieces face down side by side. Push the head wires down
    the arms and along the bar, solder them to D2..D5 and GND of the Nano,
-   put it into its pocket (hot glue), plug the cable in and tie it onto
-   its block.
+   drop it into its holder, screw the keeper on over its bottom end (one
+   screw, snug), plug the cable in.
 5. Put the front pieces on, the lips into them, and screw them on from the
    front: the center piece first, then the horn pieces.
 6. Screw the thumb rests onto the heads. Put the

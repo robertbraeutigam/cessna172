@@ -36,9 +36,10 @@
 //   and holds the tube with two M4 cross bolts; the tube's end stands on
 //   the hub's front, the cable goes through a hole there.
 //
-// Inside: the Nano standing in a pocket on the back center piece under the
-// tube's hole, its USB jack up, a block for the cable tie between the plug
-// and the hole (strain relief, like the switch panel). Inputs: D2 left
+// Inside: the Nano standing in its holder (lib/nano.inc.scad: dropped in,
+// its far end clamped by a printed keeper with one screw) on the back
+// center piece under the tube's hole, its USB jack up, the plug's end just
+// under the hole; a plug pushed in or pulled out does not move it. Inputs: D2 left
 // PTT, D3 trim nose down, D4 trim nose up, D5 right PTT, all to GND
 // (active low, the Nano's internal pull-ups).
 //
@@ -51,11 +52,11 @@
 //   base it goes into is not part of this design)
 // - 2x 12 mm momentary push button (ptt_*, MEASURE)
 // - 1x momentary (ON)-OFF-(ON) mini rocker (trim_*, MEASURE)
-// - Arduino Nano (ATmega328P, 5 V, mini USB), hot glue
-// - mini USB cable, long enough through the tube to the powered USB hub,
-//   a cable tie
+// - Arduino Nano (ATmega328P, 5 V, mini USB)
+// - mini USB cable, long enough through the tube to the powered USB hub
 // - 22x M3x12 socket head screws (shells), 2x M3x10 (heads), 4x M3x8
-//   socket head (thumb rests),
+//   socket head (thumb rests), 1x M3x8 button head self tapping (the Nano's
+//   keeper),
 //   4x M4x20 + nuts + washers (collar onto the hub),
 //   2x M4x40 + nuts (cross bolts through the tube)
 //
@@ -65,8 +66,8 @@
 // the collar onto the front center piece (nuts inside), push the tube into
 // the collar up to the hub, drill it through the cross bolt holes and bolt
 // it. Lay the back pieces face down side by side, push the head wires down
-// the arms and along the bar, solder them to the Nano, put it into its
-// pocket (hot glue), plug the cable in and tie it onto its block. Put the front pieces on (lips in) and screw them
+// the arms and along the bar, solder them to the Nano, drop it into its
+// holder, screw the keeper on, plug the cable in. Put the front pieces on (lips in) and screw them
 // on, then the heads (spigots into the arms), one screw each.
 
 $fn = 48;
@@ -175,14 +176,14 @@ trim_cut = [13, 19];         // panel cut-out, across x along the 45 degree pad
 trim_depth = 20;             // body behind the face
 trim_bezel = [15, 21, 2];    // view only
 
-// --- Arduino Nano (lib/nano.inc.scad: the board, its pinout and its rails) ---
+// --- Arduino Nano (lib/nano.inc.scad: the board, its pinout and its holder) ---
 // Standing on the back wall, its USB jack up, component side forward; seen
 // from the front (the panel side), the jack up, the digital row is on the
 // right (-x).
 input_pins = ["D2", "D3", "D4", "D5"];   // left PTT, trim nose down, trim nose up, right PTT
 
-// --- USB cable (lib/usb.inc.scad): tied onto a tie block between the plug
-// and the tube, the cable along z on it ---
+// --- USB cable (lib/usb.inc.scad): the plug, from its end the cable bends
+// forward into the tube's hole ---
 
 gitrev_depth = 0.6;
 
@@ -240,19 +241,21 @@ bosses_right = concat(
 bosses = concat(bosses_right, [for (b = bosses_right) [-b.x, b.y]]);
 screw_tip = screw_seat - screw_len;
 
-// The tie block as high as the tube's hole lets it, the plug under it, the
-// Nano under that
-tie_z = z_shaft - cable_hole / 2 - 2 - tie_block.x / 2;
-nano_z1 = tie_z - tie_block.x / 2 - tie_gap - usb_plug.z;   // the board's top end
+// The Nano's holder (lib/nano.inc.scad) on a pad on the back wall (the
+// wall alone is too thin for the keeper's screw), the plug's end just under
+// the tube's hole, the Nano under it
+nano_pad = max(0, nano_holder_surface - wall);
+plug_z1 = z_shaft - cable_hole / 2 - 2;       // the plug's end
+nano_z1 = plug_z1 - (nano_holder_plug_box[3] - nano_board.y / 2);   // the board's top end
 nano_z0 = nano_z1 - nano_board.y;
-nano_y = y_in_aft + nano_under;              // the board's back
+nano_y = y_in_aft + nano_pad + nano_under;   // the board's back
 nano_y1 = nano_y + nano_t;                   // its component side
 usb_y = nano_y1 + nano_usb.y / 2;            // the jack's middle
 nano_zc = nano_z0 + nano_board.y / 2;        // its middle
-nano_box = [-nano_rail_hw, nano_zc - nano_rail_end, nano_rail_hw, nano_z1];   // the pocket, [x0, z0, x1, z1]
-// The Nano's own coordinates (lib/nano.inc.scad) on the back wall
+nano_box = [-nano_holder_box[2], nano_zc + nano_holder_box[1], -nano_holder_box[0], nano_zc + nano_holder_box[3]];   // the holder, [x0, z0, x1, z1]
+// The Nano's own coordinates (lib/nano.inc.scad) on the pad
 module on_nano() {
-   translate([0, y_in_aft, nano_zc])
+   translate([0, y_in_aft + nano_pad, nano_zc])
       multmatrix([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
          children();
 }
@@ -309,7 +312,7 @@ assert(thumb_depth(thumb_screw.y - head_bore / 2) >= thumb_seat + 0.5, "Thumb re
 assert(-head.x / 2 + head_wall + thumb_pad.y <= -trim_cut.x / 2 - 1, "Thumb rest screw pads run into the trim rocker");
 for (p = thumb_screws())
    assert(p.y - thumb_pad.x / 2 >= head_wall + 1, "Thumb rest screw pads run into the head's bottom");
-// hub: collar, cable, tie, Nano
+// hub: collar, cable, Nano
 assert(z_shaft + collar_flange.x / 2 <= hub_top.y - round - 2 &&
        collar_flange.x / 2 + wall <= hub_hw(z_shaft + collar_flange.x / 2), "Collar flange does not fit the hub");
 assert(collar_bolt_r - m4_head.x / 2 >= collar_od / 2 + 1.5 && collar_bolt_r + m4_head.x / 2 <= collar_flange.x / 2,
@@ -318,11 +321,12 @@ assert(min([for (b = bosses, c = collar_bolts) norm(b - c)]) >= boss_d / 2 + m4_
 assert(cable_hole < tube_od - 1, "The tube does not stand on the hub front");
 assert(nano_box[0] >= -(hub_hw(hub_z0) - wall - edge_r) && nano_box[1] >= bar_bottom(nano_box[2]) + wall + edge_r,
        "Nano does not fit the hub and the bar");
-assert(abs(y_in_aft + tie_cable_h - usb_y) <= 2, "The tie block holds the cable off the jack");
 assert(usb_y + usb_plug.y / 2 <= y_in_fwd - 2, "USB plug runs into the front wall");
+assert(y_in_aft + nano_pad + nano_holder_h <= y_in_fwd - 2, "The Nano's holder runs into the front wall");
+assert(usb_plug.x <= nano_holder_plug.x && usb_plug.z <= nano_holder_plug.z, "The USB plug is bigger than the Nano holder's plug zone");
 for (b = bosses)
-   assert(norm([max(0, nano_box[0] - b.x, b.x - nano_box[2]), max(0, nano_box[1] - b.y, b.y - tie_z - tie_block.x / 2)])
-          >= boss_d / 2 + 0.5, "Nano, plug or tie block runs into a boss");
+   assert(norm([max(0, min(nano_box[0], -usb_plug.x / 2) - b.x, b.x - max(nano_box[2], usb_plug.x / 2)), max(0, nano_box[1] - b.y, b.y - plug_z1)])
+          >= boss_d / 2 + 0.5, "Nano, its holder or the plug runs into a boss");
 
 // --- Shape ---
 
@@ -387,21 +391,13 @@ module y_cyl(p, d, y0, y1) {
          cylinder(d = d, h = y1 - y0);
 }
 
-// The cable tie block's own coordinates (lib/usb.inc.scad) on the back
-// wall, the cable along z on it
-module on_tie_block() {
-   translate([0, y_in_aft, tie_z])
-      rotate([-90, 0, 0])
-         rotate([0, 0, 90])
-            children();
-}
-
-// The Nano's pocket on the back wall: its rails without lips (lib/
-// nano.inc.scad: shallow ledges, side walls) and a stop under the bottom
-// end; it goes in from the front, hot glue holds it
+// The Nano's holder on its pad on the back wall (lib/nano.inc.scad); it
+// drops in from the front, the keeper clamps its bottom end
 module nano_pocket() {
+   if (nano_pad > 0)
+      translate([nano_box[0], y_in_aft - 0.01, nano_box[1]]) cube([nano_box[2] - nano_box[0], nano_pad + 0.02, nano_box[3] - nano_box[1]]);
    on_nano()
-      nano_rails(far_stop = true, lips = false);
+      nano_holder();
 }
 
 // Solid additions inside the shell
@@ -416,7 +412,6 @@ module inner_parts() {
       }
    }
    nano_pocket();
-   on_tie_block() tie_block();
 }
 
 module holes() {
@@ -426,6 +421,7 @@ module holes() {
       y_cyl(b, head_bore, screw_seat, y_fwd + 1);
    }
    y_cyl([0, z_shaft], cable_hole, 0, y_fwd + 1);
+   on_nano() nano_holder_holes();
    for (b = collar_bolts)
       y_cyl(b, m4_clear, 0, y_fwd + 1);
    // head screws, through the front arm wall
@@ -739,8 +735,10 @@ module controls_part(sides = [-1, 1]) {
 
 // The Nano: component side forward, its jack up
 module yoke_nano_part() {
-   on_nano()
+   on_nano() {
       nano_part(c_pcb);
+      color(c_shell) nano_holder_keeper();
+   }
 }
 
 module wire(path, d = 1.4) {
@@ -751,17 +749,15 @@ module wire(path, d = 1.4) {
       }
 }
 
-// The USB cable out of the tube, tied onto the block, plugged into the
-// Nano; a wire from each button down the arm and along the bar to its pin
+// The USB cable out of the tube, plugged into the Nano; a wire from each
+// button down the arm and along the bar to its pin
 module wiring_part() {
-   yt = y_in_aft + tie_cable_h;                             // cable axis on the block
-   z_plug = nano_z1 + usb_plug.z;                           // the plug's end
+   z_plug0 = nano_zc + nano_holder_plug_box[1];             // the plug, from the jack
    color(c_cable) {
-      wire([[0, y_fwd + 40, z_shaft], [0, y_in_fwd - 2, z_shaft], [0, yt + 8, z_shaft - 2],
-            [0, yt + 1, tie_z + tie_block.x / 2 + 3], [0, yt, tie_z - tie_block.x / 2], [0, usb_y, z_plug]], cable_d);
-      translate([-usb_plug.x / 2, usb_y - usb_plug.y / 2, nano_z1]) cube([usb_plug.x, usb_plug.y, usb_plug.z]);
+      wire([[0, y_fwd + 40, z_shaft], [0, y_in_fwd - 2, z_shaft], [0, usb_y + 8, z_shaft - 2],
+            [0, usb_y + 1, plug_z1 + 3], [0, usb_y, plug_z1]], cable_d);
+      translate([-usb_plug.x / 2, usb_y - usb_plug.y / 2, z_plug0]) cube([usb_plug.x, usb_plug.y, plug_z1 - z_plug0]);
    }
-   on_tie_block() tie_part();
    // D2 left PTT, D3/D4 trim, D5 right PTT, down the inner side of the arm
    function arm_path(s, off) = [for (q = [arm_pt(10, off), arm_pt(-10, off), arm_pt(-50, off - 2),
                                          arm_pt(-85, off), arm_pt(-108, off + 8), [150, 30 + off / 3]])
@@ -851,6 +847,7 @@ module exploded_view(e = explode) {
 }
 
 print_fwd() center_fwd(); // Make module center_fwd
+nano_holder_keeper(print = true); // Make module nano_keeper
 print_aft() center_aft(); // Make module center_aft
 print_fwd() horn_fwd(-1); // Make module horn_fwd_left
 print_fwd() horn_fwd(1); // Make module horn_fwd_right
