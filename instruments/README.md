@@ -88,14 +88,13 @@ top bar is in the way.
 - **Electronics**: the ULN2003 driver board and an Arduino Nano running
   MobiFlight are on a printed carrier, screwed onto the back plate (on
   posts behind the motor), so it can be wired on
-  the bench. The Nano slides into its rails (the shared ones of
-  [`lib/nano.inc.scad`](../lib/nano.inc.scad)) with its USB jack down,
-  against a stop at the top. A printed keeper, screwed onto two bosses
-  beside the rails, closes their jack end: two fingers in front of the
-  board's corners beside the plug, joined by a bridge over the jack. So
-  the Nano stays put when the cable is plugged in or pulled out, in every
-  direction (the rails' lips hold it down). Every instrument's Nano
-  is held like this. In the
+  the bench. The Nano sits in the shared holder of
+  [`lib/nano.inc.scad`](../lib/nano.inc.scad), its USB jack down: it
+  drops into a pocket (walls along its long edges, stops beside the
+  plug and at its far end) and a printed keeper, screwed down with one
+  screw past its far end, clamps that end (the screw sets how hard). So
+  the Nano stays put when the cable is plugged in or pulled out. Every
+  instrument's Nano is held like this. In the
   six-pack the next instrument is right under it: use a mini USB cable
   with an angled plug (bent back). It is a board of its own, like every
   component's (see [Connections](../README.md#connections)). The stepper takes about
@@ -103,7 +102,7 @@ top bar is in the way.
   [MobiFlight](#mobiflight)).
 - **Print orientation**: the case, the dial and the back plate are printed
   back side down, the gears and the needle front side down, the carrier
-  flat (its board side up, with the posts), the Nano's keeper top down
+  flat (its board side up, with the posts), the Nano's keeper flat
   (every instrument has one, `<file>_nano_keeper.stl`). The motor gear's
   pocket in the case is open towards the sheet, so there is no bridge
   over it. All of it is black but the needle: print
@@ -202,7 +201,7 @@ Per instrument:
 | 2 | M3 x 8 countersunk screw + nut | motor ears (heads in the back plate's front, nuts behind the ears) |
 | 4 | M3 x 6 self tapping screw | ULN2003 board |
 | 4 | M3 x 8 countersunk self tapping screw | carrier's posts, from the back plate's front |
-| 2 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 1 | mini USB cable with an angled plug | the Nano, room under it is short in the six-pack |
 
 ## Assembly
@@ -213,8 +212,8 @@ Per instrument:
    back through the slot.
 2. Motor onto the back plate's back (wires to the right), two countersunk
    screws from the front, nuts behind the ears. Motor gear onto its shaft.
-3. ULN2003 board onto the carrier's standoffs, the Nano into its rails
-   (from below, USB end last), its keeper on over the jack (two screws),
+3. ULN2003 board onto the carrier's standoffs, the Nano dropped into its
+   holder (USB down), its keeper screwed on over its far end,
    the carrier onto the
    back plate (over the motor, screws from the back plate's front into
    its posts). Wire it (see
@@ -446,7 +445,7 @@ arms).
 | 3 | M3 x 6 pan head self tapping screw | slip ring flange onto the back plate |
 | 4 | M3 x 8 countersunk self tapping screw | carrier onto its posts |
 | 8 | M3 x 6 self tapping screw | ULN2003 boards |
-| 2 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 The slip ring's hole circle (`sr_holes`, 18 mm) is a guess: measure it.
 
@@ -474,8 +473,8 @@ The slip ring's hole circle (`sr_holes`, 18 mm) is a guess: measure it.
    the shaft. Turning wires through the roll gear's bore and the back
    disc to the pitch motor and sensor (solder, tie them to the bracket).
    Back plate into the case, the gears meshing as it goes on.
-7. Carrier onto its posts, the ULN2003 boards and the Nano onto it (the
-   Nano into its rails jack end last, its keeper on), wire
+7. Carrier onto its posts, the ULN2003 boards and the Nano onto it
+   (the Nano dropped into its holder, its keeper screwed on), wire
    it (below). Into the panel like the standard instrument, but with the
    bezel in front of the sheet: drill the four screw holes using the
    bezel as the template, case into the hole from behind, the four
@@ -618,7 +617,7 @@ ring on its edges and glue it onto the disc's front.
 | 4 | M3 x 8 countersunk self tapping screw | carrier onto the rear plate's posts |
 | 4 | M3 x 8 countersunk screw + nut | motor ears |
 | 8 | M3 x 6 self tapping screw | ULN2003 boards |
-| 2 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 The lengths come from the build's echo (`axle_len`, `pin_len`,
 `tube_len`). The pot's sizes (`pot_*`) and the tube's (`tube`) are
@@ -646,8 +645,9 @@ MEASURE values: check them before printing.
    the case.
 6. The knob's shaft onto the pot's shaft through the case's pocket
    (glue), the carrier onto the rear plate's posts, the boards onto it
-   (the Nano into its rails jack end last, its keeper on), wire it (below). Flash and set up MobiFlight, let it home, press the
-   needles on at 0.
+   (the Nano dropped into its holder, its keeper screwed on), wire it
+   (below). Flash and set up MobiFlight, let it home, press the needles
+   on at 0.
 7. Into the panel like the standard instrument: drill the three screw
    holes and the knob's 7 mm hole using the case as the template, the
    case into the hole from behind, the knob's shaft through its hole,
@@ -740,9 +740,10 @@ encoders). The frame checks both against the housing.
   slanted (A to the upper left, B to the lower right) so that their wire
   covers pass each other. Four posts carry the board carrier behind them:
   the two ULN2003 boards upright either side, the Nano between them, all
-  facing back, the Nano's USB jack up. A straight mini USB plug fits
-  under the attitude indicator's case; the cable bends back over the
-  force feedback yoke's housing.
+  facing back, the Nano's USB jack up (its holder's keeper end at the
+  carrier's bottom edge). An angled mini USB plug, bent back, fits under
+  the attitude indicator's case; the cable goes back over the force
+  feedback yoke's housing.
 - **Print orientation**: the case back side down (the motor gear's pocket
   open to the sheet, the encoders' nut pockets open to the front), the
   mask, card, bug disc, dial, back plate and carrier front down, the
@@ -777,7 +778,7 @@ front. The airplane is a printed part, not on the paper.
 | Qty | Part | Use |
 |-----|------|-----|
 | 2 | 28BYJ-48 stepper, 5 V, with its ULN2003 driver board | card and bug |
-| 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable (straight plug) | MobiFlight board of the instrument |
+| 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable with an angled plug (bent back) | MobiFlight board of the instrument |
 | 2 | A3144 hall sensor | homes |
 | 4 | disc magnet 5 x 1 mm | homes (two stacked each) |
 | 2 | EC11 rotary encoder with push switch, 20 mm D shaft, M7 bushing, with its nut | the knobs |
@@ -789,7 +790,7 @@ front. The airplane is a printed part, not on the paper.
 | 4 | M3 x 8 countersunk self tapping screw | carrier onto the back plate's posts |
 | 4 | M3 x 8 countersunk screw + nut | motor ears |
 | 8 | M3 x 6 self tapping screw | ULN2003 boards |
-| 2 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 The encoder's sizes (`enc_*`: body, bushing, nut, shaft) and the axle's
 length are MEASURE values: check them before printing.
@@ -816,8 +817,8 @@ length are MEASURE values: check them before printing.
    screwed into the case (three screws).
 6. Encoders into their brackets from behind, the nuts on in the pockets.
 7. The carrier onto the back plate's posts (from its back; before the
-   boards: the screws are under them), the boards onto it (the Nano
-   into its rails jack end last, its keeper on), wire it
+   boards: the screws are under them), the boards onto it
+   (the Nano dropped into its holder, its keeper screwed on), wire it
    (below). Flash and set up MobiFlight, let it home, and set the card's
    and the bug's offsets (the card shows N, the bug at the index).
 8. Into the panel: drill the two screw holes and the knobs' 7 mm holes
@@ -919,7 +920,7 @@ checks both against the housing.
   of the axis, clear of the heading indicator's carrier (as deep, 89 mm
   to the right; their places are in `carrier_slots`). The drive is the
   heading indicator's (`twin_drive.inc.scad`).
-  A straight mini USB plug fits under the airspeed indicator's case.
+  An angled mini USB plug, bent back, fits under the airspeed indicator's case.
 - **Print orientation**: the case, the face plate and the dial back side
   down, the ball disc, back plate and carrier front down, the gears
   flat, the pinion on its teeth, the airplane front down (white).
@@ -950,7 +951,7 @@ disc's edge (over the magnet), the ball at the bottom.
 | Qty | Part | Use |
 |-----|------|-----|
 | 2 | 28BYJ-48 stepper, 5 V, with its ULN2003 driver board | airplane and ball |
-| 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable (straight plug) | MobiFlight board of the instrument |
+| 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable with an angled plug (bent back) | MobiFlight board of the instrument |
 | 2 | A3144 hall sensor | homes |
 | 4 | disc magnet 5 x 1 mm | homes (two stacked each) |
 | 1 | 3 mm steel dowel pin, 20 mm | the airplane's axle |
@@ -961,7 +962,7 @@ disc's edge (over the magnet), the ball at the bottom.
 | 4 | M3 x 8 countersunk self tapping screw | carrier onto the back plate's posts |
 | 4 | M3 x 8 countersunk screw + nut | motor ears |
 | 8 | M3 x 6 self tapping screw | ULN2003 boards |
-| 2 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 The axle's length is a MEASURE value: check it before printing.
 
@@ -986,8 +987,8 @@ The axle's length is a MEASURE value: check it before printing.
    plate's stack, the axle into its bearing and the gears meshing, the
    posts into the dial's holes: screwed into the case (three screws).
 6. The carrier onto the back plate's posts (from its back; before the
-   boards: the screws are under them), the boards onto it (the Nano
-   into its rails jack end last, its keeper on), wire it
+   boards: the screws are under them), the boards onto it
+   (the Nano dropped into its holder, its keeper screwed on), wire it
    (below). Flash and set up MobiFlight, let it home, and set the
    steppers' offsets (the airplane wings level, the ball between the
    wires): the homes are one a turn, so neither the airplane's angle on
@@ -1138,7 +1139,7 @@ guide ring), the flag onto the flag's front (OFF on its middle).
 | 2 | M3 x 8 countersunk screw + nut | motor ears |
 | 4 | M3 x 6 self tapping screw | ULN2003 board |
 | 2 | M3 x 6 self tapping screw | AS5600 board |
-| 2 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 For two indicators, twice. The axle's length comes from the build's echo
 (`axle_len`). The servo's sizes (`sv_*`) and the AS5600 board's (`as_*`:
@@ -1180,8 +1181,8 @@ turn: the real ones are said to be 3 to 5 (no maker's figure found);
    the knob's gear, the posts' pins into the dial. Screwed into the case
    (three screws).
 8. The carrier onto the back plate's posts (from its back), the boards
-   onto it (the Nano into its rails jack end last, its keeper on), wire
-   it (below). Flash and set up MobiFlight, let it home.
+   onto it (the Nano dropped into its holder, its keeper screwed on),
+   wire it (below). Flash and set up MobiFlight, let it home.
 9. Into the panel: drill the three screw holes and the knob's 7 mm hole
    using the case as the template, the case into the hole from behind,
    the knob's shaft at the hole, the three screws, the knob onto the

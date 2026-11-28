@@ -47,7 +47,8 @@
 //
 // Parts to buy:
 // - 2 x 28BYJ-48 stepper (5 V) with its ULN2003 board, an Arduino Nano and
-//   a mini USB cable, 2 x A3144 hall sensor, 4 x disc magnet 5 x 1 mm (stacked in pairs)
+//   a mini USB cable (angled plug, bent back), 2 x A3144 hall sensor, 4 x disc
+//   magnet 5 x 1 mm (stacked in pairs)
 // - 2 x EC11 rotary encoder with push switch, 20 mm D shaft (enc_*)
 // - 3 mm steel dowel pin, 16 mm (hi_axle_len)
 // - clear sheet 1 mm (glass), the card, the bug ring and the mask ring
@@ -56,7 +57,7 @@
 //   M3 x 8 countersunk self tapping (3, back plate into the case; 4, the
 //   carrier onto the back plate's posts), M3 x 8 countersunk + nut (4,
 //   motor ears), M3 x 6 self tapping (8, ULN2003 boards), M3 x 8 button
-//   head self tapping (2, the Nano's keeper)
+//   head self tapping (1, the Nano's keeper)
 //
 // Assembly: see the README.
 //
@@ -440,7 +441,7 @@ translate([0, 0, -y_g[0]]) rotate([90, 0, 0]) translate([-mA[0].x, 0, -mA[0].y])
 translate([0, 0, -y_pn[0]]) rotate([90, 0, 0]) translate([-mB[0].x, 0, -mB[0].y]) twin_pinion(); // Make module pinion
 translate([0, 0, -y_p[0]]) rotate([90, 0, 0]) twin_back_plate(); // Make module back
 translate([0, 0, -y_k[0]]) rotate([90, 0, 0]) twin_carrier(); // Make module carrier
-nano_keeper(print = true); // Make module nano_keeper
+nano_holder_keeper(print = true); // Make module nano_keeper
 translate([0, 0, knob_gap + hi_knob[1]]) rotate([90, 0, 0]) hi_knob_part(); // Make module knob
 translate([0, 0, -y_pl[0]]) rotate([90, 0, 0]) hi_plane(); // Make module airplane
 

@@ -58,7 +58,7 @@
 //   M3 x 8 countersunk self tapping (3, back plate into the case; 4, rear
 //   plate onto the back plate's posts; 4, the carrier onto the rear
 //   plate's posts), M3 x 8 countersunk + nut (4, motor ears), M3 x 6 self
-//   tapping (8, ULN2003 boards), M3 x 8 button head self tapping (2, the
+//   tapping (8, ULN2003 boards), M3 x 8 button head self tapping (1, the
 //   Nano's keeper)
 //
 // Assembly (see the README): magnets into motor gear B and the coupler.
@@ -231,7 +231,7 @@ ai_arm = [-inst_pitch.x + drive_a, 0];               // the attitude indicator's
 vsi_c = [0, -inst_pitch.y];                           // the VSI under it
 uln_holes_a = [for (b = uln_xz, i = [0, 1], j = [0, 1])
    [b.x + uln_hole_in + i * (uln_board.x - 2 * uln_hole_in), b.y + uln_hole_in + j * (uln_board.y - 2 * uln_hole_in)]];
-alt_depth = y_kr[1] + max(uln_standoff + uln_t + uln_plug_room, nano_keeper_h) - y_sheet1;
+alt_depth = y_kr[1] + max(uln_standoff + uln_t + uln_plug_room, nano_holder_h) - y_sheet1;
 baro_span = k_baro * (baro_range[1] - baro_range[0]);
 pot_span = pot_turns * 360 / k_ratio;                 // the disc's turn over the pot's 10 turns
 
@@ -329,8 +329,9 @@ for (i = [0 : len(uln_xz) - 1]) let(b = uln_xz[i]) {
 }
 assert(alt_nano_c.x - nano_rail_hw - 0.5 >= car_box[0] && alt_nano_c.x + nano_rail_hw + 0.5 <= car_box[2]
        && nano_xz.y - 1 >= car_box[1] && nano_xz.y + nano_board.y + 2 <= car_box[3], "Nano off the carrier");
-nano_keeper_fits("ALT", alt_nano_c, "down", car_box, [for (b = uln_xz) [b.x, b.y, b.x + uln_board.x, b.y + uln_board.y]],
+nano_holder_fits("ALT", alt_nano_c, "down", car_box, [for (b = uln_xz) [b.x, b.y, b.x + uln_board.x, b.y + uln_board.y]],
                  [for (p = rp_posts) [p, csk_d / 2]]);
+assert(y_kr[0] - car_pad >= y_rp[1] + motor_flange_t + motor_h + 0.5, "Motor C runs into the carrier (the Nano holder's pad)");
 // the neighbours: the attitude indicator on the left (its case and motor gear pocket, as deep as this),
 // the VSI under it (the standard, its case and ears; only the case and the back plate are as far forward)
 left_parts = concat([for (e = m_ears(mB)) [e, motor_ear_w / 2 + 1.5]], [[knob_c, pot_boss_r], [knob_c, ks_boss],
@@ -597,10 +598,10 @@ module alt_carrier() {
          along_y(y_kr[0], y1) translate([car_box[0], car_box[1]]) square([car_box[2] - car_box[0], car_box[3] - car_box[1]]);
          for (h = uln_holes_a) along_xz(h, y1 - 0.01, y1 + uln_standoff) circle(d = uln_standoff_d);
          // the Nano's holder along z (lib/nano.inc.scad), the jack down
-         on_board_plate(alt_nano_c, y1, "down") nano_kept_rails();
+         on_board_plate(alt_nano_c, y1, "down") { nano_holder(); nano_holder_pad(); }
       }
       for (h = uln_holes_a) along_xz(h, y1 - 1, y1 + uln_standoff + 1) circle(d = pilot_d);
-      on_board_plate(alt_nano_c, y1, "down") nano_keeper_holes();
+      on_board_plate(alt_nano_c, y1, "down") nano_holder_holes();
       for (p = rp_posts) translate([p.x, y1, p.y]) rotate([-90, 0, 0]) csk_hole();
    }
 }
@@ -718,7 +719,7 @@ module pot_part() {
 
 module alt_boards_part() {
    for (b = uln_xz) on_board_plate(b + uln_board / 2, y_kr[1], "up") uln_part();
-   on_board_plate(alt_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_keeper(); }
+   on_board_plate(alt_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
 }
 
 module alt_shafts_part() {
@@ -835,7 +836,7 @@ translate([0, 0, y_cp[1]]) rotate([-90, 0, 0]) alt_coupler(); // Make module cou
 translate([0, 0, -y_bp[0]]) rotate([90, 0, 0]) alt_back_plate(); // Make module back
 translate([0, 0, -y_rp[0]]) rotate([90, 0, 0]) alt_rear_plate(); // Make module rear
 translate([0, 0, -y_kr[0]]) rotate([90, 0, 0]) alt_carrier(); // Make module carrier
-nano_keeper(print = true); // Make module nano_keeper
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 alt_print(); // Make print face black,white
 

@@ -70,7 +70,7 @@
 //   its posts), M3 x 8 countersunk + nut (2, roll motor ears), M3 x 8 pan
 //   head + nut (2, pitch motor ears), M3 x 6 pan head self tapping (3,
 //   slip ring flange), M3 x 6 self tapping (8, ULN2003 boards), M3 x 8
-//   button head self tapping (2, the Nano's keeper)
+//   button head self tapping (1, the Nano's keeper)
 //
 // Assembly (see the README): face onto the dial. Bowl halves glued at the
 // horizon, the gear sector onto the left hub, the magnet into the right
@@ -253,7 +253,7 @@ leg_r = sleeve_id / 2 + 0.2;                  // legs: their inside (the outside
 sr_hole_xz = [for (a = sr_holes[2]) sr_holes[0] / 2 * [cos(a), sin(a)]];
 arm_screw = [x_arm + arm.x / 2, 0];           // the back disc's screws into the arms (both sides)
 pad_screws = [for (z = pad_z) [x_f + pad.x / 2, z]];
-ai_depth = y_cr1 + max(uln_standoff + uln_t + uln_plug_room, nano_keeper_h) - y_sheet1;
+ai_depth = y_cr1 + max(uln_standoff + uln_t + uln_plug_room, nano_holder_h) - y_sheet1;
 
 echo(ai_depth = ai_depth, case_depth = y_bk1 - y_sheet1, pivot = y_p, back_disc = y_b0, window = 2 * vis_r,
      pitch_mm_per_10 = bowl_r * sin(10), pitch_steps_per_degree = 2038 * z_sector / z_pinion / 360);
@@ -339,8 +339,9 @@ for (b = uln_xz) assert(b.x >= car_box[0] + 1 && b.x + uln_board.x <= car_box[2]
 assert(uln_xz[0].x >= 1 && uln_xz[1].x + uln_board.x <= -1, "ULN2003 boards overlap");
 assert(nano_xz.y + nano_board.x + 2 <= min([for (b = uln_xz) b.y]) && nano_xz.y - 2 >= car_box[1] && nano_xz.x - 1 >= car_box[0]
        && nano_xz.x + nano_board.y + 2 <= car_box[2], "Nano off the carrier or under a ULN2003 board");
-nano_keeper_fits("AI", ai_nano_c, "left", car_box, [for (b = uln_xz) [b.x, b.y, b.x + uln_board.x, b.y + uln_board.y]],
+nano_holder_fits("AI", ai_nano_c, "left", car_box, [for (b = uln_xz) [b.x, b.y, b.x + uln_board.x, b.y + uln_board.y]],
                  [for (p = posts) [p, csk_d / 2]]);
+assert(y_cr0 - car_pad >= max(y_sr1, y_bk1 + motor_flange_t + motor_h) + 0.5, "Slip ring or roll motor runs into the carrier (the Nano holder's pad)");
 assert(y_cr0 >= y_sr1 + 1, "Slip ring runs into the carrier");
 assert(max(abs(car_box[1]), car_box[3]) <= inst_pitch.y / 2 - 1, "Board carrier runs into the instrument under it");
 carrier_in_slot("AI", [car_box[0], car_box[2]]);   // between the neighbours' (instrument.inc.scad)
@@ -730,10 +731,10 @@ module ai_carrier() {
          along_y(y_cr0, y_cr1) translate([car_box[0], car_box[1]]) square([car_box[2] - car_box[0], car_box[3] - car_box[1]]);
          for (h = ai_uln_holes) translate([h.x, y_cr1 - 0.01, h.y]) rotate([-90, 0, 0]) cylinder(d = uln_standoff_d, h = uln_standoff + 0.01);
          // the Nano's holder along x (lib/nano.inc.scad), the jack left
-         on_board_plate(ai_nano_c, y_cr1, "left") nano_kept_rails();
+         on_board_plate(ai_nano_c, y_cr1, "left") { nano_holder(); nano_holder_pad(); }
       }
       for (h = ai_uln_holes) translate([h.x, y_cr1 - 1, h.y]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = uln_standoff + 2);
-      on_board_plate(ai_nano_c, y_cr1, "left") nano_keeper_holes();
+      on_board_plate(ai_nano_c, y_cr1, "left") nano_holder_holes();
       for (p = posts) translate([p.x, y_cr1, p.y]) rotate([-90, 0, 0]) csk_hole();
    }
 }
@@ -806,7 +807,7 @@ module slip_ring_part() {
 
 module ai_boards_part() {
    for (b = uln_xz) on_board_plate(b + uln_board / 2, y_cr1, "up") uln_part();
-   on_board_plate(ai_nano_c, y_cr1, "left") { nano_part(c_board); color(c_case) nano_keeper(); }
+   on_board_plate(ai_nano_c, y_cr1, "left") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
 }
 
 module ai_sensors_part() {
@@ -922,7 +923,7 @@ translate([0, 0, -(x_f - br_t)]) rotate([0, -90, 0]) translate([0, -y_p, 0]) ai_
 translate([0, 0, -y_rg0]) rotate([90, 0, 0]) translate([-drive_a, 0, 0]) ai_roll_motor_gear(); // Make module roll_motor_gear
 translate([0, 0, -y_bk0]) rotate([90, 0, 0]) ai_back_plate(); // Make module back
 translate([0, 0, -y_cr0]) rotate([90, 0, 0]) ai_carrier(); // Make module carrier
-nano_keeper(print = true); // Make module nano_keeper
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 ai_face_print(); // Make print face black,#4ba3d1,#7a4a2c,white
 
