@@ -14,6 +14,14 @@ to a hundred mA for its display and lamps. All units are 224 mm wide (`unit_w`, 
 width), each has its real height: the stack is 33 + 2 x 50.8 + 41.9 =
 176.5 mm high.
 
+Every unit's front face is printed black, front side up, its lettering
+white: a second colour flush with the front (`label_depth` deep), no
+paint. The face and its lettering are two STLs in the same place
+(`<unit>_face` and `<unit>_face_white`); load both into the slicer as one
+object with two parts and give each its filament. The small parts with
+lettering (button caps, flip caps, marker lenses, pointer knobs) are two
+colour prints the same way.
+
 [![KMA 26](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)
 
 [![KX155](https://robertbraeutigam.github.io/cessna172/radio/kx155_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kx155_montage.png)
@@ -207,7 +215,9 @@ switches that radio off (a pot with a switch).
   its own (see [Wiring](#wiring-1)).
 - **Knobs**: printed, ribbed like the real ones, pressed on: the outer and
   volume knobs onto round shafts (crush ribs in the bore), the inner knob
-  onto the D shaft. Print them on their front.
+  onto the D shaft. Print them on their front. The flip caps are printed
+  on their flange, the arrows white (`kx155_flip_cap_white`, a second
+  colour flush with the front).
 
 The encoder, pot, tactile switch, digit and driver board sizes are
 MEASURE values in `kx155.scad` (the encoder bushing is a guess). The

@@ -171,7 +171,8 @@ its own top-level directory; new components should follow the same layout.
   - `radio.inc.scad` — the stack's standard, included by every unit:
     unit width (`unit_w`, the KX155's, which checks it; every unit is as
     wide), the KX155's height (`unit_h`, 2.00"; each unit has its real
-    height), front face (`face_t`, separate, lettering for a paint pen)
+    height), front face (`face_t`, separate, its lettering a white
+    second colour flush with the front: `face_labels`, `*_face_white`)
     and plate, flanges on the left and right ends only with two M3 mount
     holes each, the 7 segment digit sizes (`dig_*`, MEASURE), and the
     parts and shapes the units share (tactile switch, MAX7219 board,

@@ -33,12 +33,13 @@
 // powered USB hub runs out of the open back, tied onto `tie_post`.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down, the face front side up, the display
-// mask front side down (black), the button caps (cream or white, the
-// labels black) and the knob (the pointer white) on their front. Two
-// colours: the labels and the pointer are inlays flush with the front,
-// each a *_black or *_white STL in the same place as its part; load both
-// into the slicer as one object with two parts and give each its filament.
+// Printed: the body front side down, the face front side up (the
+// lettering white), the display mask front side down (black), the button
+// caps (cream or white, the labels black) and the knob (the pointer
+// white) on their front. Two colours: the face's lettering, the labels
+// and the pointer are inlays flush with the front, each a *_white or
+// *_black STL in the same place as its part; load both into the slicer as
+// one object with two parts and give each its filament.
 //
 // Parts to buy:
 // - 1 rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (rot_*)
@@ -346,18 +347,25 @@ module unit_body() {
    }
 }
 
-// The front face with the lettering standing out of it
+// The front face, the lettering's pockets in its front (face_labels
+// fills them)
 module face() {
-   ext_y(-face_t - label_raise, label_raise + 0.01)
-      labels_2d();
-   ext_y(-face_t, face_t)
-      difference() {
-         unit_face_2d(unit_w, xp_h);
-         window_2d();
-         button_slots_2d(btn_play);
-         translate([knob_x, knob_z]) circle(d = rot_bush[0] + 0.4);
-         mount_holes_2d(unit_w, xp_h);
-      }
+   difference() {
+      ext_y(-face_t, face_t)
+         difference() {
+            unit_face_2d(unit_w, xp_h);
+            window_2d();
+            button_slots_2d(btn_play);
+            translate([knob_x, knob_z]) circle(d = rot_bush[0] + 0.4);
+            mount_holes_2d(unit_w, xp_h);
+         }
+      face_inlay(over = 0.01) labels_2d();
+   }
+}
+
+// The face's lettering, white, flush with its front
+module face_labels() {
+   face_inlay() labels_2d();
 }
 
 // The display mask behind the filter, y from dig_y0 to board_y: openings
@@ -398,8 +406,8 @@ module button_cap(label) {
 
 // The cap's label, black, flush with its front (the cap's coordinates)
 module button_label(label, over = 0) {
-   translate([0, 0, btn_flange.z + btn_len - label_raise])
-      linear_extrude(label_raise + over)
+   translate([0, 0, btn_flange.z + btn_len - label_depth])
+      linear_extrude(label_depth + over)
          text(label, size = btn_text, font = font, halign = "center", valign = "center");
 }
 
@@ -424,8 +432,8 @@ module knob_mode() {
 
 // The knob's pointer line, white, flush with its front
 module knob_pointer(over = 0) {
-   translate([-0.6, m_d / 2 - 1.5 - 5, m_len - label_raise])
-      cube([1.2, 5, label_raise + over]);
+   translate([-0.6, m_d / 2 - 1.5 - 5, m_len - label_depth])
+      cube([1.2, 5, label_depth + over]);
 }
 
 // --- View-only parts ---
@@ -547,9 +555,7 @@ module caps_part(e = 0) {
 
 module face_part() {
    color(c_face) face();
-   color(c_label)
-      ext_y(-face_t - label_raise - 0.01, 0.02)
-         labels_2d();
+   color(c_label) face_labels();
    for (p = unit_holes(unit_w, xp_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
@@ -613,6 +619,7 @@ module parts_view() {
 
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 rotate([90, 0, 0]) translate([0, -dig_y0, 0]) display_mask(); // Make module mask
 // Two colours: <part> and its inlays <part>_black / <part>_white in the
 // same place; load both into the slicer as one object with two parts

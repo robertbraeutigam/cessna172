@@ -78,8 +78,9 @@ rib_depth = 0.6;
 bore_play = 0.15;            // D bore
 crush = [0.3, 0.45];         // round bores: oversize, crush ribs reaching this far in
 
-// --- Lettering, standing out of the face for a white paint pen ---
-label_raise = 0.6;
+// --- Lettering: a second colour (white), inlays flush with the front ---
+label_depth = 0.6;           // white filament: thick enough not to look grey
+assert(label_depth <= face_t - 0.4, "Lettering too deep for the face");
 font = "Liberation Sans:style=Bold";
 label_size = 2.4;
 gitrev_depth = 0.4;
@@ -120,6 +121,13 @@ module mount_holes_2d(w, h = unit_h) {
 }
 
 // Extrudes a 2D shape in x/z (z as the 2D y) from y0 to y0 + t
+// The face's lettering (its children, 2D) as an inlay label_depth deep
+// from the face's front; over: that much further out (to cut its pocket)
+module face_inlay(over = 0) {
+   ext_y(-face_t - over, label_depth + over)
+      children();
+}
+
 module ext_y(y0, t) {
    translate([0, y0 + t, 0])
       rotate([90, 0, 0])

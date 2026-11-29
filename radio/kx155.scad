@@ -32,8 +32,12 @@
 // (nano_pins; the README has the table), so each unit is tested alone.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down, the face front side up, the knobs on
-// their front, the flip caps on their flange, the Nano's keeper flat.
+// Printed: the body front side down, the face front side up (the
+// lettering white), the knobs on their front, the flip caps on their
+// flange (the arrows white), the Nano's keeper flat. Two colours: the
+// lettering and the arrows are inlays flush with the front, each a
+// *_white STL in the same place as its part; load both into the slicer as
+// one object with two parts and give each its filament.
 //
 // Parts to buy, per unit:
 // - 2 dual concentric encoders with push switch (EC11EBB24C03 type, enc_*)
@@ -334,18 +338,25 @@ module unit_body() {
    }
 }
 
-// The front face with the lettering standing out of it
+// The front face, the lettering's pockets in its front (face_labels
+// fills them)
 module face() {
-   ext_y(-face_t - label_raise, label_raise + 0.01)
-      labels_2d();
-   ext_y(-face_t, face_t)
-      difference() {
-         unit_face_2d(unit_w);
-         windows_2d();
-         bush_holes_2d(0.4);
-         flip_slots_2d(flip_play);
-         mount_holes_2d(unit_w);
-      }
+   difference() {
+      ext_y(-face_t, face_t)
+         difference() {
+            unit_face_2d(unit_w);
+            windows_2d();
+            bush_holes_2d(0.4);
+            flip_slots_2d(flip_play);
+            mount_holes_2d(unit_w);
+         }
+      face_inlay(over = 0.01) labels_2d();
+   }
+}
+
+// The face's lettering, white, flush with its front
+module face_labels() {
+   face_inlay() labels_2d();
 }
 
 module knob_outer() {
@@ -378,14 +389,22 @@ module knob_vol() {
    }
 }
 
-// Flip-flop button, flange back at z=0, front to +z, the arrows on it
+// Flip-flop button, flange back at z=0, front to +z, the arrows' pocket
+// in its front (flip_arrows fills it)
 module flip_cap() {
    translate([-flip_flange.x / 2, -flip_flange.y / 2, 0])
       cube([flip_flange.x, flip_flange.y, flip_flange.z + 0.01]);
-   translate([-flip_btn.x / 2, -flip_btn.y / 2, 0])
-      cube([flip_btn.x, flip_btn.y, flip_flange.z + flip_cap_len]);
-   translate([0, 0, flip_flange.z + flip_cap_len - 0.01])
-      linear_extrude(label_raise)
+   difference() {
+      translate([-flip_btn.x / 2, -flip_btn.y / 2, 0])
+         cube([flip_btn.x, flip_btn.y, flip_flange.z + flip_cap_len]);
+      flip_arrows(over = 0.01);
+   }
+}
+
+// The flip cap's arrows, white, flush with its front
+module flip_arrows(over = 0) {
+   translate([0, 0, flip_flange.z + flip_cap_len - label_depth])
+      linear_extrude(label_depth + over)
          arrows_2d();
 }
 
@@ -486,13 +505,14 @@ module knobs_part(e = 0) {
          place_knob(row_x(k_vol, h), v_back + e) knob_vol();
          translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_cap();
       }
+   color(c_label)
+      for (h = [0, 1])
+         translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_arrows();
 }
 
 module face_part() {
    color(c_face) face();
-   color(c_label)
-      ext_y(-face_t - label_raise - 0.01, 0.02)
-         labels_2d();
+   color(c_label) face_labels();
    for (p = unit_holes(unit_w))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
@@ -558,15 +578,18 @@ module knobs_view() {
       translate([0, 0, o_len + knob_gap_in]) knob_inner();
       translate([30, 0, 0]) knob_vol();
       translate([50, 0, 0]) flip_cap();
+      color(c_label) translate([50, 0, 0]) flip_arrows();
    }
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 translate([0, 0, o_len]) rotate([180, 0, 0]) knob_outer(); // Make module knob_outer
 translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(); // Make module knob_inner
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 flip_cap(); // Make module flip_cap
+flip_arrows(); // Make module flip_cap_white
 nano_holder_keeper(print = true); // Make module nano_keeper
 
 //assembled_view(); // Ignore module

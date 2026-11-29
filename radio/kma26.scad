@@ -37,13 +37,14 @@
 //   tie post.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down, the face front side up, the button
-// caps (gray, the labels white), the MKR MUTE cap (white) and the knobs
-// (the mic knob's pointer white) on their front, the lenses (natural, the
-// letters black) front side down. Two colours: the labels, letters and
-// the pointer are inlays flush with the front, each a *_white or
-// *_black STL in the same place as its part; load both into the slicer
-// as one object with two parts and give each its filament.
+// Printed: the body front side down, the face front side up (the
+// lettering white), the button caps (gray, the labels white), the MKR
+// MUTE cap (white) and the knobs (the mic knob's pointer white) on their
+// front, the lenses (natural, the letters black) front side down. Two
+// colours: the face's lettering, the labels, letters and the pointer are
+// inlays flush with the front, each a *_white or *_black STL in the same
+// place as its part; load both into the slicer as one object with two
+// parts and give each its filament.
 //
 // Parts to buy:
 // - 1 Arduino Nano (ATmega328P, 5 V) and its USB cable (nano_*)
@@ -426,26 +427,33 @@ module unit_body() {
    }
 }
 
-// The front face with the lettering standing out of it
+// The front face, the lettering's pockets in its front (face_labels
+// fills them)
 module face() {
-   ext_y(-face_t - label_raise, label_raise + 0.01)
-      labels_2d();
    difference() {
-      ext_y(-face_t, face_t)
-         difference() {
-            unit_face_2d(unit_w, ap_h);
-            lamp_windows_2d();
-            button_slots_2d(btn_play);
-            bush_holes_2d();
-            mount_holes_2d(unit_w, ap_h);
-            translate(cell_pos) circle(d = cell_d, $fn = 32);
-            translate(hole_pos) circle(d = hole_d, $fn = 24);
-         }
-      // Divider lines
-      ext_y(-face_t - 1, groove[1] + 1)
-         for (x = groove_xs)
-            translate([x - groove.x / 2, -1]) square([groove.x, ap_h + 2]);
+      difference() {
+         ext_y(-face_t, face_t)
+            difference() {
+               unit_face_2d(unit_w, ap_h);
+               lamp_windows_2d();
+               button_slots_2d(btn_play);
+               bush_holes_2d();
+               mount_holes_2d(unit_w, ap_h);
+               translate(cell_pos) circle(d = cell_d, $fn = 32);
+               translate(hole_pos) circle(d = hole_d, $fn = 24);
+            }
+         // Divider lines
+         ext_y(-face_t - 1, groove[1] + 1)
+            for (x = groove_xs)
+               translate([x - groove.x / 2, -1]) square([groove.x, ap_h + 2]);
+      }
+      face_inlay(over = 0.01) labels_2d();
    }
+}
+
+// The face's lettering, white, flush with its front
+module face_labels() {
+   face_inlay() labels_2d();
 }
 
 // Marker lamp lens, installed: centered on its lamp in x/z, front at y=0
@@ -494,8 +502,8 @@ module button_cap(label) {
 
 // The cap's label, white, flush with its front (the cap's coordinates)
 module button_label(label, over = 0) {
-   translate([0, btn_text_dz, btn_flange.z + btn_len - label_raise])
-      linear_extrude(label_raise + over)
+   translate([0, btn_text_dz, btn_flange.z + btn_len - label_depth])
+      linear_extrude(label_depth + over)
          text(label, size = btn_text, font = font, halign = "center", valign = "center");
 }
 
@@ -551,8 +559,8 @@ module knob_mic() {
 
 // The mic knob's pointer line, white, flush with its front
 module mic_pointer(over = 0) {
-   translate([-0.6, m_front_part[0] / 2 - 1.2 - 4, m_len - label_raise])
-      cube([1.2, 4, label_raise + over]);
+   translate([-0.6, m_front_part[0] / 2 - 1.2 - 4, m_len - label_depth])
+      cube([1.2, 4, label_depth + over]);
 }
 
 // --- View-only parts ---
@@ -694,9 +702,7 @@ module knobs_part(i, e = 0) {
 
 module face_part() {
    color(c_face) face();
-   color(c_label)
-      ext_y(-face_t - label_raise - 0.01, 0.02)
-         labels_2d();
+   color(c_label) face_labels();
    for (p = unit_holes(unit_w, ap_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
@@ -769,6 +775,7 @@ module parts_view() {
 
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 // Two colours: <part> and its inlays <part>_white / <part>_black in the
