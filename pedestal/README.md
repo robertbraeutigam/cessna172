@@ -45,8 +45,8 @@ and a 30 mm foot along its bottom that stands on the apron's lower bar,
 two M5 bolts through it into T-nuts in the bar's top slot. Everything
 else hangs on the plate's back (the cheeks are braced down to the foot)
 and goes through a cut-out in the apron sheet under the throttle; it all
-goes in from behind. The separate face, with the lettering standing out
-of it for a paint pen, goes in front of the flange on the same screws.
+goes in from behind. The separate face, its lettering a white second
+colour flush with its front, goes in front of the flange on the same screws.
 
 | File | Parts |
 |------|-------|
@@ -93,8 +93,9 @@ Print the body on its face (the front plate on the bed: the foot, the
 cheeks, the channel, the posts and the Nano's rails all stand on it),
 the face front side up, the wheel on its web, the rack on its side, the
 bracket on its front, the pinion and the keepers flat, the coupler on
-its collar, the Nano's keeper flat. The face is dark grey; paint the lettering and the pointer's
-front white.
+its collar, the Nano's keeper flat. The face is dark grey, its lettering white:
+load `pedestal_face.stl` and `pedestal_face_white.stl` into the slicer as one
+object with two parts and give each its filament. Print the rack white (its pointer shows).
 
 ## Wiring
 

@@ -26,7 +26,7 @@ its own top-level directory; new components should follow the same layout.
   10 twice as long as the others (`scale_at`), indicator slot, stepped
   lever slot). No housing, like the pedestal: front plate with a
   flange left, right and bottom (none at the top: the waist bars), a
-  separate face with raised lettering, a foot on the throttle bar (two
+  separate face with flush white lettering (a second colour, `face_white`), a foot on the throttle bar (two
   M5, `foot_bolt_xs`), everything else on the plate's back within `body`;
   `frame/frame.inc.scad` repeats `flaps_plate`, `flaps_body`,
   `flaps_face_t`, `flaps_bolt_xs`. Lever: continuous, no detents; the
@@ -53,7 +53,7 @@ its own top-level directory; new components should follow the same layout.
   throttle, the elevator trim wheel and the trim indicator, mounted like
   the throttle box but with no housing (it is behind the sheet): a front
   plate with a flange screwed onto the sheet, a separate face (`face_t`)
-  with raised lettering in front of it, a foot (`foot_d`) along its
+  with flush white lettering (a second colour, `face_white`) in front of it, a foot (`foot_d`) along its
   bottom on the apron's lower bar with two M5 (`floor_bolt_dx`), and
   everything else on the plate's back, through the apron sheet's
   cut-out (within `body`); `frame/frame.inc.scad` repeats its sizes:
@@ -88,7 +88,8 @@ its own top-level directory; new components should follow the same layout.
     copy, keep them the same): back height (`panel_h`, the same
     for both), thickness, rim, face flange (`flange_w`) with the mount
     holes, lettering, the separate front face (`face_t`, printed front
-    side up, labels standing out of it for a paint pen) and the
+    side up, its labels a white second colour flush with its front,
+    `label_depth`, the `face_white` STL) and the
     `panel_blank` plate (flange all round; `round0`/`round1` = false
     would leave it off an end). The back goes through a hole in the
     frame's sheet, the flange is screwed onto it; `frame/frame.inc.scad`

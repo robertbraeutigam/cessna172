@@ -55,7 +55,7 @@ There is no box: everything is behind the sheet. The front plate has a
 9 mm flange on the left, the right and the bottom, screwed onto the
 sheet with M3 screws (nuts behind the sheet). There is no flange at the
 top, where the frame's waist bars are behind the sheet. The separate
-face, with the lettering standing out of it for a paint pen, goes in
+face, its lettering a white second colour flush with its front, goes in
 front of the plate on the same screws. Everything else hangs on the
 plate's back and goes through the cut-out in the lower right sheet. A
 foot along the plate's bottom stands on the frame's throttle bar, two M5
@@ -110,8 +110,9 @@ The body on its face (the front plate on the bed: the foot, the channel,
 the walls, the servo's rib and the Nano's holder stand on it), the face
 front side up, the lever on its left side, the paddle on its underside,
 the pinion on its end, the carrier on its left side, the yoke, the strip,
-the servo arm and the Nano's keeper flat. The face is dark grey; paint the lettering and
-the pointer's front white, print the paddle white and the lever black (it
+the servo arm and the Nano's keeper flat. The face is dark grey, its lettering white:
+load `flaps_face.stl` and `flaps_face_white.stl` into the slicer as one
+object with two parts and give each its filament. Print the carrier white (its pointer shows), the paddle white and the lever black (it
 shows through the slot).
 
 ## Wiring

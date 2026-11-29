@@ -42,7 +42,7 @@
 //
 // Prints: the body on its face (front plate down, the foot, the cheeks,
 // the channel, the posts and the rails stand on it), the face front side
-// up (lettering for a paint pen), the wheel on its web, the rack on its
+// up (the lettering a white inlay, face_white: two colours), the wheel on its web, the rack on its
 // side, the bracket on its front, the pinion and the keepers flat, the
 // coupler on its collar, the Nano's keeper flat.
 //
@@ -149,7 +149,7 @@ ind_slot_w = 4;
 to_trim = 0.12;              // TAKE OFF mark at this trim (-1 nose down, at the top .. 1 nose up)
 
 // --- Lettering ---
-label_raise = 0.8;
+label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
@@ -363,7 +363,7 @@ module body() {
    }
 }
 
-// --- Face: printed front side up, the lettering standing out of it ---
+// --- Face: printed front side up, the lettering a white inlay flush with its front ---
 module labels_2d() {
    lx = (-face_w / 2 + flange_w + ind_x - ind_slot_w / 2) / 2;   // between the face's side and the indicator
    for (l = [["NOSE", z_ax + slot_hl - 6], ["DOWN", z_ax + slot_hl - 6 - 1.6 * label_size],
@@ -378,8 +378,14 @@ module labels_2d() {
 }
 
 module face() {
-   linear_extrude(face_t) difference() { front_outline(); front_holes(); }
-   translate([0, 0, face_t - 0.01]) linear_extrude(label_raise + 0.01) labels_2d();
+   difference() {
+      linear_extrude(face_t) difference() { front_outline(); front_holes(); }
+      face_labels(over = 0.01);
+   }
+}
+// the face's lettering, white, flush with its front (fills its pockets)
+module face_labels(over = 0) {
+   translate([0, 0, face_t - label_depth]) linear_extrude(label_depth + over) labels_2d();
 }
 // the face in place, its front at y = 0
 module face_in_place() {
@@ -544,7 +550,7 @@ module sheet_part() {
 module assembled(t = view_trim, sheet = true) {
    color(c_body) body();
    color(c_face) face_in_place();
-   color(c_label) translate([0, face_t, 0]) rotate([90, 0, 0]) translate([0, 0, face_t - 0.01]) linear_extrude(label_raise + 0.01) labels_2d();
+   color(c_label) translate([0, face_t, 0]) rotate([90, 0, 0]) face_labels();
    color(c_wheel) wheel_in_place();
    color(c_print) coupler_in_place();
    color(c_print) keepers_in_place();
@@ -562,7 +568,7 @@ module assembled(t = view_trim, sheet = true) {
 module exploded_view(e = explode) {
    color(c_body) body();
    color(c_face) translate([0, -e, 0]) face_in_place();
-   color(c_label) translate([0, face_t - e, 0]) rotate([90, 0, 0]) translate([0, 0, face_t - 0.01]) linear_extrude(label_raise + 0.01) labels_2d();
+   color(c_label) translate([0, face_t - e, 0]) rotate([90, 0, 0]) face_labels();
    translate([0, 2 * e, 0]) {
       color(c_wheel) wheel_in_place();
       rod_part();
@@ -599,6 +605,7 @@ module indicator_view(t = view_trim) {
 // Print places
 translate([0, 0, -y_pl]) rotate([90, 0, 0]) body(); // Make module body
 translate([0, face_h + 10, 0]) face(); // Make module face
+translate([0, face_h + 10, 0]) face_labels(); // Make module face_white
 wheel(); // Make module wheel
 translate([0, 0, cp_x[1] - cp_x[0]]) rotate([180, 0, 0]) coupler(); // Make module coupler
 keeper(rod_hole, rod_d / 2); // Make module keeper_left

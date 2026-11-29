@@ -93,7 +93,8 @@ bracket is wider than the cut-out, so it goes on from behind the sheet.
 | - | 3 wires | pot to the switch panel's Nano |
 
 Printed: `primer_panel.stl` (front side down), `primer_face.stl` (front
-side up), `primer_knob.stl` (the head, front down), `primer_stem.stl`
+side up, two colours: its label is `primer_face_white.stl` in the same
+place, load both as one object with two parts), `primer_knob.stl` (the head, front down), `primer_stem.stl`
 (on its lug end), `primer_bracket.stl`
 (on its spine), `primer_strap.stl` (2x), `primer_carrier.stl`.
 
@@ -107,7 +108,7 @@ stiffer spring pops harder, the pot slider's friction works against it.
 
 ### Assembly
 
-1. Paint the label, put the face on the panel, push the panel through its
+1. Put the face on the panel, push the panel through its
    cut-out and screw the flange onto the sheet.
 2. From behind: put the knob's stem into the tube, the lug in the keyway,
    and push it in until its front end comes out of the face. Push the
@@ -154,10 +155,10 @@ only.
 
 The switch list (`groups` in the source) drives the layout. The
 panel is 216.6 x 100 mm (the back 196.6 x 80 mm). Like the ignition, its
-front is a separate 1 mm face with the labels standing 0.8 mm out of it,
-for a white paint pen; the face is printed front side up
-(`switches_face.stl`), the panel front side down, so neither needs
-supports, and together they are 3 mm thick. The toggle nuts, the rocker
+front is a separate 1 mm face, its labels white, a second colour 0.6 mm
+deep and flush with its front: load `switches_face.stl` and `switches_face_white.stl` into the slicer as one
+object with two parts and give each its filament. The face is printed front side up, the
+panel front side down, so neither needs supports, and together they are 3 mm thick. The toggle nuts, the rocker
 lips and the mount screws clamp the face on. The switches and labels need about 61 mm of the back's height, the
 rest is split between above and below them. The rim on the back stiffens
 it.

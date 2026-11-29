@@ -77,8 +77,10 @@ cable clamp.
 The panel is 97 x 100 mm (the back 77 x 80 mm), with the flange all
 round; it used to have none on its right end, where it met the switch
 row, so print the panel and its face again. Its front is a separate
-1 mm face with the position labels, tick marks and MAGNETOS standing 0.8 mm
-out of it around the key, to be painted with a white acrylic paint pen.
+1 mm face with the position labels, tick marks and MAGNETOS around the
+key in white, a second colour 0.6 mm deep and flush with its front:
+load `ignition_face.stl` and `ignition_face_white.stl` into the slicer as one
+object with two parts and give each its filament.
 The face is printed front side up (the STL is already flipped), the panel
 front side down, so neither needs supports; together they are 3 mm thick,
 like the switch panel. The mount screws clamp the face onto the panel,

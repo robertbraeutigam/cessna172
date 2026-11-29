@@ -54,7 +54,7 @@
 // (the throttle bar's top, the cut-out's bottom), x = 0 the middle.
 //
 // Prints: the body on its face (front plate down), the face front side
-// up (lettering for a paint pen), the lever on its left side, the paddle
+// up (the lettering a white inlay, face_white: two colours), the lever on its left side, the paddle
 // on its underside, the pinion on its end, the carrier on its left side,
 // the yoke, the strip, the servo arm and the Nano's keeper flat.
 
@@ -165,7 +165,7 @@ end_h = 6;                   // the channel's end blocks (the strip's screws)
 play = 0.3;
 
 // --- Lettering ---
-label_raise = 0.8;
+label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
@@ -381,7 +381,7 @@ module body() {
    }
 }
 
-// --- Face: printed front side up, the lettering standing out of it ---
+// --- Face: printed front side up, the lettering a white inlay flush with its front ---
 module labels_2d() {
    // the degrees left of the indicator's slot
    for (d = degs)
@@ -398,14 +398,20 @@ module labels_2d() {
       translate([0, -2.6 - l[1] * 3.6]) text(l[0], size = 2.3, font = font, halign = "center", valign = "center");
 }
 module face() {
-   linear_extrude(face_t) difference() { front_outline(); front_holes(); }
-   translate([0, 0, face_t - 0.01]) linear_extrude(label_raise + 0.01) labels_2d();
+   difference() {
+      linear_extrude(face_t) difference() { front_outline(); front_holes(); }
+      face_labels(over = 0.01);
+   }
+}
+// the face's lettering, white, flush with its front (fills its pockets)
+module face_labels(over = 0) {
+   translate([0, 0, face_t - label_depth]) linear_extrude(label_depth + over) labels_2d();
 }
 module face_in_place() {
    translate([0, face_t, 0]) rotate([90, 0, 0]) face();
 }
 module labels_in_place() {
-   translate([0, face_t, 0]) rotate([90, 0, 0]) translate([0, 0, face_t - 0.01]) linear_extrude(label_raise + 0.01) labels_2d();
+   translate([0, face_t, 0]) rotate([90, 0, 0]) face_labels();
 }
 
 // --- Lever, at 0 (level), x from the stem's middle: hub, arm, stem, sector ---
@@ -631,6 +637,7 @@ module side_view() {
 // Print places
 translate([0, 0, -y_pl]) rotate([90, 0, 0]) body(); // Make module body
 face(); // Make module face
+face_labels(); // Make module face_white
 translate([0, 0, stem / 2]) rotate([0, -90, 0]) translate([0, -y_p, -z_p]) lever(); // Make module lever
 translate([0, 0, paddle.z / 2 - z_p]) paddle(); // Make module paddle
 pinion(); // Make module pinion

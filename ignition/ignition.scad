@@ -63,8 +63,8 @@
 // lettering as the switch panel (panel.inc.scad, a copy of the one in
 // switchpanel/) and mounts to its left, a bit higher, with a flange all
 // round (it is a panel of its own, the primer is under it).
-// Its front is a separate thin face (face_t) with the position labels
-// standing out of it (label_raise), to be painted with a white paint pen.
+// Its front is a separate thin face (face_t) with the position labels a
+// white second colour flush with its front (label_depth; face_white).
 // The face is printed front side up and the panel front side down, so
 // neither needs supports. Together they are panel_t thick, like the switch
 // panel. The face is clamped by the mount screws and the lock flange (glue
@@ -659,24 +659,31 @@ module panel() {
    }
 }
 
-// Front face from z=-panel_t to the panel, with the labels standing out in
-// front of it
+// Front face from z=-panel_t to the panel, the labels' pockets in its
+// front (face_labels fills them)
 module face() {
-   translate([0, 0, -panel_t - label_raise])
-      linear_extrude(label_raise + 0.01)
+   difference() {
+      translate([0, 0, -panel_t])
+         linear_extrude(face_t)
+            difference() {
+               panel_face_2d(-panel_w / 2, panel_w / 2, -panel_h / 2);
+               lock_body_profile(0.2);
+               for (h = mount_holes)
+                  translate(h)
+                     circle(d = mount_d);
+               for (x = [-1, 1], y = [-1, 1])
+                  translate([x * screw_xy, y * screw_xy])
+                     circle(d = panel_screw_head_d + 0.7);
+            }
+      face_labels(over = 0.01);
+   }
+}
+
+// The face's labels, white, flush with its front
+module face_labels(over = 0) {
+   translate([0, 0, -panel_t - over])
+      linear_extrude(label_depth + over)
          labels_2d();
-   translate([0, 0, -panel_t])
-      linear_extrude(face_t)
-         difference() {
-            panel_face_2d(-panel_w / 2, panel_w / 2, -panel_h / 2);
-            lock_body_profile(0.2);
-            for (h = mount_holes)
-               translate(h)
-                  circle(d = mount_d);
-            for (x = [-1, 1], y = [-1, 1])
-               translate([x * screw_xy, y * screw_xy])
-                  circle(d = panel_screw_head_d + 0.7);
-         }
 }
 
 // --- Views (rendered to PNG by "make views") ---
@@ -814,14 +821,12 @@ module panel_part() {
    face_part();
 }
 
-// Face with the raised labels painted
+// Face with its white labels
 module face_part() {
    color(c_panel)
       face();
    color(c_label)
-      translate([0, 0, -panel_t - label_raise - 0.01])
-         linear_extrude(0.02)
-            labels_2d();
+      face_labels();
 }
 
 module mount_screws() {
@@ -1111,6 +1116,7 @@ module front_view(pos = 0) {
 housing(); // Make module housing
 translate([0, 0, -explode]) panel(); // Make module panel
 translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face(); // Make module face
+translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face_labels(); // Make module face_white
 translate([0, 0, z_cam]) rotate([0, 0, pos_angle(view_pos)]) rotor(); // Make module rotor
 translate([half + 10, 0, 0]) shoe_print(); // Make module shoe
 translate([0, 0, explode]) cover(); // Make module cover

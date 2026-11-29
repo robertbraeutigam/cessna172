@@ -26,7 +26,7 @@
 //   push-to-reset buttons (hex nut, button with the rating on it), glued
 //   into hex holes in the face.
 // - The front is a separate thin face (face_t, panel.inc.scad) with the
-//   labels standing out of it, to be painted with a white paint pen. It is
+//   labels a white second colour flush with its front (face_white). It is
 //   printed front side up, the panel behind it front side down, so neither
 //   needs supports. The toggle nuts, the rocker lips and the mount screws
 //   clamp it on.
@@ -225,7 +225,7 @@ margin_bottom = 4;           // at least, panel bottom to the lowest label or po
 margin_top = 4;              // at least, panel top to the top label
 mount_center = true;         // also a hole in the middle of the top and bottom edge
 
-// --- Labels, standing out of the face ---
+// --- Labels, inlaid into the face ---
 label_line = 4.2;            // line pitch of two-line labels
 label_gap = 2.5;             // switch to its nearest label line
 group_line_w = 0.6;          // lines beside a toggle group's label
@@ -535,29 +535,37 @@ module panel() {
    }
 }
 
-// Front face from z=-face_t to 0, the labels stand out in front of it
+// Front face from z=-face_t to 0, the labels' pockets in its front
+// (face_labels fills them)
 module face() {
-   translate([0, 0, -0.01])
-      linear_extrude(label_raise + 0.01)
+   difference() {
+      translate([0, 0, -face_t])
+         linear_extrude(face_t)
+            difference() {
+               face_2d();
+               for (u = units)
+                  translate([u[0], unit_y(u)])
+                     if (is_rocker(u))
+                        square(rk_cutout_c, center = true);
+                     else
+                        circle(d = tg_hole);
+               // Breaker pockets
+               for (x = cb_xs)
+                  translate([x, cb_y])
+                     circle(r = cb_r + cb_pocket_clear / cos(30), $fn = 6);
+               for (h = mount_holes)
+                  translate(h)
+                     circle(d = mount_d);
+            }
+      face_labels(over = 0.01);
+   }
+}
+
+// The face's labels, white, flush with its front
+module face_labels(over = 0) {
+   translate([0, 0, -label_depth])
+      linear_extrude(label_depth + over)
          labels_2d();
-   translate([0, 0, -face_t])
-      linear_extrude(face_t)
-         difference() {
-            face_2d();
-            for (u = units)
-               translate([u[0], unit_y(u)])
-                  if (is_rocker(u))
-                     square(rk_cutout_c, center = true);
-                  else
-                     circle(d = tg_hole);
-            // Breaker pockets
-            for (x = cb_xs)
-               translate([x, cb_y])
-                  circle(r = cb_r + cb_pocket_clear / cos(30), $fn = 6);
-            for (h = mount_holes)
-               translate(h)
-                  circle(d = mount_d);
-         }
 }
 
 // Breaker button with the rating engraved, on z=0
@@ -867,14 +875,12 @@ module panel_part() {
    face_part();
 }
 
-// Face with the raised labels painted
+// Face with its white labels
 module face_part() {
    color(c_panel)
       face();
    color(c_label)
-      translate([0, 0, label_raise - 0.01])
-         linear_extrude(0.02)
-            labels_2d();
+      face_labels();
 }
 
 module mount_screws() {
@@ -1046,6 +1052,7 @@ module section_view(u, w = 40) {
 
 rotate([0, 180, 0]) panel(); // Make module panel
 translate([0, 0, -30]) face(); // Make module face
+translate([0, 0, -30]) face_labels(); // Make module face_white
 breakers_plate(); // Make module breakers
 nano_carrier(); // Make module carrier
 nano_holder_keeper(print = true); // Make module nano_keeper

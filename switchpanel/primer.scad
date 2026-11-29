@@ -278,20 +278,28 @@ module labels_2d() {
          text(title, size = label_size, font = font, halign = "center");
 }
 
-// Front face from z=-panel_t to the panel, the label standing out of it
+// Front face from z=-panel_t to the panel, the label's pocket in its
+// front (face_labels fills it)
 module face() {
-   translate([0, 0, -panel_t - label_raise])
-      linear_extrude(label_raise + 0.01)
+   difference() {
+      translate([0, 0, -panel_t])
+         linear_extrude(face_t)
+            difference() {
+               panel_face_2d(back_x0, -back_x0, back_y0, h = back_w);
+               circle(d = bore);
+               for (h = mount_holes)
+                  translate(h)
+                     circle(d = mount_d);
+            }
+      face_labels(over = 0.01);
+   }
+}
+
+// The face's label, white, flush with its front
+module face_labels(over = 0) {
+   translate([0, 0, -panel_t - over])
+      linear_extrude(label_depth + over)
          labels_2d();
-   translate([0, 0, -panel_t])
-      linear_extrude(face_t)
-         difference() {
-            panel_face_2d(back_x0, -back_x0, back_y0, h = back_w);
-            circle(d = bore);
-            for (h = mount_holes)
-               translate(h)
-                  circle(d = mount_d);
-         }
 }
 
 // Knob: two parts, as the lug does not go through the face. The stem
@@ -531,10 +539,7 @@ module pop_spring_part(u) {
 module panel_part() {
    color(c_tube) panel();
    color(c_panel) face();
-   color(c_label)
-      translate([0, 0, -panel_t - label_raise - 0.01])
-         linear_extrude(0.02)
-            labels_2d();
+   color(c_label) face_labels();
 }
 
 module bracket_parts() {
@@ -596,6 +601,7 @@ module installed() {
 
 translate([0, 0, -explode]) panel(); // Make module panel
 translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face(); // Make module face
+translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face_labels(); // Make module face_white
 translate([0, 0, knob_len]) knob_head(); // Make module knob
 translate([knob_d, 0, stem_len]) rotate([180, 0, 0]) knob_stem(); // Make module stem
 translate([0, 0, -spine_x + spine_t]) rotate([0, -90, 0]) bracket(); // Make module bracket
