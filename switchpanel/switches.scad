@@ -24,7 +24,8 @@
 // - Above the toggles is a row of circuit breakers, like in the 172N, one
 //   over each toggle, with their names above them. They are for show only: printed dummy
 //   push-to-reset buttons (hex nut, button with the rating on it), glued
-//   into hex holes in the face.
+//   into hex holes in the face; three colours (silver nut, black button,
+//   white rating flush with its top), an STL each in the same place.
 // - The front is a separate thin face (face_t, panel.inc.scad) with the
 //   labels a white second colour flush with its front (face_white). It is
 //   printed front side up, the panel behind it front side down, so neither
@@ -211,8 +212,8 @@ cb_pocket_clear = 0.15;      // added on every side of the pocket
 cb_button_d = 6.5;
 cb_button_h = 4;             // above the nut
 cb_button_chamfer = 0.5;
-cb_rating_size = 2.6;        // number engraved into the button
-cb_rating_depth = 0.4;
+cb_rating_size = 2.6;        // number inlaid into the button, white
+cb_rating_depth = 0.6;       // white: thick enough not to look grey
 cb_label_size = 2.2;
 cb_label_line = 3.1;         // line pitch of two-line breaker labels
 cb_label_gap = 1.5;          // nut to its label
@@ -568,7 +569,8 @@ module face_labels(over = 0) {
          labels_2d();
 }
 
-// Breaker button with the rating engraved, on z=0
+// Breaker button, on z=0, the rating's pocket in its top (cb_rating
+// fills it)
 module cb_button(amps) {
    difference() {
       cylinder(d = cb_button_d, h = cb_button_h);
@@ -577,24 +579,33 @@ module cb_button(amps) {
             cylinder(d = cb_button_d + 1, h = cb_button_chamfer + 1);
             cylinder(d1 = cb_button_d, d2 = cb_button_d - 2 * (cb_button_chamfer + 1), h = cb_button_chamfer + 1);
          }
-      translate([0, 0, cb_button_h - cb_rating_depth])
-         linear_extrude(cb_rating_depth + 1)
-            cb_rating_2d(amps);
+      cb_rating(amps, over = 1);
    }
 }
 
-// Dummy breaker, back of the nut at z=0
-module breaker(amps) {
-   cylinder(r = cb_r, h = cb_nut_t, $fn = 6);
-   translate([0, 0, cb_nut_t - 0.01])
-      cb_button(amps);
+// The button's rating, white, flush with its top
+module cb_rating(amps, over = 0) {
+   translate([0, 0, cb_button_h - cb_rating_depth])
+      linear_extrude(cb_rating_depth + over)
+         cb_rating_2d(amps);
 }
 
-// All breakers in a row, as they are printed: nut down
-module breakers_plate() {
+// Dummy breaker, back of the nut at z=0, in three colours: part "nut"
+// (silver), "button" (black) or "rating" (white)
+module breaker(amps, part) {
+   if (part == "nut")
+      cylinder(r = cb_r, h = cb_nut_t, $fn = 6);
+   translate([0, 0, cb_nut_t]) {
+      if (part == "button") cb_button(amps);
+      if (part == "rating") cb_rating(amps);
+   }
+}
+
+// All breakers in a row, as they are printed: nut down; part as breaker's
+module breakers_plate(part) {
    for (i = [0 : len(breakers) - 1])
       translate([i * (2 * cb_r + cb_print_space), 0, 0])
-         breaker(breakers[i][1]);
+         breaker(breakers[i][1], part);
 }
 
 // --- Rocker caps ---
@@ -856,15 +867,9 @@ module switches_part() {
 module breakers_part() {
    for (i = [0 : len(breakers) - 1])
       translate([cb_xs[i], cb_y, -cb_pocket_depth]) {
-         color(c_steel)
-            cylinder(r = cb_r, h = cb_nut_t, $fn = 6);
-         color(c_body)
-            translate([0, 0, cb_nut_t - 0.01])
-               cb_button(breakers[i][1]);
-         color(c_label)
-            translate([0, 0, cb_nut_t + cb_button_h - cb_rating_depth])
-               linear_extrude(cb_rating_depth - 0.02)
-                  cb_rating_2d(breakers[i][1]);
+         color(c_steel) breaker(breakers[i][1], "nut");
+         color(c_body) breaker(breakers[i][1], "button");
+         color(c_label) breaker(breakers[i][1], "rating");
       }
 }
 
@@ -1053,7 +1058,11 @@ module section_view(u, w = 40) {
 rotate([0, 180, 0]) panel(); // Make module panel
 translate([0, 0, -30]) face(); // Make module face
 translate([0, 0, -30]) face_labels(); // Make module face_white
-breakers_plate(); // Make module breakers
+// Three colours, in the same place: load all three into the slicer as
+// one object and give each its filament
+breakers_plate("nut"); // Make module breakers
+breakers_plate("button"); // Make module breakers_button
+breakers_plate("rating"); // Make module breakers_white
 nano_carrier(); // Make module carrier
 nano_holder_keeper(print = true); // Make module nano_keeper
 rocker_cap(); // Make module cap

@@ -29,7 +29,8 @@
 //   the real instrument's sphere. It is two printed halves (sky blue and
 //   ground brown filament) glued at the horizon; the horizon, the pitch
 //   ladder (1 0, 2 0) in the sky and the lines with 10, 20 and the two
-//   slanted rails in the ground are raised ribs, painted white. The pitch motor rides on the
+//   slanted rails in the ground are raised ribs, printed white with the
+//   halves (bowl_*_white). The pitch motor rides on the
 //   roll frame, inside the bowl, on a bracket from the back disc; its
 //   pinion turns a gear sector on the bowl's left hub (3:1). A magnet in
 //   the bowl's right side passes a hall sensor in the right arm just past
@@ -54,8 +55,11 @@
 // ground half in brown), the pitch gear sector, the pinion and the roll
 // motor gear (flat), the pitch motor's bracket (plate down), the back
 // plate with the carrier's posts (front down), the board carrier (flat).
-// Black but the bowl; paint the index's triangle and the airplane
-// yellow, its pedestal light brown, the bowl's ribs white.
+// Black but the bowl. Several colours, an STL each in the same place, loaded
+// into the slicer as one object: the index's front and the airplane's
+// yellow (sleeve_yellow, plane_yellow), the pedestal's light brown
+// (plane_brown), inlays color_t deep and flush with their fronts (printed
+// first); the bowl's ribs white (bowl_sky_white, bowl_ground_white).
 //
 // Parts to buy:
 // - 2 x 28BYJ-48 stepper (5 V) with its ULN2003 board, an Arduino Nano and
@@ -121,8 +125,9 @@ c_sky = "#4ba3d1";
 c_ground = "#7a4a2c";
 c_white = "white";
 face_colors = [c_black, c_sky, c_ground, c_white];
-c_plane = "#f2c200";         // view only: the airplane and the index (paint them yellow)
-c_pedestal = "#a88660";      // view only: the airplane's pedestal (paint it light brown)
+c_plane = "#f2c200";         // the airplane and the index (yellow filament)
+c_pedestal = "#a88660";      // the airplane's pedestal (light brown filament)
+color_t = 0.6;               // their inlays' depth (thick enough to hide the black)
 
 // --- Fixed parts in the case: the sleeve, its ring, the airplane ---
 ring_t = 2.6;                // the sleeve's front ring, behind the glass
@@ -262,6 +267,7 @@ echo(ai_depth = ai_depth, case_depth = y_bk1 - y_sheet1, pivot = y_p, back_disc 
 // the front
 assert(y_plane0 >= y_glass1 + 0.3, "Airplane against the glass");
 assert(index_t <= y_rface - 0.6 - y_ring0, "Bank index runs into the dial");
+assert(color_t <= min(index_t, plane_t) - 0.6 && color_t < bowl_t, "Colour inlays too deep for their parts");
 assert(ring_id / 2 < window_d / 2 && ring_id / 2 <= roll_r - 0.4, "The ring must hide the dial's rim and hold it");
 assert(face_r <= ring_id / 2 - 0.15 && face_r >= window_d / 2 - 1, "Dial face edge shows or is covered");
 assert(mark_r1 <= face_r - 0.3 && index_tip <= mark_r1 - mark_len[0] && index_tip >= vis_r - 1, "Bank index not over the marks");
@@ -442,12 +448,18 @@ module ai_sleeve() {
          // the bank index, pointing up at the dial's marks
          along_y(y_ring0, y_ring0 + index_t) index_2d();
       }
+      ai_index_yellow(over = 0.01);
       // the mask's edge, from behind
       along_y(y_plane0, y_ring1 + 1) intersection() {
          circle(r = foot_r + 0.15, $fn = 180);
          translate([-50, mask_z + 0.15 - 50]) square(50 * [2, 1]);
       }
    }
+}
+
+// the index's yellow front, flush (the sleeve's coordinates)
+module ai_index_yellow(over = 0) {
+   along_y(y_ring0 - over, y_ring0 + color_t) index_2d();
 }
 
 // --- Bank index: a triangle hanging from the ring at the top ---
@@ -460,7 +472,7 @@ module index_2d() {
 }
 
 // --- Airplane: the wing bars, the Y and the dot on a stem from the pedestal, the black mask over the window's bottom ---
-// one flat part, printed black; paint the airplane yellow, the pedestal light brown
+// one flat part, printed black, the airplane's front yellow and the pedestal's light brown (inlays)
 module wings_2d() {
    translate([0, 0.3]) circle(d = dot_d);
    translate([-0.5, y_arm[3]]) square([1, 0.3 - y_arm[3]]);
@@ -495,6 +507,21 @@ module plane_2d() {
 module ai_plane() {
    difference() {
       along_y(y_plane0, y_plane1) plane_2d();
+      ai_plane_yellow(over = 0.01);
+      ai_plane_brown(over = 0.01);
+   }
+}
+
+// the airplane's yellow front, flush
+module ai_plane_yellow(over = 0) {
+   along_y(y_plane0 - over, y_plane0 + color_t) wings_2d();
+}
+
+// the pedestal's light brown front, flush
+module ai_plane_brown(over = 0) {
+   along_y(y_plane0 - over, y_plane0 + color_t) difference() {
+      pedestal_2d();
+      wings_2d();
    }
 }
 
@@ -578,8 +605,6 @@ module ai_roll_back() {
 
 // --- Bowl: one half (s = 1 the sky, -1 the ground), shell, side plates, hubs, ribs, the pitch magnet ---
 module ai_bowl_half(s) {
-   lw = line_w / bowl_r * 180 / PI;
-   hw = horizon_w / bowl_r * 180 / PI;
    mag = [y_p - mag_rb * cos(home_pitch), mag_rb * sin(home_pitch)];
    difference() {
       intersection() {
@@ -598,23 +623,30 @@ module ai_bowl_half(s) {
             along_x(x_side - hub_l, x_side + 0.01) translate([y_p, 0]) circle(r = hub_r);
             along_x(-x_side - 0.01, -x_side + hub_l) translate([y_p, 0]) circle(d = hex_af / cos(30), $fn = 6);
             along_x(bowl_x - magnet[1] - 0.8, x_side + 0.01) translate(mag) circle(d = magnet[0] + 2.4);
-            // the horizon and the pitch lines, raised (paint them white)
-            intersection() {
-               difference() {
-                  sph(bowl_r + rib_h);
-                  sph(bowl_r - 0.5);
-               }
-               union() {
-                  bwedge(-hw / 2, hw / 2, -bowl_x, bowl_x);
-                  along_y(y_p - bowl_r - 2, y_p) bowl_marks_2d();
-               }
-            }
          }
          translate([-50, y_p - 50, s > 0 ? 0 : -50]) cube([100, 100, 50]);
       }
+      ai_bowl_ribs(s);
       along_x(x_pin[0] - 0.5, bowl_x + 1) translate([y_p, 0]) circle(d = press_d);
       along_x(-bowl_x - 1, -x_pin[0] + 0.5) translate([y_p, 0]) circle(d = press_d);
       along_x(bowl_x - magnet[1] - 0.1, bowl_x + 1) translate(mag) circle(d = magnet[0] + 0.2);
+   }
+}
+
+// The half's ribs, white: the horizon and the pitch lines, raised rib_h
+// and sunk 0.5 into the shell (the half has their pockets)
+module ai_bowl_ribs(s) {
+   hw = horizon_w / bowl_r * 180 / PI;
+   intersection() {
+      difference() {
+         sph(bowl_r + rib_h);
+         sph(bowl_r - 0.5);
+      }
+      union() {
+         bwedge(-hw / 2, hw / 2, -bowl_x, bowl_x);
+         along_y(y_p - bowl_r - 2, y_p) bowl_marks_2d();
+      }
+      translate([-50, y_p - 50, s > 0 ? 0 : -50]) cube([100, 100, 50]);
    }
 }
 
@@ -822,13 +854,7 @@ module bowl_part(p) {
    translate([0, y_p, 0]) rotate([p, 0, 0]) translate([0, -y_p, 0]) {
       color(c_sky) render() ai_bowl_half(1);
       color(c_ground) render() ai_bowl_half(-1);
-      color(c_white) render() intersection() {
-         difference() {
-            sph(bowl_r + rib_h + 0.02);
-            sph(bowl_r + 0.05);
-         }
-         union() for (s = [-1, 1]) ai_bowl_half(s);
-      }
+      color(c_white) render() for (s = [-1, 1]) ai_bowl_ribs(s);
       color(c_case) render() ai_sector();
    }
 }
@@ -853,12 +879,9 @@ module ai_parts(r = view_roll, p = view_pitch, e = 0, with_case = true, with_sle
    translate([0, -3.4 * e, 0]) {
       if (with_sleeve) color(c_case) render() ai_sleeve();
       color(c_case) ai_plane();
-      color(c_plane) translate([0, y_plane0 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(0.01) wings_2d();
-      color(c_pedestal) translate([0, y_plane0 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(0.01) difference() {
-         pedestal_2d();
-         wings_2d();
-      }
-      color(c_plane) translate([0, y_ring0 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(0.01) index_2d();
+      color(c_plane) ai_plane_yellow();
+      color(c_pedestal) ai_plane_brown();
+      if (with_sleeve) color(c_plane) ai_index_yellow();
    }
    ai_roll_parts(r, p);
    translate([0, 0.8 * e, 0]) color(c_case) render() ai_roll_motor_gear();
@@ -910,13 +933,18 @@ module face_view() {
 // --- Printable parts, in print orientation ---
 translate([0, 0, y_bk0]) rotate([-90, 0, 0]) ai_case(); // Make module case
 translate([0, 0, -y_ring0]) rotate([90, 0, 0]) ai_sleeve(); // Make module sleeve
+translate([0, 0, -y_ring0]) rotate([90, 0, 0]) ai_index_yellow(); // Make module sleeve_yellow
 translate([0, 0, -y_plane0]) rotate([90, 0, 0]) ai_plane(); // Make module plane
+translate([0, 0, -y_plane0]) rotate([90, 0, 0]) ai_plane_yellow(); // Make module plane_yellow
+translate([0, 0, -y_plane0]) rotate([90, 0, 0]) ai_plane_brown(); // Make module plane_brown
 translate([0, 0, bezel[1] + knob[1]]) rotate([90, 0, 0]) translate([0, 0, -knob_z]) ai_knob(); // Make module knob
 rotate([-90, 0, 0]) ai_bezel(); // Make module bezel
 translate([0, 0, -y_rd0]) rotate([90, 0, 0]) ai_roll_dial(); // Make module roll_dial
 translate([0, 0, -y_b0]) rotate([90, 0, 0]) ai_roll_back(); // Make module roll_back
 translate([0, -y_p, 0]) ai_bowl_half(1); // Make module bowl_sky
+translate([0, -y_p, 0]) ai_bowl_ribs(1); // Make module bowl_sky_white
 rotate([180, 0, 0]) translate([0, -y_p, 0]) ai_bowl_half(-1); // Make module bowl_ground
+rotate([180, 0, 0]) translate([0, -y_p, 0]) ai_bowl_ribs(-1); // Make module bowl_ground_white
 translate([0, 0, -x_g[0]]) rotate([0, -90, 0]) translate([0, -y_p, 0]) ai_sector(); // Make module sector
 translate([0, 0, -x_g[0]]) rotate([0, -90, 0]) translate([0, -y_p - a_pitch, 0]) ai_pinion(); // Make module pinion
 translate([0, 0, -(x_f - br_t)]) rotate([0, -90, 0]) translate([0, -y_p, 0]) ai_bracket(); // Make module bracket

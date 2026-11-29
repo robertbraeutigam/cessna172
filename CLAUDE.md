@@ -114,7 +114,8 @@ its own top-level directory; new components should follow the same layout.
     copies the X-Plane 172N panel (rockers raised half way to the breakers,
     OFF under the toggles, ON beside the rockers). Above the
     toggles is a row of printed dummy circuit breakers (`breakers`, for
-    show only, glued into hex holes in the face). An Arduino Nano reads
+    show only, glued into hex holes in the face; three colour prints:
+    silver nut, black button, white rating). An Arduino Nano reads
     all switches (`switch_pins`, D2..), the ignition (`ignition_pins`,
     A0..A4) and the primer (A7), each on a pin of its own. The Nano sits
     in `lib/`'s holder on a separate printed carrier (`nano_carrier`)
@@ -304,7 +305,8 @@ its own top-level directory; new components should follow the same layout.
     front of the sheet, the case's 4 screws through its corners, a dummy
     knob on its bottom edge. The horizon is a bowl (part of a
     sphere, `bowl_r`, two halves in sky and ground filament glued at the
-    horizon, raised ribs painted white) on pivot pins in the arms, 1:1
+    horizon, raised ribs a white second colour, `ai_bowl_ribs`; the index
+    and airplane yellow and the pedestal brown are flush inlays) on pivot pins in the arms, 1:1
     with the pitch, ±`pitch_max`. The pitch motor rides on the roll frame
     inside the bowl (bracket on the back disc, rack-cut pinion to a gear
     sector on the bowl's hex hub, 3:1), homed by a magnet in the bowl's

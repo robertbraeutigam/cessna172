@@ -9,7 +9,7 @@
 //
 // What you see, front to back:
 // - two white indexes on the lip, at the top (the course) and the
-//   bottom (its reciprocal), painted with a paint pen;
+//   bottom (its reciprocal), printed in white with the case (case_white);
 // - the azimuth card: a ring round the window, 0 to 33 every 30 degrees,
 //   a tick every 5; the course is under the top index;
 // - the needle, hanging from a pivot at the top (hidden behind the
@@ -105,6 +105,7 @@ z_card = 120;                // round the card's band
 z_kp = 36;                   // the knob's pinion: 3.33 knob turns a card turn
 cb_in = 34.1;                // the band's inside (on the guide ring)
 idx = [1.6, 3.2];            // the lip's indexes: into the window, base
+idx_in = 1.5;                // their white part reaches this far into the lip
 
 // --- Guide ring (on the dial's front, the card's band turns on it) ---
 gr_r = [32.6, 33.8];
@@ -378,10 +379,8 @@ module cdi_case() {
          along_y(0, y_sheet1) circle(d = tube_d, $fn = 180);
          along_y(y_sheet1, y_bp[0]) cdi_case_outline();
       }
-      along_y(-1, y_glass0 + 0.01) difference() {
-         circle(d = window_d, $fn = 180);
-         for (a = [0, 180]) rotate(-a) polygon([[0, window_d / 2 - idx[0]], [idx[1] / 2, window_d / 2 + 0.5], [-idx[1] / 2, window_d / 2 + 0.5]]);
-      }
+      along_y(-1, y_glass0 + 0.01) circle(d = window_d, $fn = 180);
+      cdi_indexes(over = 0.01);
       along_y(y_glass0, y_bp[0] + 1) circle(d = bore_d, $fn = 180);
       along_xz(knob_c, y_sheet1 - 0.01, y_kp[1] + 0.3) circle(r = ra_kp + 1);
       along_y(y_l1[0] - 0.3, y_bp[0] + 1) hull() {
@@ -396,6 +395,15 @@ module cdi_case() {
       }
    }
 }
+
+// The lip's two indexes, white, through the lip (the window's edge cuts
+// the triangles: the tip in the window, the base in the lip)
+module cdi_indexes(over = 0) {
+   along_y(-over, y_glass0 + over)
+      for (a = [0, 180]) rotate(-a) polygon(idx_2d());
+}
+function idx_2d() = let (b = idx[1] * (idx[0] + idx_in) / idx[0] / 2)
+   [[0, window_d / 2 - idx[0]], [b, window_d / 2 + idx_in], [-b, window_d / 2 + idx_in]];
 
 // --- Spacer ring: the glass against the lip (glued on the dial), a gap for the knob's pinion ---
 module cdi_spacer() {
@@ -798,6 +806,7 @@ module cdi_parts(d = view_dots, o = view_obs, f = view_flag, e = 0, with_case = 
    }
    if (with_case) translate([0, -e, 0]) {
       color(c_case) render() cdi_case();
+      color("white") cdi_indexes();
       color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
    }
 }
@@ -825,6 +834,7 @@ module face_view() {
 
 // --- Printable parts, in print orientation ---
 translate([0, 0, y_bp[0]]) rotate([-90, 0, 0]) cdi_case(); // Make module case
+translate([0, 0, y_bp[0]]) rotate([-90, 0, 0]) cdi_indexes(); // Make module case_white
 translate([0, 0, -y_glass1]) rotate([90, 0, 0]) cdi_spacer(); // Make module spacer
 translate([0, 0, -y_gr[1]]) rotate([90, 0, 0]) cdi_guide(); // Make module guide
 translate([0, 0, -y_cd[0]]) rotate([90, 0, 0]) cdi_card(); // Make module card

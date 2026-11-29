@@ -261,12 +261,14 @@ amazon.de listings:
 The real 172N has a row of push-to-reset circuit breakers above the
 switches, each with its name on the panel above it and its rating (A) on
 the button. Here they are non-functional dummies: a hex nut with a button
-on top and the rating engraved into the button, all printed as one part
-(`switches_breakers.stl`, nut side down). They are glued into hex holes in
-the 1 mm face, onto the panel behind it, which locate them and keep them
-straight; nothing goes through the panel. Print them in black and paint the
-nut silver and the rating white, or print the nut and the button in
-different colors.
+on top and the rating on the button, printed nut side down in three
+colours: `switches_breakers.stl` (the nuts, silver),
+`switches_breakers_button.stl` (the buttons, black) and
+`switches_breakers_white.stl` (the ratings, flush with the buttons'
+tops); load all three into the slicer as one object and give each part
+its filament. They are glued into hex holes in the 1 mm face, onto the
+panel behind it, which locate them and keep them straight; nothing goes
+through the panel.
 
 They are the ones of the X-Plane 172N's row over the toggles: FLAP 10,
 INST 5, AVN BUS 1 15, AVN BUS 2 15, TURN COORD 5, INST LTS 5 (its ALT

@@ -106,7 +106,7 @@ top bar is in the way.
   (every instrument has one, `<file>_nano_keeper.stl`). The motor gear's
   pocket in the case is open towards the sheet, so there is no bridge
   over it. All of it is black but the needle: print
-  that white, or paint it.
+  that white.
 
 The motor, board, sensor and magnet values (MEASURE) are the shared ones
 of [`lib/stepper.inc.scad`](../lib/stepper.inc.scad), the compass's too. The `assert`s check that the face covers the window, that the
@@ -402,9 +402,16 @@ housing, so the depth does not matter there (the frame checks it).
   motor gear flat; the bracket on its plate, the feet up; the back plate
   on its front, the posts up; the carrier flat. The small pitch gears
   (module 0.8) are cut by a rolling rack in the model (undercut), so
-  they mesh. Everything else black; paint the index and the
-  airplane yellow, its pedestal light brown, the bowl's ribs (horizon,
-  lines, numbers) white.
+  they mesh. Everything else black. Nothing is painted, the colours are
+  printed in: each coloured part comes with more STLs in the same place;
+  load them into the slicer as one object and give each part its
+  filament. The sleeve's bank index has a yellow front
+  (`ai_sleeve_yellow.stl`), the airplane a yellow front
+  (`ai_plane_yellow.stl`) and its pedestal a light brown one
+  (`ai_plane_brown.stl`), 0.6 mm inlays flush with the front, printed
+  first; the bowl halves' ribs (horizon, lines, numbers) are white
+  (`ai_bowl_sky_white.stl`, `ai_bowl_ground_white.stl`), sunk 0.5 mm into
+  the shell and standing 0.4 mm out of it.
 
 The `assert`s check that the bowl fills the window at both ends of its
 travel and turns in the sleeve, that the pitch motor, its cover and ears
@@ -452,8 +459,7 @@ The slip ring's hole circle (`sr_holes`, 18 mm) is a guess: measure it.
 ### Assembly
 
 1. Glue the face onto the roll dial. Glue the bowl halves together at
-   the horizon (the hubs' halves and the pin holes line up), paint the
-   ribs. Magnet into the right side plate's pocket (check which face pulls
+   the horizon (the hubs' halves and the pin holes line up). Magnet into the right side plate's pocket (check which face pulls
    the sensor low), the gear sector onto the left hub's hexagon (glue).
 2. Pitch sensor into the right arm's pocket (flat face out), its legs in
    the groove to the back.
@@ -579,7 +585,7 @@ feedback yoke's housing (the frame checks it).
   are printed front down, the case back side down (the knob's train's
   pocket is open to the sheet), the idler on its big gear, the knob's
   shaft standing on its pinion's end. Black, but the needles: print them
-  white, or paint them.
+  white.
 
 The `assert`s check the face (numerals, ticks and the windows clear of
 each other, each scale only in its window), the gears (shafts reaching through them, the magnets in
@@ -1063,8 +1069,9 @@ left of that only the case and the back plate are there, 20 mm deep
   and turns between the glass and the dial. The knob's pinion (36 teeth)
   meshes with the band directly: 3.33 knob turns a card turn, clockwise
   raises the course, which shows under the index at the top (the
-  reciprocal under the bottom one; both indexes are on the lip, painted
-  white). There is nothing between the knob and the card but gears, like
+  reciprocal under the bottom one; both indexes are on the lip, printed
+  white with the case: `cdi_case_white.stl` in the same place as
+  `cdi_case.stl`, loaded as one object with two parts). There is nothing between the knob and the card but gears, like
   in the real one.
 - **The course to X-Plane**: behind the dial, a 15 tooth gear on the
   knob's shaft turns a 50 tooth gear on a peg of the dial: 50 / 15 is
