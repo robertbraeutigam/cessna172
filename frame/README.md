@@ -94,7 +94,7 @@ on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The [**parkin
 under the yoke column. Its rod goes through a 10 mm hole under the
 switch row, and its bezel is screwed through the sheet into its body.
 Stowed, the handle is almost flush and lies sideways (left). Set, it is
-pulled out 27 mm and points down. The bottom bar is just under the
+pulled out 42 mm and points down. The bottom bar is just under the
 lowest hole (the primer's), so the lower panel ends 190 mm below the
 desk top, which the build checks against `knee_z` (the top of the knees
 with the chair lowered, MEASURE).

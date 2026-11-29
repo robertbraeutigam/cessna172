@@ -8,10 +8,10 @@ column.
 [![Parking brake](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)
 
 It works like the real one. Stowed, the handle lies horizontal, pointing
-left, almost flush with the panel. To set the brake, pull it out 35 mm
+left, almost flush with the panel. To set the brake, pull it out 50 mm
 against a spring (`pull`), turn it 90 degrees down to vertical and let
 go: the spring pulls it back 8 mm (`notch`) into a notch, where it stays,
-still 27 mm out (`set_out`). To release it, pull it out of the notch (the
+still 42 mm out (`set_out`). To release it, pull it out of the notch (the
 8 mm), turn it back left, and the spring pulls it in.
 
 - **Rod and handle**: a 6 mm steel rod, the printed handle on its front
@@ -72,8 +72,8 @@ It also checks the following:
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | 6 mm steel rod, 89 mm (`rod_len`; the throttle's rod) | handle to collar |
-| 1 | compression spring, 10 mm OD, 0.8 mm wire, 60 mm free length, about 14 mm solid (`spring_*`, MEASURE) | pulls the handle in |
+| 1 | 6 mm steel rod, 104 mm (`rod_len`; the throttle's rod) | handle to collar |
+| 1 | compression spring, 10 mm OD, 0.8 mm wire, 80 mm free length, about 14 mm solid (`spring_*`, MEASURE) | pulls the handle in |
 | 1 | A3144 hall sensor (the instruments' homing sensor) | set or not |
 | 2 | disc magnet 5 x 1 mm, stacked (`magnet`) | in the collar |
 | 1 | M3 x 8 socket head screw (`lug_screw`) | the lug, clamps the collar |
@@ -83,10 +83,10 @@ It also checks the following:
 | 2 | M5 x 10 button head screw + T-nut | floor into the bottom bar (counted in the frame) |
 
 The spring is a guess at a common one: any spring that slides over the
-rod in the 14.4 mm tube works if its solid length plus the 35 mm pull
+rod in the 14.4 mm tube works if its solid length plus the 50 mm pull
 plus 1 mm is shorter than its free length by a few mm. The build checks
 `spring_free` and `spring_solid`. A softer spring makes the handle
-lighter (the 0.8 mm one is about 15 N pulled out). The sensor and magnet
+lighter (the 0.8 mm one is about 20 N pulled out; a 1.0 mm wire one about 50 N). The sensor and magnet
 sizes are [`lib/stepper.inc.scad`](../lib/stepper.inc.scad)'s
 (`sensor`, `magnet`, MEASURE).
 

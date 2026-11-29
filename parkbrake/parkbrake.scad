@@ -58,7 +58,7 @@ view_turn = 0;
 explode = 20;
 
 // --- Travel ---
-pull = 35;                   // pulled out this far to turn it (frame: park_pull)
+pull = 50;                   // pulled out this far to turn it (frame: park_pull)
 notch = 8;                   // the set notch: pulled this far to turn it back
 turn = 90;                   // from stowed (left) to set (down)
 a_stow = 180;                // the handle's angle stowed: left
@@ -80,7 +80,7 @@ rod_hole = 6.2;
 // --- Spring, MEASURE: any compression spring that fits over the rod ---
 spring_od = 10;
 spring_wire = 0.8;
-spring_free = 60;
+spring_free = 80;
 spring_solid = 14;           // fully compressed
 
 // --- Collar and lug ---

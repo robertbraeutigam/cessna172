@@ -242,12 +242,12 @@ pedestal_ind = [-18.8, 62, 4, 38.5];      // the indicator slot: x from the midd
 // sheet screwed through it into the body. Stowed, the handle lies
 // sideways (left), almost flush; set, it is pulled out by park_set_out and
 // points down (to turn it, it is pulled out by park_pull).
-park_size = [50, 70, 29];
+park_size = [50, 85, 29];
 park_axis_h = 15;            // the rod over the bar's top
 park_bezel = [-20, 38, 26];
 park_bolt_dx = 17;           // bolts from its center, into the bottom bar's top slot
-park_pull = 35;              // pull
-park_set_out = 27;           // set_out
+park_pull = 50;              // pull
+park_set_out = 42;           // set_out
 park_handle = 75;            // handle_len, the axis to the tip
 park_hole_d = 10;            // the rod through the sheet (hole_d)
 
