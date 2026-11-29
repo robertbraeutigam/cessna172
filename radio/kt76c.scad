@@ -34,8 +34,11 @@
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up, the display
-// mask front side down (black), the button caps (cream or white, their
-// engraved labels filled with black paint) and the knob on their front.
+// mask front side down (black), the button caps (cream or white, the
+// labels black) and the knob (the pointer white) on their front. Two
+// colours: the labels and the pointer are inlays flush with the front,
+// each a *_black or *_white STL in the same place as its part; load both
+// into the slicer as one object with two parts and give each its filament.
 //
 // Parts to buy:
 // - 1 rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (rot_*)
@@ -377,8 +380,8 @@ module display_mask() {
    }
 }
 
-// Button cap, flange back at z=0, front to +z, the label engraved into
-// its front (fill it with black paint); the post behind the flange (to -z)
+// Button cap, flange back at z=0, front to +z, the label's pocket in its
+// front (button_label fills it); the post behind the flange (to -z)
 // presses the switch
 module button_cap(label) {
    translate([0, 0, -btn_stem])
@@ -389,30 +392,40 @@ module button_cap(label) {
       linear_extrude(btn_flange.z + btn_len)
          offset(r = btn_r) offset(delta = -btn_r)
             square([btn.x, btn.y], center = true);
-      translate([0, 0, btn_flange.z + btn_len - label_raise])
-         linear_extrude(label_raise + 0.01)
-            text(label, size = btn_text, font = font, halign = "center", valign = "center");
+      button_label(label, over = 0.01);
    }
 }
 
-// All 11 caps for one print, on their front
-module button_caps() {
+// The cap's label, black, flush with its front (the cap's coordinates)
+module button_label(label, over = 0) {
+   translate([0, 0, btn_flange.z + btn_len - label_raise])
+      linear_extrude(label_raise + over)
+         text(label, size = btn_text, font = font, halign = "center", valign = "center");
+}
+
+// All 11 caps for one print, on their front; black: their labels
+module button_caps(black = false) {
    for (i = [0 : len(buttons) - 1])
       translate([(i % 4) * (btn_flange.x + 3), floor(i / 4) * (btn_flange.y + 3), btn_flange.z + btn_len])
          rotate([180, 0, 0])
-            button_cap(buttons[i][0]);
+            if (black) button_label(buttons[i][0]);
+            else button_cap(buttons[i][0]);
 }
 
-// Function selector knob, a pointer line engraved into its front at +y
-// (fill it with white paint)
+// Function selector knob, the pointer line's pocket in its front at +y
 module knob_mode() {
    difference() {
       knob_body(m_d, m_len, m_ribs);
       recesses(m_nut_recess, m_bush_recess);
       crush_bore(rot_shaft[0], 0, m_bore);
-      translate([-0.6, m_d / 2 - 1.5 - 5, m_len - label_raise])
-         cube([1.2, 5, label_raise + 1]);
+      knob_pointer(over = 1);
    }
+}
+
+// The knob's pointer line, white, flush with its front
+module knob_pointer(over = 0) {
+   translate([-0.6, m_d / 2 - 1.5 - 5, m_len - label_raise])
+      cube([1.2, 5, label_raise + over]);
 }
 
 // --- View-only parts ---
@@ -512,6 +525,11 @@ module knob_part(i, e = 0) {
          rotate([90, 0, 0])
             rotate([0, 0, -(mode_a0 + i * rot_step)])
                knob_mode();
+   color(c_label)
+      translate([knob_x, -m_back - e, knob_z])
+         rotate([90, 0, 0])
+            rotate([0, 0, -(mode_a0 + i * rot_step)])
+               knob_pointer();
 }
 
 module caps_part(e = 0) {
@@ -522,10 +540,9 @@ module caps_part(e = 0) {
                button_cap(b[0]);
    color("#1a1a1a")
       for (b = buttons)
-         translate([b[1], -face_t - btn_out + label_raise / 2 - 2 * e, b[2]])
+         translate([b[1], btn_y1 - 2 * e, b[2]])
             rotate([90, 0, 0])
-               linear_extrude(0.02)
-                  text(b[0], size = btn_text, font = font, halign = "center", valign = "center");
+               button_label(b[0]);
 }
 
 module face_part() {
@@ -584,19 +601,25 @@ module section_view() {
 }
 
 module parts_view() {
-   color("#efe6c8")
-      for (i = [0 : len(buttons) - 1])
-         translate([(i % 4) * (btn_flange.x + 3), floor(i / 4) * (btn_flange.y + 3), btn_stem])
-            button_cap(buttons[i][0]);
+   for (i = [0 : len(buttons) - 1])
+      translate([(i % 4) * (btn_flange.x + 3), floor(i / 4) * (btn_flange.y + 3), btn_stem]) {
+         color("#efe6c8") button_cap(buttons[i][0]);
+         color("#1a1a1a") button_label(buttons[i][0]);
+      }
    color(c_knob) translate([-30, 10, 0]) knob_mode();
+   color(c_label) translate([-30, 10, 0]) knob_pointer();
    color("#151515") translate([0, 70, 0]) rotate([90, 0, 0]) translate([-mask_x[0], -dig_y0, -mask_z[0]]) display_mask();
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
 rotate([90, 0, 0]) translate([0, -dig_y0, 0]) display_mask(); // Make module mask
+// Two colours: <part> and its inlays <part>_black / <part>_white in the
+// same place; load both into the slicer as one object with two parts
 button_caps(); // Make module buttons
+button_caps(black = true); // Make module buttons_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mode(); // Make module knob
+translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob_white
 
 //assembled_view(); // Ignore module
 

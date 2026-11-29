@@ -314,13 +314,14 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   with a 3 mm red LED behind it, on its own Nano pin. The mask also has
   the openings the digit modules sit in, and it is clamped between the
   filter and the front board.
-- **Buttons**: printed caps (cream or white, the engraved labels filled
-  with black paint) through the face, held behind the plate by their
+- **Buttons**: printed caps (cream or white, the labels black, printed in
+  as a second colour flush with the front) through the face, held behind the plate by their
   flange, a post on their back presses a 6 x 6 mm tactile switch.
 - **Function selector**: a 1 pole 12 way rotary switch with its stop
   washer set to 5 positions (30 degrees apart), nutted onto the face,
   every position on its own mux input, so the sim always follows the
-  knob. The printed knob has a pointer line engraved for white paint.
+  knob. The printed knob has a white pointer line, a second colour flush
+  with its front.
 - **Inside**: one front perfboard, cut L shaped (its lower strip runs
   under the rotary switch to CLR and VFR), carries the digit modules, the
   LEDs and all 11 tactile switches; it is screwed onto three bosses on
@@ -354,7 +355,11 @@ labels do not collide.
 | 3 | M3 x 8 self tapping screw | front board onto the bosses |
 
 Print the display mask in black (light must not shine through it), front
-side down, so the stencil bridges are in the first layers.
+side down, so the stencil bridges are in the first layers. The button
+caps and the knob are two colour prints, on their front: each comes with
+a second STL in the same place, `kt76c_buttons_black` (the labels) and
+`kt76c_knob_white` (the pointer line); load both into the slicer as one
+object with two parts and give each its filament.
 
 ### Assembly
 
