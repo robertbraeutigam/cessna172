@@ -14,9 +14,14 @@ go: the spring pulls it back 8 mm (`notch`) into a notch, where it stays,
 still 42 mm out (`set_out`). To release it, pull it out of the notch (the
 8 mm), turn it back left, and the spring pulls it in.
 
-- **Rod and handle**: a 6 mm steel rod, the printed handle on its front
-  end (one M3 x 4 from behind the axis presses on the rod, its head sunk
-  in the hub) and a printed collar on its back end. The rod turns and
+- **Rod and handle**: a 6 mm steel rod with the printed handle on its
+  front end and a printed collar on its back end. The handle is traced
+  from a photo of a 172's (`handle_px`, scaled to `handle_len`, 100 mm
+  from the axis to the tip). It has a short round hub on the rod and a
+  horn on it: wide at the root, leaning towards the pilot and curving up
+  to a rounded tip, its edges rounded. The rod goes through the hub into
+  the horn's root. One M3 x 4 from behind the axis, where the root reaches
+  furthest, presses on the rod, its head sunk in the root. The rod turns and
   slides in the body's front wall, the collar in the body's tube: those
   are the two bearings.
 - **Gate**: the collar's lug is an M3 x 8 socket head screw through a
@@ -45,8 +50,8 @@ still 42 mm out (`set_out`). To release it, pull it out of the notch (the
 The [frame](../frame/README.md) places it (`park_*` in
 `frame/frame.inc.scad` repeats its sizes) and checks it against the
 switch panel above it: the body against the switch panel's back, the
-bezel and the stowed handle against its face. Set, the handle hangs 75 mm
-down from the axis, about 30 mm under `knee_z`. Like in the airplane,
+bezel and the stowed handle against its face. Set, the handle hangs 100 mm
+down from the axis, about 55 mm under `knee_z`. Like in the airplane,
 it is only set while parked.
 
 | File | Parts |
@@ -66,13 +71,14 @@ It also checks the following:
 - The bolts are on the floor, clear of the tube.
 - The bezel screws fit the front wall, and the bezel covers the sheet's
   hole.
-- The handle's screw head stays inside the hub.
+- The handle's screw head stays inside the horn's root, and the screw
+  is over the rod, clear of the hub.
 
 ## Hardware
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | 6 mm steel rod, 104 mm (`rod_len`; the throttle's rod) | handle to collar |
+| 1 | 6 mm steel rod, 117 mm (`rod_len`; the throttle's rod) | handle to collar |
 | 1 | compression spring, 10 mm OD, 0.8 mm wire, 80 mm free length, about 14 mm solid (`spring_*`, MEASURE) | pulls the handle in |
 | 1 | A3144 hall sensor (the instruments' homing sensor) | set or not |
 | 2 | disc magnet 5 x 1 mm, stacked (`magnet`) | in the collar |
@@ -139,7 +145,8 @@ turn it over.
 5. Hold the bezel on the sheet over the rod, drill the sheet through its
    two holes and screw it on into the front wall.
 6. Push the handle onto the rod, pointing left with the lug in the
-   stowed slot. Tighten its M3 x 4 from behind the hub (the right side).
+   stowed slot. Tighten its M3 x 4 from behind the axis (the right side,
+   under the horn's root).
 7. Wire the sensor to the switch panel's Nano.
 
 ## MobiFlight

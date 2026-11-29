@@ -9,7 +9,8 @@
 // (notch, a little) and turned back left, and the spring pulls it in.
 //
 // Mechanism:
-// - A 6 mm rod: the printed handle on its front end, a printed collar on
+// - A 6 mm rod: the printed handle on its front end (its shape traced from
+//   a photo of a 172's, handle_px: a round hub and a curved horn), a printed collar on
 //   its back end. The rod turns and slides in the body's front wall, the
 //   collar in the body's tube (the two bearings).
 // - The gate: the collar's lug (an M3 screw through a slot in the tube
@@ -113,16 +114,26 @@ label_x = 26;                // the label's middle
 gitrev_depth = 0.4;
 
 // --- Handle ---
-handle_len = 75;             // the axis to its tip
-hub_len = 18;                // along the rod
-hub_back = 10;               // the hub behind the axis (the screw's side)
+// Traced from a photo of a 172's handle: a short round hub on the rod's
+// end and a horn on it, wide at the root (reaching past the hub's end
+// towards the pilot and a little behind the axis), leaning towards the
+// pilot and curving up to a rounded tip. handle_px is its side view in
+// the photo's pixels: [out from the axis, towards the pilot from the hub's
+// back]; handle_len scales it.
+handle_len = 100;            // the axis to its tip
+handle_px = [[25, 13], [40, 28], [90, 58], [160, 88], [240, 113], [300, 124], [322, 129],
+             [335, 133], [342, 143], [340, 154], [332, 164], [322, 168], [280, 159],
+             [180, 141], [80, 124], [0, 113], [-25, 110], [-38, 102], [-42, 88],
+             [-38, 70], [-25, 58], [0, 45], [15, 25]];
+hs = handle_len / max([for (p = handle_px) p.x]);   // mm per pixel
+hub_r = 25 * hs;             // the round hub on the rod
+hub_len = 60 * hs;           // along the rod
 hub_gap = 1;                 // stowed, the hub's back in front of the bezel
-handle_t = 12;               // its thickness (across the arm, tangential)
-handle_c = 1.5;              // chamfer
-// the arm's centre line in the handle's plane: [out from the axis, towards
-// the pilot from the hub's back, width]; it curves towards the pilot
-arm = [[0, hub_len / 2, 15], [38, hub_len / 2, 13], [58, hub_len / 2 + 4, 12],
-       [handle_len - 6, hub_len / 2 + 12, 12]];
+handle_t = 12;               // its thickness (across the horn, tangential); the hub is rounder
+handle_r = 3;                // its edges rounded
+rod_in_hub = 95 * hs;        // the rod into the handle, past the hub into the horn's root
+hub_screw_v = 85 * hs;       // the screw from behind the axis, where the root reaches furthest
+hub_back = 40 * hs;          // the root behind the axis there
 hub_screw = [4, 5.5, 3];     // M3x4 socket head, MEASURE: length, head diameter, height
 
 // --- Derived ---
@@ -146,7 +157,6 @@ bolt_y = sheet_t + bar_slot_y;
 front_top = tube_r + 1.5;                     // the front wall's top over the axis
 body_top = max(front_top, head_r1);           // the lug's head stowed
 y_hub = -bezel_t - hub_gap;                   // the hub's back, stowed
-rod_in_hub = hub_len - 3;
 rod_in_col = col_len - 2;
 rod_len = ceil(y_cf + rod_in_col - (y_hub - rod_in_hub));
 spring_id = spring_od - 2 * spring_wire;
@@ -175,8 +185,11 @@ assert(bezel_t + sheet_t + 4 <= 10 && 10 - bezel_t - sheet_t <= front_t - 0.5, "
 assert(bezel_screw_dx - clear_d / 2 - hole_d / 2 >= 6, "Bezel screws too close to the sheet's hole");
 assert(bezel_screw_dx + 3 <= body_w / 2 && bezel[2] / 2 <= axis_h + front_top, "Bezel screws miss the front wall");
 assert(-bezel[0] >= hole_d / 2 + 3 && bezel[2] / 2 >= hole_d / 2 + 3, "Bezel does not cover the sheet's hole");
-assert(hub_back >= tip_r + hub_screw[0] - 0.5 + hub_screw[2], "Handle screw's head sticks out of the hub");
+assert(hub_back >= tip_r + hub_screw[0] - 0.5 + hub_screw[2] + 0.5, "Handle screw's head sticks out of the horn's root");
 assert(handle_t - rod_hole >= 5, "Hub wall too thin round the rod");
+assert(113 * hs - rod_in_hub >= 3, "Rod too close to the horn's front");
+assert(hub_screw_v + pilot_d / 2 + 1 <= rod_in_hub && hub_screw_v - (hub_screw[1] + 0.7) / 2 >= hub_len,
+       "Handle screw misses the rod or runs into the hub");
 assert(label_depth <= face_t - 0.4, "Label too deep for the face");
 
 // --- Helpers ---
@@ -302,33 +315,34 @@ module bezel_white(over = 0) {
       linear_extrude(label_depth + over) label_2d();
 }
 
-// The handle in its own coordinates: x out along the arm, y towards the
+// The handle in its own coordinates: x out along the horn, y towards the
 // pilot from the hub's back, z across (its thickness, from 0); the rod
 // along y at x = 0, z = handle_t / 2
-module handle_piece_2d(i) {
-   if (i < 0)
-      translate([-hub_back, 0]) square([hub_back + 8, hub_len]);
-   else
-      hull() for (p = [arm[i], arm[i + 1]]) translate([p.x, p.y]) circle(d = p[2]);
-}
-
-module chamfered(c, t) {
-   hull() {
-      translate([0, 0, c]) linear_extrude(t - 2 * c) children();
-      linear_extrude(t) offset(delta = -c) children();
-   }
+module handle_2d() {
+   scale(hs) polygon(handle_px);
 }
 
 module handle() {
    difference() {
       union() {
-         chamfered(handle_c, handle_t) handle_piece_2d(-1);
-         for (i = [0 : len(arm) - 2]) chamfered(handle_c, handle_t) handle_piece_2d(i);
+         translate([0, 0, handle_r])
+            minkowski() {
+               linear_extrude(handle_t - 2 * handle_r) offset(delta = -handle_r) handle_2d();
+               sphere(r = handle_r, $fn = 16);
+            }
+         // the hub, round but for a flat on the print bed (down, stowed)
+         intersection() {
+            translate([0, 0, handle_t / 2]) rotate([-90, 0, 0]) {
+               cylinder(r1 = hub_r - 0.8, r2 = hub_r, h = 0.81);
+               translate([0, 0, 0.8]) cylinder(r = hub_r, h = hub_len - 0.8);
+            }
+            translate([-hub_r - 1, -1, 0]) cube([2 * hub_r + 2, hub_len + 2, handle_t + 2 * hub_r]);
+         }
       }
       // rod, blind
       translate([0, -1, handle_t / 2]) rotate([-90, 0, 0]) cylinder(d = rod_hole, h = rod_in_hub + 1);
       // its screw from behind the axis, the head sunk
-      translate([0, rod_in_hub / 2, handle_t / 2]) rotate([0, -90, 0]) {
+      translate([0, hub_screw_v, handle_t / 2]) rotate([0, -90, 0]) {
          cylinder(d = pilot_d, h = hub_back + 1, $fn = 24);
          translate([0, 0, tip_r + hub_screw[0] - 0.5]) cylinder(d = hub_screw[1] + 0.7, h = hub_back, $fn = 24);
       }

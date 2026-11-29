@@ -248,7 +248,7 @@ park_bezel = [-20, 38, 26];
 park_bolt_dx = 17;           // bolts from its center, into the bottom bar's top slot
 park_pull = 50;              // pull
 park_set_out = 42;           // set_out
-park_handle = 75;            // handle_len, the axis to the tip
+park_handle = 100;           // handle_len, the axis to the tip
 park_hole_d = 10;            // the rod through the sheet (hole_d)
 
 // --- Desk clamps: bought screw clamps with rubber jaws, MEASURE ---
@@ -557,7 +557,7 @@ assert(park_z + park_size.z <= switch_cut[1] - 3 && park_cut[1] >= z_bb + 3, "Pa
 assert(park_face[3] <= switch_z - 1, "Parking brake bezel runs into the switch panel's face");
 assert(park_face[1] >= sheet_bottom + screw_edge && park_face[0] >= primer_face_r[2] + 3 && park_face[2] <= x_a - sheet_edge,
        "Parking brake bezel runs off the left sheet or into the primer");
-assert(park_axis_z + 7 <= switch_z - 1, "Parking brake handle (stowed) runs into the switch panel's face");
+assert(park_axis_z + 8 <= switch_z - 1, "Parking brake handle (stowed) runs into the switch panel's face");
 assert(min([for (c = low_cuts) c[1]]) - sheet_bottom >= sheet_web, "Lower panel cut-outs too close to the sheet's bottom");
 // the backs behind the sheet: under the desk, under the yoke's clamps
 assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut_clear,

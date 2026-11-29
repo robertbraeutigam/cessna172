@@ -149,7 +149,8 @@ its own top-level directory; new components should follow the same layout.
   switch row, below the yoke column. Stowed it points left; pulled out
   (`pull`) against a spring, turned 90 degrees down and let go, it drops
   back `notch` into the set notch and stays out `set_out`. A 6 mm rod: the
-  printed handle on its front (M3 onto the rod), a collar on its back
+  printed handle on its front (M3 onto the rod; its side view traced
+  from a photo, `handle_px` scaled to `handle_len`: round hub, curved horn), a collar on its back
   whose lug (an M3 screw, also clamping it on the rod) runs in an h shaped
   gate slot in the body's tube; a compression spring (`spring_*`, MEASURE)
   between the front wall and the collar. The body stands on the frame's
