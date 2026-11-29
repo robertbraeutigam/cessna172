@@ -90,10 +90,11 @@ throttle box with its rods 56 mm over the switch row's bottom like in the
 172N (85 mm below the desk top), its body under the desk on the throttle
 bar, and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
 housing) 70 mm (`flaps_gap`) right of the throttle box face, its foot
-on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The **parking brake** sits on the bottom bar
-under the yoke column, its T-handle through a small hole under the switch
-row: released, it is almost flush and lies sideways; set, it is pulled
-out 50 mm and turned to point down. The bottom bar is just under the
+on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The [**parking brake**](../parkbrake/README.md) sits on the bottom bar
+under the yoke column. Its rod goes through a 10 mm hole under the
+switch row, and its bezel is screwed through the sheet into its body.
+Stowed, the handle is almost flush and lies sideways (left). Set, it is
+pulled out 27 mm and points down. The bottom bar is just under the
 lowest hole (the primer's), so the lower panel ends 190 mm below the
 desk top, which the build checks against `knee_z` (the top of the knees
 with the chair lowered, MEASURE).
@@ -106,9 +107,7 @@ wheel and the trim indicator (110 x 150 mm behind the sheet,
 `pedestal_size`), as far left under the throttle box as the leg room
 (`knee_w`, 460 mm around the yoke column) allows. It has no box, only a
 front plate and a foot that stands on the lower bar, bolted like the
-throttle box on its bar. The parking brake is a future component; its size
-(`park_size`) reserves the space (the depth is a guess), and its hole is
-cut when it exists.
+throttle box on its bar.
 
 **Right part**: the **Saitek radio panel**, at the bottom of the place of
 the DIY [radio stack](../radio/README.md), right of the NAV indicators. The

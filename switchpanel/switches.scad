@@ -51,7 +51,8 @@
 // Nano's internal pull-ups). ALT and BAT are independent, there is no
 // mechanical interlock between them. The switches in label order are on
 // D2.. (switch_pins), the ignition positions on A0..A4 (ignition_pins),
-// the primer pot on A7 (details in the README).
+// the primer pot on A7, the parking brake's hall sensor (parkbrake/) on
+// D12 (park_brake_pin; details in the README).
 //
 // Coordinates: the front of the panel is at z=0, +z points towards the
 // pilot, x to the pilot's right, y up. The panel starts at x=-margin_x, the
@@ -160,6 +161,7 @@ switch_pins = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D1
 ignition_inputs = 5;         // OFF, R, L, BOTH, START
 ignition_pins = ["A0", "A1", "A2", "A3", "A4"];
 primer_pin = "A7";           // analog only
+park_brake_pin = "D12";      // the parking brake's hall sensor (parkbrake/), low when set
 nano_x = 45;                 // board center; left half, the ignition is left of the panel
 nano_clear = 0.3;
 
@@ -398,6 +400,8 @@ assert(min_web >= 1.2, "Too thin a wall between two pockets, increase tg_pitch o
 assert(panel_y0 + rim_w + 0.5 <= min(rk_y - rk_pocket.y / 2, -tg_pocket.y / 2), "Rim runs into a switch pocket, increase margin_bottom");
 assert(len(view_on) <= switch_count, "view_on has more entries than there are switches");
 assert(switch_count <= len(switch_pins), "More switches than Nano pins for them");
+assert(len([for (i = [0 : switch_count - 1]) if (switch_pins[i] == park_brake_pin) 1]) == 0
+       && len([for (p = ignition_pins) if (p == park_brake_pin) 1]) == 0, "The parking brake's pin is taken by a switch");
 assert(nano_y - carrier_size.y / 2 >= nano_switch_y + nano_clear, "Nano carrier runs into the switches, increase margin_top");
 assert(nano_x + carrier_x0 >= panel_x0 + rim_w + nano_clear && nano_x + carrier_x0 + carrier_size.x <= panel_x1 - rim_w - nano_clear,
        "Nano carrier does not fit inside the rim, move nano_x");

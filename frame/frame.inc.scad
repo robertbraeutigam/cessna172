@@ -235,16 +235,21 @@ pedestal_foot = 30;          // the foot, from the face front
 pedestal_bolt_dx = 20;       // its bolts from the middle
 pedestal_wheel = [-2, 48, 85, 120, 12];   // the trim wheel: x from the middle, axle behind the face front and over the floor, diameter, width
 pedestal_ind = [-18.8, 62, 4, 38.5];      // the indicator slot: x from the middle, middle over the floor, width, length
-// Parking brake: a thin body (width x depth x height) on the bottom bar,
-// under the yoke column, two M5 into the bar's top slot; its T-handle
-// comes through a small hole in the sheet: released, it is almost flush
-// and lies sideways; set, it is pulled out by park_pull and turned to
-// point down.
-park_size = [40, 90, 22];
-park_bolt_dx = 12;           // bolts from its center, into the bottom bar's top slot
-park_pull = 50;              // handle travel
-park_handle = 60;            // T-handle length (view only)
-park_hole_d = 12;            // the handle's shaft through the sheet
+// Parking brake, from parkbrake/parkbrake.scad: a body (width x depth x
+// height, from the bar's top) on the bottom bar under the yoke column, two
+// M5 into the bar's top slot, its rod through a hole in the sheet, a
+// bezel (x from, x to the axis, height centred on it) in front of the
+// sheet screwed through it into the body. Stowed, the handle lies
+// sideways (left), almost flush; set, it is pulled out by park_set_out and
+// points down (to turn it, it is pulled out by park_pull).
+park_size = [50, 70, 29];
+park_axis_h = 15;            // the rod over the bar's top
+park_bezel = [-20, 38, 26];
+park_bolt_dx = 17;           // bolts from its center, into the bottom bar's top slot
+park_pull = 35;              // pull
+park_set_out = 27;           // set_out
+park_handle = 75;            // handle_len, the axis to the tip
+park_hole_d = 10;            // the rod through the sheet (hole_d)
 
 // --- Desk clamps: bought screw clamps with rubber jaws, MEASURE ---
 // One on each front rail end (ear), beside the sheet: the fixed jaw on the
@@ -385,8 +390,11 @@ sheet_bottom = z_bb - ext;
 // parking brake on the bottom bar under the yoke column, its handle through the sheet
 park_x = col_x;
 park_z = z_bb;                               // body bottom
-park_cut = [park_x - park_hole_d / 2, park_z + park_size.z / 2 - park_hole_d / 2,
-            park_x + park_hole_d / 2, park_z + park_size.z / 2 + park_hole_d / 2];
+park_axis_z = park_z + park_axis_h;
+park_cut = [park_x - park_hole_d / 2, park_axis_z - park_hole_d / 2,
+            park_x + park_hole_d / 2, park_axis_z + park_hole_d / 2];   // round
+park_face = [park_x + park_bezel[0], park_axis_z - park_bezel[2] / 2,
+             park_x + park_bezel[1], park_axis_z + park_bezel[2] / 2];
 // waist: two bars, one on the other, under the desk top, the lower and upper sheets meet between them
 z_waist = -2 * ext;
 // yoke column hole; the left top bar just over the shaft
@@ -416,7 +424,7 @@ stack_face = [radio_x - stack_w / 2, radio_z0, radio_x + stack_w / 2, stack_top]
 // frame width: the right end upright right of the radios and the flaps
 frame_w = ceil((max(radio_cut[2], stack_face[2], flaps_face[2], throttle_face[2]) + sheet_edge) / round_d) * round_d;
 
-cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut, park_cut];   // [x0, z0, x1, z1] on the sheet (col_cut is round)
+cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut];   // [x0, z0, x1, z1] on the sheet (col_cut and park_cut are round)
 
 // Front part: uprights [left side x, z0, z1]
 uprights = [[0, z_bb, z_tr],                 // left end, as high as the right part: it carries a brace (and the stage 2 top bar)
@@ -487,7 +495,7 @@ under_y0 = -sheet_t - under_face_t;                     // face front
 function spread(a, b, step) = let(n = max(1, ceil((b - a) / step))) [for (i = [0 : n]) a + (b - a) * i / n];
 function clear_of(p, rects, m) =
    len([for (r = rects) if (p.x > r[0] - m && p.x < r[2] + m && p.y > r[1] - m && p.y < r[3] + m) 1]) == 0;
-avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face]);
+avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face, park_face]);
 sheets = concat(sheet_left, [sheet_lower_right, sheet_upper_right]);
 function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + 5 && p.x <= r[2] - 5 && p.y >= r[1] + 5 && p.y <= r[3] - 5) 1]) > 0;
 // on the uprights (the left part's up to the left top bar's bottom z_l) and the bars
@@ -546,6 +554,10 @@ assert(primer_face_r[3] + 1 <= ign_z, "Primer face runs into the ignition face")
 assert(primer_face_r[2] + 1 <= x_s0 - switch_flange, "Primer face runs into the switch panel's face");
 assert(primer_x - primer_back / 2 >= ext + 3, "Primer runs into the left upright behind the sheet");
 assert(park_z + park_size.z <= switch_cut[1] - 3 && park_cut[1] >= z_bb + 3, "Parking brake does not fit under the switch panel");
+assert(park_face[3] <= switch_z - 1, "Parking brake bezel runs into the switch panel's face");
+assert(park_face[1] >= sheet_bottom + screw_edge && park_face[0] >= primer_face_r[2] + 3 && park_face[2] <= x_a - sheet_edge,
+       "Parking brake bezel runs off the left sheet or into the primer");
+assert(park_axis_z + 7 <= switch_z - 1, "Parking brake handle (stowed) runs into the switch panel's face");
 assert(min([for (c = low_cuts) c[1]]) - sheet_bottom >= sheet_web, "Lower panel cut-outs too close to the sheet's bottom");
 // the backs behind the sheet: under the desk, under the yoke's clamps
 assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut_clear,
@@ -621,4 +633,4 @@ assert(clamp_reach >= clamp_y + 2, "Desk clamps do not reach over the rail to th
 assert(clamp_y - clamp_pad_d / 2 >= frame_overhang - 3, "Desk clamp jaw not under the desk");
 assert(clamp_w + 10 <= ear_len, "Desk clamps do not fit on the rail ends beside the sheet");
 assert(park_size.y <= desk.y / 3, "Parking brake body too deep under the desk");
-assert(park_bolt_dx * 2 + m5_head_d <= park_size.x + 10, "Parking brake bolts do not fit");
+assert(park_bolt_dx * 2 + m5_head_d <= park_size.x, "Parking brake bolts do not fit");

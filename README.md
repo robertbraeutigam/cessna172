@@ -16,6 +16,7 @@ wiring and the assembly:
 | [`pedestal/`](pedestal/README.md) | the trim wheel and the trim indicator under the throttle |
 | [`switchpanel/`](switchpanel/README.md) | the 172N lower left switch panel: master, lights, avionics; the primer below it |
 | [`ignition/`](ignition/README.md) | the ignition key switch, the left end of the switch panel |
+| [`parkbrake/`](parkbrake/README.md) | the parking brake handle under the switch row: pull, turn down, it stays set; a hall sensor on the switch panel's Nano |
 | [`frame/`](frame/README.md) | the aluminium frame and panel sheet that everything mounts on |
 | [`yoke/`](yoke/README.md) | the hollow control wheel: PTT, trim rocker, a Nano inside |
 | [`compass/`](compass/README.md) | the magnetic compass over the panel: a printed drum card on a 28BYJ-48 stepper, on its own Nano |
@@ -23,7 +24,8 @@ wiring and the assembly:
 | [`radio/`](radio/README.md) | the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs and the KT 76C transponder, each on its own Nano |
 
 Every component has its own Arduino Nano running
-MobiFlight and one USB cable to a powered USB hub; see
+MobiFlight (except the parking brake, on the switch panel's) and one USB
+cable to a powered USB hub; see
 [Connections](#connections).
 
 The pictures are rendered from the current `master` by the
@@ -112,7 +114,9 @@ component's README has its pins, its wiring and what it takes from USB.
   the rest of the cockpit. So each component is tested on the bench with
   nothing but that cable, and swapped without touching the others. A
   Nano is about 4 EUR; a shared board would save no money (it needs
-  ports, cables and a wiring board of its own) and gives that up.
+  ports, cables and a wiring board of its own) and gives that up. The
+  one exception is the [parking brake](parkbrake/README.md): a single
+  hall sensor just under the switch panel, wired to that panel's Nano.
 - **Plenty for each component.** MobiFlight's limits for a Nano
   (`arduino_nano.board.json` in its firmware): 18 buttons, 8 analog
   inputs, 9 encoders, 8 servos, 4 steppers, 6 multiplexers. Its pins: D2
@@ -240,6 +244,14 @@ The OFF - R - L - BOTH - START key switch, built around a mailbox cam lock,
 with a spring-return START and a hall sensor per position.
 
 [![Ignition switch](https://robertbraeutigam.github.io/cessna172/ignition/ignition_montage.png)](https://robertbraeutigam.github.io/cessna172/ignition/ignition_montage.png)
+
+### [Parking brake](parkbrake/README.md)
+
+The handle under the switch row: pull it out against a spring, turn it
+down and it stays set in a notch. A hall sensor sees it set, on the
+switch panel's Nano (one switch needs no Nano of its own).
+
+[![Parking brake](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)
 
 ### [Yoke](yoke/README.md)
 

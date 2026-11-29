@@ -282,17 +282,20 @@ as well.
 
 ### Nano
 
-All switches, the ignition and the primer go to one Arduino Nano running
-MobiFlight on the back of the switch panel, each on a pin of its own
-(the Nano has enough of them: 15 inputs and the primer's analog pin). One
+All switches, the ignition, the primer and the
+[parking brake](../parkbrake/README.md) (one switch, under the switch row)
+go to one Arduino Nano running MobiFlight on the back of the switch panel,
+each on a pin of its own (the Nano has enough of them: 16 inputs and the
+primer's analog pin). One
 USB cable runs from it to the powered USB hub (see
 [Connections](../README.md#connections)), so the switch panel with
 the ignition and the primer can be tested on its own with nothing but
 that cable.
 
 **USB**: one port on the powered USB hub for the switch panel, the
-ignition and the primer: the Nano about 50 mA, the ignition's five hall
-sensors a few mA each, under 100 mA in all.
+ignition, the primer and the parking brake: the Nano about 50 mA, the
+ignition's five hall sensors and the parking brake's one a few mA each,
+under 100 mA in all.
 
 The Nano sits in the shared holder of
 [`lib/nano.inc.scad`](../lib/nano.inc.scad) on a small printed carrier
@@ -335,7 +338,7 @@ rows), only drawn in the views.
 |-----|-------|-----|-------|
 | D2 | MASTER ALT | D10 | AVIONICS BUS 1 |
 | D3 | MASTER BAT | D11 | AVIONICS BUS 2 |
-| D4 | PITOT HEAT | D12 | free |
+| D4 | PITOT HEAT | D12 | [parking brake](../parkbrake/README.md) set |
 | D5 | BCN | A0 | ignition OFF |
 | D6 | LAND | A1 | ignition R |
 | D7 | TAXI | A2 | ignition L |
@@ -344,7 +347,8 @@ rows), only drawn in the views.
 | | | A7 | primer pot (analog) |
 
 The switches are in label order (the `groups` order, `switch_pins`), the
-ignition positions on A0-A4 (`ignition_pins`, used as digital pins); D13
+ignition positions on A0-A4 (`ignition_pins`, used as digital pins), the
+parking brake's hall sensor on D12 (`park_brake_pin`); D13
 is not used (its LED pulls an input down), A5 and A6 are free. In the
 MobiFlight Connector every switch and ignition position is a *Button*
 with the Nano's internal pull-up (the wires stay on the panels, they are
@@ -370,6 +374,8 @@ Every input is wired like a switch to GND (active low, as MobiFlight expects):
 - **Ignition:** the A3144 outputs go to A0..A4. The sensors also need 5 V
   and GND: take them from the Nano's 5V and GND.
 - **Primer:** the pot's ends to the Nano's 5V and GND, its wiper to A7.
+- **Parking brake:** its A3144 to 5V and GND, its output to D12 (low
+  when the brake is set); see [its README](../parkbrake/README.md#wiring).
 
 So on the switch panel: one GND wire daisy chained over all 10 switches to
 a GND pin of the Nano (it has two), and one signal wire from each switch
@@ -377,7 +383,9 @@ to its pin, soldered straight into the board. The ignition cable (5
 signals, 5 V, GND) is soldered to the Nano too; to be able to separate the
 two panels later, put a 7 pin Dupont or JST connector into it. GND and 5V
 get several wires (switch chain, ignition, primer): join the extra wires
-into one before the pin, with solder and heat shrink.
+into one before the pin, with solder and heat shrink. The parking brake's
+three wires run from its body under the switch row up to the Nano behind
+the panel.
 
 ### Assembly
 

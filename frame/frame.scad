@@ -56,7 +56,8 @@
 //    the flange on (M3, nuts behind the sheet). The flaps panel goes
 //    through its cut-out right of it onto the bar, its plate screwed onto
 //    the sheet; the pedestal goes in like the throttle box onto the lower
-//    bar, the parking brake onto the bottom bar, when they exist.
+//    bar, the parking brake onto the bottom bar (its bezel screwed through
+//    the sheet into its body).
 // 7. Bolt the compass stand into T-nuts in the right top bar's top slot
 //    (compass_bolts).
 //
@@ -75,6 +76,7 @@ use <../../flaps/flaps.scad>
 use <../../pedestal/pedestal.scad>
 use <../../switchpanel/switches.scad>
 use <../../switchpanel/primer.scad>
+use <../../parkbrake/parkbrake.scad>
 use <../../ignition/ignition.scad>
 use <../../yoke/yoke.scad>
 use <../../compass/compass.scad>
@@ -224,6 +226,7 @@ module sheet_2d(stage2 = false) {
       }
       for (c = stage2 ? cuts2 : cuts) rect(c);
       translate([col_x, col_z]) circle(d = yoke_hole_d);
+      translate([park_x, park_axis_z]) circle(d = park_hole_d);
       if (stage2) for (c = inst_c) translate(c) circle(d = inst_cut_d, $fn = 120);
       for (p = stage2 ? sheet_screws2 : sheet_screws)
          translate(p) circle(d = m5_d);
@@ -405,24 +408,26 @@ module flaps_part() {
    color("#eee") translate([flaps_x + 17.7, y - 7, throttle_z + 58]) cube([26, 5, 10]);
 }
 
-// Parking brake: body on the bottom bar behind the sheet, the T-handle
-// through the sheet, released (sideways, almost flush) or set (pulled out,
-// pointing down)
+// Parking brake: body on the bottom bar behind the sheet, the bezel in
+// front of it, the handle stowed (pointing left, almost flush) or set
+// (pulled out, pointing down)
 module park_part(set = false) {
-   z = park_z + park_size.z / 2;
-   pull = set ? park_pull : 0;
+   z = park_axis_z;
+   pull = set ? park_set_out : 0;
    color(c_box)
       translate([park_x - park_size.x / 2, 0, park_z]) cube(park_size);
+   color(c_device)
+      translate([park_x + park_bezel[0], -sheet_t - 3, z - park_bezel[2] / 2])
+         cube([park_bezel[1] - park_bezel[0], 3, park_bezel[2]]);
    color("#b9c0c8") {
       for (s = [-1, 1])
          translate([park_x + s * park_bolt_dx, ext / 2, park_z]) cylinder(d = 5, h = 1);
-      translate([park_x, 1, z]) rotate([90, 0, 0]) cylinder(d = 6, h = 6 + sheet_t + pull);
+      translate([park_x, 1, z]) rotate([90, 0, 0]) cylinder(d = 6, h = 4 + sheet_t + pull);
    }
-   color("#c0392b")
-      translate([park_x, -sheet_t - 10 - pull, z])
-         rotate([0, set ? 0 : 90, 0])
-            translate([0, 0, set ? -park_handle + 8 : 0])
-               cylinder(d = 10, h = park_handle, center = !set);
+   color("#1d1f22")
+      translate([park_x, -sheet_t - 3 - 1 - pull - 12, z])
+         rotate(set ? [180, 0, 0] : [0, -90, 0])
+            translate([-6, -9, -6]) cube([12, 18, park_handle + 6]);
 }
 
 // Compass over the panel on the right top bar: the stand, the body with
@@ -503,6 +508,7 @@ module lower_panel_part() {
    translate([throttle_x0, throttle_y0, throttle_z]) cockpit_throttle();
    translate([flaps_x, -sheet_t - flaps_face_t, throttle_z]) cockpit_flaps();
    translate([pedestal_x, under_y0, apron_bar_z]) cockpit_pedestal();
+   translate([park_x, -sheet_t, park_axis_z]) cockpit_parkbrake();
 }
 
 module complete_view(desk = true) {
@@ -514,7 +520,6 @@ module complete_view(desk = true) {
    stack_part();
    instruments_part();
    lower_panel_part();
-   park_part();
    clamps_part();
 }
 

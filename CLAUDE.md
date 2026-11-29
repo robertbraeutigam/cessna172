@@ -119,7 +119,8 @@ its own top-level directory; new components should follow the same layout.
     show only, glued into hex pockets in the panel front; three colour prints:
     silver nut, black button, white rating). An Arduino Nano reads
     all switches (`switch_pins`, D2..), the ignition (`ignition_pins`,
-    A0..A4) and the primer (A7), each on a pin of its own. The Nano sits
+    A0..A4), the primer (A7) and the parking brake (`park_brake_pin`,
+    D12, `parkbrake/`), each on a pin of its own. The Nano sits
     in `lib/`'s holder on a separate printed carrier (`nano_carrier`)
     screwed onto two bosses on the panel back (one beyond the holder's
     far end, one beyond the plug), so it can be wired and tested
@@ -143,6 +144,22 @@ its own top-level directory; new components should follow the same layout.
   - `ignition.lua` — FlyWithLua script for X-Plane that holds the starter
     while START is pressed (MobiFlight writes its dataref; it cannot hold
     a command itself).
+
+- `parkbrake/` — `parkbrake.scad`: the parking brake handle under the
+  switch row, below the yoke column. Stowed it points left; pulled out
+  (`pull`) against a spring, turned 90 degrees down and let go, it drops
+  back `notch` into the set notch and stays out `set_out`. A 6 mm rod: the
+  printed handle on its front (M3 onto the rod), a collar on its back
+  whose lug (an M3 screw, also clamping it on the rod) runs in an h shaped
+  gate slot in the body's tube; a compression spring (`spring_*`, MEASURE)
+  between the front wall and the collar. The body stands on the frame's
+  bottom bar (two M5), open at the top and the tube's back; a bezel in
+  front of the sheet (PARK BRAKE, white, flush, `bezel_white`) is screwed
+  through the sheet into its front wall. A magnet in the collar over an
+  A3144 in the tube wall when set; no Nano of its own: the sensor goes to
+  the switch panel's Nano (D12). Its sensor and magnet are
+  `lib/stepper.inc.scad`'s; `frame/frame.inc.scad` repeats its sizes
+  (`park_*`).
 
 - `yoke/` — `yoke.scad`: the hollow Cessna control wheel (trapezoid hub,
   bar with a sagging bottom, arms leaning inwards with block heads square
@@ -427,7 +444,7 @@ its own top-level directory; new components should follow the same layout.
     front of it for the female Dupont plugs on its pins `uln_plug_room`,
     which every board's clearance and depth counts, view model
     `uln_part` on a plate at z=0), the A3144 (`sensor`) and the magnet
-    (`magnet`), all MEASURE. The holders (motor posts and plates,
+    (`magnet`), all MEASURE (the parking brake takes the last two). The holders (motor posts and plates,
     carriers, sensor pockets) stay in the components.
   - `usb.inc.scad` — the USB cable: plug (`usb_plug`), cable (`cable_d`)
     and tie (`tie`, `tie_slot`) sizes (MEASURE), and `tie_post` (beside
@@ -458,7 +475,7 @@ its own top-level directory; new components should follow the same layout.
   hole in the sheet; above it the reserved instruments (`inst_c`: six-pack,
   NAV 1 and 2 right of it, RPM beside the column), right of them the radio
   stack; below the desk top the lower panel (ignition with the primer,
-  switch row, throttle box and flaps (`flaps/`) on the throttle bar, parking brake),
+  switch row, throttle box and flaps (`flaps/`) on the throttle bar, parking brake (`parkbrake/`)),
   its backs under the desk's underside and the yoke's clamps, its bottom
   over the pilot's knees (`knee_z`, the chair lowered). Stage 2 also
   brings a DIY force feedback yoke, its housing set back (`ffb_back`) so
@@ -488,7 +505,8 @@ component (working principle, hardware with shop links, wiring, assembly)
 and embeds its montage images. The top-level `README.md` is the overview:
 building, and a short description, the montage and a link per component.
 Its `Connections` section is how the components connect: every
-MobiFlight component has its own Arduino Nano (each radio unit too) with
+MobiFlight component has its own Arduino Nano (each radio unit too; the
+parking brake's one sensor is on the switch panel's) with
 one USB cable to a powered USB hub on the desk right of the yoke, so each
 one stands and is tested on its own; switches go to GND on the Nano's
 internal pull-ups. It has the MobiFlight setup, the USB hub's spec (port
