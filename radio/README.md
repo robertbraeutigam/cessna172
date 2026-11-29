@@ -38,13 +38,13 @@ DME ADF AUX MONI, each with its annunciator bar; at the right the MIC
 selector (EMG, C1, C2, C3, PA). The model name is lettered, not the
 maker's logo.
 
-- **Buttons**: printed gray caps (labels engraved, filled with white
-  paint) through the face, held behind the plate by their flange; a post
+- **Buttons**: printed gray caps (the labels white, printed in as a
+  second colour flush with the front) through the face, held behind the plate by their flange; a post
   presses a 6 x 6 mm tactile switch. The annunciator bar is a slot through
   the cap: a 2 x 5 mm rectangular LED on the board reaches into a channel
   in the cap's back and lights it, so the bar shows which audio is on.
 - **Marker lamps**: printed lenses in natural (translucent) filament, the
-  letter engraved into their front (fill it with black paint; tint the
+  letter a black inlay flush with their front (a second colour; tint the
   lens with glass paint if you like). Their ears sit in a pocket in the
   plate front, clamped by the face, 1 mm behind the face front like a
   bezel. Behind each is a 3 mm LED of its color in its own cell.
@@ -96,7 +96,12 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 4 | M3 x 8 self tapping screw | front boards onto the bosses |
 
 Print the caps in gray, the MUTE cap in white, the lenses in natural
-filament front side down, the knobs on their front.
+filament front side down, the knobs on their front. The button caps, the
+lenses and the mic knob are two colour prints: each comes with a second
+STL in the same place, `kma26_buttons_white` (the labels),
+`kma26_lenses_black` (the letters) and `kma26_knob_mic_white` (the
+pointer line); load both into the slicer as one object with two parts
+and give each its filament.
 
 ### Assembly
 

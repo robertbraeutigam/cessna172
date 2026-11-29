@@ -21,7 +21,7 @@
 //   annunciator bar is a slot through the cap; a 2 x 5 mm rectangular LED
 //   on the board reaches into a channel in the cap's back and lights it.
 // - Marker lamps: printed lenses (natural, translucent filament, the
-//   letter engraved into the front), their ears clamped in a pocket of
+//   letter a black inlay flush with the front), their ears clamped in a pocket of
 //   the plate front by the face; a 3 mm LED in its own cell behind each.
 // - Toggles: mini toggle switches (MTS type, 6 mm bushing), the volume a
 //   10 kOhm pot, the mic selector the KT 76C's 1 pole 12 way rotary switch
@@ -38,9 +38,12 @@
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up, the button
-// caps (gray, the labels engraved, fill them with white paint), the MKR
-// MUTE cap (white) and the knobs on their front, the lenses (natural)
-// front side down.
+// caps (gray, the labels white), the MKR MUTE cap (white) and the knobs
+// (the mic knob's pointer white) on their front, the lenses (natural, the
+// letters black) front side down. Two colours: the labels, letters and
+// the pointer are inlays flush with the front, each a *_white or
+// *_black STL in the same place as its part; load both into the slicer
+// as one object with two parts and give each its filament.
 //
 // Parts to buy:
 // - 1 Arduino Nano (ATmega328P, 5 V) and its USB cable (nano_*)
@@ -105,7 +108,7 @@ lamp = [6, 5.5];             // window: x, z
 lamp_ear = 1.2;              // lens ears, left and right
 lamp_ear_t = 0.8;            // in a pocket in the plate front
 lamp_text = 4;
-lamp_engrave = 0.5;
+lamp_inlay = 0.8;            // letter depth (black: opaque against the LED)
 cell_wall = 0.8;
 
 // --- MKR MUTE, photocell (a dummy: a hole in the face) ---
@@ -452,13 +455,22 @@ module lens(letter) {
          translate([-lamp.x / 2, 0, -lamp.y / 2]) cube([lamp.x, plate_t, lamp.y]);
          translate([-lamp.x / 2 - lamp_ear, 0, -lamp.y / 2]) cube([lamp.x + 2 * lamp_ear, lamp_ear_t, lamp.y]);
       }
-      ext_y(-1, 1 + lamp_engrave)
-         text(letter, size = lamp_text, font = font, halign = "center", valign = "center");
+      ext_y(-1, 1 + lamp_inlay)
+         lens_letter_2d(letter);
    }
 }
 
-// Button cap, flange back at z=0, front to +z, the label engraved into
-// its front (fill it with white paint), the annunciator slot through it;
+module lens_letter_2d(letter) {
+   text(letter, size = lamp_text, font = font, halign = "center", valign = "center");
+}
+
+// The lens's letter, black, flush with its front (the lens's coordinates)
+module lens_letter(letter) {
+   ext_y(0, lamp_inlay) lens_letter_2d(letter);
+}
+
+// Button cap, flange back at z=0, front to +z, the label's pocket in its
+// front (button_label fills it), the annunciator slot through it;
 // the post behind the flange presses the switch, the LED reaches into the
 // channel from the back
 module button_cap(label) {
@@ -472,9 +484,7 @@ module button_cap(label) {
             offset(r = btn_r) offset(delta = -btn_r)
                square([btn.x, btn.y], center = true);
       }
-      translate([0, btn_text_dz, btn_flange.z + btn_len - label_raise])
-         linear_extrude(label_raise + 0.01)
-            text(label, size = btn_text, font = font, halign = "center", valign = "center");
+      button_label(label, over = 0.01);
       translate([-bar.x / 2, bar_dz - bar.y / 2, -1])
          cube([bar.x, bar.y, btn_flange.z + btn_len + 2]);
       translate([-chan.x / 2, bar_dz - chan.y / 2, -1])
@@ -482,12 +492,20 @@ module button_cap(label) {
    }
 }
 
-// All 10 caps for one print, on their front
-module button_caps() {
+// The cap's label, white, flush with its front (the cap's coordinates)
+module button_label(label, over = 0) {
+   translate([0, btn_text_dz, btn_flange.z + btn_len - label_raise])
+      linear_extrude(label_raise + over)
+         text(label, size = btn_text, font = font, halign = "center", valign = "center");
+}
+
+// All 10 caps for one print, on their front; white: their labels
+module button_caps(white = false) {
    for (i = [0 : len(buttons) - 1])
       translate([(i % 5) * (btn_flange.x + 3), floor(i / 5) * (btn_flange.y + 3), btn_flange.z + btn_len])
          rotate([180, 0, 0])
-            button_cap(buttons[i][0]);
+            if (white) button_label(buttons[i][0]);
+            else button_cap(buttons[i][0]);
 }
 
 // MKR MUTE cap, like a button cap
@@ -497,12 +515,13 @@ module mute_cap() {
    cylinder(d = mute_d, h = mute_flange[1] + mute_len, $fn = 32);
 }
 
-// The three lenses for one print, front side down
-module lenses() {
+// The three lenses for one print, front side down; black: their letters
+module lenses(black = false) {
    for (i = [0 : len(lamps) - 1])
       translate([i * (lamp.x + 2 * lamp_ear + 3), 0, 0])
          rotate([90, 0, 0])
-            lens(lamps[i][0]);
+            if (black) lens_letter(lamps[i][0]);
+            else lens(lamps[i][0]);
 }
 
 // Stepped knob, like a concentric pair: back part (d, len, ribs), front part (d, ribs), total length len
@@ -520,16 +539,20 @@ module knob_vol() {
    }
 }
 
-// Mic selector knob, a pointer line engraved into its front at +y
-// (fill it with white paint)
+// Mic selector knob, the pointer line's pocket in its front at +y
 module knob_mic() {
    difference() {
       knob_stepped(m_back_part, m_front_part, m_len);
       recesses(m_nut_recess, m_bush_recess);
       crush_bore(rot_shaft[0], 0, m_bore);
-      translate([-0.6, m_front_part[0] / 2 - 1.2 - 4, m_len - label_raise])
-         cube([1.2, 4, label_raise + 1]);
+      mic_pointer(over = 1);
    }
+}
+
+// The mic knob's pointer line, white, flush with its front
+module mic_pointer(over = 0) {
+   translate([-0.6, m_front_part[0] / 2 - 1.2 - 4, m_len - label_raise])
+      cube([1.2, 4, label_raise + over]);
 }
 
 // --- View-only parts ---
@@ -544,10 +567,9 @@ module caps_part(e = 0) {
                button_cap(b[0]);
    color(c_label)
       for (b = buttons)
-         translate([b[1], -face_t - btn_out + label_raise / 2 - 2 * e, b[2] + btn_text_dz])
+         translate([b[1], btn_y1 - 2 * e, b[2]])
             rotate([90, 0, 0])
-               linear_extrude(0.02)
-                  text(b[0], size = btn_text, font = font, halign = "center", valign = "center");
+               button_label(b[0]);
    color("#efe6c8")
       translate([mute_x, btn_y1 - 2 * e, mute_z])
          rotate([90, 0, 0])
@@ -569,9 +591,7 @@ module lenses_part(lit, e = 0) {
       let (on = len([for (w = lit) if (w == lamps[i][0]) 1]) > 0)
          translate([lamp_x, -e, lamp_zs[i]]) {
             color(lamps[i][1], on ? 1 : 0.55) lens(lamps[i][0]);
-            color("#1a1a1a")
-               ext_y(lamp_engrave - 0.05, 0.06)
-                  text(lamps[i][0], size = lamp_text, font = font, halign = "center", valign = "center");
+            color("#1a1a1a") lens_letter(lamps[i][0]);
          }
 }
 
@@ -668,6 +688,8 @@ module knobs_part(i, e = 0) {
       translate([vol_x, -k_back - e, vol_z]) rotate([90, 0, 0]) knob_vol();
       translate([mic_x, -k_back - e, mic_z]) rotate([90, 0, 0]) rotate([0, 0, -mic_a(i)]) knob_mic();
    }
+   color(c_label)
+      translate([mic_x, -k_back - e, mic_z]) rotate([90, 0, 0]) rotate([0, 0, -mic_a(i)]) mic_pointer();
 }
 
 module face_part() {
@@ -727,26 +749,36 @@ module section_view() {
 }
 
 module parts_view() {
-   color(c_cap)
-      for (i = [0 : len(buttons) - 1])
-         translate([(i % 5) * (btn_flange.x + 3), floor(i / 5) * (btn_flange.y + 3), btn_stem])
-            button_cap(buttons[i][0]);
+   for (i = [0 : len(buttons) - 1])
+      translate([(i % 5) * (btn_flange.x + 3), floor(i / 5) * (btn_flange.y + 3), btn_stem]) {
+         color(c_cap) button_cap(buttons[i][0]);
+         color(c_label) button_label(buttons[i][0]);
+      }
    color("#efe6c8") translate([-14, 0, btn_stem]) mute_cap();
    for (i = [0 : len(lamps) - 1])
-      color(lamps[i][1]) translate([-14, 12 + i * 8, 0]) rotate([-90, 0, 0]) lens(lamps[i][0]);
+      translate([-14, 12 + i * 8, 0]) rotate([-90, 0, 0]) {
+         color(lamps[i][1]) lens(lamps[i][0]);
+         color("#1a1a1a") lens_letter(lamps[i][0]);
+      }
    color(c_knob) {
       translate([-35, 5, 0]) knob_vol();
       translate([-35, 30, 0]) knob_mic();
    }
+   color(c_label) translate([-35, 30, 0]) mic_pointer();
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
-button_caps(); // Make module buttons
 translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute
-lenses(); // Make module lenses
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
+// Two colours: <part> and its inlays <part>_white / <part>_black in the
+// same place; load both into the slicer as one object with two parts
+button_caps(); // Make module buttons
+button_caps(white = true); // Make module buttons_white
+lenses(); // Make module lenses
+lenses(black = true); // Make module lenses_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mic(); // Make module knob_mic
+translate([0, 0, m_len]) rotate([180, 0, 0]) mic_pointer(); // Make module knob_mic_white
 
 //assembled_view(); // Ignore module
 
