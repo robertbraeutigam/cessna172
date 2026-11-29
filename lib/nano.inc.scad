@@ -117,7 +117,8 @@ nano_holder_keeper_t = 2.2;
 nano_holder_over = 2.2;      // the walls and the jack stops over the board's top
 nano_holder_keeper_clear = 0.2;   // to the walls, each side
 nano_holder_preload = 0.3;   // the keeper's seat under the board's top
-nano_holder_boss = 6;        // past the far stop, round the screw
+nano_holder_boss = 6.6;      // round the screw (the seat behind it, a pad under it)
+nano_holder_hole_wall = 1.2; // the pilot hole to the board's end
 nano_holder_hole = 6;        // pilot hole depth, from the seat
 nano_holder_head = [5.7, 1.65];   // button head: diameter, height
 nano_holder_pilot_d = 2.8;   // M3 self tapping
@@ -126,8 +127,8 @@ nano_holder_clear_d = 3.3;
 nano_holder_seat = nano_top_h - nano_holder_preload;        // the far stop's and the seat's top
 nano_holder_wall_h = nano_top_h + max(nano_holder_over, nano_holder_keeper_t);   // the walls (beside the keeper too) and the jack stops
 nano_holder_stop_x = nano_holder_plug.x / 2 + 0.5;           // the jack stops' inner faces
-nano_holder_y0 = -nano_rail_end - nano_holder_boss;          // its far end
-nano_holder_screw = [0, -nano_rail_end - nano_holder_boss / 2];
+nano_holder_screw = [0, -nano_board.y / 2 - nano_rail_end_clear - nano_holder_hole_wall - nano_holder_pilot_d / 2];   // as near the board as the far stop lets it
+nano_holder_y0 = nano_holder_screw.y - nano_holder_boss / 2;  // its far end
 nano_holder_keeper_y1 = -nano_board.y / 2 + nano_holder_reach;   // the keeper's edge over the board
 nano_holder_keeper_hw = nano_rail_in - nano_holder_keeper_clear;
 nano_holder_box = [-nano_rail_hw, nano_holder_y0, nano_rail_hw, nano_rail_end];   // [x0, y0, x1, y1] on the surface
@@ -141,7 +142,8 @@ assert(nano_board.y / 2 - (nano_row_pins - 1) / 2 * nano_pin_pitch - nano_pad_d 
 assert(nano_holder_stop_x <= nano_rail_in - 1.5, "Nano holder's jack stops too narrow beside the plug");
 assert(nano_holder_seat >= nano_under + nano_t / 2, "Nano holder's far stop too low for the board's edge");
 assert(nano_holder_wall_h <= nano_holder_h, "Nano holder's walls higher than the jack");
-assert(nano_holder_boss >= nano_holder_head[0] && nano_holder_keeper_hw >= nano_holder_head[0] / 2 + 1, "Nano holder's screw head off the keeper");
+assert(nano_holder_boss / 2 >= nano_holder_head[0] / 2 + nano_holder_keeper_clear + 0.2 && nano_holder_keeper_hw >= nano_holder_head[0] / 2 + 1, "Nano holder's screw head off the keeper");
+assert(nano_holder_y0 <= -nano_rail_end, "Nano holder's seat shorter than the far stop");
 assert(nano_holder_keeper_t + nano_holder_preload + nano_holder_hole >= 8, "Nano holder's pilot hole too short for an 8 mm screw");
 
 // The holder on the surface (z=0, the jack towards +y). Its pilot hole goes
