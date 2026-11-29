@@ -46,8 +46,7 @@
 //
 // Coordinates: z is the key axis, z=0 is the back of the panel, +z points
 // backwards. Positive rotation is clockwise seen from the front. All parts
-// are modeled in their print orientation (front side down), except the
-// face, which is printed front side up (see below).
+// are modeled in their print orientation (front side down).
 //
 // Parts to buy:
 // - mailbox lock (file off its stop tab, see above), its M4 cam screw
@@ -63,12 +62,12 @@
 // lettering as the switch panel (panel.inc.scad, a copy of the one in
 // switchpanel/) and mounts to its left, a bit higher, with a flange all
 // round (it is a panel of its own, the primer is under it).
-// Its front is a separate thin face (face_t) with the position labels a
-// white second colour flush with its front (label_depth; face_white).
-// The face is printed front side up and the panel front side down, so
-// neither needs supports. Together they are panel_t thick, like the switch
-// panel. The face is clamped by the mount screws and the lock flange (glue
-// or double sided tape it on as well if it bows).
+// It is one print, front side down, panel_t thick like the switch panel,
+// the position labels a white second colour flush with its front
+// (label_depth; panel_white) in the first layers. (It used to have a
+// separate 1 mm face; the panel screws' heads sit in face_t deep
+// counterbores where the face had holes for them, so nothing behind it
+// moved.)
 //
 // Assembly: lock through the panel and the housing, tighten its nut, mount
 // the rotor with the lock's cam screw, insert ball + spring, and the
@@ -97,7 +96,7 @@ label_stack = [false, false, false, false, true]; // letters stacked top to bott
 label_stack_pitch = 1.3;     // stacked letter spacing, x label_size
 title = "MAGNETOS";          // above the position labels, "" for none
 title_gap = 2;
-panel_screw_head_d = 5.5;    // M3 socket head, the face has holes around them
+panel_screw_head_d = 5.5;    // M3 socket head, in counterbores in the panel front
 
 // --- Mailbox lock (measured) ---
 lock_thread_d = 18;          // threaded body diameter
@@ -634,8 +633,8 @@ module labels_2d() {
             text(title, size = group_label_size, font = font, halign = "center");
 }
 
-// Front at z=-panel_t + face_t (the face is in front of it), the housing
-// on its back at z=0
+// Front at z=-panel_t, its front layer (face_t) the face with the labels'
+// pockets and the panel screws' counterbores, the housing on its back at z=0
 module panel() {
    difference() {
       translate([0, 0, -panel_t])
@@ -646,11 +645,12 @@ module panel() {
             lock_body_profile(0.2);
       translate([0, 0, -panel_t])
          corner_holes(clear_d, panel_t);
-      // Room for the face
-      translate([0, 0, -panel_t - 1])
-         linear_extrude(face_t + 1)
-            offset(delta = 1)
-               panel_face_2d(-panel_w / 2, panel_w / 2, -panel_h / 2);
+      // Counterbores for the panel screws' heads, face_t deep
+      for (x = [-1, 1], y = [-1, 1])
+         translate([x * screw_xy, y * screw_xy, -panel_t - 1])
+            cylinder(d = panel_screw_head_d + 0.7, h = face_t + 1);
+      // The labels' pockets (face_labels fills them)
+      face_labels(over = 1);
       // Version on the back of the flange
       translate([panel_w / 2 + flange_w / 2, 0, -gitrev_depth])
          linear_extrude(gitrev_depth + 1)
@@ -659,27 +659,7 @@ module panel() {
    }
 }
 
-// Front face from z=-panel_t to the panel, the labels' pockets in its
-// front (face_labels fills them)
-module face() {
-   difference() {
-      translate([0, 0, -panel_t])
-         linear_extrude(face_t)
-            difference() {
-               panel_face_2d(-panel_w / 2, panel_w / 2, -panel_h / 2);
-               lock_body_profile(0.2);
-               for (h = mount_holes)
-                  translate(h)
-                     circle(d = mount_d);
-               for (x = [-1, 1], y = [-1, 1])
-                  translate([x * screw_xy, y * screw_xy])
-                     circle(d = panel_screw_head_d + 0.7);
-            }
-      face_labels(over = 0.01);
-   }
-}
-
-// The face's labels, white, flush with its front
+// The panel's labels, white, flush with its front
 module face_labels(over = 0) {
    translate([0, 0, -panel_t - over])
       linear_extrude(label_depth + over)
@@ -814,17 +794,10 @@ module nut_part() {
          }
 }
 
-// Panel and face
+// The panel with its white labels
 module panel_part() {
    color(c_panel)
       panel();
-   face_part();
-}
-
-// Face with its white labels
-module face_part() {
-   color(c_panel)
-      face();
    color(c_label)
       face_labels();
 }
@@ -832,7 +805,7 @@ module face_part() {
 module mount_screws() {
    for (h = mount_holes)
       translate([h.x, h.y, -panel_t])
-         mount_screw(panel_t + 7, c_steel);  // face, sheet, nut
+         mount_screw(panel_t + 7, c_steel);  // panel, sheet, nut
 }
 
 module panel_screws() {
@@ -1035,8 +1008,7 @@ module exploded_view(pos = 0, e = 16) {
          dashed_line(-2 * e, 0, 0.35);
    translate([0, 0, -2 * e]) panel_screws();
    translate([0, 0, -2 * e]) mount_screws();
-   translate([0, 0, -1.6 * e]) face_part();
-   translate([0, 0, -1.2 * e]) color(c_panel) panel();
+   translate([0, 0, -1.2 * e]) panel_part();
    color(c_housing) housing();
    translate([0, 0, 1 * e]) nut_part();
    translate([0, 0, 1 * e]) detent_parts(theta);
@@ -1115,8 +1087,7 @@ module front_view(pos = 0) {
 
 housing(); // Make module housing
 translate([0, 0, -explode]) panel(); // Make module panel
-translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face(); // Make module face
-translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face_labels(); // Make module face_white
+translate([0, 0, -explode]) face_labels(); // Make module panel_white
 translate([0, 0, z_cam]) rotate([0, 0, pos_angle(view_pos)]) rotor(); // Make module rotor
 translate([half + 10, 0, 0]) shoe_print(); // Make module shoe
 translate([0, 0, explode]) cover(); // Make module cover

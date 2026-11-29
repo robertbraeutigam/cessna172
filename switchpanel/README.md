@@ -158,8 +158,7 @@ panel is 216.6 x 100 mm (the back 196.6 x 80 mm), 3 mm thick, one print,
 front side down. Its labels are white, a second colour 0.6 mm deep and
 flush with its front, in the first layers: load `switches_panel.stl` and
 `switches_panel_white.stl` into the slicer as one object with two parts
-and give each its filament. (The ignition, built before, still has a
-separate 1 mm face.) The switches and labels need about 61 mm of the back's height, the
+and give each its filament, like the ignition's. The switches and labels need about 61 mm of the back's height, the
 rest is split between above and below them. The rim on the back stiffens
 it.
 

@@ -21,7 +21,7 @@ cam screw off, pull the plug out with the key in (the small detent ball
 falls out, it is not needed), file the tab flush with the plug and put it
 back; the printed rotor on the spindle then holds the plug in. The key can
 be pulled every 90°, with the key parallel or perpendicular to the body
-flats (`lock_key_home`), so the flats of the cutouts in the face, panel
+flats (`lock_key_home`), so the flats of the cutouts in the panel
 and housing are turned to put one of these positions at OFF. It also
 comes out 90° further, at BOTH.
 
@@ -71,21 +71,20 @@ closed by a cover:
   away from the switch panel: print the cap with `cable_side = 1` for such
   a housing.
 
-Printed parts: face, panel, housing, rotor, shoe, cover, holder, cap,
+Printed parts: panel, housing, rotor, shoe, cover, holder, cap,
 cable clamp.
 
 The panel is 97 x 100 mm (the back 77 x 80 mm), with the flange all
 round; it used to have none on its right end, where it met the switch
-row, so print the panel and its face again. Its front is a separate
-1 mm face with the position labels, tick marks and MAGNETOS around the
-key in white, a second colour 0.6 mm deep and flush with its front:
-load `ignition_face.stl` and `ignition_face_white.stl` into the slicer as one
-object with two parts and give each its filament.
-The face is printed front side up (the STL is already flipped), the panel
-front side down, so neither needs supports; together they are 3 mm thick,
-like the switch panel. The mount screws clamp the face onto the panel,
-and so does the lock flange (glue or double sided tape it on
-as well if it bows); it has holes around the heads of the panel screws.
+row. It is one print, 3 mm thick like the switch panel, front side down,
+the position labels, tick marks and MAGNETOS around the key in white, a
+second colour 0.6 mm deep and flush with its front, in the first layers:
+load `ignition_panel.stl` and `ignition_panel_white.stl` into the slicer
+as one object with two parts and give each its filament. The heads of
+the four panel screws sit in 1 mm counterbores in its front. (It used to
+be a 2 mm panel with a separate 1 mm face, with holes around those
+heads; the new panel fits the same housing, lock and screws, so an old
+panel and face still work.)
 The lock body goes through
 a cutout with flats, so it cannot turn, and the housing sits on the back,
 between the rims. The cutout is turned so the key points at OFF

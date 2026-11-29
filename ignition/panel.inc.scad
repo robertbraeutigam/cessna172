@@ -33,11 +33,9 @@ sheet_cut_clear = 1;         // sheet hole beyond the back, all round (frame/)
 // --- Front face and lettering ---
 // The lettering is a second colour (white) flush with the front, a *_white
 // STL in the same place as its part, loaded into the slicer as one object
-// with two parts. The switch row and the primer are one print each, front
-// side down, the lettering in the first layers; face_t is their front
-// layer. The ignition (built before) keeps its separate thin face, printed
-// front side up, the panel behind it panel_t - face_t thick at the front
-// and printed front side down, so neither needs supports.
+// with two parts. Every panel is one print, front side down, the
+// lettering in the first layers; face_t is its front layer (the panels
+// used to have a separate face this thick).
 face_t = 1;
 label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";

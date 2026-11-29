@@ -90,9 +90,8 @@ its own top-level directory; new components should follow the same layout.
     copy, keep them the same): back height (`panel_h`, the same
     for both), thickness, rim, face flange (`flange_w`) with the mount
     holes, lettering (a white second colour flush with the front,
-    `label_depth`; the switch row and the primer are one print with
-    their face, `face_t` their front layer, `panel_white`; the ignition,
-    built before, keeps its separate face, `face_white`) and the
+    `label_depth`; every panel is one print with its face, `face_t` its
+    front layer, `panel_white`) and the
     `panel_blank` plate (flange all round; `round0`/`round1` = false
     would leave it off an end). The back goes through a hole in the
     frame's sheet, the flange is screwed onto it; `frame/frame.inc.scad`
@@ -131,7 +130,8 @@ its own top-level directory; new components should follow the same layout.
 - `ignition/` — the left half of the switch panel, a component of its own.
   - `panel.inc.scad` — a copy of `switchpanel/panel.inc.scad`, keep them
     identical.
-  - `ignition.scad` — its panel and face and the
+  - `ignition.scad` — its panel (one print with its face, the panel
+    screws' heads in counterbores) and the
     OFF/R/L/BOTH/START key switch built around a cheap
     mailbox cam lock (its 90° stop removed). It has a ball detent, end stops
     on a rotor lug, a spring-return START (pin + shoe + spring in an arc slot),
