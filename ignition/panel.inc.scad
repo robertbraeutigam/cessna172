@@ -2,7 +2,7 @@
 //
 // The two panels are printed separately and mounted side by side, the
 // ignition on the left (seen from the front) and higher, with the primer
-// under its key, like the X-Plane 172N. So they share their height, thickness, rim, flange,
+// left of it. So they share their height, thickness, rim, flange,
 // mount holes, corners and lettering. The ignition is a component of its
 // own (ignition/), so this file is in both ignition/ and switchpanel/;
 // keep the two copies identical. The panels "include" it.

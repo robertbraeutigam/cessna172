@@ -56,8 +56,8 @@
 //    the flange on (M3, nuts behind the sheet). The flaps panel goes
 //    through its cut-out right of it onto the bar, its plate screwed onto
 //    the sheet; the pedestal goes in like the throttle box onto the lower
-//    bar, the parking brake onto the bottom bar (its bezel screwed through
-//    the sheet into its body).
+//    bar, the parking brake under the bottom bar (two M5 up into its
+//    bottom slot).
 // 7. Bolt the compass stand into T-nuts in the right top bar's top slot
 //    (compass_bolts).
 //
@@ -114,7 +114,7 @@ echo(desk_part_2020 = [["front rail left", rails[0][1] - rails[0][0]], ["front r
 echo(sheet_left_L = sheet_left, sheet_lower_right = sheet_lower_right, sheet_upper_right = sheet_upper_right,
      screws = len(sheet_screws));
 echo(switch_z = switch_z, switch_ign_rise = switch_ign_rise, throttle_z = throttle_z, col = [col_x, col_z]);
-echo(ign_cut = ign_cut, switch_cut = switch_cut, primer_cut = primer_cut, park_cut = park_cut,
+echo(ign_cut = ign_cut, switch_cut = switch_cut, primer_cut = primer_cut, park_face = park_face,
      col_cut_round = [col_x, col_z, yoke_hole_d], throttle_cut = throttle_cut, flaps_cut = flaps_cut,
      radio_cut = radio_cut, stack_cut_reserved = stack_cut);
 echo(stage2_instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]], inst_cut_d = inst_cut_d,
@@ -226,7 +226,6 @@ module sheet_2d(stage2 = false) {
       }
       for (c = stage2 ? cuts2 : cuts) rect(c);
       translate([col_x, col_z]) circle(d = yoke_hole_d);
-      translate([park_x, park_axis_z]) circle(d = park_hole_d);
       if (stage2) for (c = inst_c) translate(c) circle(d = inst_cut_d, $fn = 120);
       for (p = stage2 ? sheet_screws2 : sheet_screws)
          translate(p) circle(d = m5_d);
@@ -408,24 +407,23 @@ module flaps_part() {
    color("#eee") translate([flaps_x + 17.7, y - 7, throttle_z + 58]) cube([26, 5, 10]);
 }
 
-// Parking brake: body on the bottom bar behind the sheet, the bezel in
-// front of it, the handle stowed (pointing left, almost flush) or set
-// (pulled out, pointing down)
+// Parking brake: the body hanging under the bottom bar, its face in the
+// sheet's front plane, the handle stowed (pointing left, almost flush) or
+// set (pulled out, pointing down)
 module park_part(set = false) {
    z = park_axis_z;
    pull = set ? park_set_out : 0;
-   color(c_box)
-      translate([park_x - park_size.x / 2, 0, park_z]) cube(park_size);
-   color(c_device)
-      translate([park_x + park_bezel[0], -sheet_t - 3, z - park_bezel[2] / 2])
-         cube([park_bezel[1] - park_bezel[0], 3, park_bezel[2]]);
+   color(c_device) {
+      translate([park_x - park_size.x / 2, -sheet_t, park_z - park_size.z]) cube(park_size);
+      translate([park_face[0], -sheet_t, park_face[1]]) cube([park_face[2] - park_face[0], 5, park_size.z]);
+   }
    color("#b9c0c8") {
       for (s = [-1, 1])
-         translate([park_x + s * park_bolt_dx, ext / 2, park_z]) cylinder(d = 5, h = 1);
-      translate([park_x, 1, z]) rotate([90, 0, 0]) cylinder(d = 6, h = 4 + sheet_t + pull);
+         translate([park_x + s * park_bolt_dx, ext / 2, park_z - 6]) cylinder(d = 5, h = 6);
+      translate([park_x, 1 - sheet_t, z]) rotate([90, 0, 0]) cylinder(d = 6, h = 2 + pull);
    }
    color("#1d1f22")
-      translate([park_x, -sheet_t - 3 - 1 - pull - 12, z])
+      translate([park_x, -sheet_t - 1 - pull - 12, z])
          rotate(set ? [180, 0, 0] : [0, -90, 0])
             translate([-6, -9, -6]) cube([12, 18, park_handle + 6]);
 }
@@ -577,7 +575,7 @@ module yoke_view() {
          switch_panel_part();
          park_part();
       }
-      translate([(yoke_clamp_x[1][0] + yoke_clamp_x[1][1]) / 2 - 300, -200, sheet_bottom - 10]) cube([300, 600, 400]);
+      translate([(yoke_clamp_x[1][0] + yoke_clamp_x[1][1]) / 2 - 300, -200, park_face[1] - 10]) cube([300, 600, 400]);
    }
 }
 

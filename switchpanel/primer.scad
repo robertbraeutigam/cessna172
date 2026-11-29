@@ -1,8 +1,10 @@
 // Primer: push-pull plunger with a twist lock
 //
-// A small panel of its own, below the switch panels under the ignition
-// key (like in the X-Plane 172N), with its own cut-out in the cockpit
-// sheet (frame/). It does not touch the ignition panel. The knob pulls out (stroke), pushes
+// A small panel of its own, left of the ignition at the key's height
+// (the X-Plane 172N has it under the key; there it would set the lower
+// panel's bottom over the pilot's knees), with its own cut-out in the
+// cockpit sheet (frame/). It does not touch the ignition panel; its
+// bracket reaches behind the ignition's back. The knob pulls out (stroke), pushes
 // back in and, only when it is fully in, turns a quarter turn clockwise
 // (seen from the front) to lock, like the real one. Turned back, a spring
 // pops it part way out (pop).

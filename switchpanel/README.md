@@ -21,9 +21,11 @@ screws, nuts behind the sheet; the face is 3 mm in front of the sheet.
 The whole switch panel hangs below the desk top, in the frame's lower
 panel (see [Cockpit frame](../frame/README.md)). The ignition sits 20 mm
 higher than the switch row (the frame's `switch_ign_rise`, as much as its
-back clears the desk's underside), with the [primer](#primer) under its
-key, like in the X-Plane 172N: a third, small panel of its own
-(`primer.scad`) with its own hole in the sheet. So the two panels are
+back clears the desk's underside), with the [primer](#primer) left of
+it at its key's height: a third, small panel of its own (`primer.scad`)
+with its own hole in the sheet. The X-Plane 172N has the primer under
+the key, but there it was the lowest hole and set the lower panel's
+bottom over the pilot's knees. So the two panels are
 separate, each with its own hole and its flange all round, their faces
 2 mm apart (20 mm of sheet between the holes). `panel.inc.scad`
 takes the height of the back as a parameter for it.
@@ -33,10 +35,10 @@ takes the height of the back as a parameter for it.
 [![Primer](https://robertbraeutigam.github.io/cessna172/switchpanel/primer_montage.png)](https://robertbraeutigam.github.io/cessna172/switchpanel/primer_montage.png)
 
 `primer.scad`: the push-pull primer with its twist lock, read by a linear
-pot. It is a separate 47 x 47 mm panel under the ignition, centered
-under its key like in the X-Plane 172N, left of the switch row and a
-little lower, in its own cut-out in the sheet (20 mm of sheet under the
-ignition's), so the ignition panel stays as it is. The knob pulls out 45 mm (`stroke`,
+pot. It is a separate 47 x 47 mm panel left of the ignition, centered
+on its key's height, in its own cut-out in the sheet (20 mm of sheet
+beside the ignition's), so the ignition panel stays as it is. Its
+bracket with the pot reaches behind the ignition's back. The knob pulls out 45 mm (`stroke`,
 about the 1¾" of a panel plunger primer) and pushes back in; fully in, it
 turns a quarter turn clockwise to lock, and only then. Turned back
 (counterclockwise), a spring pops it 5 mm out (`pop`), like the real one.

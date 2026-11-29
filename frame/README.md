@@ -22,10 +22,10 @@ measured off its panel and scaled by its 3 1/8" instruments), with the
 yoke on the desk and its column as the reference: the six-pack above the
 column with the two NAV indicators right of it and the RPM indicator
 beside the column, the radio stack right of those, and the lower panel
-(ignition with the primer, switch row, throttle, flaps) below the desk
-top, as far below the column as in the 172N or lower where the desk or
-the yoke's clamps are in the way. Lower the chair for it: the knees go
-under the lower panel. In stage 1 (now) the left part above the desk is
+(primer, ignition, switch row, throttle, flaps) below the desk top, as
+far below the column as in the 172N or lower where the desk or the
+yoke's clamps are in the way, with the parking brake hanging under it.
+Lower the chair for it: the knees go under the lower panel. In stage 1 (now) the left part above the desk is
 only as high as the yoke column needs and the monitor behind it shows
 the instruments; in stage 2 physical instruments go into a full height
 left sheet without moving anything else (see below).
@@ -80,24 +80,31 @@ back: its clamps need the desk edge, and its wheel would come within
 about 2 mm of the sheet with the shaft in.
 
 **Lower panel**, below the desk top. The panels' backs reach behind the
-sheet under the desk, so they stay under its underside (28 mm, `desk`)
+sheet under the desk, so they stay under its underside (30 mm, `desk`)
 and, where the yoke's clamps are, under those (`yoke_clamp_low`, 20 mm
-more): the switch row's face starts 141 mm below the desk top (in the
-172N it is 159 mm under the column, here 206 mm, because of the clamps),
+more): the switch row's face starts 143 mm below the desk top (in the
+172N it is 159 mm under the column, here 208 mm, because of the clamps),
 the ignition 20 mm higher (as high as the desk allows, `switch_ign_rise`),
-the primer under its key 20 mm of sheet under the ignition's hole, the
+the primer left of it at the key's height, 20 mm of sheet between their
+holes (the 172N has it under the key, but there it was the lowest hole
+and set the panel's bottom over the knees; its bracket reaches behind
+the ignition's back), the
 throttle box with its rods 56 mm over the switch row's bottom like in the
-172N (85 mm below the desk top), its body under the desk on the throttle
+172N (87 mm below the desk top), its body under the desk on the throttle
 bar, and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
 housing) 70 mm (`flaps_gap`) right of the throttle box face, its foot
-on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The [**parking brake**](../parkbrake/README.md) sits on the bottom bar
-under the yoke column. Its rod goes through a 10 mm hole under the
-switch row, and its bezel is screwed through the sheet into its body.
-Stowed, the handle is almost flush and lies sideways (left). Set, it is
-pulled out 42 mm and points down. The bottom bar is just under the
-lowest hole (the primer's), so the lower panel ends 190 mm below the
-desk top, which the build checks against `knee_z` (the top of the knees
-with the chair lowered, MEASURE).
+on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The
+bottom bar is just under the lowest hole (the switch row's), so the lower
+panel ends 160 mm below the desk top (550 mm over the floor), which the
+build checks against `knee_z` (the top of the knees with the chair
+lowered: 190 mm below the desk top, 520 mm over the floor; with the
+chair up, 590 mm, they do not fit). The [**parking
+brake**](../parkbrake/README.md) is not in the panel: like the real one
+it hangs under it, under the bottom bar at the yoke column (two M5 up
+into the bar's bottom slot), its face in the sheet's front plane. Stowed,
+the handle is almost flush and lies sideways (left). Set, it is pulled
+out 42 mm and points down. It reaches below the knees' height, so the
+build checks it stays in the gap between them (`knee_gap`, MEASURE).
 
 **Apron**, under the throttle: two hangers under the bottom bar (corner
 brackets; the left one right of the leg room, the right one under the
@@ -160,13 +167,13 @@ a 2 mm felt pad), so the sheet is 22 mm in front of the desk edge; the
 front rail lies 18 mm on the desk.
 
 **Desk clamps**: the front rail runs at least 50 mm past the sheet at each
-end (`ear_len`; its halves are 200 and 500 mm). There a
+end (`ear_len`; its halves are 250 and 500 mm). There a
 bought screw clamp with rubber jaws clamps each
 rail end onto the desk (the `clamp` view): the fixed jaw on the rail, the
 spine in front of it beside the sheet, the screw jaw on the desk
 underside, both jaws where the rail lies on the desk (`clamp_y`, 31 mm
-from the frame front). The rail is 20 mm and the desk 28 mm, so a clamp
-with a 50 mm opening and at least 33 mm reach fits; the build checks
+from the frame front). The rail is 20 mm and the desk 30 mm, so a clamp
+with a 60 mm opening and at least 33 mm reach fits; the build checks
 `clamp_open`, `clamp_reach` and the jaw size. No printed part is in the
 load path (printed parts creep under constant load), and two clamps about
 1 m apart give well over 2 kN of grip, against 50-100 N of pulling on the
@@ -198,26 +205,28 @@ components are cut when they arrive.
 
 All values are in `frame.inc.scad`; the layout (cut-outs, screw holes) is
 computed from the component sizes and the 172N positions, and the build
-prints the cut list (`echo`). With the current guesses the frame is 850 x
-360 mm, the left part 100 mm and the right part 330 mm high above the
-desk, the lower panel 190 mm below it; the left sheet is 511.5 x 290 mm
-(396 mm wide under the waist), the lower right one 454 x 170 mm, the upper
-right one 338.5 x 350 mm, the apron sheet 350 x 220 mm. With the ears the
-frame takes 993 mm of the desk width.
+prints the cut list (`echo`). With the current guesses the frame is 900 x
+410 mm, the left part 100 mm and the right part 330 mm high above the
+desk, the lower panel 160 mm below it; the left sheet is 560.5 x 260 mm
+(445 mm wide under the waist), the lower right one 455 x 140 mm, the upper
+right one 339.5 x 350 mm, the apron sheet 350 x 220 mm. With the ears the
+frame takes 1043 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 850, uprights 480 (left end), 130 (split), 310 (step), 480 (right end), 2 waist bars 434, top bar left 491.5 and right 338.5, throttle bar 434, 2 apron hangers 200, lower bar 310 |
-| desk part | front rail left 200 and right 500, rear rail 850, 3 crossbars 300, 3 braces 200 (cut square) |
+| front part (cut) | bottom bar 900, uprights 450 (left end), 100 (split), 310 (step), 450 (right end), 2 waist bars 435, top bar left 540.5 and right 339.5, throttle bar 435, 2 apron hangers 200, lower bar 310 |
+| desk part | front rail left 250 and right 500, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
 |------|-------|
 | `frame.inc.scad` | extrusion and sheet standard, component sizes, 172N layout, layout, checks |
 | `frame.scad` | views (the complete cockpit with the components' own models, stage 1 with blocks), cut list |
 
-**MEASURE:** the desk (`desk`, and `desk_skirt` if it has a frame or
-drawer under the top at the front edge), the pilot's leg room (`knee_w`)
-and knee height with the chair lowered (`knee_z`), the desk clamps
+**MEASURE:** `desk_skirt` if the desk has a frame or drawer under the
+top at the front edge (the desk and the knee height with the chair
+lowered, `desk` and `knee_z`, are measured), the pilot's leg room
+(`knee_w`) and the gap between the knees (`knee_gap`, for the parking
+brake), the desk clamps
 (`clamp_open`, `clamp_reach`, `clamp_w`, `clamp_pad_d`), the Saitek yoke
 (`yoke_housing`, guessed 283 mm wide like the radio panel and about 100
 mm high; spec sheet: 310 mm wide with the wheel; its shaft height and
@@ -233,8 +242,8 @@ Flight Panels" drawing) and the panel heights the monitor allows
 The ignition and the switch row each have their own hole, 1 mm larger
 than their back all round, with 20 mm of sheet between them. Drill the M3
 mount holes through the panels' own holes, with the panels in place. The
-primer has its own, smaller hole under the ignition key, 20 mm of sheet
-below the ignition's, 1 mm larger than its square back, and its four
+primer has its own, smaller hole left of the ignition, at the key's
+height, 20 mm of sheet beside the ignition's, 1 mm larger than its square back, and its four
 flange holes are drilled the same way. The same goes for the throttle
 box: its cut-out is 1 mm larger than the box at the sides and the top,
 and starts at the throttle bar's top, and its flange holes are drilled
@@ -248,6 +257,6 @@ with the box in place.
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 4 | 3 mm ACM sheet | panel: left (L shaped), lower right and upper right sheet (sheet_* in the echo); the apron sheet |
-| 57 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, pedestal, parking brake and compass stand |
-| 2 | screw clamp with rubber jaws, 50 mm opening | rail ends onto the desk |
+| 56 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, pedestal, parking brake and compass stand |
+| 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
 | 4 | felt pad | on the uprights' and the waist bars' backs, against the desk edge |

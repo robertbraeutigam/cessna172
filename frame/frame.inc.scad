@@ -22,8 +22,8 @@
 //   six-pack | NAV 1/2 (stage 2), monitor      radio stack
 //   yoke column, RPM (stage 2)
 //   ---------------------------- desk top ------------------------------
-//   ignition + primer, switches   |  lower right sheet: throttle, flaps
-//   (pedestal with the trim wheel on the apron under the throttle)
+//   primer, ignition, switches    |  lower right sheet: throttle, flaps
+//   (parking brake under the column, pedestal on the apron under the throttle)
 //
 // Stage 1 (now): the left sheet is only as high as the yoke column needs,
 // the monitor behind it shows the six-pack, the NAV indicators and (partly)
@@ -59,7 +59,8 @@
 // desk. All metal, printed parts creep under constant load.
 // knee_w around the yoke column is the pilot's leg room: below the desk
 // top everything there stays above knee_z (the knees with the chair
-// lowered).
+// lowered), but for the parking brake, which hangs under the bottom bar
+// in the gap between the knees (knee_gap).
 //
 // The desk part's bars are stock lengths (multiples of round_d); the
 // front part's are cut to length (round_cut), as its heights come from
@@ -87,11 +88,13 @@ screw_step = 150;            // screws along a bar, at most this far apart
 screw_step_upright = 100;
 
 // --- Desk and pilot, MEASURE ---
-desk = [1200, 700, 28];      // width, depth, thickness
+desk = [1200, 700, 30];      // width, depth, thickness (the top 710 mm over the floor)
 desk_skirt = 0;              // frame or drawer under the top at its front edge, height below the top
 desk_clear = 3;              // anything under the desk to its underside, at least
 knee_w = 460;                // the pilot's leg room, centered on the yoke column
-knee_z = -200;               // MEASURE: top of the knees below the desk top, the chair lowered
+knee_z = -190;               // top of the knees below the desk top, the chair lowered (measured: 520 mm
+                             // over the floor; 590 with the chair up, which does not fit)
+knee_gap = 220;              // MEASURE: between the knees (inner edges), centred on the yoke column
 edge_play = 2;               // front part back to the desk edge: a felt pad, the front part stops the frame against the edge
 frame_overhang = ext + edge_play;     // frame front in front of the desk edge
 desk_low = -(desk.z + desk_skirt);    // the desk's underside at its front edge
@@ -192,7 +195,7 @@ compass_bolt_dx = 25;        // foot_bolt_dx
 // Two panels side by side, each with its own hole and a face flange
 // (flange_w) all round, screwed onto the sheet with M3 (drill through the
 // panel's holes): the ignition (back 77 wide) on the left, switch_ign_rise
-// higher than the switches (back 196.6), with the primer under it. Both
+// higher than the switches (back 196.6), with the primer left of it. Both
 // backs are panel_h high; sheet_web of sheet between their holes. Their
 // backs reach behind the sheet, under the desk, so they stay under the
 // desk's underside (the switches' also under the yoke's clamps).
@@ -206,12 +209,14 @@ switch_panel = [switch_ign_w + switch_backs_gap + switch_back.x, switch_back.y] 
 switch_depth = 40;           // switches and the mux carrier behind the sheet's back (+ 5 mm), MEASURE
 switch_back_y = 5 + switch_depth;   // the switch panel's back ends here
 
-// Primer, from switchpanel/primer.scad: its own small panel below the
-// ignition key (in the middle of the ignition panel), like in the X-Plane
-// 172N, sheet_web under the ignition's hole. The square back
-// (primer_back, the tube for the knob) goes through its own cut-out, the
-// face flange (all round) is screwed onto the sheet; the bracket with the
-// pot behind it is wider than the cut-out and goes on from behind.
+// Primer, from switchpanel/primer.scad: its own small panel left of the
+// ignition, at the key's height, sheet_web left of the ignition's hole
+// (the X-Plane 172N has it under the key, but there it would set the
+// lower panel's bottom, over the knees). The square back (primer_back,
+// the tube for the knob) goes through its own cut-out, the face flange
+// (all round) is screwed onto the sheet; the bracket with the pot behind
+// it is wider than the cut-out and goes on from behind, behind the
+// ignition's back (towards the pilot's right).
 primer_back = 27;            // back_w
 primer_flange = 10;          // flange_w
 primer_face = primer_back + 2 * primer_flange;
@@ -235,28 +240,28 @@ pedestal_foot = 30;          // the foot, from the face front
 pedestal_bolt_dx = 20;       // its bolts from the middle
 pedestal_wheel = [-2, 48, 85, 120, 12];   // the trim wheel: x from the middle, axle behind the face front and over the floor, diameter, width
 pedestal_ind = [-18.8, 62, 4, 38.5];      // the indicator slot: x from the middle, middle over the floor, width, length
-// Parking brake, from parkbrake/parkbrake.scad: a body (width x depth x
-// height, from the bar's top) on the bottom bar under the yoke column, two
-// M5 into the bar's top slot, its rod through a hole in the sheet, a
-// bezel (x from, x to the axis, height centred on it) in front of the
-// sheet screwed through it into the body. Stowed, the handle lies
-// sideways (left), almost flush; set, it is pulled out by park_set_out and
-// points down (to turn it, it is pulled out by park_pull).
+// Parking brake, from parkbrake/parkbrake.scad: like the real one it is
+// not in the panel, it hangs under it: a body (width x depth x height,
+// down from the bar's bottom) under the bottom bar at the yoke column,
+// between the knees, two M5 up into the bar's bottom slot, its front wall
+// (the face, x from, x to the axis) in the sheet's front plane. Stowed,
+// the handle lies sideways (left), almost flush; set, it is pulled out by
+// park_set_out and points down (to turn it, it is pulled out by
+// park_pull).
 park_size = [50, 85, 29];
-park_axis_h = 15;            // the rod over the bar's top
-park_bezel = [-20, 38, 26];
-park_bolt_dx = 17;           // bolts from its center, into the bottom bar's top slot
+park_axis_h = 15;            // the rod under the bar's bottom
+park_face_x = [-25, 38];
+park_bolt_dx = 17;           // bolts from its center, into the bottom bar's bottom slot
 park_pull = 50;              // pull
 park_set_out = 42;           // set_out
 park_handle = 100;           // handle_len, the axis to the tip
-park_hole_d = 10;            // the rod through the sheet (hole_d)
 
 // --- Desk clamps: bought screw clamps with rubber jaws, MEASURE ---
 // One on each front rail end (ear), beside the sheet: the fixed jaw on the
 // rail top, the spine in front of the rail, the screw jaw under the desk.
 // The jaws sit where the rail lies on the desk (frame_overhang .. 2 * ext).
 ear_len = 50;                // front rail past the sheet at each end
-clamp_open = 50;             // MEASURE: largest opening, jaw to jaw
+clamp_open = 60;             // MEASURE: largest opening, jaw to jaw
 clamp_reach = 40;            // MEASURE: spine inner face to the screw axis
 clamp_w = 25;                // MEASURE: across the clamp (x), the widest part
 clamp_pad_d = 20;            // MEASURE: rubber jaw diameter
@@ -265,7 +270,7 @@ clamp_y = (frame_overhang + 2 * ext) / 2;  // screw axis from the frame front
 // --- 172N layout ---
 // Measured off the X-Plane 172N panel, scaled by its 3 1/8" instruments
 // (0.59 mm per pixel of a 1440 pixel wide screenshot): x from the switch
-// panel's left face edge or as noted, z from the yoke column.
+// panel's left face edge (the ignition's) or as noted, z from the yoke column.
 n172_col_dx = 241;           // yoke column
 n172_switch_dz = 159;        // the column over the switch row's face bottom
 n172_throttle_dz = 56;       // throttle rods over the switch row's face bottom
@@ -319,7 +324,9 @@ nav_deep_x = -37;
 nav_low_depth = 19.9;
 
 // --- Layout, x ---
-x_sw0 = sheet_edge;                          // switch panel, left face edge
+primer_x = sheet_edge + primer_face / 2;     // the primer's rod axis, its face at the sheet's edge distance
+primer_cut_x = [primer_x - primer_back / 2 - switch_cut_clear, primer_x + primer_back / 2 + switch_cut_clear];
+x_sw0 = primer_cut_x[1] + sheet_web + switch_cut_clear - switch_flange;   // switch panel (ignition), left face edge
 x_sw1 = x_sw0 + switch_panel.x;
 x_ign1 = x_sw0 + switch_flange + switch_ign_w;   // the ignition back's right end
 x_s0 = x_ign1 + switch_backs_gap;                // the switches' back's left end
@@ -328,7 +335,6 @@ x_rc = x_sw0 + n172_throttle_dx;             // the throttle box's middle
 throttle_x0 = x_rc - throttle_size.x / 2;
 throttle_face_w = throttle_size.x + 2 * throttle_flange;
 flaps_x = x_rc + throttle_face_w / 2 + flaps_gap + flaps_plate.x / 2;
-primer_x = x_sw0 + switch_flange + switch_ign_w / 2;    // rod axis
 // instruments (stage 2): six-pack, NAV 1 and 2 right of it, RPM under its right column
 six_x = col_x + n172_six_dx;
 nav_x = six_x + six_step + n172_nav_dx;
@@ -362,9 +368,9 @@ ign_cut = [x_sw0 + switch_flange - switch_cut_clear, ign_z + switch_flange - swi
            x_ign1 + switch_cut_clear, ign_z + switch_flange + switch_back.y + switch_cut_clear];
 switch_cut = [x_s0 - switch_cut_clear, switch_z + switch_flange - switch_cut_clear,
               x_sw1 - switch_flange + switch_cut_clear, switch_z + switch_flange + switch_back.y + switch_cut_clear];
-primer_cut = [primer_x - primer_back / 2 - switch_cut_clear, ign_cut[1] - sheet_web - primer_back - 2 * switch_cut_clear,
-              primer_x + primer_back / 2 + switch_cut_clear, ign_cut[1] - sheet_web];
-primer_z = (primer_cut[1] + primer_cut[3]) / 2;
+primer_z = ign_z + switch_flange + switch_back.y / 2;   // the ignition key's height
+primer_cut = [primer_cut_x[0], primer_z - primer_back / 2 - switch_cut_clear,
+              primer_cut_x[1], primer_z + primer_back / 2 + switch_cut_clear];
 primer_face_r = [primer_x - primer_face / 2, primer_z - primer_face / 2,
                  primer_x + primer_face / 2, primer_z + primer_face / 2];
 // throttle box: rods as far over the switch row as in the 172N, the box under the desk on the throttle bar
@@ -387,14 +393,13 @@ flaps_bolts = [for (x = flaps_bolt_xs) [flaps_x + x, ext / 2 + ext]];
 low_cuts = [ign_cut, switch_cut, primer_cut, throttle_cut, flaps_cut];
 z_bb = floor((min([for (c = low_cuts) c[1]]) - 3) / round_cut) * round_cut;   // bottom bar's top
 sheet_bottom = z_bb - ext;
-// parking brake on the bottom bar under the yoke column, its handle through the sheet
+// parking brake under the bottom bar at the yoke column, between the knees
 park_x = col_x;
-park_z = z_bb;                               // body bottom
-park_axis_z = park_z + park_axis_h;
-park_cut = [park_x - park_hole_d / 2, park_axis_z - park_hole_d / 2,
-            park_x + park_hole_d / 2, park_axis_z + park_hole_d / 2];   // round
-park_face = [park_x + park_bezel[0], park_axis_z - park_bezel[2] / 2,
-             park_x + park_bezel[1], park_axis_z + park_bezel[2] / 2];
+park_z = sheet_bottom;                       // body top, under the bar
+park_axis_z = park_z - park_axis_h;
+park_face = [park_x + park_face_x[0], park_z - park_size.z, park_x + park_face_x[1], park_z];
+// what it takes below the bar, [x0, z0, x1, z1]: stowed (the handle to the left) and set (down)
+park_reach = [park_x - park_handle, park_axis_z - park_handle, park_x + park_face_x[1], park_z];
 // waist: two bars, one on the other, under the desk top, the lower and upper sheets meet between them
 z_waist = -2 * ext;
 // yoke column hole; the left top bar just over the shaft
@@ -424,7 +429,7 @@ stack_face = [radio_x - stack_w / 2, radio_z0, radio_x + stack_w / 2, stack_top]
 // frame width: the right end upright right of the radios and the flaps
 frame_w = ceil((max(radio_cut[2], stack_face[2], flaps_face[2], throttle_face[2]) + sheet_edge) / round_d) * round_d;
 
-cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut];   // [x0, z0, x1, z1] on the sheet (col_cut and park_cut are round)
+cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut];   // [x0, z0, x1, z1] on the sheet (col_cut is round)
 
 // Front part: uprights [left side x, z0, z1]
 uprights = [[0, z_bb, z_tr],                 // left end, as high as the right part: it carries a brace (and the stage 2 top bar)
@@ -495,7 +500,7 @@ under_y0 = -sheet_t - under_face_t;                     // face front
 function spread(a, b, step) = let(n = max(1, ceil((b - a) / step))) [for (i = [0 : n]) a + (b - a) * i / n];
 function clear_of(p, rects, m) =
    len([for (r = rects) if (p.x > r[0] - m && p.x < r[2] + m && p.y > r[1] - m && p.y < r[3] + m) 1]) == 0;
-avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face, park_face]);
+avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face]);
 sheets = concat(sheet_left, [sheet_lower_right, sheet_upper_right]);
 function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + 5 && p.x <= r[2] - 5 && p.y >= r[1] + 5 && p.y <= r[3] - 5) 1]) > 0;
 // on the uprights (the left part's up to the left top bar's bottom z_l) and the bars
@@ -530,9 +535,8 @@ pedestal_bolts = [for (s = [-1, 1]) [pedestal_x + s * pedestal_bolt_dx, under_y0
 // --- Checks ---
 function inside(r, b, m) = r[0] >= b[0] + m && r[1] >= b[1] + m && r[2] <= b[2] - m && r[3] <= b[3] - m;
 function apart(a, b, m) = a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[1] || b[3] + m <= a[1];
-assert(x_sw0 >= ext + 3, "No room for the left upright next to the cut-outs");
 // cut-outs on their sheets
-for (c = [ign_cut, switch_cut, primer_cut, park_cut])
+for (c = [ign_cut, switch_cut, primer_cut])
    assert(c[0] >= sheet_edge && c[2] <= x_a - sheet_edge, "A lower left cut-out is too close to the left sheet's edges");
 assert(inside(col_cut, sheet_left[1], 0) && col_cut[0] >= sheet_edge && col_cut[3] + sheet_web <= sheet_h,
        "Yoke column hole off the left sheet");
@@ -550,14 +554,14 @@ assert(stack_face[0] >= x_r + screw_edge && stack_face[2] <= frame_w - screw_edg
 assert(radio_body.x <= radio_front.x - 6 && radio_body.y <= radio_front.y - 6, "Radio front does not cover its cut-out");
 assert(switch_cut[0] - ign_cut[2] >= sheet_web - 0.01, "Ignition and switch panel holes too close");
 assert(x_a - switch_cut[2] >= sheet_edge, "Switch panel too close to the split upright");
-assert(primer_face_r[3] + 1 <= ign_z, "Primer face runs into the ignition face");
-assert(primer_face_r[2] + 1 <= x_s0 - switch_flange, "Primer face runs into the switch panel's face");
+assert(primer_face_r[2] + 1 <= x_sw0, "Primer face runs into the ignition face");
+assert(primer_face_r[0] >= 3 && primer_face_r[1] >= sheet_bottom + 3, "Primer face off the left sheet");
+assert(primer_cut[3] <= back_top_max([primer_cut[0], primer_cut[2]]), "Primer's back runs into the desk");
 assert(primer_x - primer_back / 2 >= ext + 3, "Primer runs into the left upright behind the sheet");
-assert(park_z + park_size.z <= switch_cut[1] - 3 && park_cut[1] >= z_bb + 3, "Parking brake does not fit under the switch panel");
-assert(park_face[3] <= switch_z - 1, "Parking brake bezel runs into the switch panel's face");
-assert(park_face[1] >= sheet_bottom + screw_edge && park_face[0] >= primer_face_r[2] + 3 && park_face[2] <= x_a - sheet_edge,
-       "Parking brake bezel runs off the left sheet or into the primer");
-assert(park_axis_z + 8 <= switch_z - 1, "Parking brake handle (stowed) runs into the switch panel's face");
+// its bracket goes behind the ignition's back (on the tube's end: panel_t + tube behind the sheet's back)
+assert(primer_x - 11 + primer_bracket.x <= x_sw0 + switch_flange || -sheet_t + primer_tube >= switch_back_y + 2,
+       "Primer's bracket runs into the ignition's back");
+assert(park_x + park_face_x[0] - 10 >= 0 && park_face[2] + 10 <= x_a, "Parking brake not under the left part's bottom bar");
 assert(min([for (c = low_cuts) c[1]]) - sheet_bottom >= sheet_web, "Lower panel cut-outs too close to the sheet's bottom");
 // the backs behind the sheet: under the desk, under the yoke's clamps
 assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut_clear,
@@ -621,6 +625,10 @@ assert(2 * ext - frame_overhang >= 10, "Front rail barely on the desk");
 // leg room: under the desk top only what stays over the knees
 assert(sheet_bottom >= knee_z + 10 || legs[1] <= 0, "Lower panel runs into the knees (lower the chair, knee_z)");
 assert(primer_z - primer_bracket.y / 2 >= knee_z + 10, "Primer runs into the knees");
+// the parking brake hangs between the knees: what is lower than knee_z + 10 stays in knee_gap
+assert(park_reach[1] >= knee_z + 10
+       || park_reach[0] >= col_x - knee_gap / 2 + 10 && park_reach[2] <= col_x + knee_gap / 2 - 10,
+       "Parking brake (its handle stowed or set) runs into the knees (knee_gap)");
 assert(hangers[0] >= legs[1], "Apron hanger in the leg room");
 assert(hangers[0] >= x_a + ext, "Apron hanger not under the throttle side");
 assert(abs(under_y0 + under_bolt_y - ext / 2) < 0.01, "Pedestal floor bolts miss the lower bar slot");

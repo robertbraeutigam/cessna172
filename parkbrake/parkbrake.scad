@@ -1,7 +1,7 @@
 // Parking brake: pull, turn down, and it stays set
 //
-// The 172's parking brake handle under the switch row, below the yoke
-// column (frame/: park_*). Stowed, the handle lies horizontal, pointing
+// The 172's parking brake handle, hanging under the lower panel in line
+// with the yoke column, between the knees (frame/: park_*). Stowed, the handle lies horizontal, pointing
 // left, almost flush with the panel. To set the brake it is pulled out
 // against a spring (pull), turned 90 degrees down to vertical and let go:
 // the spring pulls it back a little (notch) into a notch, where it stays,
@@ -16,38 +16,39 @@
 // - The gate: the collar's lug (an M3 screw through a slot in the tube
 //   wall, self tapping into the collar, its tip pressing on the rod, so it
 //   also clamps the collar on the rod) runs in an h shaped slot: straight
-//   along the tube (the stowed slot, at the top), at the front end a
+//   along the tube (the stowed slot, at the bottom), at the front end a
 //   quarter turn round the tube, and from there a short notch back (the
-//   set notch, at the left). A compression spring on the rod between the
+//   set notch, at the right). A compression spring on the rod between the
 //   front wall and the collar pushes the lug to the back end of a slot:
 //   the stowed slot's end (in, stowed) or the notch's end (set). The
 //   quarter turn is only open at the front, so the handle cannot turn
 //   unless it is pulled out.
 // - Set or not: a magnet in the collar's side comes over an A3144 hall
 //   sensor in the tube wall only in the set position (the sensor at the
-//   right, notch behind where the quarter turn is). The sensor goes to the
+//   left, behind where the quarter turn is). The sensor goes to the
 //   switch panel's Nano (switchpanel/: 5 V, GND, its output on D12), so
 //   the parking brake is a switch to GND like the others: set = pressed.
-// - The body: a floor on the frame's bottom bar (two M5 into its top
-//   slot), a front wall against the sheet's back with the tube on it, open
-//   at the top (the lug's head turns over the tube) and at the tube's back
-//   (spring and collar go in from there). A bezel in front of the sheet,
-//   two M3 through it and the sheet into the front wall, covers the hole
-//   in the sheet and carries the label (white, flush, bezel_white).
+// - The body hangs under the frame's bottom bar, below the sheet (like
+//   the real one, it is not part of the panel): a top plate under the bar
+//   (two M5 up into its bottom slot, their heads under the plate), the
+//   tube under it, and a front wall in the sheet's front plane that is
+//   the face, its label white and flush (body_white). It is open at the
+//   bottom (the lug's head turns under the tube) and at the tube's back
+//   (spring and collar go in from there).
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
-// backwards, z up; the rod's axis is x = z = 0, y = 0 the sheet's front.
+// backwards, z up; the rod's axis is x = z = 0, y = 0 the sheet's front
+// plane (the face's front).
 // Angles round the rod: from +x towards +z, counterclockwise seen from
 // the pilot (0 right, 90 up, 180 left, 270 down).
 //
-// Prints: the body on its front wall, the bezel front down (two colours:
-// bezel_white in the same place), the handle on its side, the collar on
-// its end.
+// Prints: the body on its front wall (two colours: body_white in the same
+// place), the handle on its side, the collar on its end.
 //
 // Parts to buy (README.md): 6 mm rod (rod_len), compression spring
 // (spring_*), A3144 hall sensor, 5 x 2 mm disc magnet (two 5 x 1), M3
 // screws: 1x M3x8 socket head (the lug), 1x M3x4 socket head (the
-// handle), 2x M3x10 (the bezel); 2x M5 button head + T-nuts (frame).
+// handle); 2x M5 button head + T-nuts (frame).
 
 $fn = 60;
 
@@ -67,12 +68,11 @@ set_out = pull - notch;      // the handle stays out this far when set (frame: p
 
 // --- Frame (frame/frame.inc.scad) ---
 sheet_t = 3;                 // sheet_t
-axis_h = 15;                 // the rod over the bottom bar's top (frame: park_axis_h)
-bar_slot_y = 10;             // the bottom bar's top slot behind the sheet's back (ext / 2)
+axis_h = 15;                 // the rod under the bottom bar's bottom (frame: park_axis_h)
+bar_slot_y = 10;             // the bottom bar's bottom slot behind the sheet's back (ext / 2)
 m5_d = 5.3;
 m5_head = [9.5, 2.8];        // button head: diameter, height
 bolt_dx = 17;                // the two M5 from the axis (frame: park_bolt_dx)
-hole_d = 10;                 // the hole in the sheet (frame: park_hole_d)
 
 // --- Rod ---
 rod_d = 6;
@@ -91,26 +91,24 @@ col_play = 0.2;              // radial, in the tube
 lug_screw = [8, 5.5, 3];     // M3 socket head, MEASURE: length under the head, head diameter, height
 lug_slot = 3.6;              // the slot's width (the M3's shank)
 pilot_d = 2.8;               // M3 self tapping
-clear_d = 3.3;
 
 // --- Body ---
-floor_t = 5;
-front_t = 5;                 // the front wall (the bezel screws)
+plate_t = 5;                 // the top plate, under the bar
+front_t = 5;                 // the front wall, the face
 body_w = 50;
-web_w = 8;                   // under the tube, down to the floor
+web_w = 8;                   // over the tube, up to the plate
 skin = 0.6;                  // tube wall left between the sensor and the collar
 
-// --- Bezel ---
-bezel_t = 3;
-bezel = [-20, 38, 26];       // x from, x to, height (centred on the axis)
-bezel_r = 4;
-bezel_screw_dx = 14;         // the two M3, from the axis
-face_t = 1;                  // the bezel's front layer
+// --- Face: the front wall, in the sheet's front plane ---
+face = [-25, 38];            // x from, x to (frame: park_face_x); from the bar down to under the lug
+face_r = 4;                  // its lower corners rounded
+face_t = 1;                  // the front layer, the label in it
 label_depth = 0.6;
 font = "Liberation Sans:style=Bold";
 label_size = 3;
 label = ["PARK", "BRAKE"];
 label_x = 26;                // the label's middle
+label_z = 6.5;               // its first line's baseline over the axis
 gitrev_depth = 0.4;
 
 // --- Handle ---
@@ -128,7 +126,7 @@ handle_px = [[25, 13], [40, 28], [90, 58], [160, 88], [240, 113], [300, 124], [3
 hs = handle_len / max([for (p = handle_px) p.x]);   // mm per pixel
 hub_r = 25 * hs;             // the round hub on the rod
 hub_len = 60 * hs;           // along the rod
-hub_gap = 1;                 // stowed, the hub's back in front of the bezel
+hub_gap = 1;                 // stowed, the hub's back in front of the face
 handle_t = 12;               // its thickness (across the horn, tangential); the hub is rounder
 handle_r = 3;                // its edges rounded
 rod_in_hub = 95 * hs;        // the rod into the handle, past the hub into the horn's root
@@ -142,7 +140,7 @@ tip_r = rod_d / 2;                            // the lug screw's tip on the rod
 head_r0 = tip_r + lug_screw[0];               // under its head
 tube_r = head_r0 - 0.5;                       // the tube's outside
 head_r1 = head_r0 + lug_screw[2];
-y_b0 = sheet_t;                               // the body's front (the sheet's back)
+y_b0 = 0;                                     // the body's front (the face, the sheet's front plane)
 y_wall = y_b0 + front_t;                      // the front wall's back, the spring's seat
 spring_rest = spring_solid + 1 + pull;        // the spring stowed (and pulled out: spring_solid + 1)
 y_cf = y_wall + spring_rest;                  // the collar's front, stowed
@@ -150,20 +148,19 @@ y_lug = y_cf + col_len / 2;                   // the lug (and the magnet), stowe
 y_full = y_lug - pull;                        // the lug pulled out: the quarter turn
 y_set = y_full + notch;                       // the lug set
 y_b1 = y_cf + col_len + 1;                    // the tube's (and the body's) back
-a_lug = a_stow - 90;                          // the lug stowed: up; set: left
-a_mag = a_lug + 180;                          // the magnet stowed: down; set: right
+a_lug = a_stow + 90;                          // the lug stowed: down; set: right
+a_mag = a_lug + 180;                          // the magnet stowed: up; set: left
 a_sensor = a_mag + turn;
 bolt_y = sheet_t + bar_slot_y;
-front_top = tube_r + 1.5;                     // the front wall's top over the axis
-body_top = max(front_top, head_r1);           // the lug's head stowed
-y_hub = -bezel_t - hub_gap;                   // the hub's back, stowed
+face_z0 = -head_r1;                           // the face's bottom: down to the lug's head, stowed
+y_hub = -hub_gap;                             // the hub's back, stowed
 rod_in_col = col_len - 2;
 rod_len = ceil(y_cf + rod_in_col - (y_hub - rod_in_hub));
 spring_id = spring_od - 2 * spring_wire;
 function arc(len, r) = len / r * 180 / PI;
 
-echo(park_size = [body_w, y_b1 - y_b0, axis_h + body_top], park_axis_h = axis_h, park_pull = pull,
-     park_set_out = set_out, park_bezel = bezel, park_bolt_dx = bolt_dx, park_handle = handle_len,
+echo(park_size = [body_w, y_b1 - y_b0, axis_h - face_z0], park_axis_h = axis_h, park_pull = pull,
+     park_set_out = set_out, park_face_x = face, park_bolt_dx = bolt_dx, park_handle = handle_len,
      rod_len = rod_len, spring_preload = spring_free - spring_rest);
 
 // --- Checks ---
@@ -175,22 +172,21 @@ assert(col_d / 2 - magnet[1] - 0.2 - rod_hole / 2 >= 1.2, "Magnet pocket runs in
 assert(notch >= magnet[0] + 2, "Set notch too short: the sensor sees the magnet while it turns");
 assert(notch >= lug_slot + 2 && pull >= notch + lug_slot + 2, "Notch or pull too short for the lug");
 assert(y_full - lug_slot / 2 >= y_wall + 2, "Gate runs into the front wall");
-assert(y_full - lug_screw[1] / 2 >= bolt_y + m5_head[0] / 2 + 1, "Lug head runs over the floor bolts");
+assert(y_full - lug_screw[1] / 2 >= bolt_y + m5_head[0] / 2 + 1, "Lug head runs under the plate's bolts");
+assert(bolt_y - m5_head[0] / 2 >= y_wall + 1, "Plate bolts' heads run into the front wall");
 assert(bolt_dx - m5_head[0] / 2 >= tube_r + 1 && bolt_dx + m5_head[0] / 2 <= body_w / 2,
-       "Floor bolts run into the tube or off the floor");
-assert(axis_h - floor_t >= 0 && axis_h - floor_t <= tube_r, "Tube not on the floor");
-assert(-axis_h + floor_t <= -(lug_screw[1] / 2 + 0.5) || head_r0 > body_w / 2,
-       "Lug head (set, left) runs into the floor");
-assert(bezel_t + sheet_t + 4 <= 10 && 10 - bezel_t - sheet_t <= front_t - 0.5, "Bezel screws (M3x10) do not fit the front wall");
-assert(bezel_screw_dx - clear_d / 2 - hole_d / 2 >= 6, "Bezel screws too close to the sheet's hole");
-assert(bezel_screw_dx + 3 <= body_w / 2 && bezel[2] / 2 <= axis_h + front_top, "Bezel screws miss the front wall");
-assert(-bezel[0] >= hole_d / 2 + 3 && bezel[2] / 2 >= hole_d / 2 + 3, "Bezel does not cover the sheet's hole");
+       "Plate bolts run into the tube (no hex key from below) or off the plate");
+assert(axis_h - plate_t >= 0 && axis_h - plate_t <= tube_r, "Tube not on the plate");
+assert(axis_h - plate_t - m5_head[1] >= lug_screw[1] / 2 + 1, "Lug head (set, right) runs into the plate's bolt heads");
+assert(face[0] <= -body_w / 2 && face[1] >= body_w / 2, "Face narrower than the body");
 assert(hub_back >= tip_r + hub_screw[0] - 0.5 + hub_screw[2] + 0.5, "Handle screw's head sticks out of the horn's root");
 assert(handle_t - rod_hole >= 5, "Hub wall too thin round the rod");
 assert(113 * hs - rod_in_hub >= 3, "Rod too close to the horn's front");
 assert(hub_screw_v + pilot_d / 2 + 1 <= rod_in_hub && hub_screw_v - (hub_screw[1] + 0.7) / 2 >= hub_len,
        "Handle screw misses the rod or runs into the hub");
 assert(label_depth <= face_t - 0.4, "Label too deep for the face");
+assert(label_z + label_size <= axis_h - 1, "Label runs into the bar");
+assert(label_x + 9 <= face[1] - 1 && label_x - 9 >= hub_r + 2, "Label off the face or behind the handle's hub");
 
 // --- Helpers ---
 
@@ -218,20 +214,16 @@ module slot(a0, y0, a1, y1) {
       }
 }
 
-module rrect(x0, x1, z0, z1, r) {
-   hull() for (x = [x0 + r, x1 - r], z = [z0 + r, z1 - r]) translate([x, z]) circle(r = r);
-}
-
 // --- Parts ---
 
-// The body: floor, front wall, the tube with the gate, the web under it
+// The body: top plate, front wall (the face), the tube with the gate, the web over it
 module body() {
    difference() {
       union() {
-         translate([-body_w / 2, y_b0, -axis_h]) cube([body_w, y_b1 - y_b0, floor_t]);
-         translate([-body_w / 2, y_b0, -axis_h]) cube([body_w, front_t, axis_h + front_top]);
+         translate([-body_w / 2, y_b0, axis_h - plate_t]) cube([body_w, y_b1 - y_b0, plate_t]);
+         rotate([90, 0, 0]) translate([0, 0, -front_t]) linear_extrude(front_t) face_2d();
          ax() translate([0, 0, y_b0]) cylinder(r = tube_r, h = y_b1 - y_b0, $fn = 90);
-         translate([-web_w / 2, y_b0, -axis_h]) cube([web_w, y_b1 - y_b0, axis_h]);
+         translate([-web_w / 2, y_b0, 0]) cube([web_w, y_b1 - y_b0, axis_h]);
       }
       // rod, collar
       ax() translate([0, 0, y_b0 - 1]) cylinder(d = rod_hole, h = front_t + 2);
@@ -242,17 +234,12 @@ module body() {
       slot(a_lug + turn, y_full, a_lug + turn, y_set);
       // the sensor, flat face in, its legs back in a groove
       sensor_cut();
-      // floor bolts, their heads clear of the front wall
-      for (s = [-1, 1]) translate([s * bolt_dx, bolt_y, -axis_h - 1]) {
-         cylinder(d = m5_d, h = floor_t + 2);
-         translate([0, 0, floor_t + 1]) cylinder(d = m5_head[0] + 1, h = m5_head[1] + 2);
-      }
-      // bezel screws
-      for (s = [-1, 1]) translate([s * bezel_screw_dx, y_b0 - 1, 0]) rotate([-90, 0, 0])
-         cylinder(d = pilot_d, h = front_t + 2);
-      // version on the floor's back end
-      translate([body_w / 2 - 5, (y_wall + y_b1) / 2, -axis_h + floor_t - gitrev_depth])
-         linear_extrude(1) rotate(90) text("{{gitrev}}", size = 3, halign = "center", valign = "center");
+      // the plate's bolts up into the bar, their heads under it
+      for (s = [-1, 1]) translate([s * bolt_dx, bolt_y, axis_h - plate_t - 1]) cylinder(d = m5_d, h = plate_t + 2);
+      body_white(over = 1);
+      // version under the plate's back end
+      translate([body_w / 2 - 5, (y_wall + y_b1) / 2, axis_h - plate_t - 1 + gitrev_depth])
+         linear_extrude(1) mirror([1, 0]) rotate(90) text("{{gitrev}}", size = 3, halign = "center", valign = "center");
    }
 }
 
@@ -282,36 +269,23 @@ module collar_in_place(p, a) {
    ax() translate([0, 0, y_cf - p]) rotate([0, 0, a]) children();
 }
 
-// The bezel, its front at y = -bezel_t
-module bezel_2d() {
-   rrect(bezel[0], bezel[1], -bezel[2] / 2, bezel[2] / 2, bezel_r);
+// The face (x, z), from the bar down, its lower corners rounded
+module face_2d() {
+   hull() {
+      translate([face[0], axis_h - 1]) square([face[1] - face[0], 1]);
+      for (x = [face[0] + face_r, face[1] - face_r]) translate([x, face_z0 + face_r]) circle(r = face_r);
+   }
 }
 
 module label_2d() {
    for (i = [0 : len(label) - 1])
-      translate([label_x, 0.6 - i * (label_size + 1.6)])
+      translate([label_x, label_z - i * (label_size + 1.6)])
          text(label[i], size = label_size, font = font, halign = "center");
 }
 
-module bezel() {
-   difference() {
-      rotate([90, 0, 0]) linear_extrude(bezel_t) bezel_2d();
-      translate([0, 1, 0]) rotate([90, 0, 0]) cylinder(d = rod_d + 1, h = bezel_t + 2);
-      for (s = [-1, 1]) translate([s * bezel_screw_dx, 1, 0]) rotate([90, 0, 0]) {
-         cylinder(d = clear_d, h = bezel_t + 2, $fn = 24);
-         // countersunk M3
-         translate([0, 0, bezel_t + 1 - 1.7]) cylinder(d1 = clear_d, d2 = 6.2, h = 1.71, $fn = 24);
-      }
-      bezel_white(over = 1);
-      // version on the back, behind the label
-      translate([label_x, -gitrev_depth, -bezel[2] / 2 + 4]) rotate([-90, 0, 0])
-         linear_extrude(1) mirror([1, 0]) text("{{gitrev}}", size = 2.5, halign = "center", valign = "center");
-   }
-}
-
-// The label, white, flush with the bezel's front
-module bezel_white(over = 0) {
-   translate([0, -bezel_t - over, 0]) rotate([-90, 0, 0]) mirror([0, 1, 0])
+// The label, white, flush with the face's front
+module body_white(over = 0) {
+   translate([0, y_b0 - over, 0]) rotate([-90, 0, 0]) mirror([0, 1, 0])
       linear_extrude(label_depth + over) label_2d();
 }
 
@@ -359,28 +333,22 @@ module handle_in_place(p, a) {
 
 // --- Views ---
 
-c_body = "#5b6f8a";
-c_bezel = "#2b2e33";
+c_body = "#2b2e33";
 c_white = "#f4f4f4";
 c_handle = "#1d1f22";
 c_collar = "#f5a030";
 c_steel = "#b9c0c8";
-c_sheet = "#4a4f57";
 c_spring = "#9aa3ad";
 c_sensor = "#202020";
 c_magnet = "#c0392b";
 c_bar = "#c3c9d0";
 
-module sheet_part() {
-   color(c_sheet, 0.6) difference() {
-      translate([bezel[0] - 25, 0, -axis_h - 20]) cube([bezel[1] - bezel[0] + 50, sheet_t, axis_h + 20 + 25]);
-      translate([0, -1, 0]) rotate([-90, 0, 0]) cylinder(d = hole_d, h = sheet_t + 2);
-   }
-}
-
+// The bottom bar over it (the sheet in front of the bar ends at its bottom, not shown)
 module bar_part() {
-   color(c_bar) translate([bezel[0] - 25, sheet_t, -axis_h - 20]) cube([bezel[1] - bezel[0] + 50, 20, 20]);
-   color(c_steel) for (s = [-1, 1]) translate([s * bolt_dx, bolt_y, -axis_h + floor_t]) cylinder(d = m5_head[0], h = m5_head[1]);
+   x0 = face[0] - 25;
+   w = face[1] - face[0] + 50;
+   color(c_bar) translate([x0, sheet_t, axis_h]) cube([w, 20, 20]);
+   color(c_steel) for (s = [-1, 1]) translate([s * bolt_dx, bolt_y, axis_h - plate_t - m5_head[1]]) cylinder(d = m5_head[0], h = m5_head[1]);
 }
 
 module spring_part(p) {
@@ -418,11 +386,10 @@ module moving_parts(p, t) {
    spring_part(p);
 }
 
-module assembled(p = view_pull, t = view_turn, sheet = true) {
-   if (sheet) { sheet_part(); bar_part(); }
+module assembled(p = view_pull, t = view_turn, bar = true) {
+   if (bar) bar_part();
    color(c_body) body();
-   color(c_bezel) bezel();
-   color(c_white) bezel_white();
+   color(c_white) body_white();
    sensor_part();
    moving_parts(p, t);
 }
@@ -431,9 +398,9 @@ module assembled(p = view_pull, t = view_turn, sheet = true) {
 module states_view() {
    for (i = [0 : 2])
       translate([i * 110, 0, 0]) {
-         sheet_part();
-         color(c_bezel) bezel();
-         color(c_white) bezel_white();
+         bar_part();
+         color(c_body) body();
+         color(c_white) body_white();
          moving_parts([0, pull, set_out][i], [0, turn, turn][i]);
       }
 }
@@ -446,7 +413,7 @@ module section_view(p = 0, t = 0) {
    }
 }
 
-// From above: the gate's h in the tube
+// From below: the gate's h in the tube
 module gate_view(p = set_out, t = turn) {
    color(c_body) body();
    sensor_part();
@@ -455,9 +422,8 @@ module gate_view(p = set_out, t = turn) {
 
 module exploded_view(e = explode) {
    color(c_body) body();
+   color(c_white) body_white();
    sensor_part();
-   color(c_bezel) translate([0, -2 * e, 0]) bezel();
-   color(c_white) translate([0, -2 * e, 0]) bezel_white();
    color(c_handle) translate([0, -3.5 * e, 0]) handle_in_place(0, a_stow) handle();
    color(c_steel) ax() translate([0, 0, y_hub - rod_in_hub - e]) cylinder(d = rod_d, h = rod_len);
    translate([0, 3 * e, 0]) {
@@ -471,14 +437,12 @@ module exploded_view(e = explode) {
 // from here, installed, stowed or set
 module cockpit_parkbrake(set = false) {
    color(c_body) body();
-   color(c_bezel) bezel();
-   color(c_white) bezel_white();
+   color(c_white) body_white();
    moving_parts(set ? set_out : 0, set ? turn : 0);
 }
 
 rotate([90, 0, 0]) translate([0, -y_b0, 0]) body(); // Make module body
-rotate([90, 0, 0]) translate([0, bezel_t, 0]) bezel(); // Make module bezel
-rotate([90, 0, 0]) translate([0, bezel_t, 0]) bezel_white(); // Make module bezel_white
+rotate([90, 0, 0]) translate([0, -y_b0, 0]) body_white(); // Make module body_white
 handle(); // Make module handle
 collar(); // Make module collar
 
@@ -486,5 +450,5 @@ collar(); // Make module collar
 //states_view(); // Make view states 90,0,0
 //assembled(set_out, turn); // Make view set 70,0,-35
 //section_view(); // Make view section 90,0,90
-//gate_view(); // Make view gate 0,0,90
+//gate_view(); // Make view gate 180,0,90
 //exploded_view(); // Make view exploded 60,0,35

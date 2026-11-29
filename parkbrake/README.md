@@ -2,8 +2,9 @@
 
 [Cessna 172 home cockpit](../README.md) / `parkbrake/`
 
-The 172's parking brake handle, under the switch row below the yoke
-column.
+The 172's parking brake handle. Like the real one it is not part of the
+panel: it hangs under the lower panel, in line with the yoke column,
+between the knees.
 
 [![Parking brake](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)
 
@@ -27,36 +28,38 @@ still 42 mm out (`set_out`). To release it, pull it out of the notch (the
 - **Gate**: the collar's lug is an M3 x 8 socket head screw through a
   slot in the tube wall, self tapping into the collar, its tip on the
   rod, so it also clamps the collar onto the rod. The slot is an h: along
-  the tube at the top (stowed), a quarter turn round it at the front end,
-  and from there a short notch back at the left (set). The spring, on the
+  the tube at the bottom (stowed), a quarter turn round it at the front
+  end, and from there a short notch back at the right (set). The spring, on the
   rod between the front wall and the collar, pushes the lug to the back
   end of the stowed slot or of the notch. The quarter turn is open only
   at the front, so the handle turns only when it is pulled out.
 - **Sensor**: a 5 x 2 mm magnet in the collar's side comes over an A3144
   hall sensor in the tube wall only when the brake is set (the sensor at
-  the right, behind the quarter turn by the notch). It is the only
+  the left, behind the quarter turn by the notch). It is the only
   electrical part. It goes to the [switch panel's](../switchpanel/README.md)
   Nano rather than to a Nano of its own: set is a switch closed to GND,
   like the other switches.
-- **Body**: a floor on the frame's bottom bar, under the yoke column,
-  with two M5 bolts into the bar's top slot. On it are a front wall
-  against the sheet's back with the tube, and a web under the tube. It is
-  open at the top (the lug's head turns over the tube) and at the tube's
-  back (spring and collar go in there). A bezel in front of the sheet
-  covers the 10 mm hole for the rod and carries the PARK BRAKE label
-  (white, flush). Two countersunk M3 go through the bezel and the sheet
-  into the front wall.
+- **Body**: it hangs under the frame's bottom bar at the yoke column, a
+  top plate under the bar with two M5 bolts up into the bar's bottom slot
+  (their heads under the plate, a hex key from below beside the tube).
+  Under the plate are the tube, a web joining them, and a front wall in
+  the sheet's front plane (the sheet ends at the bar's bottom, just over
+  it). The front wall is the face: 63 x 29 mm, its lower corners
+  rounded, the PARK BRAKE label in it (white, flush). The body is open at
+  the bottom (the lug's head turns under the tube) and at the tube's back
+  (spring and collar go in there).
 
 The [frame](../frame/README.md) places it (`park_*` in
 `frame/frame.inc.scad` repeats its sizes) and checks it against the
-switch panel above it: the body against the switch panel's back, the
-bezel and the stowed handle against its face. Set, the handle hangs 100 mm
-down from the axis, about 55 mm under `knee_z`. Like in the airplane,
-it is only set while parked.
+knees: the body reaches to their height, and set, the handle hangs 100 mm
+down from the axis, about 85 mm under `knee_z`; stowed, it reaches 100
+mm left of the column. So all of it must stay in the gap between the
+knees (`knee_gap`, MEASURE). Like in the airplane, it is only set while
+parked.
 
 | File | Parts |
 |------|-------|
-| `parkbrake.scad` | body (floor, front wall, tube with the gate and the sensor's pocket), bezel and its lettering, handle, collar |
+| `parkbrake.scad` | body (top plate, the front wall that is its face, tube with the gate and the sensor's pocket) and its lettering, handle, collar |
 
 The build checks that the spring fits over the rod and in the tube, goes
 solid only past the full pull, and holds the handle in with some preload.
@@ -67,10 +70,10 @@ It also checks the following:
 - The notch is long enough that the sensor does not see the magnet while
   the handle turns.
 - The gate stays clear of the front wall, and the lug's head clears the
-  floor bolts and the floor.
-- The bolts are on the floor, clear of the tube.
-- The bezel screws fit the front wall, and the bezel covers the sheet's
-  hole.
+  plate's bolts.
+- The bolts are on the plate, clear of the tube (a hex key reaches them
+  from below) and of the front wall.
+- The label stays on the face, clear of the bar and the handle's hub.
 - The handle's screw head stays inside the horn's root, and the screw
   is over the rod, clear of the hub.
 
@@ -78,15 +81,14 @@ It also checks the following:
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | 6 mm steel rod, 117 mm (`rod_len`; the throttle's rod) | handle to collar |
+| 1 | 6 mm steel rod, 111 mm (`rod_len`; the throttle's rod) | handle to collar |
 | 1 | compression spring, 10 mm OD, 0.8 mm wire, 80 mm free length, about 14 mm solid (`spring_*`, MEASURE) | pulls the handle in |
 | 1 | A3144 hall sensor (the instruments' homing sensor) | set or not |
 | 2 | disc magnet 5 x 1 mm, stacked (`magnet`) | in the collar |
 | 1 | M3 x 8 socket head screw (`lug_screw`) | the lug, clamps the collar |
 | 1 | M3 x 4 socket head screw (`hub_screw`) | the handle onto the rod |
-| 2 | M3 x 10 countersunk screw | bezel through the sheet into the body |
 | - | 3 wire hookup cable, about 30 cm; CA glue | sensor to the switch panel's Nano |
-| 2 | M5 x 10 button head screw + T-nut | floor into the bottom bar (counted in the frame) |
+| 2 | M5 x 10 button head screw + T-nut | top plate up into the bottom bar (counted in the frame) |
 
 The spring is a guess at a common one: any spring that slides over the
 rod in the 14.4 mm tube works if its solid length plus the 50 mm pull
@@ -98,22 +100,22 @@ sizes are [`lib/stepper.inc.scad`](../lib/stepper.inc.scad)'s
 
 ## Print
 
-Print the body on its front wall (the tube stands up, so the bore is
-round), the bezel front down, the handle on its side, the collar on its
-end. The bezel is dark grey with white lettering in the first layers:
-load `parkbrake_bezel.stl` and `parkbrake_bezel_white.stl` into the
-slicer as one object with two parts and give each its filament. Print
-the handle black.
+Print the body on its front wall (the face; the tube stands up, so the
+bore is round), the handle on its side, the collar on its end. The body
+is dark grey with white lettering in the first layers: load
+`parkbrake_body.stl` and `parkbrake_body_white.stl` into the slicer as
+one object with two parts and give each its filament. Print the handle
+black.
 
 ## Wiring
 
 **USB**: none of its own. The sensor runs from the switch panel's Nano
 and adds a few mA to it (see its *USB* paragraph).
 
-The A3144 goes into its pocket at the right of the tube, its flat face
+The A3144 goes into its pocket at the left of the tube, its flat face
 in, the legs back along the groove. Glue it in and solder a 3 wire
-cable to it. The cable goes up behind the sheet to the switch panel's
-Nano (it is just above):
+cable to it. The cable goes up behind the bottom bar and the sheet to
+the switch panel's Nano (it is just above):
 
 | A3144 leg (flat face towards you) | Switch panel Nano |
 |-----------------------------------|-------------------|
@@ -136,18 +138,17 @@ turn it over.
    Optionally file a small flat on the rod under each screw so neither
    slips.
 3. Push the collar in until its hole shows in the stowed slot (at the
-   top) and screw the M3 x 8 lug through the slot into the collar, tight
+   bottom) and screw the M3 x 8 lug through the slot into the collar, tight
    on the rod. Pull the rod and turn it: it must go through the gate
    freely.
-4. Push the rod through the sheet's hole from behind and stand the body
-   on the bottom bar, its front wall against the sheet. Bolt the floor
-   into the bar's top slot (two M5).
-5. Hold the bezel on the sheet over the rod, drill the sheet through its
-   two holes and screw it on into the front wall.
-6. Push the handle onto the rod, pointing left with the lug in the
+4. Slide two T-nuts into the bottom bar's bottom slot at the yoke
+   column, hold the body under the bar, its face in line with the
+   sheet's front, and bolt the plate up into them (two M5, a hex key
+   from below beside the tube).
+5. Push the handle onto the rod, pointing left with the lug in the
    stowed slot. Tighten its M3 x 4 from behind the axis (the right side,
    under the horn's root).
-7. Wire the sensor to the switch panel's Nano.
+6. Wire the sensor to the switch panel's Nano.
 
 ## MobiFlight
 

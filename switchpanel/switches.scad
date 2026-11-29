@@ -32,7 +32,7 @@
 //   hole in the cockpit sheet and the face flange around it is screwed onto
 //   the sheet. It mounts to the right of the ignition panel (ignition/)
 //   and has the same height, rim, flange and mount holes (panel.inc.scad).
-//   The ignition sits higher, with the primer under its key (frame/), so
+//   The ignition sits higher, with the primer left of it (frame/), so
 //   both are panels of their own, each with a flange all round.
 // - An Arduino Nano running MobiFlight reads all of it (the switches, the
 //   ignition and the primer): it sits in the shared holder

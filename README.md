@@ -14,9 +14,9 @@ wiring and the assembly:
 | [`throttle/`](throttle/README.md) | throttle quadrant: throttle, mixture and carb heat |
 | [`flaps/`](flaps/README.md) | the wing flap lever and the flap position indicator right of the throttle |
 | [`pedestal/`](pedestal/README.md) | the trim wheel and the trim indicator under the throttle |
-| [`switchpanel/`](switchpanel/README.md) | the 172N lower left switch panel: master, lights, avionics; the primer below it |
+| [`switchpanel/`](switchpanel/README.md) | the 172N lower left switch panel: master, lights, avionics; the primer left of it |
 | [`ignition/`](ignition/README.md) | the ignition key switch, the left end of the switch panel |
-| [`parkbrake/`](parkbrake/README.md) | the parking brake handle under the switch row: pull, turn down, it stays set; a hall sensor on the switch panel's Nano |
+| [`parkbrake/`](parkbrake/README.md) | the parking brake handle, hanging under the lower panel at the yoke column: pull, turn down, it stays set; a hall sensor on the switch panel's Nano |
 | [`frame/`](frame/README.md) | the aluminium frame and panel sheet that everything mounts on |
 | [`yoke/`](yoke/README.md) | the hollow control wheel: PTT, trim rocker, a Nano inside |
 | [`compass/`](compass/README.md) | the magnetic compass over the panel: a printed drum card on a 28BYJ-48 stepper, on its own Nano |
@@ -116,7 +116,7 @@ component's README has its pins, its wiring and what it takes from USB.
   Nano is about 4 EUR; a shared board would save no money (it needs
   ports, cables and a wiring board of its own) and gives that up. The
   one exception is the [parking brake](parkbrake/README.md): a single
-  hall sensor just under the switch panel, wired to that panel's Nano.
+  hall sensor just under the lower panel, wired to the switch panel's Nano.
 - **Plenty for each component.** MobiFlight's limits for a Nano
   (`arduino_nano.board.json` in its firmware): 18 buttons, 8 analog
   inputs, 9 encoders, 8 servos, 4 steppers, 6 multiplexers. Its pins: D2
@@ -232,7 +232,7 @@ moved by a servo.
 ### [Switch panel](switchpanel/README.md)
 
 The 172N's lower left switch panel: master, avionics, lights and dummy
-circuit breakers on a Nano, and the primer below the ignition key.
+circuit breakers on a Nano, and the primer left of the ignition.
 
 [![Switch panel](https://robertbraeutigam.github.io/cessna172/switchpanel/switches_montage.png)](https://robertbraeutigam.github.io/cessna172/switchpanel/switches_montage.png)
 
@@ -247,8 +247,9 @@ with a spring-return START and a hall sensor per position.
 
 ### [Parking brake](parkbrake/README.md)
 
-The handle under the switch row: pull it out against a spring, turn it
-down and it stays set in a notch. A hall sensor sees it set, on the
+The handle hanging under the lower panel at the yoke column, like the
+real one: pull it out against a spring, turn it down and it stays set in
+a notch. A hall sensor sees it set, on the
 switch panel's Nano (one switch needs no Nano of its own).
 
 [![Parking brake](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)

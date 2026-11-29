@@ -83,7 +83,7 @@ its own top-level directory; new components should follow the same layout.
   switch position is a raw output wire for MobiFlight (active low, like a switch
   to GND). It is two panels printed separately and mounted side by side,
   ignition (`ignition/`) on the left, a little raised (the frame's
-  `switch_ign_rise`, computed) with the primer under its key; each has its own hole
+  `switch_ign_rise`, computed) with the primer left of it; each has its own hole
   in the sheet and a flange all round. All of it hangs below the desk top
   in the frame's lower panel.
   - `panel.inc.scad` — included by both (`ignition/` has an identical
@@ -96,9 +96,11 @@ its own top-level directory; new components should follow the same layout.
     would leave it off an end). The back goes through a hole in the
     frame's sheet, the flange is screwed onto it; `frame/frame.inc.scad`
     repeats these sizes.
-  - `primer.scad` — the primer: a small panel of its own under the
-    ignition key, beside the switch row and a little lower (own cut-out in the sheet, the
-    ignition panel is not changed), a push-pull knob with a twist lock (lug in a keyway
+  - `primer.scad` — the primer: a small panel of its own left of the
+    ignition at its key's height (not under the key like the X-Plane
+    172N's: there it set the lower panel's bottom over the knees; own
+    cut-out in the sheet, the ignition panel is not changed, its bracket
+    behind the ignition's back), a push-pull knob with a twist lock (lug in a keyway
     in a tube on the panel back, quarter turn pocket at its end) and a
     bracket behind it with the 75 mm linear pot (the carb heat type),
     driven like the throttle's (rod, carrier over the slider ear, the
@@ -145,18 +147,19 @@ its own top-level directory; new components should follow the same layout.
     while START is pressed (MobiFlight writes its dataref; it cannot hold
     a command itself).
 
-- `parkbrake/` — `parkbrake.scad`: the parking brake handle under the
-  switch row, below the yoke column. Stowed it points left; pulled out
+- `parkbrake/` — `parkbrake.scad`: the parking brake handle, not in the
+  panel: like the real one it hangs under the lower panel at the yoke
+  column, between the knees (the frame checks `knee_gap`). Stowed it points left; pulled out
   (`pull`) against a spring, turned 90 degrees down and let go, it drops
   back `notch` into the set notch and stays out `set_out`. A 6 mm rod: the
   printed handle on its front (M3 onto the rod; its side view traced
   from a photo, `handle_px` scaled to `handle_len`: round hub, curved horn), a collar on its back
   whose lug (an M3 screw, also clamping it on the rod) runs in an h shaped
   gate slot in the body's tube; a compression spring (`spring_*`, MEASURE)
-  between the front wall and the collar. The body stands on the frame's
-  bottom bar (two M5), open at the top and the tube's back; a bezel in
-  front of the sheet (PARK BRAKE, white, flush, `bezel_white`) is screwed
-  through the sheet into its front wall. A magnet in the collar over an
+  between the front wall and the collar. The body hangs under the frame's
+  bottom bar (a top plate, two M5 up into the bar's bottom slot), open at
+  the bottom and the tube's back; its front wall, in the sheet's front
+  plane, is the face (PARK BRAKE, white, flush, `body_white`). A magnet in the collar over an
   A3144 in the tube wall when set; no Nano of its own: the sensor goes to
   the switch panel's Nano (D12). Its sensor and magnet are
   `lib/stepper.inc.scad`'s; `frame/frame.inc.scad` repeats its sizes
@@ -475,10 +478,11 @@ its own top-level directory; new components should follow the same layout.
   yoke stands on the desk, clamped on its edge, its shaft through a round
   hole in the sheet; above it the reserved instruments (`inst_c`: six-pack,
   NAV 1 and 2 right of it, RPM beside the column), right of them the radio
-  stack; below the desk top the lower panel (ignition with the primer,
-  switch row, throttle box and flaps (`flaps/`) on the throttle bar, parking brake (`parkbrake/`)),
+  stack; below the desk top the lower panel (primer, ignition,
+  switch row, throttle box and flaps (`flaps/`) on the throttle bar),
   its backs under the desk's underside and the yoke's clamps, its bottom
-  over the pilot's knees (`knee_z`, the chair lowered). Stage 2 also
+  over the pilot's knees (`knee_z`, the chair lowered), the parking brake
+  (`parkbrake/`) hanging under it between the knees (`knee_gap`). Stage 2 also
   brings a DIY force feedback yoke, its housing set back (`ffb_back`) so
   the instruments' deep cases fit in front of it. Stage 1 (now): the
   left part above the desk is only as high as the yoke column needs, the

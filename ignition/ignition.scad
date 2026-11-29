@@ -61,7 +61,7 @@
 // The panel is printed as well. It has the same height, rim, mount holes and
 // lettering as the switch panel (panel.inc.scad, a copy of the one in
 // switchpanel/) and mounts to its left, a bit higher, with a flange all
-// round (it is a panel of its own, the primer is under it).
+// round (it is a panel of its own, the primer is left of it).
 // It is one print, front side down, panel_t thick like the switch panel,
 // the position labels a white second colour flush with its front
 // (label_depth; panel_white) in the first layers. (It used to have a
@@ -281,7 +281,7 @@ holder_ears = [[-screw_xy, screw_xy], [-screw_xy, -screw_xy]];
 
 // Panel back, centered on the key, as wide as the housing needs inside
 // the rim. The flange is all round: the panel sits higher than the switch
-// panel on its right (pilot's right is -x), with the primer under it
+// panel on its right (pilot's right is -x), with the primer left of it
 // (frame/), so it is a panel of its own.
 panel_w = 2 * (half + rim_w + 0.5);
 face_w = panel_w + 2 * flange_w;
