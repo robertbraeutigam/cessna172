@@ -443,8 +443,14 @@ its own top-level directory; new components should follow the same layout.
   extrusion/sheet standard, the
   sizes of the components it carries (copies of the other components'
   values and MEASURE values for the bought Saitek yoke and radio panel,
-  keep them in sync), the layout and its checks; `frame.scad` has the
-  views and the cut list (echo), no printed parts. Every
+  keep them in sync), the layout and its checks (and the stage 2 sheet:
+  `front_bars2`, `cuts2`, `sheet_screws2`); `frame.scad` has the
+  views and the cut list (echo), no printed parts. Its `main`, `front`,
+  `back` and `behind` views are the complete cockpit in stage 2: it `use`s
+  every component's file and places its own model (a `cockpit_*` module
+  in each component, in that component's coordinates, the instruments'
+  `*_parts`); keep those modules when a component's views change, and
+  give a new component one. The other views are stage 1 with blocks. Every
   component brings its own front face and is screwed onto a cut-out in the
   sheet; heavy or pulled ones also stand on the frame. The layout follows
   the X-Plane 172N panel (`n172_*`) around the yoke column: the Saitek
@@ -531,7 +537,12 @@ All projects share the same Makefile; keep the copies identical.
 component, which `include <name.inc.scad>` them. They are not rendered, the
 Makefile copies them into `target/` (models are rendered from there) and
 every model depends on them, and the build workflow renders the whole
-component again when one changes. The shared ones in `lib/` are copied
+component again when one changes. A model may also `use` another
+component's file (`use <../../<dir>/<file>.scad>`, from `target/`; only
+the frame does): the Makefile makes it depend on that file and its
+directory's includes and puts `lib/` on `OPENSCADPATH` for their
+includes, and the build workflow keeps their hashes
+(`target/.uses.sha256`) to render it again when one changes. The shared ones in `lib/` are copied
 the same way (included as `<nano.inc.scad>`), and a change to one renders
 every component again. Do not assign a variable again that the
 include already defines: OpenSCAD silently takes the last value.

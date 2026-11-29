@@ -750,6 +750,13 @@ module on_stand(e = 0) {
    }
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the compass from here,
+// on its stand (on_stand's coordinates, without the bar)
+module cockpit_compass(H = view_heading) {
+   translate([0, 0, rise - z_bot]) compass_parts(H);
+   translate([0, stand_dy, 0]) color(c_stand) stand();
+}
+
 module assembled_view(H = view_heading) {
    on_stand() compass_parts(H);
 }

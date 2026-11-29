@@ -554,6 +554,12 @@ module assembled(t = view_trim, sheet = true) {
    if (sheet) sheet_part();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the pedestal from here,
+// in these coordinates
+module cockpit_pedestal() {
+   assembled(sheet = false);
+}
+
 module exploded_view(e = explode) {
    color(c_body) body();
    color(c_label) labels_in_place();

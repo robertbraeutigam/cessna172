@@ -424,12 +424,14 @@ uprights = [[0, z_bb, z_tr],                 // left end, as high as the right p
             [x_r, 0, z_tr],                  // step, on the waist bars
             [frame_w - ext, z_bb, z_tr]];    // right end
 upright_xs = [for (u = uprights) u[0]];
-// bars along x: [x0, x1, z0] (y 0 .. ext)
-front_bars = [[0, frame_w, z_bb - ext],                // bottom bar
+// bars along x: [x0, x1, z0] (y 0 .. ext), the left top bar's bottom at z_l
+function front_bars_at(z_l) =
+             [[0, frame_w, z_bb - ext],                // bottom bar
               [x_a, frame_w - ext, z_waist],          // waist bars, on the split upright
               [x_a, frame_w - ext, z_waist + ext],
-              [ext, x_r, z_tl],                       // left top bar, between the left end and the step upright
+              [ext, x_r, z_l],                        // left top bar, between the left end and the step upright
               [x_r, frame_w, z_tr]];                  // right top bar
+front_bars = front_bars_at(z_tl);
 // throttle bar: behind the split and right end uprights (y ext .. 2 ext), the throttle box and flaps on it
 throttle_bar = [x_a, frame_w - ext, throttle_z - ext];
 // Sheets [x0, z0, x1, z1]: the left one is L shaped (lower part to the
@@ -487,16 +489,31 @@ function clear_of(p, rects, m) =
    len([for (r = rects) if (p.x > r[0] - m && p.x < r[2] + m && p.y > r[1] - m && p.y < r[3] + m) 1]) == 0;
 avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face]);
 sheets = concat(sheet_left, [sheet_lower_right, sheet_upper_right]);
-function on_sheet(p) = len([for (r = sheets) if (p.x >= r[0] + 5 && p.x <= r[2] - 5 && p.y >= r[1] + 5 && p.y <= r[3] - 5) 1]) > 0;
-sheet_screws = [for (p = concat(
-      [for (u = uprights, z = spread(u[1] + 20, min(u[2], u[0] < x_r ? z_tl : u[2]) - 20, screw_step_upright)) [u[0] + ext / 2, z]],
-      [for (b = front_bars, x = spread(b[0] + ext / 2, b[1] - ext / 2, screw_step)) [x, b[2] + ext / 2]]))
-   if (clear_of(p, avoid, screw_edge) && on_sheet(p)) p];
+function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + 5 && p.x <= r[2] - 5 && p.y >= r[1] + 5 && p.y <= r[3] - 5) 1]) > 0;
+// on the uprights (the left part's up to the left top bar's bottom z_l) and the bars
+function screws_for(z_l, avoid, sheets) = [for (p = concat(
+      [for (u = uprights, z = spread(u[1] + 20, min(u[2], u[0] < x_r ? z_l : u[2]) - 20, screw_step_upright)) [u[0] + ext / 2, z]],
+      [for (b = front_bars_at(z_l), x = spread(b[0] + ext / 2, b[1] - ext / 2, screw_step)) [x, b[2] + ext / 2]]))
+   if (clear_of(p, avoid, screw_edge) && on_sheet(p, sheets)) p];
+sheet_screws = screws_for(z_tl, avoid, sheets);
 // apron sheet: its hangers and the lower bar, [x, z]
 apron_screws = [for (p = concat(
       [for (h = hangers, z = spread(apron[1] + ext / 2, sheet_bottom - ext / 2, screw_step_upright)) [h + ext / 2, z]],
       [for (x = spread(apron_bar[0] + ext / 2, apron_bar[1] - ext / 2, screw_step)) [x, apron[1] + ext / 2]]))
    if (clear_of(p, [pedestal_cut, pedestal_face], screw_edge)) p];
+// --- Stage 2 (views only): the physical instruments and the DIY radio stack ---
+// The left top bar at the right one's height, a full height left sheet
+// with the instruments' holes, the stack's cut-out for the Saitek radio's
+// (the upper right sheet cut again). The screws keep clear of the
+// instruments' screw ears behind the sheet and the AI's bezel in front.
+function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
+front_bars2 = front_bars_at(z_tr);
+sheet_left2 = [sheet_left[0], [0, -ext, x_r, sheet_h_r]];
+sheets2 = concat(sheet_left2, [sheet_lower_right, sheet_upper_right]);
+cuts2 = concat([for (c = cuts) if (c != radio_cut) c], [stack_cut]);
+avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
+                [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
+sheet_screws2 = screws_for(z_tr, avoid2, sheets2);
 // M5 through the throttle box floor into T-nuts in the throttle bar's top slot, [x, y]
 throttle_bolts = [for (x = throttle_bolt_xs) [throttle_x0 + x, throttle_y0 + throttle_bolt_y]];
 // M5 through the pedestal floor into T-nuts in the lower bar's top slot, [x, y]
@@ -505,7 +522,6 @@ pedestal_bolts = [for (s = [-1, 1]) [pedestal_x + s * pedestal_bolt_dx, under_y0
 // --- Checks ---
 function inside(r, b, m) = r[0] >= b[0] + m && r[1] >= b[1] + m && r[2] <= b[2] - m && r[3] <= b[3] - m;
 function apart(a, b, m) = a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[1] || b[3] + m <= a[1];
-function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
 assert(x_sw0 >= ext + 3, "No room for the left upright next to the cut-outs");
 // cut-outs on their sheets
 for (c = [ign_cut, switch_cut, primer_cut, park_cut])

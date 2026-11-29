@@ -940,6 +940,13 @@ module assembled_view() {
    mount_screws();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the panel from here,
+// installed (x right, y back, z up), the back's lower left corner on the
+// face's front at the origin
+module cockpit_switches() {
+   rotate([90, 0, 0]) translate([-panel_x0, -panel_y0, 0]) assembled_view();
+}
+
 // The pilot's view
 module front_view() {
    assembled_view();

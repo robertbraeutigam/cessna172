@@ -637,6 +637,13 @@ module mounted_view() {
    inside_parts();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the box from here, in
+// these coordinates
+module cockpit_throttle() {
+   underside_part();
+   inside_parts();
+}
+
 // The box with everything in it
 module inside_view() {
    underside_part();

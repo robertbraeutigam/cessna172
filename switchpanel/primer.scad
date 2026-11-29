@@ -575,6 +575,12 @@ module installed() {
       children();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the primer from here,
+// installed (x right, y back, z up), the knob in
+module cockpit_primer() {
+   installed() assembled_view();
+}
+
 translate([0, 0, -explode]) panel(); // Make module panel
 translate([0, 0, -explode]) face_labels(); // Make module panel_white
 translate([0, 0, knob_len]) knob_head(); // Make module knob

@@ -8,6 +8,12 @@ INCLUDE_SCADS=$(wildcard *.inc.scad)
 LIB_SCADS=$(wildcard ../lib/*.inc.scad)
 INCLUDE_COPIES=$(INCLUDE_SCADS:%=target/%) $(LIB_SCADS:../lib/%=target/%)
 MODEL_SCADS=$(filter-out $(INCLUDE_SCADS),$(wildcard *.scad))
+# Other components' files a model takes modules from (use <../../<dir>/<file>>,
+# from target/: the frame's complete cockpit), with their includes: every
+# model depends on them. Their includes of lib/ are found on OPENSCADPATH.
+USE_SCADS=$(sort $(shell sed -n 's|.*use <\.\./\(\.\./[^>]*\.scad\)>.*|\1|p' $(MODEL_SCADS)))
+USE_DEPS=$(USE_SCADS) $(wildcard $(addsuffix *.inc.scad,$(sort $(dir $(USE_SCADS)))))
+export OPENSCADPATH:=$(abspath ../lib)$(if $(OPENSCADPATH),:$(OPENSCADPATH))
 MODEL_MARKS=$(MODEL_SCADS:%.scad=target/%)
 VIEW_MARKS=$(MODEL_SCADS:%.scad=target/%.views)
 GITREV=$(shell git rev-parse --short HEAD)
@@ -58,7 +64,7 @@ target/%.inc.scad: ../lib/%.inc.scad
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >$@
 
-target/%: %.scad $(INCLUDE_COPIES)
+target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >target/$<
 	@if grep "Make module" >/dev/null $<; \
@@ -109,7 +115,7 @@ target/%: %.scad $(INCLUDE_COPIES)
 
 # Views: "<statement> // Make view <name> <rx>,<ry>,<rz>" renders the
 # statement to target/<file>_<name>.png, seen from that camera rotation
-target/%.views: %.scad $(INCLUDE_COPIES)
+target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >target/.views_$*.scad
 	@grep -o "Make view .*" <$< | while read make view name rotation rest; \

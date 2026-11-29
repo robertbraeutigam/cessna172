@@ -583,6 +583,11 @@ module assembled_view() {
    parts_inside();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the unit from here
+module cockpit_kt76c() {
+   assembled_view();
+}
+
 module exploded_view(e = explode) {
    color(c_face) unit_body();
    face_part();

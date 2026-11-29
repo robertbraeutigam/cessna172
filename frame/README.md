@@ -7,6 +7,16 @@ the panel sheet over it.
 
 [![Cockpit frame](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)
 
+The `main`, `front`, `back` and `behind` views show the complete cockpit
+as it will be in stage 2, every component's own model in its place: the
+instruments, the DIY radio stack, the compass, the DIY yoke's wheel in
+front of the force feedback yoke's housing (a box), the lower panel and
+the pedestal. `frame.scad` takes them with `use` from the components'
+files (each has a `cockpit_*` module, the instruments their `*_parts`),
+so they are rendered again when one of them changes. The `stage1` view
+and the others show the frame as it is built now, the components as
+blocks (the Saitek yoke and radio panel).
+
 The panel is laid out like the X-Plane 172N's (the `n172_*` values,
 measured off its panel and scaled by its 3 1/8" instruments), with the
 yoke on the desk and its column as the reference: the six-pack above the
@@ -204,7 +214,7 @@ frame takes 993 mm of the desk width.
 | File | Parts |
 |------|-------|
 | `frame.inc.scad` | extrusion and sheet standard, component sizes, 172N layout, layout, checks |
-| `frame.scad` | views, cut list |
+| `frame.scad` | views (the complete cockpit with the components' own models, stage 1 with blocks), cut list |
 
 **MEASURE:** the desk (`desk`, and `desk_skirt` if it has a frame or
 drawer under the top at the front edge), the pilot's leg room (`knee_w`)

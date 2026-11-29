@@ -75,7 +75,9 @@ jobs:
       # files whose names start with theirs, as the output globs cover them).
       # A changed Makefile, *.inc.scad (included by the models; the
       # component's own and the shared ones in lib/) or OpenSCAD renders the
-      # whole component again.
+      # whole component again. target/.uses.sha256 has the hashes of the
+      # other components' files its models use (the frame's complete
+      # cockpit): when one changed, those models are rendered again.
       - name: Keep unchanged renders
         run: |
           for makefile in */Makefile; do
@@ -92,6 +94,14 @@ jobs:
                 echo "$dir: Makefile or an include changed, rendering everything"
                 rm -rf target
                 exit 0
+              fi
+              if [ -f target/.uses.sha256 ] && ! sha256sum -c --status target/.uses.sha256 2>/dev/null; then
+                for scad in $(grep -l 'use <\.\./\.\./' *.scad); do
+                  name=${scad%.scad}
+                  echo "$dir: a file $scad uses changed"
+                  rm -f "target/$name" "target/$name.views" "target/$name.stl" \
+                    target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf
+                done
               fi
               awk '$2 ~ /\.scad$/ { print $2 }' "$sums" | while read -r scad; do
                 if [ -f "$scad" ] && awk -v f="$scad" '$2 == f' "$sums" | sha256sum -c --status 2>/dev/null; then
@@ -130,7 +140,14 @@ jobs:
             (cd "$(dirname "$makefile")" && {
               sha256sum *.scad ../lib/*.inc.scad Makefile
               echo "$OPENSCAD_SHA256  openscad"
-            } > target/.sources.sha256)
+            } > target/.sources.sha256
+            uses=$(sed -n 's|.*use <\.\./\(\.\./[^>]*\.scad\)>.*|\1|p' *.scad | sort -u)
+            if [ -n "$uses" ]; then
+              sha256sum $uses $(for u in $uses; do ls "$(dirname "$u")"/*.inc.scad 2>/dev/null; done | sort -u) \
+                > target/.uses.sha256
+            else
+              rm -f target/.uses.sha256
+            fi)
           done
 
       - name: Save renders

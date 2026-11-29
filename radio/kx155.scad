@@ -575,6 +575,11 @@ module stack_view() {
    assembled_view(freqs2);
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the units from here
+module cockpit_kx155(second = false) {
+   assembled_view(second ? freqs2 : freqs1);
+}
+
 module knobs_view() {
    color(c_knob) {
       knob_outer();

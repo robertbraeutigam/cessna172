@@ -821,6 +821,12 @@ module assembled_view() {
    tube_part();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the wheel from here,
+// the tube's axis at the origin
+module cockpit_yoke() {
+   translate([0, 0, -z_shaft]) assembled_view();
+}
+
 // The back pieces with everything in them, seen from the front
 module inside_view() {
    aft_parts();

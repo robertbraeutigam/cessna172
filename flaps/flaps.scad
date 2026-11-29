@@ -591,6 +591,12 @@ module assembled(d = view_deg, sheet = true) {
    if (sheet) sheet_part();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the panel from here, in
+// these coordinates
+module cockpit_flaps() {
+   assembled(sheet = false);
+}
+
 module exploded_view(e = explode) {
    color(c_body) body();
    color(c_label) labels_in_place();

@@ -1045,6 +1045,14 @@ module assembled_view(pos = 3) {
    cable_part();
 }
 
+// The frame's cockpit view (frame/frame.scad) takes the panel from here,
+// installed (x right, y back, z up, like switchpanel/primer.scad's
+// installed()), the key at BOTH
+module cockpit_ignition() {
+   multmatrix([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]])
+      assembled_view(pos = 3);
+}
+
 // The back of the cover with the holder, the boards and the wires, no cap
 module boards_view() {
    color(c_housing) housing();

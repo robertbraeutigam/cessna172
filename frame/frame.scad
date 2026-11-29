@@ -9,7 +9,10 @@
 // 45 degrees; three ACM sheets over the front (left, lower right, upper
 // right) with a cut-out for every component, laid out like the X-Plane
 // 172N panel. Values, layout and checks are in frame.inc.scad; this file
-// has the views and the cut list (echo). It has no printed parts.
+// has the views and the cut list (echo). It has no printed parts. The
+// main, front, back and behind views are the complete cockpit (stage 2),
+// with every component's own model (use, the cockpit_* modules); the
+// others show stage 1 with the components as blocks.
 //
 // Bought parts (lengths: see the echo of the build, or the README):
 // - 2020 extrusion, front part (cut to length): bottom bar, 4 uprights
@@ -62,6 +65,30 @@
 // (inst_c, outlined in the "sheet" view); see the README.
 
 include <frame.inc.scad>
+
+// The components' own models, for the complete cockpit (stage 2); each
+// has a cockpit_* module (or the instruments' *_parts) in its own
+// coordinates, placed here. The paths are from target/, where the views are
+// rendered; the Makefile puts lib/ on OPENSCADPATH for their includes.
+use <../../throttle/throttle_box.scad>
+use <../../flaps/flaps.scad>
+use <../../pedestal/pedestal.scad>
+use <../../switchpanel/switches.scad>
+use <../../switchpanel/primer.scad>
+use <../../ignition/ignition.scad>
+use <../../yoke/yoke.scad>
+use <../../compass/compass.scad>
+use <../../radio/kma26.scad>
+use <../../radio/kx155.scad>
+use <../../radio/kt76c.scad>
+use <../../instruments/tc.scad>
+use <../../instruments/hi.scad>
+use <../../instruments/vsi.scad>
+use <../../instruments/asi.scad>
+use <../../instruments/ai.scad>
+use <../../instruments/alt.scad>
+use <../../instruments/cdi.scad>
+use <../../instruments/rpm.scad>
 
 $fn = 40;
 
@@ -121,8 +148,8 @@ module brace(x) {
          }
 }
 
-module front_part() {
-   for (b = front_bars)
+module front_part(stage2 = false) {
+   for (b = stage2 ? front_bars2 : front_bars)
       bar([b[0], 0, b[2]], [b[1] - b[0], ext, ext]);
    for (u = uprights)
       bar([u[0], 0, u[1]], [ext, ext, u[2] - u[1]]);
@@ -143,8 +170,8 @@ module desk_frame_part() {
       brace(x);
 }
 
-module frame_part() {
-   front_part();
+module frame_part(stage2 = false) {
+   front_part(stage2);
    desk_frame_part();
 }
 
@@ -184,18 +211,21 @@ module rect(r) {
 }
 
 // the left (L shaped), lower right and upper right sheet (a hairline apart in the views)
-module sheet_2d() {
+// (stage 2: the full height left sheet, the instruments' holes, the DIY stack's cut-out)
+module sheet_2d(stage2 = false) {
    gap = 0.25;
+   left = stage2 ? sheet_left2 : sheet_left;
    difference() {
       union() {
-         rect(sheet_left[0] - [0, 0, gap, 0]);
-         rect(sheet_left[1] - [0, 0, gap, 0]);
+         rect(left[0] - [0, 0, gap, 0]);
+         rect(left[1] - [0, 0, gap, 0]);
          rect(sheet_lower_right + [gap, 0, 0, -gap]);
          rect(sheet_upper_right + [gap, gap, 0, 0]);
       }
-      for (c = cuts) rect(c);
+      for (c = stage2 ? cuts2 : cuts) rect(c);
       translate([col_x, col_z]) circle(d = yoke_hole_d);
-      for (p = sheet_screws)
+      if (stage2) for (c = inst_c) translate(c) circle(d = inst_cut_d, $fn = 120);
+      for (p = stage2 ? sheet_screws2 : sheet_screws)
          translate(p) circle(d = m5_d);
    }
 }
@@ -210,11 +240,11 @@ module apron_2d() {
    }
 }
 
-module sheet_part() {
+module sheet_part(stage2 = false) {
    color(c_sheet)
       rotate([90, 0, 0])
          linear_extrude(sheet_t) {
-            sheet_2d();
+            sheet_2d(stage2);
             apron_2d();
          }
 }
@@ -424,6 +454,72 @@ module components() {
    clamps_part();
 }
 
+// --- The complete cockpit (stage 2), the components' own models ---
+
+// The DIY yoke's wheel where the Saitek's is, its tube to the force
+// feedback yoke's housing (outline)
+module ffb_yoke_part() {
+   wy = yoke_front_y - yoke_reach + yoke_wheel_t / 2;   // wheel middle
+   translate([col_x, wy, col_z]) cockpit_yoke();
+   color("#b9c0c8") translate([col_x, wy, col_z]) rotate([-90, 0, 0]) cylinder(d = 25, h = ffb_front_y - wy);
+   color(c_device) translate([yoke_x[0], ffb_front_y, 0]) cube([yoke_housing.x, yoke_housing.y, ffb_h]);
+}
+
+// The DIY radio stack, top to bottom; a unit's plate on the sheet
+module stack_part() {
+   y = -sheet_t - 2;            // plate_t
+   h = stack_units_h;
+   z = [for (s = [h[0], h[0] + h[1], h[0] + h[1] + h[2], stack_h]) stack_top - s];   // the units' bottoms
+   translate([stack_face[0], y, 0]) {
+      translate([0, 0, z[0]]) cockpit_kma26();
+      translate([0, 0, z[1]]) cockpit_kx155();
+      translate([0, 0, z[2]]) cockpit_kx155(second = true);
+      translate([0, 0, z[3]]) cockpit_kt76c();
+   }
+}
+
+// The instruments, their axes on the sheet's front (inst_names' order)
+module instruments_part() {
+   for (i = [0 : len(inst_c) - 1])
+      translate([inst_c[i].x, -sheet_t, inst_c[i].y]) {
+         n = inst_names[i];
+         if (n == "TC") tc_parts();
+         else if (n == "HI") hi_parts();
+         else if (n == "VSI") vsi_parts();
+         else if (n == "ASI") asi_parts();
+         else if (n == "AI") ai_parts();
+         else if (n == "ALT") alt_parts();
+         else if (n == "RPM") rpm_parts();
+         else cdi_parts();
+      }
+}
+
+// The lower panel: ignition, primer, switches; throttle, flaps; the pedestal
+module lower_panel_part() {
+   f = switch_flange;
+   translate([x_sw0 + f + switch_ign_w / 2, -sheet_t, ign_z + f + switch_back.y / 2]) cockpit_ignition();
+   translate([primer_x, -sheet_t, primer_z]) cockpit_primer();
+   translate([x_s0, -sheet_t - 3, switch_z + f]) cockpit_switches();       // panel_t
+   translate([throttle_x0, throttle_y0, throttle_z]) cockpit_throttle();
+   translate([flaps_x, -sheet_t - flaps_face_t, throttle_z]) cockpit_flaps();
+   translate([pedestal_x, under_y0, apron_bar_z]) cockpit_pedestal();
+}
+
+module complete_view(desk = true) {
+   if (desk) desk_part();
+   frame_part(stage2 = true);
+   sheet_part(stage2 = true);
+   translate([compass_x, ext / 2 - compass_stand_dy, z_tr + ext]) cockpit_compass();
+   ffb_yoke_part();
+   stack_part();
+   instruments_part();
+   lower_panel_part();
+   park_part();
+   clamps_part();
+}
+
+// --- Stage 1 (now), the components as blocks ---
+
 module cockpit_view() {
    desk_part();
    frame_part();
@@ -527,9 +623,11 @@ module throttle_view() {
    }
 }
 
-//cockpit_view(); // Make view main 62,0,-35
-//cockpit_view(); // Make view front 90,0,0
-//cockpit_view(); // Make view back 55,0,150
+//complete_view(); // Make view main 62,0,-35
+//complete_view(); // Make view front 90,0,0
+//complete_view(); // Make view back 55,0,150
+//complete_view(desk = false); // Make view behind 95,0,145
+//cockpit_view(); // Make view stage1 62,0,-35
 //frame_part(); // Make view frame 55,0,-35
 //sheet_view(); // Make view sheet 90,0,0
 //throttle_view(); // Make view throttle 55,0,150
