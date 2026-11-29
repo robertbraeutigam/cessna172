@@ -20,9 +20,9 @@
 //   the plate, a post on their back presses a tactile switch. The
 //   annunciator bar is a slot through the cap; a 2 x 5 mm rectangular LED
 //   on the board reaches into a channel in the cap's back and lights it.
-// - Marker lamps: printed lenses (natural, translucent filament, the
-//   letter a black inlay flush with the front), their ears clamped in a pocket of
-//   the plate front by the face; a 3 mm LED in its own cell behind each.
+// - Marker lamps: lenses printed in their windows with the body
+//   (natural, translucent filament, flush with the front, the letter a
+//   black inlay); a 3 mm LED in its own cell behind each.
 // - Toggles: mini toggle switches (MTS type, 6 mm bushing), the volume a
 //   10 kOhm pot, the mic selector the KT 76C's 1 pole 12 way rotary switch
 //   set to 5 positions; all nutted onto the face.
@@ -37,14 +37,13 @@
 //   tie post.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down, the face front side up (the
-// lettering white), the button caps (gray, the labels white), the MKR
-// MUTE cap (white) and the knobs (the mic knob's pointer white) on their
-// front, the lenses (natural, the letters black) front side down. Two
-// colours: the face's lettering, the labels, letters and the pointer are
-// inlays flush with the front, each a *_white or *_black STL in the same
-// place as its part; load both into the slicer as one object with two
-// parts and give each its filament.
+// Printed: the body front side down (black, the lettering white, the
+// lenses natural with black letters: body_white, body_natural,
+// body_black), the button caps (gray, the labels white), the MKR MUTE cap
+// (white) and the knobs (the mic knob's pointer white) on their front.
+// Colours: inlays flush with the front, each a *_white, *_natural or
+// *_black STL in the same place as its part; load them into the slicer as
+// one object with several parts and give each its filament.
 //
 // Parts to buy:
 // - 1 Arduino Nano (ATmega328P, 5 V) and its USB cable (nano_*)
@@ -57,11 +56,10 @@
 // - 10 rectangular LEDs 2 x 5 mm, white (bar_led), 3 mm LEDs: 1 blue,
 //   1 amber, 1 white (led), 13 resistors 1 kOhm
 // - perfboard: marker board, button board, logic board
-// - M3: 4x M3x10 pan head + nuts (face onto the sheet), 4x M3x8 self
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 4x M3x8 self
 //   tapping (front boards onto the bosses)
 //
-// Assembly: lenses into their pockets in the plate front, face on (it
-// clamps them). Button caps and the MUTE cap in from the back. Solder the
+// Assembly: button caps and the MUTE cap in from the back. Solder the
 // switches, LEDs and resistors onto the front boards (the LEDs standing
 // on the board), screw them onto their bosses. Toggles, pot and rotary
 // switch through plate and face from the back, nuts on the front. Logic
@@ -106,8 +104,6 @@ lamp_x = 16;
 lamp_z0 = 24;                // top lamp
 lamp_pitch = 7.5;
 lamp = [6, 5.5];             // window: x, z
-lamp_ear = 1.2;              // lens ears, left and right
-lamp_ear_t = 0.8;            // in a pocket in the plate front
 lamp_text = 4;
 lamp_inlay = 0.8;            // letter depth (black: opaque against the LED)
 cell_wall = 0.8;
@@ -282,8 +278,7 @@ assert(lamp_pitch - lamp.y - 2 * fit >= 1.2, "Lamp cells' walls too thin");
 assert(lamp.y + 2 * fit >= led[1] + 0.4 && lamp.x + 2 * fit >= led[1] + 0.4, "Lamp LED does not fit its cell");
 assert(board_y - led[2] >= plate_t + 0.3, "Lamp LEDs touch the lenses");
 assert(cell_box[0] >= x_in0 + 0.3 && cell_box[1] >= wall && cell_box[3] <= ap_h - wall, "Lamp cells do not fit");
-assert(lamp_x - lamp.x / 2 - lamp_ear - fit >= mount_inset + 2.8 + 0.5, "Lamp lens pocket runs under the mount screw heads");
-assert(lamp_ear_t < plate_t - 0.8, "Lamp lens pocket too deep for the plate");
+assert(lamp_inlay <= face_t + plate_t - 1, "Lamp letters too deep for the lenses");
 // Marker board
 assert(mute_x - tact.x / 2 >= cell_box[2] + 0.5, "MUTE switch hits the lamp cells");
 assert(bosses[0][1] + boss_d / 2 + 0.5 <= mute_z - tact.x / 2, "Lower marker board screw hits the MUTE switch");
@@ -376,7 +371,8 @@ module labels_2d() {
 
 // --- Printed parts ---
 
-module unit_body() {
+// The body behind the front layer: plate, walls and what is on them
+module unit_back() {
    difference() {
       union() {
          ext_y(0, plate_t)
@@ -406,13 +402,9 @@ module unit_body() {
          translate([tie_x + tie_post.x / 2, unit_d - tie_post.y / 2, wall])
             tie_post();
       }
-      // Lamp windows and the pockets for the lens ears
+      // Lamp windows, the lenses fill them
       ext_y(-1, plate_t + 2)
-         lamp_windows_2d(fit);
-      ext_y(-1, 1 + lamp_ear_t)
-         for (z = lamp_zs)
-            translate([lamp_x, z])
-               square([lamp.x + 2 * (lamp_ear + fit), lamp.y + 2 * fit], center = true);
+         lamp_windows_2d();
       ext_y(-1, plate_t + 2)
          union() {
             button_slots_2d(btn_play);
@@ -427,9 +419,14 @@ module unit_body() {
    }
 }
 
-// The front face, the lettering's pockets in its front (face_labels
-// fills them)
-module face() {
+// The body: its front layer (face_t, the lettering's pockets in its front,
+// face_labels fills them) and what is behind it, one print, front side down
+module unit_body() {
+   unit_back();
+   front_layer();
+}
+
+module front_layer() {
    difference() {
       difference() {
          ext_y(-face_t, face_t)
@@ -451,20 +448,18 @@ module face() {
    }
 }
 
-// The face's lettering, white, flush with its front
+// The lettering, white, flush with the front
 module face_labels() {
    face_inlay() labels_2d();
 }
 
-// Marker lamp lens, installed: centered on its lamp in x/z, front at y=0
+// Marker lamp lens, installed: printed in its window (translucent
+// filament), flush with the front, through the front layer and the plate;
+// the letter's pocket in its front (lens_letter fills it)
 module lens(letter) {
    difference() {
-      union() {
-         translate([-lamp.x / 2, 0, -lamp.y / 2]) cube([lamp.x, plate_t, lamp.y]);
-         translate([-lamp.x / 2 - lamp_ear, 0, -lamp.y / 2]) cube([lamp.x + 2 * lamp_ear, lamp_ear_t, lamp.y]);
-      }
-      ext_y(-1, 1 + lamp_inlay)
-         lens_letter_2d(letter);
+      ext_y(-face_t, face_t + plate_t) square([lamp.x, lamp.y], center = true);
+      ext_y(-face_t - 1, 1 + lamp_inlay) lens_letter_2d(letter);
    }
 }
 
@@ -474,7 +469,7 @@ module lens_letter_2d(letter) {
 
 // The lens's letter, black, flush with its front (the lens's coordinates)
 module lens_letter(letter) {
-   ext_y(0, lamp_inlay) lens_letter_2d(letter);
+   ext_y(-face_t, lamp_inlay) lens_letter_2d(letter);
 }
 
 // Button cap, flange back at z=0, front to +z, the label's pocket in its
@@ -523,13 +518,12 @@ module mute_cap() {
    cylinder(d = mute_d, h = mute_flange[1] + mute_len, $fn = 32);
 }
 
-// The three lenses for one print, front side down; black: their letters
+// The three lenses in place (printed with the body); black: their letters
 module lenses(black = false) {
    for (i = [0 : len(lamps) - 1])
-      translate([i * (lamp.x + 2 * lamp_ear + 3), 0, 0])
-         rotate([90, 0, 0])
-            if (black) lens_letter(lamps[i][0]);
-            else lens(lamps[i][0]);
+      translate([lamp_x, 0, lamp_zs[i]])
+         if (black) lens_letter(lamps[i][0]);
+         else lens(lamps[i][0]);
 }
 
 // Stepped knob, like a concentric pair: back part (d, len, ribs), front part (d, ribs), total length len
@@ -701,7 +695,6 @@ module knobs_part(i, e = 0) {
 }
 
 module face_part() {
-   color(c_face) face();
    color(c_label) face_labels();
    for (p = unit_holes(unit_w, ap_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
@@ -719,7 +712,7 @@ module parts_inside() {
 lit_bars = ["COM1", "NAV1", "MKR"];
 
 module assembled_view() {
-   color(c_plate) unit_body();
+   color(c_face) unit_body();
    face_part();
    caps_part();
    bars_part(lit_bars);
@@ -729,10 +722,10 @@ module assembled_view() {
 }
 
 module exploded_view(e = explode) {
-   color(c_plate) unit_body();
-   translate([0, -e, 0]) face_part();
+   color(c_face) unit_body();
+   face_part();
    caps_part(e);
-   lenses_part(["M"], e);
+   lenses_part(["M"]);
    knobs_part(1, 2 * e);
    parts_inside();
 }
@@ -748,7 +741,6 @@ module cut() {
 
 module section_view() {
    color(c_plate) cut() unit_body();
-   color(c_face) cut() face();
    color(c_cap) cut() caps_part();
    color(c_board) cut() boards_part();
    color(c_board) cut() logic_part();
@@ -761,11 +753,6 @@ module parts_view() {
          color(c_label) button_label(buttons[i][0]);
       }
    color("#efe6c8") translate([-14, 0, btn_stem]) mute_cap();
-   for (i = [0 : len(lamps) - 1])
-      translate([-14, 12 + i * 8, 0]) rotate([-90, 0, 0]) {
-         color(lamps[i][1]) lens(lamps[i][0]);
-         color("#1a1a1a") lens_letter(lamps[i][0]);
-      }
    color(c_knob) {
       translate([-35, 5, 0]) knob_vol();
       translate([-35, 30, 0]) knob_mic();
@@ -774,16 +761,15 @@ module parts_view() {
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
-rotate([-90, 0, 0]) face(); // Make module face
-rotate([-90, 0, 0]) face_labels(); // Make module face_white
+rotate([90, 0, 0]) face_labels(); // Make module body_white
+rotate([90, 0, 0]) lenses(); // Make module body_natural
+rotate([90, 0, 0]) lenses(black = true); // Make module body_black
 translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 // Two colours: <part> and its inlays <part>_white / <part>_black in the
 // same place; load both into the slicer as one object with two parts
 button_caps(); // Make module buttons
 button_caps(white = true); // Make module buttons_white
-lenses(); // Make module lenses
-lenses(black = true); // Make module lenses_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mic(); // Make module knob_mic
 translate([0, 0, m_len]) rotate([180, 0, 0]) mic_pointer(); // Make module knob_mic_white
 

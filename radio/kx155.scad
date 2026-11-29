@@ -32,8 +32,8 @@
 // (nano_pins; the README has the table), so each unit is tested alone.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down, the face front side up (the
-// lettering white), the knobs on their front, the flip caps on their
+// Printed: the body front side down (the lettering white, body_white),
+// the knobs on their front, the flip caps on their
 // flange (the arrows white), the Nano's keeper flat. Two colours: the
 // lettering and the arrows are inlays flush with the front, each a
 // *_white STL in the same place as its part; load both into the slicer as
@@ -48,15 +48,14 @@
 // - 1 Arduino Nano (ATmega328P, 5 V, nano_*), a mini USB cable
 // - 4 red transparent acrylic pieces, filter_t thick (filter_size)
 // - perfboard: 2 digit boards, 2 flip switch boards
-// - M3: 4x M3x10 pan head + nuts (face onto the sheet), 8x M3x8 self
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 8x M3x8 self
 //   tapping (boards onto the bosses), 1x M3x8 button head self tapping
 //   (the Nano's keeper)
 //
 // Assembly: filters into their frames on the plate back, digit boards
 // onto their bosses (digits against the filters), flip caps in from the
-// back, their switch boards onto the bosses. Face onto the plate, then the
-// encoders and pots through both from the back, nuts on the front (the
-// face is clamped by them). Driver boards into their rails from the
+// back, their switch boards onto the bosses. The encoders and pots
+// through the plate from the back, nuts on the front. Driver boards into their rails from the
 // back, the Nano into its holder, its keeper screwed on, wiring, the USB
 // cable plugged in. Knobs pressed on last. Into the
 // sheet, the 4 screws through the end flanges.
@@ -285,7 +284,8 @@ module labels_2d() {
 // --- Printed parts ---
 
 // The body: face plate, walls, filter frames, bosses, driver rails
-module unit_body() {
+// The body behind the front layer: plate, walls and what is on them
+module unit_back() {
    difference() {
       union() {
          ext_y(0, plate_t)
@@ -338,9 +338,14 @@ module unit_body() {
    }
 }
 
-// The front face, the lettering's pockets in its front (face_labels
-// fills them)
-module face() {
+// The body: its front layer (face_t, the lettering's pockets in its front,
+// face_labels fills them) and what is behind it, one print, front side down
+module unit_body() {
+   unit_back();
+   front_layer();
+}
+
+module front_layer() {
    difference() {
       ext_y(-face_t, face_t)
          difference() {
@@ -354,7 +359,7 @@ module face() {
    }
 }
 
-// The face's lettering, white, flush with its front
+// The lettering, white, flush with the front
 module face_labels() {
    face_inlay() labels_2d();
 }
@@ -511,7 +516,6 @@ module knobs_part(e = 0) {
 }
 
 module face_part() {
-   color(c_face) face();
    color(c_label) face_labels();
    for (p = unit_holes(unit_w))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
@@ -534,15 +538,15 @@ module parts_inside(freqs) {
 }
 
 module assembled_view(freqs = freqs1) {
-   color(c_plate) unit_body();
+   color(c_face) unit_body();
    face_part();
    knobs_part();
    parts_inside(freqs);
 }
 
 module exploded_view(e = explode) {
-   color(c_plate) unit_body();
-   translate([0, -e, 0]) face_part();
+   color(c_face) unit_body();
+   face_part();
    translate([0, -e, 0]) knobs_part(e);
    parts_inside(freqs1);
 }
@@ -558,7 +562,6 @@ module cut() {
 
 module section_view() {
    color(c_plate) cut() unit_body();
-   color(c_face) cut() face();
    color(c_knob) cut() knobs_part();
    color(c_steel) cut() encoder_part(row_x(k_freq, 0));
    color(c_board) cut() boards_part();
@@ -583,8 +586,7 @@ module knobs_view() {
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
-rotate([-90, 0, 0]) face(); // Make module face
-rotate([-90, 0, 0]) face_labels(); // Make module face_white
+rotate([90, 0, 0]) face_labels(); // Make module body_white
 translate([0, 0, o_len]) rotate([180, 0, 0]) knob_outer(); // Make module knob_outer
 translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(); // Make module knob_inner
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol

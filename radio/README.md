@@ -14,13 +14,13 @@ to a hundred mA for its display and lamps. All units are 224 mm wide (`unit_w`, 
 width), each has its real height: the stack is 33 + 2 x 50.8 + 41.9 =
 176.5 mm high.
 
-Every unit's front face is printed black, front side up, its lettering
-white: a second colour flush with the front (`label_depth` deep), no
-paint. The face and its lettering are two STLs in the same place
-(`<unit>_face` and `<unit>_face_white`); load both into the slicer as one
-object with two parts and give each its filament. The small parts with
-lettering (button caps, flip caps, marker lenses, pointer knobs) are two
-colour prints the same way.
+Every unit's body is one print, black, front side down; its face is the
+body's front, the lettering white: a second colour flush with the front
+(`label_depth` deep), in the first layers, no paint. The body and its
+lettering are two STLs in the same place (`<unit>_body` and
+`<unit>_body_white`); load both into the slicer as one object with two
+parts and give each its filament. The small parts with lettering (button
+caps, flip caps, pointer knobs) are two colour prints the same way.
 
 [![KMA 26](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)
 
@@ -31,9 +31,9 @@ colour prints the same way.
 | File | Parts |
 |------|-------|
 | `radio.inc.scad` | the stack's standard: unit width, KX155 height, face, end flanges and mount holes, the 7 segment digit sizes, lettering; the parts the units share (tactile switch, MAX7219 board, rotary switch, 3 mm LED, bosses, knob shapes) |
-| `kma26.scad` | the KMA 26: body (printed in one piece), front face, the 10 button caps (one print), MKR MUTE cap, marker lamp lenses, volume and mic knobs |
-| `kx155.scad` | the KX155: body (printed in one piece), front face, outer and inner frequency knob, volume knob, flip-flop button |
-| `kt76c.scad` | the KT 76C: body (printed in one piece), front face, display mask, the 11 button caps (one print), function selector knob |
+| `kma26.scad` | the KMA 26: body with its face and the marker lamp lenses (printed in one piece, four colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs |
+| `kx155.scad` | the KX155: body with its face (printed in one piece), outer and inner frequency knob, volume knob, flip-flop button |
+| `kt76c.scad` | the KT 76C: body with its face (printed in one piece), display mask, the 11 button caps (one print), function selector knob |
 
 ## KMA 26
 
@@ -51,11 +51,11 @@ maker's logo.
   presses a 6 x 6 mm tactile switch. The annunciator bar is a slot through
   the cap: a 2 x 5 mm rectangular LED on the board reaches into a channel
   in the cap's back and lights it, so the bar shows which audio is on.
-- **Marker lamps**: printed lenses in natural (translucent) filament, the
-  letter a black inlay flush with their front (a second colour; tint the
-  lens with glass paint if you like). Their ears sit in a pocket in the
-  plate front, clamped by the face, 1 mm behind the face front like a
-  bezel. Behind each is a 3 mm LED of its color in its own cell.
+- **Marker lamps**: the lenses are printed in their windows with the
+  body, in natural (translucent) filament through the whole front, flush
+  with it, the letter a black inlay (`kma26_body_natural`,
+  `kma26_body_black`). Behind each is a 3 mm LED of its color in its own
+  cell.
 - **Knobs**: the real ones are dual concentric (VOL and CREW/PASS; the mic
   selector and PUSH SPKR). X-Plane has no use for the second knob, so
   each is one printed stepped knob shaped like the pair: the INTERCOM knob
@@ -103,21 +103,21 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 4 | M3 x 8 self tapping screw | front boards onto the bosses |
 
-Print the caps in gray, the MUTE cap in white, the lenses in natural
-filament front side down, the knobs on their front. The button caps, the
-lenses and the mic knob are two colour prints: each comes with a second
-STL in the same place, `kma26_buttons_white` (the labels),
-`kma26_lenses_black` (the letters) and `kma26_knob_mic_white` (the
-pointer line); load both into the slicer as one object with two parts
-and give each its filament.
+Print the body front side down in four colours (`kma26_body` black,
+`kma26_body_white` the lettering, `kma26_body_natural` the lenses,
+`kma26_body_black` their letters; the same black filament as the body
+will do), the caps in gray, the MUTE cap in white, the knobs on their
+front. The button caps and the mic knob are two colour prints: each
+comes with a second STL in the same place, `kma26_buttons_white` (the
+labels) and `kma26_knob_mic_white` (the pointer line); load the STLs of a
+part into the slicer as one object and give each part its filament.
 
 ### Assembly
 
-Lenses into their pockets in the plate front, then the face on (it
-clamps them). Button caps and the MUTE cap in from the back. Solder the
+Button caps and the MUTE cap in from the back. Solder the
 switches, LEDs (standing on the board) and resistors onto the front
 boards and screw them onto their bosses. Toggles, pot and rotary switch
-through plate and face from the back, nuts on the front. Logic board into
+through the plate from the back, nuts on the front. Logic board into
 its rails, wiring, USB cable tied onto the tie post. Turn the rotary
 switch fully left (EMG) and press the MIC knob on pointing at EMG, then
 the INTERCOM knob. Into the sheet over the KX155s.
@@ -377,8 +377,8 @@ Filter into its frame on the plate back, button caps in from the back,
 display mask onto the filter. Solder the digit modules, LEDs and tactile
 switches onto the front board, the LEDs sitting on the board, and screw
 it onto the bosses: the digits go into the mask's openings and the LEDs
-into its cells. Face onto the plate, rotary switch through both from the
-back, nut on the front. Driver board and logic board into their rails,
+into its cells. Rotary switch through the plate from the back, nut on
+the front. Driver board and logic board into their rails,
 wiring, the USB cable plugged in and tied onto the tie post. Turn the switch fully left (OFF) and press the knob
 on pointing at OFF. Into the sheet under the KX155s.
 

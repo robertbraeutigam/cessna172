@@ -54,9 +54,9 @@ after you move the lever it follows as the flaps run.
 There is no box: everything is behind the sheet. The front plate has a
 9 mm flange on the left, the right and the bottom, screwed onto the
 sheet with M3 screws (nuts behind the sheet). There is no flange at the
-top, where the frame's waist bars are behind the sheet. The separate
-face, its lettering a white second colour flush with its front, goes in
-front of the plate on the same screws. Everything else hangs on the
+top, where the frame's waist bars are behind the sheet. The plate's
+front is the face, its lettering a white second colour flush with it,
+printed with the body. Everything else hangs on the
 plate's back and goes through the cut-out in the lower right sheet. A
 foot along the plate's bottom stands on the frame's throttle bar, two M5
 bolts through it into T-nuts in the bar's top slot, so pulling the lever
@@ -64,7 +64,7 @@ does not load the sheet alone.
 
 | File | Parts |
 |------|-------|
-| `flaps.scad` | body (front plate and flange, foot, the carrier's channel, the rod's walls (the left one holds the pot), the servo's rib, the Nano's holder), face, lever, paddle, pinion, strip, carrier, yoke, servo arm, the Nano's keeper |
+| `flaps.scad` | body (front plate with the face and flange, foot, the carrier's channel, the rod's walls (the left one holds the pot), the servo's rib, the Nano's holder), its lettering, lever, paddle, pinion, strip, carrier, yoke, servo arm, the Nano's keeper |
 
 The build checks that the carrier's channel and the walls fit the body,
 the pot turns less than its range and its shaft reaches across the
@@ -92,7 +92,7 @@ the face fits the printer. It echoes the lever's and the servo's tables
 | 1 | M3 x 16 screw + nut | the paddle onto the stem, across |
 | 1 | M3 x 10 countersunk self tapping screw | the yoke onto the carrier |
 | 2 | M3 x 10 self tapping screw | the strip |
-| 4 | M3 x 12 pan head screw + nut | face and plate onto the cockpit sheet |
+| 4 | M3 x 12 pan head screw + nut | flange onto the cockpit sheet |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | - | hookup wire, stranded | |
 | 2 | M5 x 10 button head screw + washer + T-nut | foot into the throttle bar (counted in the frame) |
@@ -107,12 +107,11 @@ makes the lever heavier. The servo's sizes (`sv_*`) are the same as the
 ## Print
 
 The body on its face (the front plate on the bed: the foot, the channel,
-the walls, the servo's rib and the Nano's holder stand on it), the face
-front side up, the lever on its left side, the paddle on its underside,
+the walls, the servo's rib and the Nano's holder stand on it), the lever on its left side, the paddle on its underside,
 the pinion on its end, the carrier on its left side, the yoke, the strip,
-the servo arm and the Nano's keeper flat. The face is dark grey, its lettering white:
-load `flaps_face.stl` and `flaps_face_white.stl` into the slicer as one
-object with two parts and give each its filament. Print the carrier white (its pointer shows), the paddle white and the lever black (it
+the servo arm and the Nano's keeper flat. The body is dark grey, its lettering white,
+in the first layers: load `flaps_body.stl` and `flaps_body_white.stl`
+into the slicer as one object with two parts and give each its filament. Print the carrier white (its pointer shows), the paddle white and the lever black (it
 shows through the slot).
 
 ## Wiring
@@ -149,8 +148,7 @@ about 25 mA, the servo 0.15-0.3 A while it moves, up to 0.7 A stalled
    tab in the wall's slot), the nut on its bushing on the right, and press
    the pinion onto its shaft. Turn the pot to its middle.
 2. Put the panel into the frame: the foot onto the throttle bar through
-   the cut-out, the face on the plate, the M3 screws through both and the
-   sheet, then the M5 bolts through the foot into the bar.
+   the cut-out, the M3 screws through the flange and the sheet, then the M5 bolts through the foot into the bar.
 3. From behind: the lever's stem through the lever slot, half way down
    (the sector over the pinion, meshed), the rod from the left through the
    left wall, the lever's hub and the spring into the right wall's blind

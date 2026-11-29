@@ -92,9 +92,9 @@ bracket is wider than the cut-out, so it goes on from behind the sheet.
 | 4 | M3 x 10 pan head screw + nut | face flange onto the sheet |
 | - | 3 wires | pot to the switch panel's Nano |
 
-Printed: `primer_panel.stl` (front side down), `primer_face.stl` (front
-side up, two colours: its label is `primer_face_white.stl` in the same
-place, load both as one object with two parts), `primer_knob.stl` (the head, front down), `primer_stem.stl`
+Printed: `primer_panel.stl` (front side down, two colours: its label is
+`primer_panel_white.stl` in the same place, load both as one object with
+two parts), `primer_knob.stl` (the head, front down), `primer_stem.stl`
 (on its lug end), `primer_bracket.stl`
 (on its spine), `primer_strap.stl` (2x), `primer_carrier.stl`.
 
@@ -108,7 +108,7 @@ stiffer spring pops harder, the pot slider's friction works against it.
 
 ### Assembly
 
-1. Put the face on the panel, push the panel through its
+1. Push the panel through its
    cut-out and screw the flange onto the sheet.
 2. From behind: put the knob's stem into the tube, the lug in the keyway,
    and push it in until its front end comes out of the face. Push the
@@ -154,12 +154,12 @@ is a row of circuit breakers, as in the X-Plane panel; they are for show
 only.
 
 The switch list (`groups` in the source) drives the layout. The
-panel is 216.6 x 100 mm (the back 196.6 x 80 mm). Like the ignition, its
-front is a separate 1 mm face, its labels white, a second colour 0.6 mm
-deep and flush with its front: load `switches_face.stl` and `switches_face_white.stl` into the slicer as one
-object with two parts and give each its filament. The face is printed front side up, the
-panel front side down, so neither needs supports, and together they are 3 mm thick. The toggle nuts, the rocker
-lips and the mount screws clamp the face on. The switches and labels need about 61 mm of the back's height, the
+panel is 216.6 x 100 mm (the back 196.6 x 80 mm), 3 mm thick, one print,
+front side down. Its labels are white, a second colour 0.6 mm deep and
+flush with its front, in the first layers: load `switches_panel.stl` and
+`switches_panel_white.stl` into the slicer as one object with two parts
+and give each its filament. (The ignition, built before, still has a
+separate 1 mm face.) The switches and labels need about 61 mm of the back's height, the
 rest is split between above and below them. The rim on the back stiffens
 it.
 
@@ -187,8 +187,8 @@ in red for MASTER and black for AVIONICS. Two independent rockers side by
 side in one housing, tall and narrow like the real split switches.
 
 They snap into a cutout from the front: ramps on their top and bottom end
-catch behind the face and the panel, which is thinned there by a pocket
-in the back, to 0.5 mm behind the 1 mm face.
+catch behind the panel, which is thinned there by a pocket in the back,
+to 1.5 mm (`rk_grip`).
 Dimensions from the listing (`rk_*`):
 
 - panel cutout 22 x 28.5 mm (width x height)
@@ -266,9 +266,9 @@ colours: `switches_breakers.stl` (the nuts, silver),
 `switches_breakers_button.stl` (the buttons, black) and
 `switches_breakers_white.stl` (the ratings, flush with the buttons'
 tops); load all three into the slicer as one object and give each part
-its filament. They are glued into hex holes in the 1 mm face, onto the
-panel behind it, which locate them and keep them straight; nothing goes
-through the panel.
+its filament. They are glued into 1 mm deep hex pockets in the panel
+front, which locate them and keep them straight; nothing goes through
+the panel.
 
 They are the ones of the X-Plane 172N's row over the toggles: FLAP 10,
 INST 5, AVN BUS 1 15, AVN BUS 2 15, TURN COORD 5, INST LTS 5 (its ALT
@@ -389,8 +389,7 @@ into one before the pin, with solder and heat shrink.
    not need the panel yet, and it can be tested on the bench over USB.
 2. Solder the wires to the switches; the rockers are hard to get out
    again once snapped in. Glue the caps onto the rocker paddles.
-3. Lay the face on the front, put the toggles in from the back and
-   tighten their nuts.
+3. Put the toggles in from the back and tighten their nuts.
 4. Snap the rockers in from the front.
 5. Screw the carrier onto its bosses on the panel back and solder the
    switch wires to the Nano. Plug the USB cable in.

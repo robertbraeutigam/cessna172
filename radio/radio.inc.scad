@@ -11,17 +11,18 @@
 // Stacked units' bodies touch: the cut-out is as high as the stack.
 //
 // Coordinates are the cockpit's: x to the pilot's right, y backwards (into
-// the panel), z up. A unit's face plate starts at y=0 (its front) and is
-// plate_t thick, the separate thin front face is in front of it (y from
-// -face_t to 0), the body goes back from it. x goes from 0 (the face's left
+// the panel), z up. A unit's front plate starts at y=0 and is plate_t
+// thick, its front layer (the face: the lettering, smaller holes) is in
+// front of it (y from -face_t to 0), the body goes back from it; all one
+// print, front side down, the lettering a white inlay in the first layers. x goes from 0 (the face's left
 // end) to unit_w, z from 0 (its bottom) to the unit's height (unit_h for
 // the KX155).
 
 // --- Unit ---
 unit_w = 224;                // every unit, the KX155's width (kx155.scad checks it)
 unit_h = 50.8;               // KX155 face height, 2.00"
-plate_t = 2;                 // printed plate behind the face
-face_t = 1;                  // separate front face, printed front side up
+plate_t = 2;                 // printed plate behind the front layer
+face_t = 1;                  // the body's front layer (the face)
 flange_w = 9;                // face beyond the body, left and right
 wall = 2;                    // body walls
 corner_r = 1;                // face corners

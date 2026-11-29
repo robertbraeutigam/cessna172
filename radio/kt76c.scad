@@ -33,10 +33,10 @@
 // powered USB hub runs out of the open back, tied onto `tie_post`.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down, the face front side up (the
-// lettering white), the display mask front side down (black), the button
+// Printed: the body front side down (the lettering white, body_white),
+// the display mask front side down (black), the button
 // caps (cream or white, the labels black) and the knob (the pointer
-// white) on their front. Two colours: the face's lettering, the labels
+// white) on their front. Two colours: the body's lettering, the labels
 // and the pointer are inlays flush with the front, each a *_white or
 // *_black STL in the same place as its part; load both into the slicer as
 // one object with two parts and give each its filament.
@@ -52,16 +52,15 @@
 // - 6 red LEDs, 3 mm, with a 1 kOhm resistor each
 // - 1 red transparent acrylic piece, filter_t thick (filter_size)
 // - perfboard, 10 x 22 cm (board_size)
-// - M3: 4x M3x10 pan head + nuts (face onto the sheet), 3x M3x8 self
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 3x M3x8 self
 //   tapping (board onto the bosses)
 //
 // Assembly: filter into its frame on the plate back, button caps in from
 // the back, display mask onto the filter. Solder the digit modules, LEDs
 // and tactile switches onto the board (digit fronts and LED tips level
 // with the mask's back, see the asserts), screw it onto the bosses (the
-// digits go into the mask's openings and the LEDs into its cells). Face
-// onto the plate, rotary switch through both from the back, nut on the
-// front. Driver board and logic board into their rails, wiring, the USB
+// digits go into the mask's openings and the LEDs into its cells). Rotary
+// switch through the plate from the back, nut on the front. Driver board and logic board into their rails, wiring, the USB
 // cable plugged in and tied onto the tie post. Knob on last, pointing at OFF with the switch turned fully left.
 // Into the sheet under the KX155s, the 4 screws through the end flanges.
 
@@ -298,7 +297,8 @@ cells = [for (c = [0 : len(ann_cols) - 1], r = [0, 1])
 
 // --- Printed parts ---
 
-module unit_body() {
+// The body behind the front layer: plate, walls and what is on them
+module unit_back() {
    difference() {
       union() {
          ext_y(0, plate_t)
@@ -347,9 +347,14 @@ module unit_body() {
    }
 }
 
-// The front face, the lettering's pockets in its front (face_labels
-// fills them)
-module face() {
+// The body: its front layer (face_t, the lettering's pockets in its front,
+// face_labels fills them) and what is behind it, one print, front side down
+module unit_body() {
+   unit_back();
+   front_layer();
+}
+
+module front_layer() {
    difference() {
       ext_y(-face_t, face_t)
          difference() {
@@ -363,7 +368,7 @@ module face() {
    }
 }
 
-// The face's lettering, white, flush with its front
+// The lettering, white, flush with the front
 module face_labels() {
    face_inlay() labels_2d();
 }
@@ -554,7 +559,6 @@ module caps_part(e = 0) {
 }
 
 module face_part() {
-   color(c_face) face();
    color(c_label) face_labels();
    for (p = unit_holes(unit_w, xp_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
@@ -572,7 +576,7 @@ module parts_inside() {
 }
 
 module assembled_view() {
-   color(c_plate) unit_body();
+   color(c_face) unit_body();
    face_part();
    caps_part();
    knob_part(4);
@@ -580,8 +584,8 @@ module assembled_view() {
 }
 
 module exploded_view(e = explode) {
-   color(c_plate) unit_body();
-   translate([0, -e, 0]) face_part();
+   color(c_face) unit_body();
+   face_part();
    caps_part(e);
    knob_part(4, e);
    parts_inside();
@@ -598,7 +602,6 @@ module cut() {
 
 module section_view() {
    color(c_plate) cut() unit_body();
-   color(c_face) cut() face();
    color("#efe6c8") cut() caps_part();
    color("#151515") cut() display_mask();
    color(c_filter) cut() filter_part();
@@ -618,8 +621,7 @@ module parts_view() {
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
-rotate([-90, 0, 0]) face(); // Make module face
-rotate([-90, 0, 0]) face_labels(); // Make module face_white
+rotate([90, 0, 0]) face_labels(); // Make module body_white
 rotate([90, 0, 0]) translate([0, -dig_y0, 0]) display_mask(); // Make module mask
 // Two colours: <part> and its inlays <part>_black / <part>_white in the
 // same place; load both into the slicer as one object with two parts

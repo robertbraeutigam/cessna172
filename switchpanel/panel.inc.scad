@@ -31,10 +31,12 @@ mount_nut_r = 3.2;           // M3 nut, across the corners / 2, behind the sheet
 sheet_cut_clear = 1;         // sheet hole beyond the back, all round (frame/)
 
 // --- Front face and lettering ---
-// The front of both panels is a separate thin face, printed front side up,
-// its lettering a second colour (white) flush with its front: the face and
-// its *_white STL in the same place, loaded into the slicer as one object
-// with two parts. The printed panel behind it is panel_t - face_t thick at the front
+// The lettering is a second colour (white) flush with the front, a *_white
+// STL in the same place as its part, loaded into the slicer as one object
+// with two parts. The switch row and the primer are one print each, front
+// side down, the lettering in the first layers; face_t is their front
+// layer. The ignition (built before) keeps its separate thin face, printed
+// front side up, the panel behind it panel_t - face_t thick at the front
 // and printed front side down, so neither needs supports.
 face_t = 1;
 label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)

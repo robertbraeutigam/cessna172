@@ -45,12 +45,12 @@ and a 30 mm foot along its bottom that stands on the apron's lower bar,
 two M5 bolts through it into T-nuts in the bar's top slot. Everything
 else hangs on the plate's back (the cheeks are braced down to the foot)
 and goes through a cut-out in the apron sheet under the throttle; it all
-goes in from behind. The separate face, its lettering a white second
-colour flush with its front, goes in front of the flange on the same screws.
+goes in from behind. The plate's front is the face, its lettering a
+white second colour flush with it, printed with the body.
 
 | File | Parts |
 |------|-------|
-| `pedestal.scad` | body (front plate and flange, foot, cheeks, the encoder's plate, the rack's channel, the Nano's holder), face, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
+| `pedestal.scad` | body (front plate with the face and flange, foot, cheeks, the encoder's plate, the rack's channel, the Nano's holder), its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
 
 The build checks that the wheel clears the foot, the top and the
 slot, that everything behind the sheet stays within the cut-out (the
@@ -74,7 +74,7 @@ the cheeks, and that the face fits the printer.
 | 1 | 6 mm steel rod, 24.5 mm (`rod_len`; the throttle's rod) | the wheel's axle |
 | 4 | M3 x 10 self tapping screw | keepers onto the cheeks |
 | 4 | M3 x 12 self tapping screw | servo bracket onto its posts |
-| 7 | M3 x 12 pan head screw + nut | face and flange onto the cockpit sheet |
+| 7 | M3 x 12 pan head screw + nut | flange onto the cockpit sheet |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | - | hookup wire, stranded; CA glue | |
 | 2 | M5 x 10 button head screw + washer + T-nut | foot into the lower bar (counted in the frame) |
@@ -91,11 +91,11 @@ checks the bare body's pins (`enc_body`, `enc_wires`).
 
 Print the body on its face (the front plate on the bed: the foot, the
 cheeks, the channel, the posts and the Nano's rails all stand on it),
-the face front side up, the wheel on its web, the rack on its side, the
+the wheel on its web, the rack on its side, the
 bracket on its front, the pinion and the keepers flat, the coupler on
-its collar, the Nano's keeper flat. The face is dark grey, its lettering white:
-load `pedestal_face.stl` and `pedestal_face_white.stl` into the slicer as one
-object with two parts and give each its filament. Print the rack white (its pointer shows).
+its collar, the Nano's keeper flat. The body is dark grey, its lettering white,
+in the first layers: load `pedestal_body.stl` and `pedestal_body_white.stl`
+into the slicer as one object with two parts and give each its filament. Print the rack white (its pointer shows).
 
 ## Wiring
 
@@ -130,8 +130,8 @@ the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Connections](../R
    on the bushing, loose. Put a pad into each keeper's pocket (a dab of
    glue).
 2. Screw the body into the frame first (the bracket covers the left foot
-   bolt): body through the apron sheet's cut-out, the face on the flange,
-   the M3 screws through both and the sheet, then the M5 bolts through
+   bolt): body through the apron sheet's cut-out, the M3 screws through
+   the flange and the sheet, then the M5 bolts through
    the foot into the lower bar.
 3. Wheel, rod, coupler and encoder in from the back as one: the rod into
    the left cheek's slot, the coupler into the right one's, the

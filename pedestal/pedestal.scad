@@ -6,8 +6,8 @@
 // down in a narrow slot past the TAKE OFF mark. Mounted in the cockpit
 // frame (frame/) like the throttle box, but with no box: it is behind
 // the sheet, so it needs no housing. Its front plate's flange (top and
-// sides) is screwed onto the sheet (M3, nuts behind the sheet), the
-// separate face in front of it, and everything else hangs on the plate's
+// sides) is screwed onto the sheet (M3, nuts behind the sheet), its front
+// the face (the lettering a white inlay), and everything else hangs on the plate's
 // back and goes through the cut-out in the apron sheet. A foot along the
 // plate's bottom stands on the apron's lower bar, two M5 bolts through it
 // into T-nuts in the bar's top slot; the cheeks are braced down to it.
@@ -41,8 +41,8 @@
 // (the lower bar's top), x = 0 the body's middle.
 //
 // Prints: the body on its face (front plate down, the foot, the cheeks,
-// the channel, the posts and the rails stand on it), the face front side
-// up (the lettering a white inlay, face_white: two colours), the wheel on its web, the rack on its
+// the channel, the posts and the rails stand on it; the lettering a white
+// inlay in the first layers, body_white: two colours), the wheel on its web, the rack on its
 // side, the bracket on its front, the pinion and the keepers flat, the
 // coupler on its collar, the Nano's keeper flat.
 //
@@ -65,7 +65,7 @@ bed = [255, 255];
 // --- Body, the frame's pedestal_size and under_* (frame/frame.inc.scad) ---
 body = [110, 120, 150];      // width, depth from the face's front, height
 wall = 3;                    // the foot's thickness
-face_t = 2;                  // the separate face, in front of the front plate
+face_t = 2;                  // the front plate's front layer, the face (the lettering in it)
 plate_t = 3;                 // the body's front plate with the flange
 flange_w = 10;               // top and sides (none at the bottom: the bar)
 face_r = 4;                  // the face's top corners
@@ -154,7 +154,7 @@ font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
 // --- Calculated ---
-y_pl = face_t;                       // the front plate's front
+y_pl = 0;                            // the front plate's front (its front layer, face_t, is the face)
 y_in = face_t + plate_t;             // its back, the inside
 side_in = body.x / 2 - 0.5;          // behind the sheet everything stays within the cut-out, |x|
 top_in = body.z - wall;              // and under this
@@ -347,6 +347,7 @@ module body() {
       }
       // through the front
       translate([0, y_pl - 1, 0]) along_y(0, y_in - y_pl + 2) front_holes();
+      labels_in_place(over = 1);
       // bearings: the rod in the left cheek, the coupler in the right one, the encoder's bushing in its plate
       along_x(ch_l[0] - 1, ch_l[1] + 0.01) back_slot_2d(rod_hole);
       along_x(ch_r[0] - 0.01, ch_r[1] + 1) back_slot_2d(coupler_hole);
@@ -377,19 +378,9 @@ module labels_2d() {
    translate([ind_x + ind_slot_w / 2 + 0.6, to_z - 0.5]) square([3, 1]);
 }
 
-module face() {
-   difference() {
-      linear_extrude(face_t) difference() { front_outline(); front_holes(); }
-      face_labels(over = 0.01);
-   }
-}
-// the face's lettering, white, flush with its front (fills its pockets)
-module face_labels(over = 0) {
-   translate([0, 0, face_t - label_depth]) linear_extrude(label_depth + over) labels_2d();
-}
-// the face in place, its front at y = 0
-module face_in_place() {
-   translate([0, face_t, 0]) rotate([90, 0, 0]) face();
+// the lettering, white, flush with the body's front (fills its pockets)
+module labels_in_place(over = 0) {
+   along_y(-over, label_depth) labels_2d();
 }
 
 // --- Wheel: printed on its web (x = wx[0]) ---
@@ -501,7 +492,6 @@ module bracket_in_place() {
 
 // --- View-only parts ---
 c_body = "#4a4a4a";
-c_face = "#2e2e2e";
 c_label = "#f4f4f4";
 c_wheel = "#1c1c1c";
 c_print = "#d8d8d8";
@@ -549,8 +539,7 @@ module sheet_part() {
 
 module assembled(t = view_trim, sheet = true) {
    color(c_body) body();
-   color(c_face) face_in_place();
-   color(c_label) translate([0, face_t, 0]) rotate([90, 0, 0]) face_labels();
+   color(c_label) labels_in_place();
    color(c_wheel) wheel_in_place();
    color(c_print) coupler_in_place();
    color(c_print) keepers_in_place();
@@ -567,8 +556,7 @@ module assembled(t = view_trim, sheet = true) {
 
 module exploded_view(e = explode) {
    color(c_body) body();
-   color(c_face) translate([0, -e, 0]) face_in_place();
-   color(c_label) translate([0, face_t - e, 0]) rotate([90, 0, 0]) face_labels();
+   color(c_label) labels_in_place();
    translate([0, 2 * e, 0]) {
       color(c_wheel) wheel_in_place();
       rod_part();
@@ -603,9 +591,8 @@ module indicator_view(t = view_trim) {
 }
 
 // Print places
-translate([0, 0, -y_pl]) rotate([90, 0, 0]) body(); // Make module body
-translate([0, face_h + 10, 0]) face(); // Make module face
-translate([0, face_h + 10, 0]) face_labels(); // Make module face_white
+rotate([90, 0, 0]) body(); // Make module body
+rotate([90, 0, 0]) labels_in_place(); // Make module body_white
 wheel(); // Make module wheel
 translate([0, 0, cp_x[1] - cp_x[0]]) rotate([180, 0, 0]) coupler(); // Make module coupler
 keeper(rod_hole, rod_d / 2); // Make module keeper_left

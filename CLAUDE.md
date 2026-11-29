@@ -25,8 +25,9 @@ its own top-level directory; new components should follow the same layout.
   like the 172N's placard (WING FLAPS down the left, 0/10/20/30/40, 0 to
   10 twice as long as the others (`scale_at`), indicator slot, stepped
   lever slot). No housing, like the pedestal: front plate with a
-  flange left, right and bottom (none at the top: the waist bars), a
-  separate face with flush white lettering (a second colour, `face_white`), a foot on the throttle bar (two
+  flange left, right and bottom (none at the top: the waist bars), its
+  front layer (`face_t`) the face with flush white lettering (a second
+  colour, `body_white`, printed with the body), a foot on the throttle bar (two
   M5, `foot_bolt_xs`), everything else on the plate's back within `body`;
   `frame/frame.inc.scad` repeats `flaps_plate`, `flaps_body`,
   `flaps_face_t`, `flaps_bolt_xs`. Lever: continuous, no detents; the
@@ -52,8 +53,9 @@ its own top-level directory; new components should follow the same layout.
 - `pedestal/` — `pedestal.scad`: the top of the pedestal under the
   throttle, the elevator trim wheel and the trim indicator, mounted like
   the throttle box but with no housing (it is behind the sheet): a front
-  plate with a flange screwed onto the sheet, a separate face (`face_t`)
-  with flush white lettering (a second colour, `face_white`) in front of it, a foot (`foot_d`) along its
+  plate with a flange screwed onto the sheet, its front layer (`face_t`)
+  the face with flush white lettering (a second colour, `body_white`,
+  printed with the body), a foot (`foot_d`) along its
   bottom on the apron's lower bar with two M5 (`floor_bolt_dx`), and
   everything else on the plate's back, through the apron sheet's
   cut-out (within `body`); `frame/frame.inc.scad` repeats its sizes:
@@ -87,9 +89,10 @@ its own top-level directory; new components should follow the same layout.
   - `panel.inc.scad` — included by both (`ignition/` has an identical
     copy, keep them the same): back height (`panel_h`, the same
     for both), thickness, rim, face flange (`flange_w`) with the mount
-    holes, lettering, the separate front face (`face_t`, printed front
-    side up, its labels a white second colour flush with its front,
-    `label_depth`, the `face_white` STL) and the
+    holes, lettering (a white second colour flush with the front,
+    `label_depth`; the switch row and the primer are one print with
+    their face, `face_t` their front layer, `panel_white`; the ignition,
+    built before, keeps its separate face, `face_white`) and the
     `panel_blank` plate (flange all round; `round0`/`round1` = false
     would leave it off an end). The back goes through a hole in the
     frame's sheet, the flange is screwed onto it; `frame/frame.inc.scad`
@@ -114,7 +117,7 @@ its own top-level directory; new components should follow the same layout.
     copies the X-Plane 172N panel (rockers raised half way to the breakers,
     OFF under the toggles, ON beside the rockers). Above the
     toggles is a row of printed dummy circuit breakers (`breakers`, for
-    show only, glued into hex holes in the face; three colour prints:
+    show only, glued into hex pockets in the panel front; three colour prints:
     silver nut, black button, white rating). An Arduino Nano reads
     all switches (`switch_pins`, D2..), the ignition (`ignition_pins`,
     A0..A4) and the primer (A7), each on a pin of its own. The Nano sits
@@ -173,8 +176,9 @@ its own top-level directory; new components should follow the same layout.
   - `radio.inc.scad` — the stack's standard, included by every unit:
     unit width (`unit_w`, the KX155's, which checks it; every unit is as
     wide), the KX155's height (`unit_h`, 2.00"; each unit has its real
-    height), front face (`face_t`, separate, its lettering a white
-    second colour flush with the front: `face_labels`, `*_face_white`)
+    height), the face (`face_t`, the body's front layer, one print with
+    the body, its lettering a white second colour flush with the front:
+    `face_labels`, `*_body_white`)
     and plate, flanges on the left and right ends only with two M3 mount
     holes each, the 7 segment digit sizes (`dig_*`, MEASURE), and the
     parts and shapes the units share (tactile switch, MAX7219 board,
@@ -202,7 +206,9 @@ its own top-level directory; new components should follow the same layout.
     positions (`nano_pins`, `mux_inputs`). The `rot_*` values are MEASURE
     (guesses).
   - `kma26.scad` — the KMA 26 audio panel, 1.30" high (`ap_h`): marker
-    lamps O, M, I (printed lenses, a 3 mm LED in a cell each), MKR MUTE,
+    lamps O, M, I (lenses printed in their windows with the body in
+    translucent filament, black letters: `body_natural`, `body_black`; a
+    3 mm LED in a cell each), MKR MUTE,
     two mini toggles (HI SENS/LO SENS/TEST, PILOT/CREW/ALL), INTERCOM
     volume pot, 10 audio select buttons in two rows (printed caps on
     tactile switches, the annunciator bar a slot lit by a 2 x 5 mm LED in
