@@ -87,8 +87,9 @@ holes (the 172N has it under the key, but there it was the lowest hole
 and set the panel's bottom over the knees; its bracket reaches behind
 the ignition's back), the
 throttle box with its rods 56 mm over the switch row's bottom like in the
-172N (87 mm below the desk top), its body under the desk on the throttle
-bar, and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
+172N (87 mm below the desk top), but 85 mm further right than in the 172N
+(`throttle_shift`), so it is over the pedestal's trim wheel; its body
+under the desk on the throttle bar, and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
 housing) 70 mm (`flaps_gap`) right of the throttle box face, its foot
 on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The
 bottom bar is just under the lowest hole (the switch row's), so the lower
@@ -189,8 +190,8 @@ sheet has at least four.
 
 | Sheet (`sheet_*`) | Carries | Size (mm) | Screwed onto | Loose edges |
 |---|---|---|---|---|
-| switches | primer, ignition, switch row | 445 x 160 | left end upright, bottom bar | top, right |
-| throttle | throttle box, flaps | 455 x 160 | split and right end uprights, bottom bar, waist bar | none |
+| switches | primer, ignition, switch row | 530 x 160 | left end upright, bottom bar | top, right |
+| throttle | throttle box, flaps | 370 x 160 | split and right end uprights, bottom bar, waist bar | none |
 | trim (`apron`) | pedestal | 350 x 220 | apron hangers, lower bar | top |
 | radio | radio panel (DIY stack) | 339.5 x 330 | step and right end uprights, right top bar | bottom |
 | yoke | yoke column hole (stage 2: the instruments) | 560.5 x 100 (stage 2: x 330) | left end upright, left top bar | bottom, right |
@@ -233,7 +234,7 @@ frame takes 1043 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 900, uprights 450 (left end), 120 (split), 310 (step), 450 (right end), waist bar 435, top bar left 540.5 and right 339.5, throttle bar 435, 2 apron hangers 200, lower bar 310 |
+| front part (cut) | bottom bar 900, uprights 450 (left end), 120 (split), 310 (step), 450 (right end), waist bar 350, top bar left 540.5 and right 339.5, throttle bar 350, 2 apron hangers 200, lower bar 310 |
 | desk part | front rail left 250 and right 500, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
