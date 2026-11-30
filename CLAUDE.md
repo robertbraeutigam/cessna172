@@ -499,9 +499,11 @@ its own top-level directory; new components should follow the same layout.
   (primer, ignition, switch row), throttle (throttle, flaps), yoke (the
   column, stage 2 the instruments), radio; each held on three sides
   (`sides_held`, checked): they meet at the desk top (`z_seam`, loose, no
-  bar where the yoke's clamps are) and on the post's middle (`x_seam`),
-  where M5 screws in the seam clamp both sheets' edges under a fender
-  washer (`seam_washer_d`)), and the
+  bar where the yoke's clamps are) and at the post's left side
+  (`x_seam`): the right sheets cover the post and are screwed onto it,
+  the left ones onto corner brackets on its left side slot
+  (`post_bracket`, `post_brackets`), their free legs flush with its
+  front), and the
   desk part (a ladder on the desk, stock lengths, its front rail cut at the
   yoke), with 45 degree braces between them (stock bars cut square,
   bought 45 degree connectors). The front rail runs past the sheet at both

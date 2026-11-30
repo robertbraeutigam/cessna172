@@ -8,8 +8,8 @@
 // stands on the desk with its own clamps), bolted together and braced at
 // 45 degrees; four 3 mm plywood or HDF sheets over the front, one per
 // group of components (switches, throttle, yoke, radio), each held on
-// three sides (the post holds the two sheets either side of it with
-// screws in the seam), with a cut-out for every component, laid out like
+// three sides (the sheets right of the post on it, the ones left of it
+// on corner brackets on its left side), with a cut-out for every component, laid out like
 // the X-Plane 172N panel. The parking brake and the pedestal hang under
 // the bottom bar. Values, layout and checks are in frame.inc.scad; this file
 // has the views and the cut list (echo). It has no printed parts. The
@@ -24,8 +24,9 @@
 // - 2020 extrusion, desk part (stock lengths): front rail left and right,
 //   rear rail, 3 crossbars, 3 braces (cut square)
 // - 6 45 degree connectors for 2020, one at each brace end
-// - corner brackets, M5 screws and T-nuts (6 mm slot), M5 x 20 fender
-//   washers for the seam screws
+// - corner brackets, M5 screws and T-nuts (6 mm slot); corner brackets
+//   on the post for the left sheets (post_brackets), an M5 nut glued on
+//   each one's free leg
 // - 3 mm plywood or HDF: the switches, throttle, yoke and radio sheets
 // - 2 screw clamps with rubber jaws, at least ext + desk.z opening
 //   (clamp_open, clamp_reach), to clamp the rail ends onto the desk
@@ -37,12 +38,12 @@
 //    right top bar on the post and the right end upright, all with corner
 //    brackets.
 // 2. Cut the sheets (sheet_* and cuts, col_cut (round), sheet_screws in
-//    the echo, the "sheet" view). Drill the seam screws' holes with the
-//    two sheets butted together on the post (half a hole in each), the
-//    others in each sheet, and screw them onto the front slots with
-//    T-nuts (drop-in T-nuts, so every sheet comes off on its own: loosen
-//    the seam screws and its neighbour's edge is loose until they are back
-//    in), a fender washer under each seam screw.
+//    the echo, the "sheet" view), drill their screw holes, and screw them
+//    onto the front slots with T-nuts (drop-in T-nuts, so every sheet
+//    comes off on its own). The left sheets' edges at the post go onto
+//    corner brackets on the post's left side slot (post_brackets), their
+//    free legs flush with the post's front, an M5 nut glued onto each
+//    leg's back so the screw comes out from the front.
 // 3. Desk part: the front rail halves, the rear rail and the crossbars.
 // 4. Put the desk part on the desk, stand the front part in front of the
 //    desk edge, the uprights' backs against the edge (felt pads), the lower
@@ -112,7 +113,8 @@ echo(desk_part_2020 = [["front rail left", rails[0][1] - rails[0][0]], ["front r
                        ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
                        [str(len(brace_xs), " braces, cut square"), brace_len]]);
 echo(sheets = [for (i = [0 : len(sheets) - 1]) [sheet_names[i], sheets[i], len(screws_on(sheet_screws, sheets[i])), sides_held(sheet_screws, sheets[i])]],
-     screws = len(sheet_screws), seam_screws = len(seam_screws_for(avoid)), post = x_p, seam = x_seam);
+     screws = len(sheet_screws), post = x_p, seam = x_seam);
+echo(post_brackets = post_brackets, stage2 = post_brackets2);
 echo(switch_z = switch_z, switch_ign_rise = switch_ign_rise, throttle_z = throttle_z, col = [col_x, col_z]);
 echo(ign_cut = ign_cut, switch_cut = switch_cut, primer_cut = primer_cut, park_face = park_face,
      col_cut_round = [col_x, col_z, yoke_hole_d], throttle_cut = throttle_cut, flaps_cut = flaps_cut,
@@ -122,7 +124,7 @@ echo(stage2_instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_
 echo(sheet_screws = sheet_screws, throttle_bolts = throttle_bolts, flaps_bolts = flaps_bolts);
 echo(pedestal_face = pedestal_face, pedestal_bolts = pedestal_bolts);
 echo(compass_bolts = compass_bolts);
-echo(m5 = len(sheet_screws) + 2 + 2 + 2 + 2 + len(compass_bolts), seam_washers = len(seam_screws_for(avoid)), desk_clamps = len(clamp_xs), clamp_y = clamp_y);
+echo(m5 = len(sheet_screws) + 2 + 2 + 2 + 2 + len(compass_bolts), post_brackets = len(post_brackets), desk_clamps = len(clamp_xs), clamp_y = clamp_y);
 
 // --- Frame ---
 
@@ -154,6 +156,20 @@ module front_part(stage2 = false) {
       bar([b[0], 0, b[2]], [b[1] - b[0], ext, ext]);
    for (u = uprights)
       bar([u[0], 0, u[1]], [ext, ext, u[2] - u[1]]);
+   for (p = stage2 ? post_brackets2 : post_brackets)
+      post_bracket_part(p.y);
+}
+
+// A corner bracket on the post's left side, its free leg in the front
+// plane under the left sheet's edge, its web behind (view only)
+module post_bracket_part(z) {
+   b = post_bracket;
+   color("#5a6068") translate([x_p, 0, z - b.y / 2]) {
+      translate([-b.z, 0, 0]) cube([b.z, b.x, b.y]);                 // on the post's side
+      translate([-b.x, 0, 0]) cube([b.x, b.z, b.y]);                 // in the front plane
+      translate([0, 0, b.y / 2 - 1.5]) linear_extrude(3)
+         polygon([[-b.z, b.z], [-b.x + 1, b.z], [-b.z, b.x - 1]]);                         // web
+   }
 }
 
 module desk_frame_part() {
@@ -206,7 +222,7 @@ module rect(r) {
    translate([r[0], r[1]]) square([r[2] - r[0], r[3] - r[1]]);
 }
 
-// the switches, throttle, yoke and radio sheets (seam_gap apart on the
+// the switches, throttle, yoke and radio sheets (seam_gap apart at the
 // post, a hairline at the desk top in the views)
 // (stage 2: the full height yoke sheet, the instruments' holes, the DIY stack's cut-out)
 module sheet_2d(stage2 = false) {
@@ -228,10 +244,6 @@ module sheet_part(stage2 = false) {
       rotate([90, 0, 0])
          linear_extrude(sheet_t)
             sheet_2d(stage2);
-   // the seam screws' washers
-   color("#b9c0c8")
-      for (p = seam_screws_for(stage2 ? avoid2 : avoid))
-         translate([p.x, -sheet_t, p.y]) rotate([90, 0, 0]) cylinder(d = seam_washer_d, h = 1);
 }
 
 // --- Components, view only ---

@@ -137,7 +137,7 @@ reaches there), and a new yoke sheet, as high as the radio sheet, is cut
 with all the instruments' holes; the monitor goes up behind the glareshield. The
 build checks that the instruments stay on the yoke sheet, clear of each
 other, the yoke column hole and the post (25 mm of sheet to the seam,
-their cases clear of the post behind it), and that their cases
+their cases clear of the post's brackets behind it), and that their cases
 fit in front of the force feedback yoke's housing (`inst_body_d`,
 `inst_depth`: the [standard instrument](../instruments/README.md)'s case
 with the motor and boards behind it, 84 mm round and 54 mm deep behind the sheet; the VSI and the RPM are in
@@ -182,13 +182,19 @@ per group of components, each cut, fitted with its components, wired,
 mounted and taken off on its own (drop-in T-nuts in the slots, so no
 bar has to come off). Each is held on three sides, the fourth is loose:
 they meet at the desk top (the seam, `z_seam`) with no bar behind them
-(the yoke's clamps are there), and on the post's middle (`x_seam`),
-1 mm apart (`seam_gap`). The post holds the sheets on both sides of it:
-the M5 screws there are in the seam, half a hole in each sheet (drill
-them with the two sheets butted together on the post), and a 20 mm
-fender washer under each head (`seam_washer_d`) clamps both edges. To
-take a sheet off, take its seam screws out; its neighbour's edge is
-loose until they are back in. The other M5 screws are at least 8 mm
+(the yoke's clamps are there), and at the post's left side (`x_seam`),
+1 mm apart (`seam_gap`). The throttle and radio sheets cover the post
+and are screwed into its front slot. The switches and yoke sheets'
+edges there are screwed onto 2020 corner brackets (the cast ones with a
+triangular web) on the post's left side slot (`post_brackets` in the
+echo, `post_bracket`, MEASURE): one leg on the post's side, the free leg
+in the front plane, flush with the post's front, its hole 10 mm from the
+corner (`post_bracket_hole`), so the screw is 9.5 mm from the sheet's
+edge. Glue an M5 nut onto the back of each free leg, so the screw comes
+out from the front. The brackets keep clear of the corner brackets of
+the post's own joints (on its left side too), of each other, of the
+switch panel's back and of the yoke's clamps, and in stage 2 of the NAV
+indicators' cases (4 mm), all checked. The M5 screws are at least 8 mm
 from a sheet's edge (`sheet_screw_edge`, wood). The build checks every
 sheet is held on three sides: at least two screws on each, spread over
 half the edge and not only in its corners (the components that are
@@ -196,10 +202,10 @@ pulled stand on bars of their own).
 
 | Sheet (`sheet_*`) | Carries | Size (mm) | Screwed onto | Loose edge |
 |---|---|---|---|---|
-| switches | primer, ignition, switch row | 560.5 x 160 | left end upright, bottom bar, post (seam) | top |
-| throttle | throttle box, flaps | 338.5 x 160 | post (seam), bottom bar, right end upright | top |
-| radio | radio panel (DIY stack) | 338.5 x 330 | post (seam), right top bar, right end upright | bottom |
-| yoke | yoke column hole (stage 2: the instruments) | 560.5 x 100 (stage 2: x 330) | left end upright, left top bar, post (seam) | bottom |
+| switches | primer, ignition, switch row | 560.5 x 160 | left end upright, bottom bar, the post's brackets | top |
+| throttle | throttle box, flaps | 338.5 x 160 | post, bottom bar, right end upright | top |
+| radio | radio panel (DIY stack) | 338.5 x 330 | post, right top bar, right end upright | bottom |
+| yoke | yoke column hole (stage 2: the instruments) | 560.5 x 100 (stage 2: x 330) | left end upright, left top bar, the post's brackets | bottom |
 
 The parking brake and the pedestal hang under the bottom bar, not on a
 sheet.
@@ -238,7 +244,7 @@ frame takes 1043 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 900, 3 uprights 450 (left end, post, right end), top bar left 531 and right 349 |
+| front part (cut) | bottom bar 900, 3 uprights 450 (left end, post, right end), top bar left 541.5 and right 338.5 |
 | desk part | front rail left 250 and right 500, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
@@ -281,7 +287,7 @@ with the box in place.
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
-| 44 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand |
-| 7 | M5 x 20 fender washer | the seam screws on the post (`seam_screws` in the echo) |
+| 53 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 4 in the post's brackets with a nut instead of a T-nut |
+| 4 | 2020 corner bracket, cast (stage 2: 6) | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
 | 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
 | 3 | felt pad | on the uprights' backs, against the desk edge |

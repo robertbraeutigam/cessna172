@@ -13,9 +13,10 @@
 //
 // A sheet is held on three sides, the fourth is loose: the four sheets
 // meet at the desk top (no bar there: the yoke's clamps are there), and at
-// the post, the one middle upright. The post holds the edges of the
-// sheets on both sides of it: the seam is on its middle, and an M5 screw
-// in the seam clamps both edges under a large washer (seam_washer_d).
+// the post, the one middle upright. The sheets right of it cover the post
+// and are screwed onto it; the edges of the sheets left of it are screwed
+// onto corner brackets on the post's left side slot, their free legs in
+// the front plane (post_bracket), so every sheet comes off on its own.
 //
 // Coordinates, seen from the pilot: x to the right, y away from the pilot
 // (towards the monitor), z up. The origin is the front left corner of the
@@ -93,8 +94,12 @@ screw_edge = 6;              // screw hole center to a cut-out, at least
 sheet_screw_edge = 8;        // screw hole center to the sheet's edge, at least (wood: about 2 screw diameters)
 screw_step = 150;            // screws along a bar, at most this far apart
 screw_step_upright = 100;
-seam_washer_d = 20;          // M5 x 20 fender washer: a screw in a seam clamps both sheets' edges under it
-seam_gap = 1;                // between two sheets on the post
+seam_gap = 1;                // between two sheets at the post
+// 2020 corner bracket (cast, a triangular web) on the post's left side
+// slot, its free leg in the front plane: the left sheets' edges are
+// screwed through its hole (M5, the nut glued onto the leg's back), MEASURE
+post_bracket = [20, 20, 4];  // leg length (from the corner), width, thickness
+post_bracket_hole = 10;      // its hole from the corner
 
 // --- Desk and pilot, MEASURE ---
 desk = [1200, 700, 30];      // width, depth, thickness (the top 710 mm over the floor)
@@ -352,7 +357,8 @@ x_bay1 = yoke_x[1] + yoke_play;
 // the post: the seam on its middle, right of the NAV indicators (stage 2)
 // and left of the throttle box (checked)
 x_seam = nav_x + inst_cut_d / 2 + sheet_edge + seam_gap / 2;
-x_p = x_seam - ext / 2;                      // the post's left side
+x_p = x_seam + seam_gap / 2;                 // the post's left side: the right sheets cover it
+x_br = x_p - post_bracket.x;                 // the brackets' left end, behind the left sheets
 radio_x = x_seam + sheet_edge + radio_body.x / 2 + 0.5;   // the radio's and the DIY stack's middle
 compass_x = col_x + n172_compass_dx;         // its card axis, on the right top bar
 compass_bolts = [for (s = [-1, 1]) [compass_x + s * compass_bolt_dx, ext / 2]];   // M5 into the right top bar's top slot, [x, y]
@@ -449,11 +455,10 @@ function front_bars_at(z_l) =
               [x_p, frame_w, z_tr]];                  // right top bar, on the post and the right end upright
 front_bars = front_bars_at(z_tl);
 // Sheets [x0, z0, x1, z1], rectangles meeting at the desk top (z_seam,
-// loose) and on the post's middle (x_seam, the seam screws). Each is held
-// on three sides:
-// - switches: the left end upright, the bottom bar, the post
+// loose) and at the post's left side (x_seam). Each is held on three sides:
+// - switches: the left end upright, the bottom bar, the post's brackets
 // - throttle: the post, the bottom bar, the right end upright
-// - yoke: the left end upright, the left top bar, the post
+// - yoke: the left end upright, the left top bar, the post's brackets
 // - radio: the post, the right top bar, the right end upright
 sheet_switches = [0, sheet_bottom, x_seam - seam_gap / 2, z_seam];
 sheet_throttle = [x_seam + seam_gap / 2, sheet_bottom, frame_w, z_seam];
@@ -496,7 +501,7 @@ sheets = [sheet_switches, sheet_throttle, sheet_yoke, sheet_radio];
 sheet_names = ["switches", "throttle", "yoke", "radio"];
 function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + sheet_screw_edge && p.x <= r[2] - sheet_screw_edge
                                                                     && p.y >= r[1] + sheet_screw_edge && p.y <= r[3] - sheet_screw_edge) 1]) > 0;
-// the screws on one sheet (the seam screws on its edge too)
+// the screws on one sheet
 function screws_on(screws, r) = [for (p = screws) if (p.x >= r[0] - seam_gap && p.x <= r[2] + seam_gap && p.y >= r[1] && p.y <= r[3]) p];
 // the sheet's edges held: at least two screws on it (on the bar behind
 // the edge or in the seam), spread over half its length at least, one of
@@ -507,21 +512,27 @@ function sides_held(screws, r) = let(s = screws_on(screws, r), m = ext / 2 + sea
                                      rel = [for (p = s) p - [r[0], r[1]]], w = r[2] - r[0], h = r[3] - r[1])
    (side_held([for (p = rel) if (p.x <= m) p], 1, h) ? 1 : 0) + (side_held([for (p = rel) if (w - p.x <= m) p], 1, h) ? 1 : 0)
    + (side_held([for (p = rel) if (p.y <= m) p], 0, w) ? 1 : 0) + (side_held([for (p = rel) if (h - p.y <= m) p], 0, w) ? 1 : 0);
-// the seam screws on the post's middle, from the bottom bar to the right
-// top bar, one at the desk top (the four sheets' corners); each clamps
-// the edges of the sheets it is on, its washer clear of the cut-outs
-function seam_screws_for(avoid) =
-   [for (z = concat([for (z = spread(z_bb - ext / 2, z_seam, screw_step_upright)) if (z < z_seam) z],
-                    spread(z_seam, z_tr + ext / 2, screw_step_upright)))
-      if (clear_of([x_seam, z], avoid, seam_washer_d / 2 + 1)) [x_seam, z]];
-// on the end uprights (below and above the desk top, for the sheets there;
-// the left one up to the left top bar's bottom z_l), the bars, and the
-// seam screws
+// the left sheets' screws in the post's brackets, below and above the
+// desk top: clear of the corner brackets of the post's joints on its left
+// side (the bottom bar's over it, the left top bar's under the bar at z_l),
+// the two brackets either side of the desk top apart
+function bracket_screws_for(z_l, avoid) =
+   [for (r = [[z_bb + ext + post_bracket.y / 2, z_seam - post_bracket.y / 2 - 1],
+              [z_seam + post_bracket.y / 2 + 1, z_l - ext - post_bracket.y / 2]],
+         z = spread(r[0], r[1], screw_step_upright))
+      if (clear_of([x_p - post_bracket_hole, z], avoid, screw_edge)) [x_p - post_bracket_hole, z]];
+// on the uprights (below and above the desk top, for the sheets there;
+// the left end one up to the left top bar's bottom z_l, the post from the
+// bottom bar's slot to the right top bar's), the bars, and the brackets
 function screws_for(z_l, avoid, sheets) = concat([for (p = concat(
       [for (u = [uprights[0], uprights[2]], r = [[u[1] + 20, z_seam - sheet_screw_edge], [z_seam + sheet_screw_edge, (u[0] == 0 ? z_l : u[2]) - 20]],
             z = spread(r[0], r[1], screw_step_upright)) [u[0] + ext / 2, z]],
+      [for (r = [[z_bb - ext / 2, z_seam - sheet_screw_edge], [z_seam + sheet_screw_edge, z_tr + ext / 2]],
+            z = spread(r[0], r[1], screw_step_upright / 2)) [x_p + ext / 2, z]],   // closer: the throttle face's flange covers some
       [for (b = front_bars_at(z_l), x = spread(b[0] + ext / 2, b[1] - ext / 2, screw_step)) [x, b[2] + ext / 2]]))
-   if (clear_of(p, avoid, screw_edge) && on_sheet(p, sheets)) p], seam_screws_for(avoid));
+   if (clear_of(p, avoid, screw_edge) && on_sheet(p, sheets)) p], bracket_screws_for(z_l, avoid));
+// the brackets' screws, [x, z] (stage 1, stage 2)
+post_brackets = bracket_screws_for(z_tl, avoid);
 sheet_screws = screws_for(z_tl, avoid, sheets);
 // --- Stage 2 (views only): the physical instruments and the DIY radio stack ---
 // The left top bar at the right one's height, a full height yoke sheet
@@ -536,6 +547,7 @@ cuts2 = concat([for (c = cuts) if (c != radio_cut) c], [stack_cut]);
 avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
                 [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
 sheet_screws2 = screws_for(z_tr, avoid2, sheets2);
+post_brackets2 = bracket_screws_for(z_tr, avoid2);
 // M5 through the throttle box floor into T-nuts in the bottom bar's top slot, [x, y]
 throttle_bolts = [for (x = throttle_bolt_xs) [throttle_x0 + x, throttle_y0 + throttle_bolt_y]];
 // M5 up through the pedestal's top plate into T-nuts in the bottom bar's bottom slot, [x, y]
@@ -553,17 +565,19 @@ for (c = [throttle_cut, flaps_cut])
    // (its bottom on the bottom bar's top, the bar behind the sheet under it)
    assert(c[0] >= x_seam + sheet_edge && c[2] <= frame_w - sheet_edge && c[3] <= z_seam - sheet_edge,
           "Throttle or flaps cut-out off the throttle sheet");
-assert(throttle_face[0] >= x_seam + seam_washer_d / 2 + 1, "Throttle box face over the seam screws");
+assert(post_bracket_hole >= sheet_screw_edge + seam_gap, "The brackets' screws too close to the left sheets' edge");
+for (b = [post_brackets, post_brackets2], i = [0 : len(b) - 2])
+   assert(b[i + 1].y - b[i].y >= post_bracket.y + 1, "The post's brackets overlap");
 assert(compass_x - compass_foot.x / 2 >= x_p && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the right top bar");
 assert(radio_cut[0] - x_seam >= sheet_edge && stack_cut[0] - x_seam >= sheet_edge, "Radio too close to the post");
 assert(frame_w - max(radio_cut[2], stack_cut[2], flaps_cut[2]) >= sheet_edge, "Right part's cut-outs too close to the sheet edge");
 assert(radio_cut[1] >= z_seam + sheet_edge, "Radio too close to the radio sheet's bottom");
 assert(radio_front_z0 + radio_front.y <= z_tr - sheet_web && stack_cut[3] <= z_tr - sheet_web + 0.01,
        "Radio or DIY stack too high for the radio sheet");
-assert(stack_face[0] >= x_seam + seam_washer_d / 2 + 1 && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the radio sheet");
+assert(stack_face[0] >= x_seam + screw_edge && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the radio sheet");
 assert(radio_body.x <= radio_front.x - 6 && radio_body.y <= radio_front.y - 6, "Radio front does not cover its cut-out");
 assert(switch_cut[0] - ign_cut[2] >= sheet_web - 0.01, "Ignition and switch panel holes too close");
-assert(x_seam - switch_cut[2] >= sheet_edge, "Switch panel too close to the post");
+assert(x_seam - switch_cut[2] >= sheet_edge && x_s0 + switch_back.x + 3 <= x_br, "Switch panel too close to the post or its brackets");
 assert(primer_face_r[2] + 1 <= x_sw0, "Primer face runs into the ignition face");
 assert(primer_face_r[0] >= 3 && primer_face_r[1] >= sheet_bottom + 3, "Primer face off the switches sheet");
 assert(primer_cut[3] <= back_top_max([primer_cut[0], primer_cut[2]]), "Primer's back runs into the desk");
@@ -585,7 +599,7 @@ for (i = [0 : len(sheets) - 1])
 for (i = [0 : len(sheets2) - 1])
    assert(sides_held(sheet_screws2, sheets2[i]) >= 3, str("The ", sheet_names[i], " sheet (stage 2) is held on fewer than three sides"));
 for (c = yoke_clamp_x)
-   assert(c[1] + 3 <= x_p && c[0] >= ext + 3, "The yoke's clamps run into the post or the left upright");
+   assert(c[1] + 3 <= x_br && c[0] >= ext + 3, "The yoke's clamps run into the post's brackets or the left upright");
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
 assert(col_z + yoke_shaft_d / 2 <= z_tl - 3, "Yoke shaft runs into the left top bar");
 assert(yoke_hole_d >= yoke_shaft_d + 4, "Yoke column hole too tight");
@@ -602,7 +616,7 @@ for (i = [0 : len(inst_c) - 1])
          assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h || inst_depth <= ffb_front_y - 3,
                 str(inst_names[i], " (stage 2) runs into the force feedback yoke's housing"));
       assert(r[2] <= x_seam - sheet_edge, str(inst_names[i], " (stage 2) too close to the post"));
-      assert(circ(inst_c[i], inst_body_d)[2] + 3 <= x_p, str(inst_names[i], " (stage 2) case runs into the post"));
+      assert(circ(inst_c[i], inst_body_d)[2] + 3 <= x_br, str(inst_names[i], " (stage 2) case runs into the post's brackets"));
    }
 let(i = search(["AI"], inst_names)[0])
    for (j = [0 : len(inst_c) - 1]) if (j != i)
