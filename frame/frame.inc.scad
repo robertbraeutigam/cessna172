@@ -53,8 +53,7 @@
 //   bar) and the right end one. Their backs and the waist bar's touch the
 //   desk edge (felt pads). Under the throttle an apron hangs from the
 //   bottom bar: two hangers and a lower bar, for the trim wheel pedestal.
-//   Behind the uprights under the desk, the throttle bar carries the
-//   throttle box and the flaps panel.
+//   The throttle box and the flaps panel stand on the bottom bar.
 // - Desk part, flat on the desk behind it: a ladder (front rail, rear rail,
 //   crossbars), the front rail cut at the yoke, which stands on the desk
 //   with its own clamps on the desk edge. The front part is bolted to the
@@ -161,12 +160,12 @@ stack_h = stack_units_h[0] + stack_units_h[1] + stack_units_h[2] + stack_units_h
 
 // --- Throttle box, from throttle/throttle_box.scad ---
 // The box (full_width x (depth + 2 * roundness) x height, open top) goes
-// through its cut-out in the throttle sheet and stands on the throttle
-// bar under the desk, its body under the desk top. Its front wall
+// through its cut-out in the throttle sheet and stands on the bottom
+// bar, its body under the desk top. Its front wall
 // (face_t) is the face; the flange (flange_w, on the top and the two
 // sides, none at the bottom) is screwed onto the sheet with M3 (drill
 // through the box's holes), and two M5 bolts through its floor go into
-// the throttle bar's top slot.
+// the bottom bar's top slot.
 throttle_size = [150, 190, 50];
 throttle_rod_xs = [20, 75, 130];  // roundness + end_gap + i * control_gap
 throttle_rod_z = 38;         // wall + stand + pot module + 15 + 7
@@ -174,13 +173,13 @@ throttle_face_t = 3;         // face_t
 throttle_flange = 10;        // flange_w
 throttle_play = 1;           // box to its cut-out, sheet_cut_clear
 throttle_bolt_xs = [47.5, 102.5]; // floor_bolt_xs
-throttle_bolt_y = 36;        // floor_bolt_y, from the face front
+throttle_bolt_y = 16;        // floor_bolt_y, from the face front
 
 // --- Flaps panel, from flaps/flaps.scad ---
 // Right of the mixture, like in the 172N: its front plate (flange left,
 // right and bottom, none at the top) is screwed onto the sheet, what
 // hangs on its back goes through the cut-out, and its foot stands on the
-// throttle bar, two M5 into the bar's top slot. No housing.
+// bottom bar, two M5 into the bar's top slot. No housing.
 flaps_plate = [86, 87.5];    // the face: width, height (from the flange's bottom to the cut-out's top)
 flaps_body = [68, 78, 112];  // behind the sheet: width, height (from the bar's top), depth from the face's front
 flaps_face_t = 5;            // face_t + plate_t
@@ -386,26 +385,26 @@ primer_cut = [primer_cut_x[0], primer_z - primer_back / 2 - switch_cut_clear,
               primer_cut_x[1], primer_z + primer_back / 2 + switch_cut_clear];
 primer_face_r = [primer_x - primer_face / 2, primer_z - primer_face / 2,
                  primer_x + primer_face / 2, primer_z + primer_face / 2];
-// throttle box: rods as far over the switch row as in the 172N, the box under the desk on the throttle bar
-throttle_z = min(switch_z + n172_throttle_dz - throttle_rod_z,
-                 back_top_max([throttle_x0, throttle_x0 + throttle_size.x]) - throttle_size.z);   // box floor
+// bottom bar under the lowest cut-out of the switches sheet, the sheets down to its bottom
+low_cuts = [ign_cut, switch_cut, primer_cut];
+z_bb = floor((min([for (c = low_cuts) c[1]]) - 3) / round_cut) * round_cut;   // bottom bar's top
+sheet_bottom = z_bb - ext;
+// throttle box: on the bottom bar, under the desk (its rods are lower over
+// the switch row than in the 172N, n172_throttle_dz: checked)
+throttle_z = z_bb;                           // box floor
 throttle_y0 = -sheet_t - throttle_face_t;    // face front, the face on the sheet
 throttle_cut = [throttle_x0 - throttle_play, throttle_z,
                 throttle_x0 + throttle_size.x + throttle_play, throttle_z + throttle_size.z + throttle_play];
 throttle_face = [throttle_x0 - throttle_flange, throttle_z,
                  throttle_x0 + throttle_size.x + throttle_flange, throttle_z + throttle_size.z + throttle_flange];
-// flaps: right of the throttle box, its body on the throttle bar too
+// flaps: right of the throttle box, its foot on the bottom bar too
 flaps_cut = [flaps_x - flaps_body.x / 2 - flaps_play, throttle_z,
              flaps_x + flaps_body.x / 2 + flaps_play, throttle_z + flaps_body.y + 2 * flaps_play];
 flaps_z = (flaps_cut[1] + flaps_cut[3]) / 2;           // center
 flaps_face = [flaps_x - flaps_plate.x / 2, flaps_cut[3] - flaps_plate.y,
               flaps_x + flaps_plate.x / 2, flaps_cut[3]];
-// M5 through its foot into T-nuts in the throttle bar's top slot, [x, y]
-flaps_bolts = [for (x = flaps_bolt_xs) [flaps_x + x, ext / 2 + ext]];
-// bottom bar under the lowest cut-out, the sheet down to its bottom
-low_cuts = [ign_cut, switch_cut, primer_cut, throttle_cut, flaps_cut];
-z_bb = floor((min([for (c = low_cuts) c[1]]) - 3) / round_cut) * round_cut;   // bottom bar's top
-sheet_bottom = z_bb - ext;
+// M5 through its foot into T-nuts in the bottom bar's top slot, [x, y]
+flaps_bolts = [for (x = flaps_bolt_xs) [flaps_x + x, ext / 2]];
 // parking brake under the bottom bar at the yoke column, between the knees
 park_x = col_x;
 park_z = sheet_bottom;                       // body top, under the bar
@@ -460,8 +459,6 @@ function front_bars_at(z_l) =
               [ext, x_r, z_l],                        // left top bar, between the left end and the step upright
               [x_r, frame_w, z_tr]];                  // right top bar
 front_bars = front_bars_at(z_tl);
-// throttle bar: behind the split and right end uprights (y ext .. 2 ext), the throttle box and flaps on it
-throttle_bar = [x_a, frame_w - ext, throttle_z - ext];
 // Sheets [x0, z0, x1, z1], rectangles meeting at the seam (z_seam, the
 // desk top), the split and the step upright. What holds each (the bars
 // behind its edges; the others are loose):
@@ -552,7 +549,7 @@ cuts2 = concat([for (c = cuts) if (c != radio_cut) c], [stack_cut]);
 avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
                 [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
 sheet_screws2 = screws_for(z_tr, avoid2, sheets2);
-// M5 through the throttle box floor into T-nuts in the throttle bar's top slot, [x, y]
+// M5 through the throttle box floor into T-nuts in the bottom bar's top slot, [x, y]
 throttle_bolts = [for (x = throttle_bolt_xs) [throttle_x0 + x, throttle_y0 + throttle_bolt_y]];
 // M5 through the pedestal floor into T-nuts in the lower bar's top slot, [x, y]
 pedestal_bolts = [for (s = [-1, 1]) [pedestal_x + s * pedestal_bolt_dx, under_y0 + under_bolt_y]];
@@ -566,7 +563,8 @@ for (c = [ign_cut, switch_cut, primer_cut])
 assert(col_cut[0] >= sheet_edge && col_cut[2] <= x_r - sheet_edge && col_cut[1] >= z_seam + sheet_edge && col_cut[3] + sheet_web <= sheet_h,
        "Yoke column hole off the yoke sheet");
 for (c = [throttle_cut, flaps_cut])
-   assert(inside(c, sheet_throttle, sheet_edge) && c[3] <= z_waist - 3,
+   // (its bottom on the bottom bar's top, the bar behind the sheet under it)
+   assert(c[0] >= x_a + sheet_edge && c[2] <= frame_w - sheet_edge && c[3] <= z_seam - sheet_edge && c[3] <= z_waist - 3,
           "Throttle or flaps cut-out off the throttle sheet");
 assert(throttle_face[3] <= z_waist - 3 && flaps_face[3] <= z_waist - 3, "Throttle or flaps face runs into the waist bar");
 assert(compass_x - compass_foot.x / 2 >= x_r && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the right top bar");
@@ -646,8 +644,10 @@ for (i = [0 : 7])
    assert(inst_c[i].y - inst_cut_d / 2 >= sheet_h, str(inst_names[i], " hidden behind the stage 1 yoke sheet (the monitor shows it)"));
 assert(sheet_h <= sheet_h_max, "Left panel too high for the monitor");
 assert(sheet_h_r <= sheet_h_r_max, "Right part of the panel too high for the monitor");
-assert(abs(throttle_y0 + throttle_bolt_y - ext * 3 / 2) < 0.01, "Throttle floor bolts miss the throttle bar's slot");
-assert(throttle_bar[0] + ext <= throttle_x0 && flaps_cut[2] <= throttle_bar[1], "Throttle box or flaps not on the throttle bar");
+assert(abs(throttle_y0 + throttle_bolt_y - ext / 2) < 0.01, "Throttle floor bolts miss the bottom bar's slot");
+assert(x_a + ext <= throttle_x0 - throttle_play && flaps_cut[2] <= frame_w - ext, "Throttle box or flaps over an upright");
+assert(throttle_z + throttle_rod_z <= switch_z + n172_throttle_dz, "Throttle rods higher than in the 172N");
+assert(throttle_cut[1] - sheet_bottom >= ext && flaps_cut[1] - sheet_bottom >= ext, "Throttle or flaps cut-out over the bottom bar");
 assert(ext + brace_rise + ext / sqrt(2) <= rear_y, "Braces do not land on the crossbars");
 assert(brace_top + brace_room <= z_tr, "Braces too long: no room for the connector on the upright");
 assert(rails[1][1] - rails[0][0] <= desk.x && frame_d <= frame_overhang + desk.y, "Frame does not fit on the desk");

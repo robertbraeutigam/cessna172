@@ -17,12 +17,12 @@ cable out of the back wall to the powered USB hub (see
 its own with nothing but that cable.
 
 The box mounts in the [cockpit frame](../frame/README.md) and has no lid: it
-goes through a cut-out in the panel sheet, under the desk top, and stands on the frame's throttle bar. Its
+goes through a cut-out in the panel sheet, under the desk top, and stands on the frame's bottom bar. Its
 front wall is the face, with a 10 mm flange on the top and the two sides
 (none at the bottom, where the box sits on the bar) that is screwed onto
 the sheet with M3 screws, nuts behind the sheet. Two M5 bolts through the
 floor, at the front between the rod supports, go into T-nuts in the
-throttle bar's top slot, so pulling a knob does not load the sheet alone.
+bottom bar's top slot, so pulling a knob does not load the sheet alone.
 
 | File | Parts |
 |------|-------|
@@ -45,7 +45,7 @@ throttle bar's top slot, so pulling a knob does not load the sheet alone.
 | 2 | throttle and mixture knob, printed from other sources (not in this repo; the views only show them) | on the throttle and mixture rods |
 | 5 | M3 x 10 pan head screw + nut | face flange onto the cockpit sheet |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
-| 2 | M5 x 10 button head screw + washer + T-nut | floor into the throttle bar (counted in the frame) |
+| 2 | M5 x 10 button head screw + washer + T-nut | floor into the bottom bar (counted in the frame) |
 
 ## Wiring
 

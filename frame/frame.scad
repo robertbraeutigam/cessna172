@@ -18,7 +18,7 @@
 // Bought parts (lengths: see the echo of the build, or the README):
 // - 2020 extrusion, front part (cut to length): bottom bar, 4 uprights
 //   (left end, split, step, right end; the left end one as high as the right part), waist bar, top bar left and
-//   right, throttle bar, 2 apron hangers, lower bar
+//   right, 2 apron hangers, lower bar
 // - 2020 extrusion, desk part (stock lengths): front rail left and right,
 //   rear rail, 3 crossbars, 3 braces (cut square)
 // - 6 45 degree connectors for 2020, one at each brace end
@@ -33,8 +33,7 @@
 //    and right end uprights on it, the waist bar on the split upright
 //    against the right end one, the step upright on it, the top bars
 //    (the left one between the left end and the step upright, the right
-//    one on the step and right end uprights), the throttle
-//    bar on the split and right end uprights' backs, the hangers under the
+//    one on the step and right end uprights), the hangers under the
 //    bottom bar and the lower bar between their ends, all with corner
 //    brackets.
 // 2. Cut the sheets (sheet_* and cuts, col_cut (round), sheet_screws,
@@ -52,7 +51,7 @@
 // 5. Put the yoke on the desk between the front rail halves, its front on
 //    the desk edge and its shaft through the column hole, and clamp it on
 //    the desk edge with its own clamps (behind the sheet).
-// 6. Push the throttle box through its cut-out onto the throttle bar until
+// 6. Push the throttle box through its cut-out onto the bottom bar until
 //    its face is on the sheet, bolt its floor into the bar
 //    (throttle_bolts), drill the sheet through its flange holes and screw
 //    the flange on (M3, nuts behind the sheet). The flaps panel goes
@@ -108,7 +107,6 @@ c_switch = "#3a3d42";
 echo(frame = [frame_w, frame_d], left_top = sheet_h, right_top = sheet_h_r, bottom = sheet_bottom);
 echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]],
                             ["waist bar", frame_w - ext - x_a], ["top bar left", x_r - ext], ["top bar right", frame_w - x_r],
-                            ["throttle bar", throttle_bar[1] - throttle_bar[0]],
                             ["2 hangers", hanger_len], ["lower bar", apron_bar_len]]);
 echo(desk_part_2020 = [["front rail left", rails[0][1] - rails[0][0]], ["front rail right", rails[1][1] - rails[1][0]],
                        ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
@@ -157,7 +155,6 @@ module front_part(stage2 = false) {
       bar([b[0], 0, b[2]], [b[1] - b[0], ext, ext]);
    for (u = uprights)
       bar([u[0], 0, u[1]], [ext, ext, u[2] - u[1]]);
-   bar([throttle_bar[0], ext, throttle_bar[2]], [throttle_bar[1] - throttle_bar[0], ext, ext]);
    // apron
    for (x = hangers)
       bar([x, 0, apron_bar_z], [ext, ext, sheet_bottom - apron_bar_z]);
@@ -392,7 +389,7 @@ module pedestal_part() {
 }
 
 // Flaps panel (flaps/): its face on the sheet right of the throttle box,
-// the foot on the throttle bar, the indicator's slot and the lever
+// the foot on the bottom bar, the indicator's slot and the lever
 module flaps_part() {
    y = -sheet_t - flaps_face_t;
    color(c_device) {

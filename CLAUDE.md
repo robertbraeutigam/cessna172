@@ -14,7 +14,7 @@ its own top-level directory; new components should follow the same layout.
     window in the back wall (`usb_plug`), the cable plugged in from outside. It is printed in one piece and has no lid: it goes
     through a cut-out in the frame's sheet (below the desk top), its front wall is the face with
     a flange (top and sides, `flange_w`) screwed onto the sheet, and two M5
-    bolts through the floor go into the frame's throttle bar; `frame/frame.inc.scad`
+    bolts through the floor go into the frame's bottom bar; `frame/frame.inc.scad`
     repeats these sizes.
     Its views show the pots, rods with knobs, clamps, pins, Nano, cable and wiring
     as view-only parts; the knob, clamp and pin shapes there are copies of
@@ -27,7 +27,7 @@ its own top-level directory; new components should follow the same layout.
   lever slot). No housing, like the pedestal: front plate with a
   flange left, right and bottom (none at the top: the waist bar), its
   front layer (`face_t`) the face with flush white lettering (a second
-  colour, `body_white`, printed with the body), a foot on the throttle bar (two
+  colour, `body_white`, printed with the body), a foot on the frame's bottom bar (two
   M5, `foot_bolt_xs`), everything else on the plate's back within `body`;
   `frame/frame.inc.scad` repeats `flaps_plate`, `flaps_body`,
   `flaps_face_t`, `flaps_bolt_xs`. Lever: continuous, no detents; the
@@ -479,7 +479,7 @@ its own top-level directory; new components should follow the same layout.
   hole in the sheet; above it the reserved instruments (`inst_c`: six-pack,
   NAV 1 and 2 right of it, RPM beside the column), right of them the radio
   stack; below the desk top the lower panel (primer, ignition,
-  switch row, throttle box and flaps (`flaps/`) on the throttle bar),
+  switch row, throttle box and flaps (`flaps/`) on the bottom bar),
   its backs under the desk's underside and the yoke's clamps, its bottom
   over the pilot's knees (`knee_z`, the chair lowered), the parking brake
   (`parkbrake/`) hanging under it between the knees (`knee_gap`). Stage 2 also
@@ -492,7 +492,7 @@ its own top-level directory; new components should follow the same layout.
   is two parts bolted together: the vertical front part in front of the
   desk edge (bottom bar, four uprights: left end, split, step, right end;
   a waist bar just under the desk top right of the yoke's clamps, a low
-  left and a high right top bar, the throttle bar behind, the apron with
+  left and a high right top bar, the apron with
   the pedestal (`pedestal/`) hanging under the throttle; bars cut to length;
   separate rectangular sheets, one per group, each mounted and taken off
   on its own: switches (primer, ignition, switch row), throttle (throttle,

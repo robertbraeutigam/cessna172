@@ -43,9 +43,8 @@ parts, each built on its own and then bolted together:
   there); a low left top bar between the left end and
   the step upright, just over the yoke's shaft, and the right top bar over
   the radios. The left end upright is as high as the right part already,
-  for its brace and the stage 2 top bar. Behind the split and right end
-  uprights, under the desk, the throttle bar carries the throttle box and
-  the flaps panel. The uprights' and the waist bar's backs touch the desk edge
+  for its brace and the stage 2 top bar. The throttle box and the flaps
+  panel stand on the bottom bar (there is no bar of their own). The uprights' and the waist bar's backs touch the desk edge
   (felt pads), so pushing the frame away hits a stop. Its bars are cut to
   length (`round_cut`), as its heights come from the parts on the sheet.
   The panel is separate rectangular sheets of 3 mm plywood or HDF (see
@@ -86,13 +85,14 @@ the primer left of it at the key's height, 20 mm of sheet between their
 holes (the 172N has it under the key, but there it was the lowest hole
 and set the panel's bottom over the knees; its bracket reaches behind
 the ignition's back), the
-throttle box with its rods 56 mm over the switch row's bottom like in the
-172N (87 mm below the desk top), but 85 mm further right than in the 172N
-(`throttle_shift`), so it is over the pedestal's trim wheel; its body
-under the desk on the throttle bar, and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
+throttle box, its body under the desk standing on the bottom bar, so
+its rods are 41 mm over the switch row's bottom (102 mm below the desk
+top; in the 172N 56 mm, `n172_throttle_dz`, which the build checks they
+stay under), and 85 mm further right than in the 172N
+(`throttle_shift`), so it is over the pedestal's trim wheel; and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
 housing) 70 mm (`flaps_gap`) right of the throttle box face, its foot
-on the throttle bar too, two M5 into its top slot (`flaps_bolts`). The
-bottom bar is just under the lowest hole (the switch row's), so the lower
+on the bottom bar too, two M5 into its top slot (`flaps_bolts`). The
+bottom bar is just under the switches sheet's lowest hole (the switch row's), so the lower
 panel ends 160 mm below the desk top (550 mm over the floor), which the
 build checks against `knee_z` (the top of the knees with the chair
 lowered: 190 mm below the desk top, 520 mm over the floor; with the
@@ -203,7 +203,7 @@ bottom bar, not on a sheet.
 The rule for every component: it brings its own front face, a hole is cut
 into the sheet for it and its face is screwed onto the sheet. Heavy or
 pulled components also stand on the frame: the throttle box sits on the
-throttle bar, its face flange is screwed onto the sheet like the switch
+bottom bar, its face flange is screwed onto the sheet like the switch
 panel's and two M5 bolts through its floor go into the bar.
 The pedestal does the same on the apron's lower bar. Every component has
 its own Arduino Nano and USB cable; the
@@ -234,7 +234,7 @@ frame takes 1043 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 900, uprights 450 (left end), 120 (split), 310 (step), 450 (right end), waist bar 350, top bar left 540.5 and right 339.5, throttle bar 350, 2 apron hangers 200, lower bar 310 |
+| front part (cut) | bottom bar 900, uprights 450 (left end), 120 (split), 310 (step), 450 (right end), waist bar 350, top bar left 540.5 and right 339.5, 2 apron hangers 200, lower bar 310 |
 | desk part | front rail left 250 and right 500, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
@@ -266,14 +266,14 @@ primer has its own, smaller hole left of the ignition, at the key's
 height, 20 mm of sheet beside the ignition's, 1 mm larger than its square back, and its four
 flange holes are drilled the same way. The same goes for the throttle
 box: its cut-out is 1 mm larger than the box at the sides and the top,
-and starts at the throttle bar's top, and its flange holes are drilled
+and starts at the bottom bar's top, and its flange holes are drilled
 with the box in place.
 
 ## Hardware
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 20 | 2020 extrusion, 6 mm slot | front part: bottom bar, 4 uprights, waist bar, top bar left and right, throttle bar, 2 apron hangers, lower bar; desk part: front rail left and right, rear rail, 3 crossbars, 3 braces (cut square) |
+| 19 | 2020 extrusion, 6 mm slot | front part: bottom bar, 4 uprights, waist bar, top bar left and right, 2 apron hangers, lower bar; desk part: front rail left and right, rear rail, 3 crossbars, 3 braces (cut square) |
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 5 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo); the trim (apron) sheet |

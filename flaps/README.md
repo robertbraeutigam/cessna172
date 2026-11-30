@@ -58,7 +58,7 @@ top, under the frame's waist bar. The plate's
 front is the face, its lettering a white second colour flush with it,
 printed with the body. Everything else hangs on the
 plate's back and goes through the cut-out in the throttle sheet. A
-foot along the plate's bottom stands on the frame's throttle bar, two M5
+foot along the plate's bottom stands on the frame's bottom bar, two M5
 bolts through it into T-nuts in the bar's top slot, so pulling the lever
 does not load the sheet alone.
 
@@ -95,7 +95,7 @@ the face fits the printer. It echoes the lever's and the servo's tables
 | 4 | M3 x 12 pan head screw + nut | flange onto the cockpit sheet |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | - | hookup wire, stranded | |
-| 2 | M5 x 10 button head screw + washer + T-nut | foot into the throttle bar (counted in the frame) |
+| 2 | M5 x 10 button head screw + washer + T-nut | foot into the bottom bar (counted in the frame) |
 
 The pot's sizes (`pot_*`: body, bushing, nut, shaft length and flat,
 anti-rotation tab) are guesses: measure the pot before printing the body
@@ -147,7 +147,7 @@ about 25 mA, the servo 0.15-0.3 A while it moves, up to 0.7 A stalled
 1. Solder the pot's wires, put it into the left wall from the left (its
    tab in the wall's slot), the nut on its bushing on the right, and press
    the pinion onto its shaft. Turn the pot to its middle.
-2. Put the panel into the frame: the foot onto the throttle bar through
+2. Put the panel into the frame: the foot onto the bottom bar through
    the cut-out, the M3 screws through the flange and the sheet, then the M5 bolts through the foot into the bar.
 3. From behind: the lever's stem through the lever slot, half way down
    (the sector over the pinion, meshed), the rod from the left through the

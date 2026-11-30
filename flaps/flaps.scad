@@ -18,7 +18,7 @@
 // waist bar), screwed onto the sheet (M3, nuts behind it), its
 // front the face (the lettering a white inlay); everything else hangs on the plate's back
 // and goes through the cut-out in the throttle sheet. A foot along the
-// plate's bottom stands on the frame's throttle bar, two M5 bolts through
+// plate's bottom stands on the frame's bottom bar, two M5 bolts through
 // it into T-nuts in the bar's top slot.
 //
 // - Lever: one print, a hub turning and sliding on a fixed 6 mm steel rod
@@ -51,7 +51,7 @@
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; y = 0 is the face's front, z = 0 the foot's underside
-// (the throttle bar's top, the cut-out's bottom), x = 0 the middle.
+// (the bottom bar's top, the cut-out's bottom), x = 0 the middle.
 //
 // Prints: the body on its face (front plate down, the lettering a white
 // inlay in the first layers, body_white: two colours), the lever on its left side, the paddle
@@ -77,10 +77,11 @@ flange_w = 9;                // left, right and bottom
 face_r = 3;
 mount_d = 3.3;
 mount_inset = 4.5;
+mount_low_z = 8;             // the lower holes, over the bottom bar behind the sheet (its nuts)
 mount_nut_r = 3.2;
 sheet_t = 3;
 sheet_cut_clear = 0.5;       // the frame's flaps_play
-bar_slot = 30;               // the throttle bar's top slot behind the sheet
+bar_slot = 10;               // the bottom bar's top slot behind the sheet
 m5_d = 5.3;
 m5_head_d = 9.5;
 foot_t = 3;
@@ -229,7 +230,7 @@ nano_c = [-side - nano_holder_box[0] + 0.5, max(sv_ty + sv_body[2], rib_y[1]) + 
 usb_z = foot_t + nano_top_h + nano_usb.y / 2;
 nano_jack_y = nano_c.y + nano_board.y / 2 + nano_usb_out;
 
-mount_holes = [for (s = [-1, 1], z = [-flange_w / 2, body.z - 5]) [s * (face_w / 2 - mount_inset), z]];
+mount_holes = [for (s = [-1, 1], z = [mount_low_z, body.z - 5]) [s * (face_w / 2 - mount_inset), z]];
 
 // the servo's angle (MobiFlight, 90 = arm pointing right) for the flaps'
 // ratio (0 .. 1 = 0 .. 40 degrees), the table for its interpolation
