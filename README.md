@@ -223,9 +223,9 @@ indicator, its pointer moved by a servo through a scotch yoke.
 
 ### [Pedestal](pedestal/README.md)
 
-The elevator trim wheel and the trim indicator under the throttle: the
-wheel on a rotary encoder sending trim commands, the pointer on a rack
-moved by a servo.
+The elevator trim wheel and the trim indicator in a box hanging under
+the frame's bottom bar, under the throttle: the wheel on a rotary
+encoder sending trim commands, the pointer on a rack moved by a servo.
 
 [![Pedestal](https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_montage.png)](https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_montage.png)
 

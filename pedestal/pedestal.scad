@@ -3,14 +3,14 @@
 // The top of the 172's pedestal, under the throttle: the trim wheel's rim
 // stands out of a tall slot in the face, NOSE DOWN at its top, NOSE UP at
 // its bottom, and left of it the trim indicator, a pointer moving up and
-// down in a narrow slot past the TAKE OFF mark. Mounted in the cockpit
-// frame (frame/) like the throttle box, but with no box: it is behind
-// the sheet, so it needs no housing. Its front plate's flange (top and
-// sides) is screwed onto the sheet (M3, nuts behind the sheet), its front
-// the face (the lettering a white inlay), and everything else hangs on the plate's
-// back and goes through the cut-out in the apron sheet. A foot along the
-// plate's bottom stands on the apron's lower bar, two M5 bolts through it
-// into T-nuts in the bar's top slot; the cheeks are braced down to it.
+// down in a narrow slot past the TAKE OFF mark. It hangs under the
+// cockpit frame's (frame/) bottom bar, under the throttle box, on no
+// sheet (like the parking brake): a box open at the back, its front plate
+// the face (the lettering a white inlay) in the sheet's front plane. Two
+// M5 bolts up through its top plate go into T-nuts in the bar's bottom
+// slot, and a lip on the top plate's back edge goes up behind the bar, so
+// pushing the wheel does not tip it. Everything else is on the front
+// plate's back and the bottom; the cheeks are braced down to the bottom.
 //
 // - The wheel is glued onto a 6 mm rod that turns in two cheeks on the
 //   front plate's back, one each side of the wheel, which frame the wheel
@@ -34,21 +34,23 @@
 //   (lib/nano.inc.scad) on the front plate's back, right of the encoder,
 //   its USB jack up: dropped into a pocket, its far end (at the bottom)
 //   clamped by a printed keeper with one screw from behind, so the cable
-//   plugs in and out without moving it (README.md, Connections).
+//   plugs in and out without moving it (README.md, Connections); the
+//   cable bends back under the top plate, out of the open back.
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
-// backwards, z up; y = 0 is the face's front, z = 0 the foot's underside
-// (the lower bar's top), x = 0 the body's middle.
+// backwards, z up; y = 0 is the face's front (the sheet's front), z = 0
+// the box's underside (its top, body.z, on the bar's bottom), x = 0 the
+// body's middle.
 //
-// Prints: the body on its face (front plate down, the foot, the cheeks,
+// Prints: the body on its face (front plate down, the walls, the cheeks,
 // the channel, the posts and the rails stand on it; the lettering a white
 // inlay in the first layers, body_white: two colours), the wheel on its web, the rack on its
 // side, the bracket on its front, the pinion and the keepers flat, the
 // coupler on its collar, the Nano's keeper flat.
 //
 // Parts to buy (README.md): 6 mm rod (rod_len), EC11 rotary encoder,
-// SG90 servo, Arduino Nano, felt pad, M3 screws (face, bracket, keepers,
-// the Nano's keeper),
+// SG90 servo, Arduino Nano, felt pad, M3 screws (bracket, keepers, the
+// Nano's keeper),
 // 2 M5 bolts + T-nuts (frame).
 
 $fn = 60;
@@ -62,23 +64,19 @@ explode = 40;
 
 bed = [255, 255];
 
-// --- Body, the frame's pedestal_size and under_* (frame/frame.inc.scad) ---
-body = [110, 120, 150];      // width, depth from the face's front, height
-wall = 3;                    // the foot's thickness
+// --- Body, the frame's pedestal_* (frame/frame.inc.scad) ---
+body = [115, 120, 150];      // width, depth from the face's front, height (the frame's pedestal_size)
+wall = 3;                    // the side walls and the bottom
+top_t = 5;                   // the top plate, on the bar (the frame's pedestal_top_t)
 face_t = 2;                  // the front plate's front layer, the face (the lettering in it)
-plate_t = 3;                 // the body's front plate with the flange
-flange_w = 10;               // top and sides (none at the bottom: the bar)
-face_r = 4;                  // the face's top corners
-mount_d = 3.3;               // M3
-mount_inset = 4.5;
-mount_nut_r = 3.2;           // M3 nut behind the sheet
-sheet_t = 3;
-sheet_cut_clear = 1;         // the frame's under_play
-bar_slot = 10;               // the lower bar's top slot behind the sheet (ext / 2)
+plate_t = 3;                 // the body's front plate behind it
+sheet_t = 3;                 // the face's front in the sheet's front plane, the bar behind the sheet
+ext = 20;                    // the frame's bottom bar
+lip = [3, 15];               // behind the bar: thick, high (the frame's pedestal_lip; under the throttle box's floor)
+lip_play = 0.3;
 m5_d = 5.3;
-floor_bolt_dx = 20;          // the foot's bolts from the middle (the frame's pedestal_bolt_dx)
-foot_d = 30;                 // the foot on the lower bar, from the face's front (the frame's pedestal_foot)
-m5_head_d = 9.5;
+bolt_dx = 20;                // the top plate's bolts from the middle (the frame's pedestal_bolt_dx)
+m5_head = [9.5, 3];          // button head: diameter, height
 pilot_d = 2.8;               // M3 self tapping
 clear_d = 3.3;
 
@@ -140,7 +138,7 @@ gear_m = 1;
 gear_play = 0.15;
 pin_z = 24;                  // pinion teeth
 pin_w = 6;
-ind_z = 62;                  // the travel's middle over the foot's underside
+ind_z = 62;                  // the travel's middle over the box's underside
 rack_w = 5;                  // behind the teeth's root
 rack_play = 0.3;
 chan_wall = 1.5;
@@ -156,12 +154,13 @@ label_size = 3.2;
 // --- Calculated ---
 y_pl = 0;                            // the front plate's front (its front layer, face_t, is the face)
 y_in = face_t + plate_t;             // its back, the inside
-side_in = body.x / 2 - 0.5;          // behind the sheet everything stays within the cut-out, |x|
-top_in = body.z - wall;              // and under this
-face_w = body.x + 2 * flange_w;
-face_h = body.z + flange_w;
-floor_bolt_y = y_in + sheet_t + bar_slot;
-floor_bolts = [for (s = [-1, 1]) [s * floor_bolt_dx, floor_bolt_y]];
+side_in = body.x / 2 - wall;         // everything inside stays within the walls, |x|
+top_in = body.z - top_t;             // and under the top plate
+face_w = body.x;
+face_h = body.z;
+bolt_y = sheet_t + ext / 2;          // under the bar's bottom slot
+top_bolts = [for (s = [-1, 1]) [s * bolt_dx, bolt_y]];
+lip_y = sheet_t + ext + lip_play;    // its front, behind the bar
 
 wheel_r = wheel_d / 2;
 y_ax = wheel_r - wheel_out;          // the axle behind the face's front
@@ -206,22 +205,19 @@ br_z = [chan_z[0], chan_z[1]];
 br_posts = [for (x = [-side_in + 6, pin_c.x + 4], z = [br_z[0] + 6, br_z[1] - 6]) [x, z]];
 
 // the Nano on the front plate's back right of the encoder's plate, [x, z] of its middle, the jack up
-nano_c = [side_in - nano_rail_hw - 0.5, wall - nano_holder_y0 + 1];   // the holder (lib/nano.inc.scad) over the foot
+nano_c = [side_in - nano_rail_hw - 0.5, wall - nano_holder_y0 + 1];   // the holder (lib/nano.inc.scad) over the bottom
 usb_y = y_in + nano_top_h + nano_usb.y / 2;            // the jack's axis
 nano_jack_z = nano_c.y + nano_board.y / 2 + nano_usb_out;
-
-mount_holes = [for (z = [mount_inset + 4, body.z / 2], s = [-1, 1]) [s * (face_w / 2 - mount_inset), z],
-               for (x = [-face_w / 2 + mount_inset, 0, face_w / 2 - mount_inset]) [x, face_h - mount_inset]];
 
 echo(rod_len = rod_len, ind_travel = ind_travel, wheel_axle = [wheel_x, y_ax, z_ax], wheel_slot = [slot_x, z_ax - slot_hl, z_ax + slot_hl],
      ind_slot = [ind_x, ind_z, 2 * ind_hl]);
 
 // --- Checks ---
-assert(face_w <= bed.x && face_h <= bed.y && body.x <= bed.x && body.z <= bed.y, "Body or face does not fit the printer bed");
-assert(mount_inset + mount_nut_r + 0.3 <= flange_w - sheet_cut_clear, "Mount nuts do not sit on the sheet, make flange_w wider");
-assert(z_ax - wheel_r >= wall + 2, "The wheel runs into the foot");
+assert(body.x <= bed.x && body.z + lip[1] <= bed.y && body.y <= 250, "Body does not fit the printer");
+assert(z_ax - wheel_r >= wall + 2, "The wheel runs into the bottom");
 assert(z_ax + slot_hl <= top_in, "The wheel slot runs into the face's top");
 assert(ch_l[0] - chan_wall - 0.1 > rack_xr, "Rack channel runs into the left cheek");
+assert(lip_y + lip[0] <= body.y, "The lip off the top plate");
 assert(enc_mount + enc_body[1] + enc_body[2] + enc_wires <= side_in, "The encoder's wires run out of the cut-out");
 assert(cp_x[1] - collar_x0 >= 2, "The coupler's collar too short");
 assert(enc_pl[0] - enc_nut[1] >= cp_x[1] + 0.5, "The encoder's nut runs into the coupler");
@@ -230,8 +226,8 @@ assert(keeper_screw - pilot_d / 2 >= coupler_hole / 2 + 1, "Keeper screws in the
 assert(pin_c.x - pin_ra >= -side_in + 1, "The pinion runs out of the cut-out");
 assert(pin_c.x - sv_body[1] / 2 >= -side_in + 0.5, "The servo runs out of the cut-out");
 assert(sv_bc - sv_tab[0] / 2 >= br_z[0] && sv_bc + sv_tab[0] / 2 <= br_z[1], "The servo's tabs off the bracket");
-assert(chan_z[0] >= wall + 1 && chan_z[1] <= top_in - 1, "The rack channel runs into the foot or out of the top");
-assert(ind_x - ind_slot_w / 2 >= -face_w / 2 + flange_w, "Indicator slot off the body");
+assert(chan_z[0] >= wall + 1 && chan_z[1] <= top_in - 1, "The rack channel runs into the bottom or the top plate");
+assert(ind_x - ind_slot_w / 2 >= -side_in + 2, "Indicator slot runs into the left wall");
 assert(ind_x + ind_slot_w / 2 + 3.5 <= slot_x[0] - 1, "No room for the TAKE OFF mark between the slots");
 for (p = br_posts) {
    assert(norm(p - pin_c) >= pin_ra + 3.5 + 0.5, "A bracket post runs into the pinion");
@@ -241,14 +237,17 @@ for (p = br_posts) {
 assert(nano_c.x - nano_rail_hw >= enc_pl[1] + 1, "The Nano's rails run into the encoder's plate");
 assert(usb_y + usb_plug.y / 2 + 1 <= y_ax - enc_body[0] / 2, "The USB plug and cable run into the encoder");
 assert(nano_c.x - nano_holder_box[2] >= enc_pl[1] + 1 && nano_c.x + nano_holder_box[2] <= side_in, "The Nano's holder runs into the encoder's plate or out of the cut-out");
-assert(nano_c.y + nano_holder_plug_box[3] <= top_in, "The USB plug above the cut-out");
+assert(nano_c.y + nano_holder_plug_box[3] + cable_d + 5 <= top_in - m5_head[1], "No room for the USB cable to bend back under the top plate");
 assert(plate_t >= nano_holder_surface, "The front plate too thin for the Nano's keeper's screw");
-assert(nano_c.y + nano_holder_screw.y - nano_holder_head[0] / 2 >= wall + 0.5, "The Nano's keeper's screw not reached from behind over the foot");
+assert(nano_c.y + nano_holder_screw.y - nano_holder_head[0] / 2 >= wall + 0.5, "The Nano's keeper's screw not reached from behind over the bottom");
 assert(usb_plug.x <= nano_holder_plug.x, "The USB plug wider than the Nano's holder takes");
-for (b = floor_bolts, c = [ch_l, ch_r, enc_pl, [-side_in, -side_in]])
-   assert(b.x + m5_head_d / 2 + 0.5 <= c[0] || b.x - m5_head_d / 2 - 0.5 >= c[1], "A floor bolt's head runs into a cheek or the encoder's plate");
-assert(max([for (b = floor_bolts) abs(b.x)]) + m5_head_d / 2 <= side_in && floor_bolt_y + m5_head_d / 2 <= foot_d, "Floor bolts off the foot");
-assert(y_pl + 22 <= foot_d, "The cheeks' braces off the foot");
+// the top plate's bolts: their heads under it, clear of the wheel, the
+// cheeks, the bracket and the Nano, driven from below and behind
+for (b = top_bolts) {
+   assert(b.x - m5_head[0] / 2 - 0.5 >= wx[1] + wheel_gap || b.x + m5_head[0] / 2 + 0.5 <= wx[0] - wheel_gap, "A top bolt's head runs into the wheel");
+   assert(abs(b.x) + m5_head[0] / 2 <= side_in && b.y - m5_head[0] / 2 >= y_in, "A top bolt's head runs into a wall or the front plate");
+}
+assert(max(z_ax + cheek_h, br_z[1], nano_c.y + nano_holder_plug_box[3]) <= top_in - m5_head[1] - 1, "The cheeks, the bracket or the Nano run into the top bolts' heads");
 assert(y_ax + wheel_r <= body.y, "The wheel deeper than the frame's pedestal_size");
 
 // --- Helpers ---
@@ -293,15 +292,11 @@ module rack_2d(len, base, m = gear_m, play = gear_play) {
                [-m, c + s / 2 - m * t], [1.25 * m + 0.01, c + s / 2 + 1.25 * m * t]]);
 }
 
-// --- The front: outline, holes, slots ---
+// --- The front: outline, slots ---
 module front_outline() {
-   hull() {
-      translate([-face_w / 2, 0]) square([face_w, 1]);
-      for (s = [-1, 1]) translate([s * (face_w / 2 - face_r), face_h - face_r]) circle(r = face_r);
-   }
+   translate([-face_w / 2, 0]) square([face_w, face_h]);
 }
 module front_holes() {
-   for (h = mount_holes) translate(h) circle(d = mount_d);
    stadium([(slot_x[0] + slot_x[1]) / 2, z_ax], slot_x[1] - slot_x[0], slot_hl);
    stadium([ind_x, ind_z], ind_slot_w, ind_hl);
 }
@@ -312,7 +307,7 @@ module on_nano() {
    translate([nano_c.x, y_in, nano_c.y]) rotate([90, 0, 180]) children();
 }
 
-// cheek outline in [y, z]: a block round the axle, braced down to the foot
+// cheek outline in [y, z]: a block round the axle, braced down to the bottom
 module cheek_2d(h) {
    polygon([[y_pl, wall - 0.01], [y_pl + 22, wall - 0.01], [cheek_back, z_ax - h - 10],
             [cheek_back, z_ax + h], [y_pl, z_ax + h]]);
@@ -328,10 +323,12 @@ module back_slot_2d(d) {
 module body() {
    difference() {
       union() {
-         // front plate with the flange
+         // front plate, side walls, bottom, top plate, the lip behind the bar
          along_y(y_pl, y_in) front_outline();
-         // the foot on the lower bar (no walls: it is behind the sheet)
-         translate([-body.x / 2, y_pl, 0]) cube([body.x, foot_d - y_pl, wall]);
+         for (x = [-body.x / 2, side_in]) translate([x, y_pl, 0]) cube([wall, body.y, body.z]);
+         translate([-body.x / 2, y_pl, 0]) cube([body.x, body.y, wall]);
+         translate([-body.x / 2, y_pl, top_in]) cube([body.x, body.y, top_t]);
+         translate([-body.x / 2, lip_y, top_in]) cube([body.x, lip[0], top_t + lip[1]]);
          // cheeks: the left one (the rod), the right one (the coupler), the encoder's plate
          along_x(ch_l[0], ch_l[1]) cheek_2d(cheek_h);
          along_x(ch_r[0], ch_r[1]) cheek_2d(cheek_h);
@@ -357,8 +354,8 @@ module body() {
          translate([x, cheek_back + 1, z_ax + s * keeper_screw]) rotate([90, 0, 0]) cylinder(d = pilot_d, h = 9);
       // the bracket's screws
       for (p = br_posts) translate([p.x, y_in + 1, p.y]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = 20);
-      // the foot's bolts
-      for (b = floor_bolts) translate([b.x, b.y, -1]) cylinder(d = m5_d, h = wall + 2);
+      // the top plate's bolts
+      for (b = top_bolts) translate([b.x, b.y, top_in - 1]) cylinder(d = m5_d, h = top_t + 2);
       // the Nano's keeper's screw
       on_nano() nano_holder_holes();
    }
@@ -366,7 +363,7 @@ module body() {
 
 // --- Face: printed front side up, the lettering a white inlay flush with its front ---
 module labels_2d() {
-   lx = (-face_w / 2 + flange_w + ind_x - ind_slot_w / 2) / 2;   // between the face's side and the indicator
+   lx = (-side_in + ind_x - ind_slot_w / 2) / 2;   // between the face's side wall and the indicator
    for (l = [["NOSE", z_ax + slot_hl - 6], ["DOWN", z_ax + slot_hl - 6 - 1.6 * label_size],
              ["NOSE", z_ax - slot_hl + 1.6 * label_size], ["UP", z_ax - slot_hl]])
       translate([lx, l[1]]) text(l[0], size = label_size, font = font, halign = "center");
@@ -522,19 +519,21 @@ module nano_view() {
    on_nano() nano_part();
    color("#333") {
       translate([nano_c.x - usb_plug.x / 2, usb_y - usb_plug.y / 2, nano_jack_z]) cube([usb_plug.x, usb_plug.y, usb_plug.z]);
-      translate([nano_c.x, usb_y, nano_jack_z + usb_plug.z]) cylinder(d = cable_d, h = body.z - nano_jack_z - usb_plug.z + 40);
+      // up, then back under the top plate, out of the open back
+      cz = top_in - m5_head[1] - 1 - cable_d / 2;
+      translate([nano_c.x, usb_y, nano_jack_z + usb_plug.z]) cylinder(d = cable_d, h = cz - nano_jack_z - usb_plug.z);
+      translate([nano_c.x, usb_y, cz]) sphere(d = cable_d);
+      translate([nano_c.x, usb_y, cz]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = body.y - usb_y + 40);
    }
    on_nano() color(c_body) nano_holder_keeper();
 }
 module bolts_part() {
-   color(c_steel) for (b = floor_bolts) translate([b.x, b.y, wall]) cylinder(d = m5_head_d, h = 3);
+   color(c_steel) for (b = top_bolts) translate([b.x, b.y, top_in - m5_head[1]]) cylinder(d = m5_head[0], h = m5_head[1]);
 }
-// the sheet round it, for the views
-module sheet_part() {
-   color("#9aa4ad", 0.5) along_y(y_in, y_in + sheet_t) difference() {
-      translate([-face_w / 2 - 25, 0]) square([face_w + 50, face_h + 25]);
-      translate([-body.x / 2 - sheet_cut_clear, -1]) square([body.x + 2 * sheet_cut_clear, body.z + sheet_cut_clear + 1]);
-   }
+// the frame's bottom bar it hangs from and the sheet over it, for the views
+module frame_part() {
+   color("#c3c9d0") translate([-body.x / 2 - 40, sheet_t, body.z]) cube([body.x + 80, ext, ext]);
+   color("#9aa4ad", 0.5) translate([-body.x / 2 - 40, 0, body.z]) cube([body.x + 80, sheet_t, 60]);
 }
 
 module assembled(t = view_trim, sheet = true) {
@@ -551,7 +550,7 @@ module assembled(t = view_trim, sheet = true) {
    enc_part();
    nano_view();
    bolts_part();
-   if (sheet) sheet_part();
+   if (sheet) frame_part();
 }
 
 // The frame's cockpit view (frame/frame.scad) takes the pedestal from here,

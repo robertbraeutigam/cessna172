@@ -24,8 +24,8 @@ its own top-level directory; new components should follow the same layout.
 - `flaps/` — `flaps.scad`: the flaps panel right of the throttle box,
   like the 172N's placard (WING FLAPS down the left, 0/10/20/30/40, 0 to
   10 twice as long as the others (`scale_at`), indicator slot, stepped
-  lever slot). No housing, like the pedestal: front plate with a
-  flange left, right and bottom (none at the top: the waist bar), its
+  lever slot). No housing: front plate with a
+  flange left, right and bottom (none at the top), its
   front layer (`face_t`) the face with flush white lettering (a second
   colour, `body_white`, printed with the body), a foot on the frame's bottom bar (two
   M5, `foot_bolt_xs`), everything else on the plate's back within `body`;
@@ -51,16 +51,16 @@ its own top-level directory; new components should follow the same layout.
   at the left behind the servo and its rib, jack back, the plug and cable
   out behind the body. `sv_*` MEASURE (the NAV indicator's).
 - `pedestal/` — `pedestal.scad`: the top of the pedestal under the
-  throttle, the elevator trim wheel and the trim indicator, mounted like
-  the throttle box but with no housing (it is behind the sheet): a front
-  plate with a flange screwed onto the sheet, its front layer (`face_t`)
-  the face with flush white lettering (a second colour, `body_white`,
-  printed with the body), a foot (`foot_d`) along its
-  bottom on the apron's lower bar with two M5 (`floor_bolt_dx`), and
-  everything else on the plate's back, through the apron sheet's
-  cut-out (within `body`); `frame/frame.inc.scad` repeats its sizes:
-  `pedestal_size`, `pedestal_foot`, `pedestal_bolt_dx`, `under_face_t`,
-  `pedestal_wheel`, `pedestal_ind`. Printed on its face. The wheel (rim out of the face's slot)
+  throttle, the elevator trim wheel and the trim indicator, hanging
+  under the frame's bottom bar like the parking brake (on no sheet): a
+  box open at the back (`body`), its front plate's front layer
+  (`face_t`) the face in the sheet's front plane with flush white
+  lettering (a second colour, `body_white`, printed with the body), two
+  M5 (`bolt_dx`) up through its top plate (`top_t`) into the bar's
+  bottom slot, a `lip` on the plate behind the bar, everything else on
+  the front plate's back and the bottom; `frame/frame.inc.scad` repeats
+  its sizes: `pedestal_size`, `pedestal_top_t`, `pedestal_lip`,
+  `pedestal_bolt_dx`, `pedestal_wheel`, `pedestal_ind`. Printed on its face. The wheel (rim out of the face's slot)
   is glued on a 6 mm rod turning in the left cheek; a printed `coupler`
   on its right end turns in the right cheek and takes the D shaft of an
   EC11 encoder with detents (D2, D3; MobiFlight sends the pitch trim
@@ -490,16 +490,18 @@ its own top-level directory; new components should follow the same layout.
   left top bar up to the right one's height and cuts a full height yoke
   sheet, nothing else moves. The width is computed (`frame_w`). The frame
   is two parts bolted together: the vertical front part in front of the
-  desk edge (bottom bar, four uprights: left end, split, step, right end;
-  a waist bar just under the desk top right of the yoke's clamps, a low
-  left and a high right top bar, the apron with
-  the pedestal (`pedestal/`) hanging under the throttle; bars cut to length;
-  separate rectangular sheets, one per group, each mounted and taken off
-  on its own: switches (primer, ignition, switch row), throttle (throttle,
-  flaps), yoke (the column, stage 2 the instruments), radio and the
-  apron's trim sheet (pedestal); they meet at the desk top (`z_seam`) and
-  at the split and step uprights, at most one bar behind a seam and the
-  other sheet's edge loose, no bar where the yoke's clamps are), and the
+  desk edge (a bottom bar, three uprights on it: left end, the post
+  (`x_p`) between the switch panel and the throttle box and between the
+  NAV indicators and the radios, right end; a low left and a high right
+  top bar; the pedestal (`pedestal/`) hanging under the bottom bar under
+  the throttle; bars cut to length; four separate rectangular sheets,
+  one per group, each mounted and taken off on its own: switches
+  (primer, ignition, switch row), throttle (throttle, flaps), yoke (the
+  column, stage 2 the instruments), radio; each held on three sides
+  (`sides_held`, checked): they meet at the desk top (`z_seam`, loose, no
+  bar where the yoke's clamps are) and on the post's middle (`x_seam`),
+  where M5 screws in the seam clamp both sheets' edges under a fender
+  washer (`seam_washer_d`)), and the
   desk part (a ladder on the desk, stock lengths, its front rail cut at the
   yoke), with 45 degree braces between them (stock bars cut square,
   bought 45 degree connectors). The front rail runs past the sheet at both

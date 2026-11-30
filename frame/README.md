@@ -24,7 +24,8 @@ column with the two NAV indicators right of it and the RPM indicator
 beside the column, the radio stack right of those, and the lower panel
 (primer, ignition, switch row, throttle, flaps) below the desk top, as
 far below the column as in the 172N or lower where the desk or the
-yoke's clamps are in the way, with the parking brake hanging under it.
+yoke's clamps are in the way, with the parking brake and the pedestal
+hanging under it.
 Lower the chair for it: the knees go under the lower panel. In stage 1 (now) the left part above the desk is
 only as high as the yoke column needs and the monitor behind it shows
 the instruments; in stage 2 physical instruments go into a full height
@@ -34,28 +35,25 @@ The frame is all 2020 extrusion (one profile, M5 T-nuts everywhere) in two
 parts, each built on its own and then bolted together:
 
 - **Front part**, vertical, in front of the desk edge, from below the
-  lower panel up to the top bars: a bottom bar under the lower panel; four
-  uprights: the left end one, the split one between the switch panel and
-  the throttle box (from the bottom bar up to the waist bar), the step
-  one right of the NAV indicators (on the waist bar, up to the right top
-  bar) and the right end one; a waist bar just under the desk top from
-  the split upright to the right end (left of it the yoke's clamps are
-  there); a low left top bar between the left end and
-  the step upright, just over the yoke's shaft, and the right top bar over
-  the radios. The left end upright is as high as the right part already,
-  for its brace and the stage 2 top bar. The throttle box and the flaps
-  panel stand on the bottom bar (there is no bar of their own). The uprights' and the waist bar's backs touch the desk edge
-  (felt pads), so pushing the frame away hits a stop. Its bars are cut to
-  length (`round_cut`), as its heights come from the parts on the sheet.
-  The panel is separate rectangular sheets of 3 mm plywood or HDF (see
-  *Sheets* below), one per group of components, screwed onto its front
-  slots.
+  lower panel up to the top bars: a bottom bar under the lower panel;
+  three uprights standing on it, all as high as the right part: the left
+  end one, the post (between the switch panel and the throttle box below
+  the desk top, between the NAV indicators and the radios above it) and
+  the right end one; a low left top bar between the left end upright and
+  the post, just over the yoke's shaft, and the right top bar over the
+  radios, on the post and the right end upright. The left end upright is
+  as high as the right part already, for its brace and the stage 2 top
+  bar. The throttle box and the flaps panel stand on the bottom bar, the
+  parking brake and the pedestal hang under it (there is no bar of their
+  own). The uprights' backs touch the desk edge (felt pads), so pushing
+  the frame away hits a stop. Its bars are cut to length (`round_cut`), as
+  its heights come from the parts on the sheet. The panel is four
+  rectangular sheets of 3 mm plywood or HDF (see *Sheets* below), one per
+  group of components, screwed onto its front slots.
 - **Desk part**, flat on the desk behind it: a ladder of a front rail, a
-  rear rail and three crossbars (under the left end, step and right end
-  uprights), stock lengths. The front rail is cut at
+  rear rail and three crossbars (under the three uprights), stock lengths. The front rail is cut at
   the yoke. The front part is bolted to the front rail with corner
-  brackets, and a 45 degree brace from the left end, step and right end
-  uprights down to a crossbar stops it from rocking. The braces are 200 mm
+  brackets, and a 45 degree brace from each upright down to a crossbar stops it from rocking. The braces are 200 mm
   stock bars cut square, held by a bought 45 degree connector for 2020 at
   each end, in the obtuse angle (at the top the upright needs 30 mm above
   the brace for it).
@@ -88,9 +86,11 @@ the ignition's back), the
 throttle box, its body under the desk standing on the bottom bar, so
 its rods are 41 mm over the switch row's bottom (102 mm below the desk
 top; in the 172N 56 mm, `n172_throttle_dz`, which the build checks they
-stay under), and 85 mm further right than in the 172N
-(`throttle_shift`), so it is over the pedestal's trim wheel; and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
-housing) 70 mm (`flaps_gap`) right of the throttle box face, its foot
+stay under), and 116 mm further right than in the 172N
+(`throttle_shift`), so it is over the pedestal's trim wheel and 25 mm of
+sheet right of the post; and the [flaps panel](../flaps/README.md) (86 x 88 mm face, no
+housing) 40 mm (`flaps_gap`; 70 mm in the 172N, less so that the frame
+stays 900 mm wide) right of the throttle box face, its foot
 on the bottom bar too, two M5 into its top slot (`flaps_bolts`). The
 bottom bar is just under the switches sheet's lowest hole (the switch row's), so the lower
 panel ends 160 mm below the desk top (550 mm over the floor), which the
@@ -104,18 +104,17 @@ the handle is almost flush and lies sideways (left). Set, it is pulled
 out 42 mm and points down. It reaches below the knees' height, so the
 build checks it stays in the gap between them (`knee_gap`, MEASURE).
 
-**Apron**, under the throttle: two hangers under the bottom bar (corner
-brackets; the left one right of the leg room, the right one under the
-end upright) and a lower bar between their ends, covered by the trim
-sheet. It carries the [**pedestal**](../pedestal/README.md) with the trim
-wheel and the trim indicator (110 x 150 mm behind the sheet,
-`pedestal_size`), as far left under the throttle box as the leg room
-(`knee_w`, 460 mm around the yoke column) allows. It has no box, only a
-front plate and a foot that stands on the lower bar, bolted like the
-throttle box on its bar.
+The [**pedestal**](../pedestal/README.md) with the trim wheel and the
+trim indicator hangs under the bottom bar like the parking brake, under
+the throttle box, right of the leg room (`knee_w`, 460 mm around the
+yoke column, checked): a box open at the back (115 x 150 mm face,
+`pedestal_size`), its face in the sheet's front plane, two M5 up through
+its top plate into the bar's bottom slot (`pedestal_bolts`) and a lip on
+the top plate behind the bar, so pushing the wheel does not tip it. There
+is no sheet or bar of its own.
 
 **Right part**: the **Saitek radio panel**, at the bottom of the place of
-the DIY [radio stack](../radio/README.md), right of the NAV indicators. The
+the DIY [radio stack](../radio/README.md), right of the NAV indicators and the post. The
 stack hangs from where the 172N's starts (`n172_stack_dz`, its top 289 mm
 above the desk): the KMA 26 audio panel (33 mm, 1.30"), the two KX155s and
 the KT 76C, 176.5 mm in all (`stack_units_h`). The right top bar is over
@@ -137,7 +136,8 @@ bar moves up to the right one's height (the left end upright already
 reaches there), and a new yoke sheet, as high as the radio sheet, is cut
 with all the instruments' holes; the monitor goes up behind the glareshield. The
 build checks that the instruments stay on the yoke sheet, clear of each
-other, the yoke column hole and the split upright, and that their cases
+other, the yoke column hole and the post (25 mm of sheet to the seam,
+their cases clear of the post behind it), and that their cases
 fit in front of the force feedback yoke's housing (`inst_body_d`,
 `inst_depth`: the [standard instrument](../instruments/README.md)'s case
 with the motor and boards behind it, 84 mm round and 54 mm deep behind the sheet; the VSI and the RPM are in
@@ -177,38 +177,42 @@ load path (printed parts creep under constant load), and two clamps about
 1 m apart give well over 2 kN of grip, against 50-100 N of pulling on the
 controls.
 
-**Sheets**: the panel is five rectangles of 3 mm plywood or HDF, one
+**Sheets**: the panel is four rectangles of 3 mm plywood or HDF, one
 per group of components, each cut, fitted with its components, wired,
 mounted and taken off on its own (drop-in T-nuts in the slots, so no
-bar has to come off). They meet at the desk top (the seam, `z_seam`),
-at the split upright and at the step upright. A sheet does not need a bar
-behind every edge: where two meet, at most one bar is behind the seam
-and it is one sheet's, the other's edge is loose (the components that
-are pulled stand on bars of their own). The M5 screws are at least 8 mm
-from a sheet's edge (`sheet_screw_edge`, wood); the build checks every
-sheet has at least four.
+bar has to come off). Each is held on three sides, the fourth is loose:
+they meet at the desk top (the seam, `z_seam`) with no bar behind them
+(the yoke's clamps are there), and on the post's middle (`x_seam`),
+1 mm apart (`seam_gap`). The post holds the sheets on both sides of it:
+the M5 screws there are in the seam, half a hole in each sheet (drill
+them with the two sheets butted together on the post), and a 20 mm
+fender washer under each head (`seam_washer_d`) clamps both edges. To
+take a sheet off, take its seam screws out; its neighbour's edge is
+loose until they are back in. The other M5 screws are at least 8 mm
+from a sheet's edge (`sheet_screw_edge`, wood). The build checks every
+sheet is held on three sides: at least two screws on each, spread over
+half the edge and not only in its corners (the components that are
+pulled stand on bars of their own).
 
-| Sheet (`sheet_*`) | Carries | Size (mm) | Screwed onto | Loose edges |
+| Sheet (`sheet_*`) | Carries | Size (mm) | Screwed onto | Loose edge |
 |---|---|---|---|---|
-| switches | primer, ignition, switch row | 530 x 160 | left end upright, bottom bar | top, right |
-| throttle | throttle box, flaps | 370 x 160 | split and right end uprights, bottom bar, waist bar | none |
-| trim (`apron`) | pedestal | 350 x 220 | apron hangers, lower bar | top |
-| radio | radio panel (DIY stack) | 339.5 x 330 | step and right end uprights, right top bar | bottom |
-| yoke | yoke column hole (stage 2: the instruments) | 560.5 x 100 (stage 2: x 330) | left end upright, left top bar | bottom, right |
+| switches | primer, ignition, switch row | 560.5 x 160 | left end upright, bottom bar, post (seam) | top |
+| throttle | throttle box, flaps | 338.5 x 160 | post (seam), bottom bar, right end upright | top |
+| radio | radio panel (DIY stack) | 338.5 x 330 | post (seam), right top bar, right end upright | bottom |
+| yoke | yoke column hole (stage 2: the instruments) | 560.5 x 100 (stage 2: x 330) | left end upright, left top bar, post (seam) | bottom |
 
-The switches and yoke sheets meet at the desk top with no bar behind
-them: the yoke's clamps are there. The parking brake hangs under the
-bottom bar, not on a sheet.
+The parking brake and the pedestal hang under the bottom bar, not on a
+sheet.
 
 The rule for every component: it brings its own front face, a hole is cut
 into the sheet for it and its face is screwed onto the sheet. Heavy or
 pulled components also stand on the frame: the throttle box sits on the
 bottom bar, its face flange is screwed onto the sheet like the switch
 panel's and two M5 bolts through its floor go into the bar.
-The pedestal does the same on the apron's lower bar. Every component has
+Every component has
 its own Arduino Nano and USB cable; the
 [powered USB hub](../README.md#powered-usb-hub) they plug into stands
-on the desk right of the yoke, between the step upright's and the right
+on the desk right of the yoke, between the post's and the right
 end crossbar (not bolted down). The Saitek yoke and radio panel plug
 into it too, with their own USB cables (a port each, a few hundred mA
 together). The crossbars are as long as the force
@@ -234,7 +238,7 @@ frame takes 1043 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 900, uprights 450 (left end), 120 (split), 310 (step), 450 (right end), waist bar 350, top bar left 540.5 and right 339.5, 2 apron hangers 200, lower bar 310 |
+| front part (cut) | bottom bar 900, 3 uprights 450 (left end, post, right end), top bar left 531 and right 349 |
 | desk part | front rail left 250 and right 500, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
@@ -273,10 +277,11 @@ with the box in place.
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 19 | 2020 extrusion, 6 mm slot | front part: bottom bar, 4 uprights, waist bar, top bar left and right, 2 apron hangers, lower bar; desk part: front rail left and right, rear rail, 3 crossbars, 3 braces (cut square) |
+| 15 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar left and right; desk part: front rail left and right, rear rail, 3 crossbars, 3 braces (cut square) |
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
-| 5 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo); the trim (apron) sheet |
-| 56 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, pedestal, parking brake and compass stand |
+| 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
+| 44 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand |
+| 7 | M5 x 20 fender washer | the seam screws on the post (`seam_screws` in the echo) |
 | 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
-| 4 | felt pad | on the uprights' and the waist bar's backs, against the desk edge |
+| 3 | felt pad | on the uprights' backs, against the desk edge |

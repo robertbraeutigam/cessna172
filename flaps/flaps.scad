@@ -14,8 +14,7 @@
 // spring holds it to the left, against the steps; going up it springs back
 // left past them. Mounted in the cockpit frame (frame/) like the pedestal,
 // with no housing: it is behind the sheet. Its front plate has a flange on
-// the left, the right and the bottom (none at the top, under the frame's
-// waist bar), screwed onto the sheet (M3, nuts behind it), its
+// the left, the right and the bottom (none at the top), screwed onto the sheet (M3, nuts behind it), its
 // front the face (the lettering a white inlay); everything else hangs on the plate's back
 // and goes through the cut-out in the throttle sheet. A foot along the
 // plate's bottom stands on the frame's bottom bar, two M5 bolts through

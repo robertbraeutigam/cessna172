@@ -4,17 +4,18 @@
 // bolted together. 3 mm plywood or HDF sheets cover the front, one
 // rectangle per group of components, each mounted and taken off on its
 // own: switches (primer, ignition, switch row), throttle (throttle box,
-// flaps), trim (the apron, the pedestal), radio (the stack) and yoke (the
-// yoke column, the instruments in stage 2). Every cockpit component brings
-// its own front face, a hole is cut into its sheet for it and its face is
-// screwed onto the sheet. Heavy or pulled components (the throttle box)
-// also stand on the frame and are bolted to it.
+// flaps), radio (the stack) and yoke (the yoke column, the instruments in
+// stage 2). Every cockpit component brings its own front face, a hole is
+// cut into its sheet for it and its face is screwed onto the sheet. Heavy
+// or pulled components (the throttle box) also stand on the frame and are
+// bolted to it; the parking brake and the pedestal hang under the bottom
+// bar with their own faces, on no sheet.
 //
-// A sheet is screwed onto the bars behind its edges, but not every edge
-// has one: where two sheets meet, at most one bar is behind the seam and
-// it is one sheet's, the other's edge is loose. The switches and yoke
-// sheets meet at the desk top with no bar behind them (the yoke's clamps
-// are there).
+// A sheet is held on three sides, the fourth is loose: the four sheets
+// meet at the desk top (no bar there: the yoke's clamps are there), and at
+// the post, the one middle upright. The post holds the edges of the
+// sheets on both sides of it: the seam is on its middle, and an M5 screw
+// in the seam clamps both edges under a large washer (seam_washer_d).
 //
 // Coordinates, seen from the pilot: x to the right, y away from the pilot
 // (towards the monitor), z up. The origin is the front left corner of the
@@ -32,36 +33,32 @@
 //   yoke column, RPM (stage 2)
 //   ---------------------------- desk top ------------------------------
 //   switches sheet: primer,       |  throttle sheet: throttle, flaps
-//   ignition, switches
-//   (parking brake under the column)  trim sheet (apron): pedestal
+//   ignition, switches            |
+//   (parking brake under the column)  (pedestal under the throttle)
 //
 // Stage 1 (now): the yoke sheet is only as high as the yoke column needs,
 // the monitor behind it shows the six-pack, the NAV indicators and (partly)
-// the RPM. Stage 2 (physical instruments): the left end upright is
-// swapped for a longer one, the left top bar moves up to the right one's
-// height and a full height yoke sheet gets the reserved instrument holes
-// (inst_c, outlined in the "sheet" view); nothing else moves.
+// the RPM. Stage 2 (physical instruments): the left top bar moves up to
+// the right one's height and a full height yoke sheet gets the reserved
+// instrument holes (inst_c, outlined in the "sheet" view); nothing else
+// moves.
 //
 // - Front part, vertical, in front of the desk edge: a bottom bar under
-//   the lower panel, the uprights, a waist bar just under the desk top
-//   right of the yoke's clamps, and two top
-//   bars: the left one low, the right one over the radio stack. The
-//   uprights: the left end one (as high as the right part, for its brace
-//   and the stage 2 top bar), the split upright between the switch
-//   panel and the throttle box (from the bottom bar to the waist bar), the
-//   step upright left of the radios (on the waist bar, up to the right top
-//   bar) and the right end one. Their backs and the waist bar's touch the
-//   desk edge (felt pads). Under the throttle an apron hangs from the
-//   bottom bar: two hangers and a lower bar, for the trim wheel pedestal.
-//   The throttle box and the flaps panel stand on the bottom bar.
+//   the lower panel, three uprights standing on it, all as high as the
+//   right part (the left end one, the post between the switch panel and
+//   the throttle box below and between the NAV indicators and the radios
+//   above, the right end one), and two top bars: the left one low, the
+//   right one over the radio stack. The uprights' backs touch the desk edge
+//   (felt pads). The throttle box and the flaps panel stand on the bottom
+//   bar, the parking brake and the pedestal hang under it.
 // - Desk part, flat on the desk behind it: a ladder (front rail, rear rail,
 //   crossbars), the front rail cut at the yoke, which stands on the desk
 //   with its own clamps on the desk edge. The front part is bolted to the
-//   front rail, and a 45 degree brace from each upright that reaches the
-//   desk down to a crossbar stops it from rocking: a stock length, cut
-//   square, held by a bought 45 degree connector at each end. The powered
-//   USB hub (README.md, Connections) stands on the desk between the step upright's
-//   and the right end crossbar.
+//   front rail, and a 45 degree brace from each upright down to a crossbar
+//   stops it from rocking: a stock length, cut square, held by a bought 45
+//   degree connector at each end. The powered USB hub (README.md,
+//   Connections) stands on the desk between the post's and the right end
+//   crossbar.
 //
 // The front rail runs past the sheet at both ends (ear_len): there a
 // bought screw clamp (rubber jaws) on each end clamps the rail onto the
@@ -69,7 +66,7 @@
 // knee_w around the yoke column is the pilot's leg room: below the desk
 // top everything there stays above knee_z (the knees with the chair
 // lowered), but for the parking brake, which hangs under the bottom bar
-// in the gap between the knees (knee_gap).
+// in the gap between the knees (knee_gap); the pedestal hangs right of it.
 //
 // The desk part's bars are stock lengths (multiples of round_d); the
 // front part's are cut to length (round_cut), as its heights come from
@@ -96,6 +93,8 @@ screw_edge = 6;              // screw hole center to a cut-out, at least
 sheet_screw_edge = 8;        // screw hole center to the sheet's edge, at least (wood: about 2 screw diameters)
 screw_step = 150;            // screws along a bar, at most this far apart
 screw_step_upright = 100;
+seam_washer_d = 20;          // M5 x 20 fender washer: a screw in a seam clamps both sheets' edges under it
+seam_gap = 1;                // between two sheets on the post
 
 // --- Desk and pilot, MEASURE ---
 desk = [1200, 700, 30];      // width, depth, thickness (the top 710 mm over the floor)
@@ -185,7 +184,7 @@ flaps_body = [68, 78, 112];  // behind the sheet: width, height (from the bar's 
 flaps_face_t = 5;            // face_t + plate_t
 flaps_bolt_xs = [5, 22];     // foot_bolt_xs, from its middle
 flaps_play = 0.5;            // body to its cut-out, sheet_cut_clear
-flaps_gap = 70;              // throttle box face to the flaps plate (172N)
+flaps_gap = 40;              // throttle box face to the flaps plate (172N: 70; less, as the box is moved right for the post)
 
 // --- Compass, from compass/compass.scad ---
 // It stands over the panel on the right top bar, about at the windshield's
@@ -235,21 +234,17 @@ primer_tube = 50.5;          // tube_len (view only)
 primer_bracket = [38.1, 26, 95.2];   // beside the rod towards the pilot's right, height, length (view only)
 
 // --- Under the lower panel ---
-// Pedestal (trim wheel and trim indicator, pedestal/pedestal.scad), like
-// the throttle box but with no box: what hangs on its front plate's back
-// (within width x depth x height) goes through its cut-out in the apron
-// sheet, a foot along the plate's bottom stands on the lower bar, the
-// face flange (top and sides) is screwed onto the sheet with M3, and two
-// M5 bolts through the foot go into the lower bar's top slot.
-under_face_t = 5;            // the face (face_t) and the body's front plate (plate_t)
-under_flange = 10;
-under_play = 1;              // body to its cut-out
-under_bolt_y = 18;           // floor bolts from the face front, over the lower bar's slot
-pedestal_size = [110, 120, 150];  // what goes behind the sheet
-pedestal_foot = 30;          // the foot, from the face front
-pedestal_bolt_dx = 20;       // its bolts from the middle
-pedestal_wheel = [-2, 48, 85, 120, 12];   // the trim wheel: x from the middle, axle behind the face front and over the floor, diameter, width
-pedestal_ind = [-18.8, 62, 4, 38.5];      // the indicator slot: x from the middle, middle over the floor, width, length
+// Pedestal (trim wheel and trim indicator, pedestal/pedestal.scad): a box
+// open at the back (width x depth x height) hanging under the bottom bar
+// under the throttle box, its front the face, in the sheet's front plane,
+// two M5 up through its top plate into the bar's bottom slot, a lip on
+// the plate behind the bar.
+pedestal_size = [115, 120, 150];  // body
+pedestal_top_t = 5;          // top_t
+pedestal_lip = [3, 15];      // lip: thick, high (behind the bar, under the throttle box's floor)
+pedestal_bolt_dx = 20;       // bolt_dx: its bolts from the middle
+pedestal_wheel = [-2, 48, 83, 120, 12];   // the trim wheel: x from the middle, axle behind the face front and over the box's underside, diameter, width
+pedestal_ind = [-18.8, 62, 4, 38.5];      // the indicator slot: x from the middle, middle over the underside, width, length
 // Parking brake, from parkbrake/parkbrake.scad: like the real one it is
 // not in the panel, it hangs under it: a body (width x depth x height,
 // down from the bar's bottom) under the bottom bar at the yoke column,
@@ -285,7 +280,7 @@ n172_col_dx = 241;           // yoke column
 n172_switch_dz = 159;        // the column over the switch row's face bottom
 n172_throttle_dz = 56;       // throttle rods over the switch row's face bottom
 n172_throttle_dx = 472;      // throttle rod, the throttle box's middle
-throttle_shift = 85;         // the throttle box (and the flaps) right of the 172N's place: over the pedestal
+throttle_shift = 116;        // the throttle box right of the 172N's place: over the pedestal, right of the post
 n172_six_dx = -9;            // six-pack's middle column from the yoke column
 n172_six_dz = [92, 180];     // six-pack's (and the NAV indicators') rows over the yoke column
 n172_nav_dx = 100;           // NAV indicators' column right of the six-pack's right one
@@ -354,12 +349,11 @@ yoke_x = [col_x - yoke_housing.x / 2, col_x + yoke_housing.x / 2];
 yoke_clamp_x = [for (s = [-1, 1]) [col_x + s * yoke_clamp_dx - yoke_clamp_w / 2, col_x + s * yoke_clamp_dx + yoke_clamp_w / 2]];
 x_bay0 = yoke_x[0] - yoke_play;
 x_bay1 = yoke_x[1] + yoke_play;
-// the split upright (the throttle sheet's left edge) left of the throttle
-// box, the step upright (the radio sheet's left edge) right of the NAV
-// indicators
-x_a = throttle_x0 - throttle_play - sheet_edge;
-x_r = nav_x + inst_cut_d / 2 + sheet_edge;
-radio_x = x_r + sheet_edge + radio_body.x / 2 + 0.5;   // the radio's and the DIY stack's middle
+// the post: the seam on its middle, right of the NAV indicators (stage 2)
+// and left of the throttle box (checked)
+x_seam = nav_x + inst_cut_d / 2 + sheet_edge + seam_gap / 2;
+x_p = x_seam - ext / 2;                      // the post's left side
+radio_x = x_seam + sheet_edge + radio_body.x / 2 + 0.5;   // the radio's and the DIY stack's middle
 compass_x = col_x + n172_compass_dx;         // its card axis, on the right top bar
 compass_bolts = [for (s = [-1, 1]) [compass_x + s * compass_bolt_dx, ext / 2]];   // M5 into the right top bar's top slot, [x, y]
 
@@ -412,11 +406,8 @@ park_axis_z = park_z - park_axis_h;
 park_face = [park_x + park_face_x[0], park_z - park_size.z, park_x + park_face_x[1], park_z];
 // what it takes below the bar, [x0, z0, x1, z1]: stowed (the handle to the left) and set (down)
 park_reach = [park_x - park_handle, park_axis_z - park_handle, park_x + park_face_x[1], park_z];
-// waist: one bar under the desk top, the throttle sheet's top edge; the
-// sheets over it (and the yoke sheet left of it) start at the desk top,
-// the seam (z_seam), their bottom edges loose
-z_waist = -ext;
-z_seam = z_waist + ext;
+// the sheets meet at the desk top (z_seam), their edges there loose
+z_seam = 0;
 // yoke column hole; the left top bar just over the shaft
 col_cut = [col_x - yoke_hole_d / 2, col_z - yoke_hole_d / 2, col_x + yoke_hole_d / 2, col_z + yoke_hole_d / 2];
 z_tl = ceil(max(col_z + yoke_shaft_d / 2 + 3, col_cut[3] + sheet_web - ext) / round_cut) * round_cut;   // left top bar's bottom
@@ -446,36 +437,33 @@ frame_w = ceil((max(radio_cut[2], stack_face[2], flaps_face[2], throttle_face[2]
 
 cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut];   // [x0, z0, x1, z1] on the sheet (col_cut is round)
 
-// Front part: uprights [left side x, z0, z1]
-uprights = [[0, z_bb, z_tr],                 // left end, as high as the right part: it carries a brace (and the stage 2 top bar)
-            [x_a, z_bb, z_waist],            // split, to the waist bar
-            [x_r, z_seam, z_tr],             // step, on the waist bar
-            [frame_w - ext, z_bb, z_tr]];    // right end
+// Front part: uprights on the bottom bar, all as high as the right part,
+// [left side x, z0, z1]: the left end one (a brace, the stage 2 top bar),
+// the post, the right end one
+uprights = [[0, z_bb, z_tr], [x_p, z_bb, z_tr], [frame_w - ext, z_bb, z_tr]];
 upright_xs = [for (u = uprights) u[0]];
 // bars along x: [x0, x1, z0] (y 0 .. ext), the left top bar's bottom at z_l
 function front_bars_at(z_l) =
              [[0, frame_w, z_bb - ext],                // bottom bar
-              [x_a, frame_w - ext, z_waist],          // waist bar, on the split upright
-              [ext, x_r, z_l],                        // left top bar, between the left end and the step upright
-              [x_r, frame_w, z_tr]];                  // right top bar
+              [ext, x_p, z_l],                        // left top bar, between the left end upright and the post
+              [x_p, frame_w, z_tr]];                  // right top bar, on the post and the right end upright
 front_bars = front_bars_at(z_tl);
-// Sheets [x0, z0, x1, z1], rectangles meeting at the seam (z_seam, the
-// desk top), the split and the step upright. What holds each (the bars
-// behind its edges; the others are loose):
-// - switches: the left end upright, the bottom bar
-// - throttle: the split and the right end upright, the bottom bar, the waist bar
-// - yoke: the left end upright, the left top bar
-// - radio: the step and the right end upright, the right top bar
-// (the trim sheet, apron, is under the bottom bar)
-sheet_switches = [0, sheet_bottom, x_a, z_seam];
-sheet_throttle = [x_a, sheet_bottom, frame_w, z_seam];
-sheet_yoke = [0, z_seam, x_r, sheet_h];
-sheet_radio = [x_r, z_seam, frame_w, sheet_h_r];
+// Sheets [x0, z0, x1, z1], rectangles meeting at the desk top (z_seam,
+// loose) and on the post's middle (x_seam, the seam screws). Each is held
+// on three sides:
+// - switches: the left end upright, the bottom bar, the post
+// - throttle: the post, the bottom bar, the right end upright
+// - yoke: the left end upright, the left top bar, the post
+// - radio: the post, the right top bar, the right end upright
+sheet_switches = [0, sheet_bottom, x_seam - seam_gap / 2, z_seam];
+sheet_throttle = [x_seam + seam_gap / 2, sheet_bottom, frame_w, z_seam];
+sheet_yoke = [0, z_seam, x_seam - seam_gap / 2, sheet_h];
+sheet_radio = [x_seam + seam_gap / 2, z_seam, frame_w, sheet_h_r];
 
 // desk part: the front rail behind the front part, cut at the yoke, at
 // least ear_len past the sheet at both ends
-crossbar_xs = [0, x_r, frame_w - ext];   // left sides: under the uprights on the desk
-brace_xs = [0, x_r, frame_w - ext];
+crossbar_xs = upright_xs;    // left sides: under the uprights on the desk
+brace_xs = upright_xs;
 brace_room = 30;             // upright above the brace, for the connector's leg
 // Brace: its inner edge (towards the corner) from the upright's back at
 // brace_top down to the crossbar top, brace_rise lower and further back;
@@ -493,26 +481,11 @@ rails = [[x_bay0 - ceil((x_bay0 + ear_len) / round_d) * round_d, x_bay0],
          [x_bay1, x_bay1 + ceil((frame_w - x_bay1 + ear_len) / round_d) * round_d]];
 clamp_xs = [rails[0][0] + ear_len / 2, rails[1][1] - ear_len / 2];   // desk clamps, on the rail ends
 
-// --- Apron, under the lower panel ---
+// --- Pedestal, under the bottom bar ---
 legs = [col_x - knee_w / 2, col_x + knee_w / 2];         // open for the legs (under knee_z)
-// Apron: two hangers under the bottom bar (corner brackets), the right one
-// under the end upright, and the lower bar between their ends
-hanger_len = ceil((pedestal_size.z + under_play + under_flange + screw_edge) / round_d) * round_d;
-apron_bar_z = sheet_bottom - hanger_len;                 // top of the lower bar
-apron_bar_len = floor((frame_w - 2 * ext - legs[1]) / round_cut) * round_cut;
-hangers = [frame_w - 2 * ext - apron_bar_len, frame_w - ext];   // left sides
-apron_bar = [hangers[0] + ext, hangers[1]];
-apron = [hangers[0], apron_bar_z - ext, frame_w, sheet_bottom];   // the apron sheet [x0, z0, x1, z1]
-// pedestal cut-out and face, [x0, z0, x1, z1] on the apron sheet: under
-// the throttle box, as far left as the leg room allows
-pedestal_x = max(x_rc, apron_bar[0] + pedestal_size.x / 2 + under_flange);
-function under_cut(x, size) = [x - size.x / 2 - under_play, apron_bar_z,
-                               x + size.x / 2 + under_play, apron_bar_z + size.z + under_play];
-function under_face(x, size) = [x - size.x / 2 - under_flange, apron_bar_z,
-                                x + size.x / 2 + under_flange, apron_bar_z + size.z + under_flange];
-pedestal_cut = under_cut(pedestal_x, pedestal_size);
-pedestal_face = under_face(pedestal_x, pedestal_size);
-under_y0 = -sheet_t - under_face_t;                     // face front
+pedestal_x = x_rc;                                       // under the throttle box
+pedestal_z = sheet_bottom - pedestal_size.z;             // the box's underside (its top on the bar's bottom)
+pedestal_face = [pedestal_x - pedestal_size.x / 2, pedestal_z, pedestal_x + pedestal_size.x / 2, sheet_bottom];
 
 // --- Sheet screws: M5 through the sheet into T-nuts in the front slots ---
 function spread(a, b, step) = let(n = max(1, ceil((b - a) / step))) [for (i = [0 : n]) a + (b - a) * i / n];
@@ -523,19 +496,33 @@ sheets = [sheet_switches, sheet_throttle, sheet_yoke, sheet_radio];
 sheet_names = ["switches", "throttle", "yoke", "radio"];
 function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + sheet_screw_edge && p.x <= r[2] - sheet_screw_edge
                                                                     && p.y >= r[1] + sheet_screw_edge && p.y <= r[3] - sheet_screw_edge) 1]) > 0;
-// the screws on one sheet
-function screws_on(screws, r) = [for (p = screws) if (on_sheet(p, [r])) p];
-// on the uprights (the left part's up to the left top bar's bottom z_l) and the bars
-function screws_for(z_l, avoid, sheets) = [for (p = concat(
-      [for (u = uprights, z = spread(u[1] + 20, min(u[2], u[0] < x_r ? z_l : u[2]) - 20, screw_step_upright)) [u[0] + ext / 2, z]],
+// the screws on one sheet (the seam screws on its edge too)
+function screws_on(screws, r) = [for (p = screws) if (p.x >= r[0] - seam_gap && p.x <= r[2] + seam_gap && p.y >= r[1] && p.y <= r[3]) p];
+// the sheet's edges held: at least two screws on it (on the bar behind
+// the edge or in the seam), spread over half its length at least, one of
+// them away from its ends (a screw in a corner holds both edges a little)
+function side_held(s, along, len) = let(a = [for (p = s) p[along]])
+   len(s) >= 2 && max(a) - min(a) >= len / 2 && len([for (p = s) if (min(p[along], len - p[along]) > ext / 2 + seam_gap) 1]) > 0;
+function sides_held(screws, r) = let(s = screws_on(screws, r), m = ext / 2 + seam_gap,
+                                     rel = [for (p = s) p - [r[0], r[1]]], w = r[2] - r[0], h = r[3] - r[1])
+   (side_held([for (p = rel) if (p.x <= m) p], 1, h) ? 1 : 0) + (side_held([for (p = rel) if (w - p.x <= m) p], 1, h) ? 1 : 0)
+   + (side_held([for (p = rel) if (p.y <= m) p], 0, w) ? 1 : 0) + (side_held([for (p = rel) if (h - p.y <= m) p], 0, w) ? 1 : 0);
+// the seam screws on the post's middle, from the bottom bar to the right
+// top bar, one at the desk top (the four sheets' corners); each clamps
+// the edges of the sheets it is on, its washer clear of the cut-outs
+function seam_screws_for(avoid) =
+   [for (z = concat([for (z = spread(z_bb - ext / 2, z_seam, screw_step_upright)) if (z < z_seam) z],
+                    spread(z_seam, z_tr + ext / 2, screw_step_upright)))
+      if (clear_of([x_seam, z], avoid, seam_washer_d / 2 + 1)) [x_seam, z]];
+// on the end uprights (below and above the desk top, for the sheets there;
+// the left one up to the left top bar's bottom z_l), the bars, and the
+// seam screws
+function screws_for(z_l, avoid, sheets) = concat([for (p = concat(
+      [for (u = [uprights[0], uprights[2]], r = [[u[1] + 20, z_seam - sheet_screw_edge], [z_seam + sheet_screw_edge, (u[0] == 0 ? z_l : u[2]) - 20]],
+            z = spread(r[0], r[1], screw_step_upright)) [u[0] + ext / 2, z]],
       [for (b = front_bars_at(z_l), x = spread(b[0] + ext / 2, b[1] - ext / 2, screw_step)) [x, b[2] + ext / 2]]))
-   if (clear_of(p, avoid, screw_edge) && on_sheet(p, sheets)) p];
+   if (clear_of(p, avoid, screw_edge) && on_sheet(p, sheets)) p], seam_screws_for(avoid));
 sheet_screws = screws_for(z_tl, avoid, sheets);
-// apron sheet: its hangers and the lower bar, [x, z]
-apron_screws = [for (p = concat(
-      [for (h = hangers, z = spread(apron[1] + ext / 2, sheet_bottom - ext / 2, screw_step_upright)) [h + ext / 2, z]],
-      [for (x = spread(apron_bar[0] + ext / 2, apron_bar[1] - ext / 2, screw_step)) [x, apron[1] + ext / 2]]))
-   if (clear_of(p, [pedestal_cut, pedestal_face], screw_edge)) p];
 // --- Stage 2 (views only): the physical instruments and the DIY radio stack ---
 // The left top bar at the right one's height, a full height yoke sheet
 // with the instruments' holes, the stack's cut-out for the Saitek radio's
@@ -543,7 +530,7 @@ apron_screws = [for (p = concat(
 // instruments' screw ears behind the sheet and the AI's bezel in front.
 function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
 front_bars2 = front_bars_at(z_tr);
-sheet_yoke2 = [0, z_seam, x_r, sheet_h_r];
+sheet_yoke2 = [0, z_seam, x_seam - seam_gap / 2, sheet_h_r];
 sheets2 = [sheet_switches, sheet_throttle, sheet_yoke2, sheet_radio];
 cuts2 = concat([for (c = cuts) if (c != radio_cut) c], [stack_cut]);
 avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
@@ -551,8 +538,8 @@ avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack
 sheet_screws2 = screws_for(z_tr, avoid2, sheets2);
 // M5 through the throttle box floor into T-nuts in the bottom bar's top slot, [x, y]
 throttle_bolts = [for (x = throttle_bolt_xs) [throttle_x0 + x, throttle_y0 + throttle_bolt_y]];
-// M5 through the pedestal floor into T-nuts in the lower bar's top slot, [x, y]
-pedestal_bolts = [for (s = [-1, 1]) [pedestal_x + s * pedestal_bolt_dx, under_y0 + under_bolt_y]];
+// M5 up through the pedestal's top plate into T-nuts in the bottom bar's bottom slot, [x, y]
+pedestal_bolts = [for (s = [-1, 1]) [pedestal_x + s * pedestal_bolt_dx, ext / 2]];
 
 // --- Checks ---
 function inside(r, b, m) = r[0] >= b[0] + m && r[1] >= b[1] + m && r[2] <= b[2] - m && r[3] <= b[3] - m;
@@ -560,23 +547,23 @@ function apart(a, b, m) = a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[
 // cut-outs on their sheets
 for (c = [ign_cut, switch_cut, primer_cut])
    assert(inside(c, sheet_switches, sheet_edge), "A switches sheet cut-out is too close to its edges");
-assert(col_cut[0] >= sheet_edge && col_cut[2] <= x_r - sheet_edge && col_cut[1] >= z_seam + sheet_edge && col_cut[3] + sheet_web <= sheet_h,
+assert(col_cut[0] >= sheet_edge && col_cut[2] <= x_seam - sheet_edge && col_cut[1] >= z_seam + sheet_edge && col_cut[3] + sheet_web <= sheet_h,
        "Yoke column hole off the yoke sheet");
 for (c = [throttle_cut, flaps_cut])
    // (its bottom on the bottom bar's top, the bar behind the sheet under it)
-   assert(c[0] >= x_a + sheet_edge && c[2] <= frame_w - sheet_edge && c[3] <= z_seam - sheet_edge && c[3] <= z_waist - 3,
+   assert(c[0] >= x_seam + sheet_edge && c[2] <= frame_w - sheet_edge && c[3] <= z_seam - sheet_edge,
           "Throttle or flaps cut-out off the throttle sheet");
-assert(throttle_face[3] <= z_waist - 3 && flaps_face[3] <= z_waist - 3, "Throttle or flaps face runs into the waist bar");
-assert(compass_x - compass_foot.x / 2 >= x_r && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the right top bar");
-assert(radio_cut[0] - x_r >= sheet_edge && stack_cut[0] - x_r >= sheet_edge, "Radio too close to the step upright");
+assert(throttle_face[0] >= x_seam + seam_washer_d / 2 + 1, "Throttle box face over the seam screws");
+assert(compass_x - compass_foot.x / 2 >= x_p && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the right top bar");
+assert(radio_cut[0] - x_seam >= sheet_edge && stack_cut[0] - x_seam >= sheet_edge, "Radio too close to the post");
 assert(frame_w - max(radio_cut[2], stack_cut[2], flaps_cut[2]) >= sheet_edge, "Right part's cut-outs too close to the sheet edge");
 assert(radio_cut[1] >= z_seam + sheet_edge, "Radio too close to the radio sheet's bottom");
 assert(radio_front_z0 + radio_front.y <= z_tr - sheet_web && stack_cut[3] <= z_tr - sheet_web + 0.01,
        "Radio or DIY stack too high for the radio sheet");
-assert(stack_face[0] >= x_r + screw_edge && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the radio sheet");
+assert(stack_face[0] >= x_seam + seam_washer_d / 2 + 1 && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the radio sheet");
 assert(radio_body.x <= radio_front.x - 6 && radio_body.y <= radio_front.y - 6, "Radio front does not cover its cut-out");
 assert(switch_cut[0] - ign_cut[2] >= sheet_web - 0.01, "Ignition and switch panel holes too close");
-assert(x_a - switch_cut[2] >= sheet_edge, "Switch panel too close to the split upright");
+assert(x_seam - switch_cut[2] >= sheet_edge, "Switch panel too close to the post");
 assert(primer_face_r[2] + 1 <= x_sw0, "Primer face runs into the ignition face");
 assert(primer_face_r[0] >= 3 && primer_face_r[1] >= sheet_bottom + 3, "Primer face off the switches sheet");
 assert(primer_cut[3] <= back_top_max([primer_cut[0], primer_cut[2]]), "Primer's back runs into the desk");
@@ -584,7 +571,7 @@ assert(primer_x - primer_back / 2 >= ext + 3, "Primer runs into the left upright
 // its bracket goes behind the ignition's back (on the tube's end: panel_t + tube behind the sheet's back)
 assert(primer_x - 11 + primer_bracket.x <= x_sw0 + switch_flange || -sheet_t + primer_tube >= switch_back_y + 2,
        "Primer's bracket runs into the ignition's back");
-assert(park_x + park_face_x[0] - 10 >= 0 && park_face[2] + 10 <= x_a, "Parking brake not under the left part's bottom bar");
+assert(park_x + park_face_x[0] - 10 >= 0 && park_face[2] + 10 <= x_p, "Parking brake not under the left part's bottom bar");
 assert(min([for (c = low_cuts) c[1]]) - sheet_bottom >= sheet_web, "Lower panel cut-outs too close to the sheet's bottom");
 // the backs behind the sheet: under the desk, under the yoke's clamps
 assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut_clear,
@@ -592,18 +579,17 @@ assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut
 assert(ign_cut[3] <= back_top_max([x_sw0 + switch_flange, x_ign1]) + switch_cut_clear, "Ignition's back runs into the desk or the yoke's clamps");
 assert(throttle_cut[3] <= back_top_max([throttle_x0, throttle_x0 + throttle_size.x]) + throttle_play, "Throttle box runs into the desk");
 assert(flaps_cut[3] <= back_top_max([flaps_cut[0], flaps_cut[2]]), "Flaps body runs into the desk");
-assert(z_seam <= desk_low + desk.z, "Waist bar above the desk top");
-// every sheet held by at least two screws on each bar behind it: on two edges at least
+// every sheet held on three sides at least, two screws on each
 for (i = [0 : len(sheets) - 1])
-   assert(len(screws_on(sheet_screws, sheets[i])) >= 4, str("The ", sheet_names[i], " sheet has too few screws"));
+   assert(sides_held(sheet_screws, sheets[i]) >= 3, str("The ", sheet_names[i], " sheet is held on fewer than three sides"));
 for (i = [0 : len(sheets2) - 1])
-   assert(len(screws_on(sheet_screws2, sheets2[i])) >= 4, str("The ", sheet_names[i], " sheet (stage 2) has too few screws"));
+   assert(sides_held(sheet_screws2, sheets2[i]) >= 3, str("The ", sheet_names[i], " sheet (stage 2) is held on fewer than three sides"));
 for (c = yoke_clamp_x)
-   assert(c[1] + 3 <= x_a && c[0] >= ext + 3, "The yoke's clamps run into the split or the left upright");
+   assert(c[1] + 3 <= x_p && c[0] >= ext + 3, "The yoke's clamps run into the post or the left upright");
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
 assert(col_z + yoke_shaft_d / 2 <= z_tl - 3, "Yoke shaft runs into the left top bar");
 assert(yoke_hole_d >= yoke_shaft_d + 4, "Yoke column hole too tight");
-assert(x_bay0 >= ext + 3 && x_bay1 + 3 <= x_r, "Yoke runs into the left or the step upright's crossbar");
+assert(x_bay0 >= ext + 3 && x_bay1 + 3 <= x_p, "Yoke runs into the left upright's or the post's crossbar");
 // instruments (stage 2)
 for (i = [0 : len(inst_c) - 1])
    let(r = circ(inst_c[i], inst_cut_d)) {
@@ -615,7 +601,8 @@ for (i = [0 : len(inst_c) - 1])
       let(b = circ(inst_c[i], inst_body_d))
          assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h || inst_depth <= ffb_front_y - 3,
                 str(inst_names[i], " (stage 2) runs into the force feedback yoke's housing"));
-      assert(r[2] <= x_a || r[1] >= z_seam, str(inst_names[i], " (stage 2) over the split upright"));
+      assert(r[2] <= x_seam - sheet_edge, str(inst_names[i], " (stage 2) too close to the post"));
+      assert(circ(inst_c[i], inst_body_d)[2] + 3 <= x_p, str(inst_names[i], " (stage 2) case runs into the post"));
    }
 let(i = search(["AI"], inst_names)[0])
    for (j = [0 : len(inst_c) - 1]) if (j != i)
@@ -645,7 +632,7 @@ for (i = [0 : 7])
 assert(sheet_h <= sheet_h_max, "Left panel too high for the monitor");
 assert(sheet_h_r <= sheet_h_r_max, "Right part of the panel too high for the monitor");
 assert(abs(throttle_y0 + throttle_bolt_y - ext / 2) < 0.01, "Throttle floor bolts miss the bottom bar's slot");
-assert(x_a + ext <= throttle_x0 - throttle_play && flaps_cut[2] <= frame_w - ext, "Throttle box or flaps over an upright");
+assert(x_p + ext + 3 <= throttle_x0 - throttle_play && flaps_cut[2] <= frame_w - ext, "Throttle box or flaps over an upright");
 assert(throttle_z + throttle_rod_z <= switch_z + n172_throttle_dz, "Throttle rods higher than in the 172N");
 assert(throttle_cut[1] - sheet_bottom >= ext && flaps_cut[1] - sheet_bottom >= ext, "Throttle or flaps cut-out over the bottom bar");
 assert(ext + brace_rise + ext / sqrt(2) <= rear_y, "Braces do not land on the crossbars");
@@ -659,12 +646,10 @@ assert(primer_z - primer_bracket.y / 2 >= knee_z + 10, "Primer runs into the kne
 assert(park_reach[1] >= knee_z + 10
        || park_reach[0] >= col_x - knee_gap / 2 + 10 && park_reach[2] <= col_x + knee_gap / 2 - 10,
        "Parking brake (its handle stowed or set) runs into the knees (knee_gap)");
-assert(hangers[0] >= legs[1], "Apron hanger in the leg room");
-assert(hangers[0] >= x_a + ext, "Apron hanger not under the throttle side");
-assert(abs(under_y0 + under_bolt_y - ext / 2) < 0.01, "Pedestal floor bolts miss the lower bar slot");
-assert(pedestal_face[0] >= apron_bar[0] && pedestal_face[2] <= apron_bar[1],
-       "Pedestal does not fit between its hangers");
-assert(pedestal_face[3] <= sheet_bottom - screw_edge, "Pedestal face runs off its apron sheet");
+assert(pedestal_face[1] >= knee_z + 10 || pedestal_face[0] >= legs[1], "Pedestal in the leg room");
+assert(pedestal_face[0] >= x_p + ext + 3 && pedestal_face[2] <= frame_w - ext - 3, "Pedestal under an upright (its lip behind the bottom bar)");
+assert(pedestal_face[0] > park_face[2] + 10, "Pedestal runs into the parking brake");
+assert(pedestal_lip[1] <= ext - 3, "Pedestal's lip runs into the throttle box's floor");
 assert(pedestal_x - pedestal_size.x / 2 <= throttle_x0 + throttle_size.x, "Pedestal not under the throttle box");
 assert(clamp_open >= ext + desk.z + 1, "Desk clamps do not open far enough for the rail and the desk");
 assert(clamp_reach >= clamp_y + 2, "Desk clamps do not reach over the rail to the desk");

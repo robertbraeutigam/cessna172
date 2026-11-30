@@ -37,29 +37,31 @@ mark.
   (top) to full nose up (bottom). MobiFlight drives it from X-Plane's
   elevator trim.
 
-The pedestal mounts in the [cockpit frame](../frame/README.md) like the
-throttle box, but it has no box: it is behind the sheet, so it needs no
-housing. The body is a front plate with a 10 mm flange on the top and
-the sides, screwed onto the sheet with M3 screws (nuts behind the sheet),
-and a 30 mm foot along its bottom that stands on the apron's lower bar,
-two M5 bolts through it into T-nuts in the bar's top slot. Everything
-else hangs on the plate's back (the cheeks are braced down to the foot)
-and goes through a cut-out in the apron sheet under the throttle; it all
-goes in from behind. The plate's front is the face, its lettering a
-white second colour flush with it, printed with the body.
+The pedestal hangs under the [cockpit frame's](../frame/README.md)
+bottom bar, under the throttle box, like the
+[parking brake](../parkbrake/README.md): it is on no sheet. The body is a
+box, 115 x 150 mm in front and 120 mm deep, open at the back, its front
+plate the face, in the sheet's front plane. Two M5 bolts go up through
+its 5 mm top plate into T-nuts in the bar's bottom slot, and a lip on the
+top plate's back edge goes up behind the bar, so pushing the wheel does
+not tip the box. Everything else is on the front plate's back and the
+bottom (the cheeks are braced down to it) and goes in from behind. The
+face's lettering is a white second colour flush with it, printed with
+the body.
 
 | File | Parts |
 |------|-------|
-| `pedestal.scad` | body (front plate with the face and flange, foot, cheeks, the encoder's plate, the rack's channel, the Nano's holder), its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
+| `pedestal.scad` | body (box with the face, top plate with the lip, cheeks, the encoder's plate, the rack's channel, the Nano's holder), its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
 
-The build checks that the wheel clears the foot, the top and the
-slot, that everything behind the sheet stays within the cut-out (the
-encoder's wires, the pinion, the servo), the encoder's nut the coupler,
-the bracket's posts the pinion, the rack and the servo, the Nano's
-holder and its plug the encoder and its plate (and the cut-out), the
-front plate is thick enough for the holder's screw and the screw is
-reached from behind over the foot, the foot's bolt heads
-the cheeks, and that the face fits the printer.
+The build checks that the wheel clears the bottom, the top plate and the
+slot, that everything stays within the walls (the encoder's wires, the
+pinion, the servo), the encoder's nut the coupler, the bracket's posts
+the pinion, the rack and the servo, the Nano's holder and its plug the
+encoder and its plate, the cable has room to bend back under the top
+plate, the front plate is thick enough for the holder's screw and the
+screw is reached from behind over the bottom, the top plate's bolt heads
+clear the wheel, the cheeks, the bracket and the Nano, and that the body
+fits the printer.
 
 ## Hardware
 
@@ -74,10 +76,9 @@ the cheeks, and that the face fits the printer.
 | 1 | 6 mm steel rod, 24.5 mm (`rod_len`; the throttle's rod) | the wheel's axle |
 | 4 | M3 x 10 self tapping screw | keepers onto the cheeks |
 | 4 | M3 x 12 self tapping screw | servo bracket onto its posts |
-| 7 | M3 x 12 pan head screw + nut | flange onto the cockpit sheet |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | - | hookup wire, stranded; CA glue | |
-| 2 | M5 x 10 button head screw + washer + T-nut | foot into the lower bar (counted in the frame) |
+| 2 | M5 x 10 button head screw + washer + T-nut | top plate into the bottom bar (counted in the frame) |
 
 The encoder's sizes (`enc_*`, the
 [heading indicator's](../instruments/README.md)) and the servo's
@@ -89,8 +90,9 @@ checks the bare body's pins (`enc_body`, `enc_wires`).
 
 ## Print
 
-Print the body on its face (the front plate on the bed: the foot, the
-cheeks, the channel, the posts and the Nano's rails all stand on it),
+Print the body on its face (the front plate on the bed: the walls, the
+top plate with its lip, the bottom, the cheeks, the channel, the posts
+and the Nano's rails all stand on it),
 the wheel on its web, the rack on its side, the
 bracket on its front, the pinion and the keepers flat, the coupler on
 its collar, the Nano's keeper flat. The body is dark grey, its lettering white,
@@ -104,8 +106,8 @@ The Nano stands in its holder (the shared one of
 right of the encoder, component side back, its USB jack up: it drops
 into the pocket between the walls and the stops, and a printed keeper
 clamps its far end (at the bottom) down with one screw from behind, so
-the cable plugs in and out without moving it. The cable goes up behind
-the sheet.
+the cable plugs in and out without moving it. The cable goes up, bends
+back under the top plate and leaves through the open back.
 
 | Nano pin | To |
 |----------|----|
@@ -129,10 +131,10 @@ the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Connections](../R
    wires to the encoder, push its shaft into the coupler and put its nut
    on the bushing, loose. Put a pad into each keeper's pocket (a dab of
    glue).
-2. Screw the body into the frame first (the bracket covers the left foot
-   bolt): body through the apron sheet's cut-out, the M3 screws through
-   the flange and the sheet, then the M5 bolts through
-   the foot into the lower bar.
+2. Hang the body under the frame's bottom bar first (the bracket covers
+   the left bolt): the lip behind the bar, the face under the sheet, two
+   T-nuts in the bar's bottom slot, the M5 bolts up through the top plate
+   (a ball end hex key from behind).
 3. Wheel, rod, coupler and encoder in from the back as one: the rod into
    the left cheek's slot, the coupler into the right one's, the
    encoder's bushing into its plate's slot (the nut in front of the
