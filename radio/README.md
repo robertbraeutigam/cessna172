@@ -227,7 +227,7 @@ collide and that the knobs hold enough of their shafts.
 The frame (`frame/`) still has the Saitek radio panel's cut-out, but its
 right part is already as high as the stack with the audio panel on top
 needs (`stack_units_h`); when the stack replaces the Saitek panel, the
-right sheet is cut again (the Saitek's cut-out is wider than the stack's
+radio sheet is cut again (the Saitek's cut-out is wider than the stack's
 faces).
 
 ### Hardware

@@ -54,10 +54,10 @@ after you move the lever it follows as the flaps run.
 There is no box: everything is behind the sheet. The front plate has a
 9 mm flange on the left, the right and the bottom, screwed onto the
 sheet with M3 screws (nuts behind the sheet). There is no flange at the
-top, where the frame's waist bars are behind the sheet. The plate's
+top, under the frame's waist bar. The plate's
 front is the face, its lettering a white second colour flush with it,
 printed with the body. Everything else hangs on the
-plate's back and goes through the cut-out in the lower right sheet. A
+plate's back and goes through the cut-out in the throttle sheet. A
 foot along the plate's bottom stands on the frame's throttle bar, two M5
 bolts through it into T-nuts in the bar's top slot, so pulling the lever
 does not load the sheet alone.

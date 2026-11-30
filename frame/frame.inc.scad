@@ -1,11 +1,20 @@
 // Cockpit frame basics, shared by the files in frame/
 //
 // The frame is two parts of 2020 extrusion, each built on its own and then
-// bolted together. 3 mm aluminium composite (ACM) sheet covers the front;
-// every cockpit component brings its own front face, a hole is cut into
-// the sheet for it and its face is screwed onto the sheet. Heavy or pulled
-// components (the throttle box) also stand on the frame and are bolted to
-// it.
+// bolted together. 3 mm plywood or HDF sheets cover the front, one
+// rectangle per group of components, each mounted and taken off on its
+// own: switches (primer, ignition, switch row), throttle (throttle box,
+// flaps), trim (the apron, the pedestal), radio (the stack) and yoke (the
+// yoke column, the instruments in stage 2). Every cockpit component brings
+// its own front face, a hole is cut into its sheet for it and its face is
+// screwed onto the sheet. Heavy or pulled components (the throttle box)
+// also stand on the frame and are bolted to it.
+//
+// A sheet is screwed onto the bars behind its edges, but not every edge
+// has one: where two sheets meet, at most one bar is behind the seam and
+// it is one sheet's, the other's edge is loose. The switches and yoke
+// sheets meet at the desk top with no bar behind them (the yoke's clamps
+// are there).
 //
 // Coordinates, seen from the pilot: x to the right, y away from the pilot
 // (towards the monitor), z up. The origin is the front left corner of the
@@ -18,23 +27,24 @@
 // below the column as in the 172N (or lower where the desk or the yoke's
 // clamps are in the way); the pilot lowers the chair for it.
 //
-//   left sheet (L shaped)                      upper right sheet
+//   yoke sheet                                 radio sheet
 //   six-pack | NAV 1/2 (stage 2), monitor      radio stack
 //   yoke column, RPM (stage 2)
 //   ---------------------------- desk top ------------------------------
-//   primer, ignition, switches    |  lower right sheet: throttle, flaps
-//   (parking brake under the column, pedestal on the apron under the throttle)
+//   switches sheet: primer,       |  throttle sheet: throttle, flaps
+//   ignition, switches
+//   (parking brake under the column)  trim sheet (apron): pedestal
 //
-// Stage 1 (now): the left sheet is only as high as the yoke column needs,
+// Stage 1 (now): the yoke sheet is only as high as the yoke column needs,
 // the monitor behind it shows the six-pack, the NAV indicators and (partly)
 // the RPM. Stage 2 (physical instruments): the left end upright is
 // swapped for a longer one, the left top bar moves up to the right one's
-// height and a full height left sheet gets the reserved instrument holes
+// height and a full height yoke sheet gets the reserved instrument holes
 // (inst_c, outlined in the "sheet" view); nothing else moves.
 //
 // - Front part, vertical, in front of the desk edge: a bottom bar under
-//   the lower panel, the uprights, a waist bar (two bars, one on the
-//   other) just under the desk top right of the yoke's clamps, and two top
+//   the lower panel, the uprights, a waist bar just under the desk top
+//   right of the yoke's clamps, and two top
 //   bars: the left one low, the right one over the radio stack. The
 //   uprights: the left end one (as high as the right part, for its brace
 //   and the stage 2 top bar), the split upright between the switch
@@ -76,7 +86,7 @@ m5_d = 5.3;                  // M5 clearance, sheet and printed parts
 m5_head_d = 9.5;             // button head
 
 // --- Sheet ---
-sheet_t = 3;                 // ACM, the same as the printed panel_t
+sheet_t = 3;                 // plywood or HDF, the same as the printed panel_t
 sheet_h_max = 260;           // stage 1: left panel height above the desk at most; the monitor shows the
                              // instruments over it (sheet_h is computed from the parts on it)
 sheet_h_r_max = 330;         // the right part's (sheet_h_r) at most: it may cover the monitor's bottom right
@@ -84,6 +94,7 @@ sheet_h_r_max = 330;         // the right part's (sheet_h_r) at most: it may cov
 sheet_edge = 25;             // sheet edge to a cut-out, at least
 sheet_web = 20;              // sheet between two cut-outs, at least
 screw_edge = 6;              // screw hole center to a cut-out, at least
+sheet_screw_edge = 8;        // screw hole center to the sheet's edge, at least (wood: about 2 screw diameters)
 screw_step = 150;            // screws along a bar, at most this far apart
 screw_step_upright = 100;
 
@@ -134,12 +145,12 @@ radio_body = [275, 76];      // what goes through the sheet
 radio_depth = 55;            // behind the sheet
 
 // --- DIY radio stack, from radio/ ---
-// Reserved: the frame still has the Saitek radio panel, but the upper
-// right sheet is already as high as the DIY stack needs, which hangs from
+// Reserved: the frame still has the Saitek radio panel, but the radio
+// sheet is already as high as the DIY stack needs, which hangs from
 // where the 172N's starts (n172_stack_dz), the Saitek panel at its bottom.
 // Its units are stack_w wide with a flange on the left and right ends
 // only, stacked without gaps in one cut-out as high as the stack. When it
-// replaces the Saitek panel, the upper right sheet is cut again.
+// replaces the Saitek panel, the radio sheet is cut again.
 stack_w = 224;               // unit_w
 stack_flange = 9;            // flange_w
 stack_cut_clear = 1;         // sheet_cut_clear
@@ -150,7 +161,7 @@ stack_h = stack_units_h[0] + stack_units_h[1] + stack_units_h[2] + stack_units_h
 
 // --- Throttle box, from throttle/throttle_box.scad ---
 // The box (full_width x (depth + 2 * roundness) x height, open top) goes
-// through its cut-out in the lower right sheet and stands on the throttle
+// through its cut-out in the throttle sheet and stands on the throttle
 // bar under the desk, its body under the desk top. Its front wall
 // (face_t) is the face; the flange (flange_w, on the top and the two
 // sides, none at the bottom) is screwed onto the sheet with M3 (drill
@@ -343,8 +354,9 @@ yoke_x = [col_x - yoke_housing.x / 2, col_x + yoke_housing.x / 2];
 yoke_clamp_x = [for (s = [-1, 1]) [col_x + s * yoke_clamp_dx - yoke_clamp_w / 2, col_x + s * yoke_clamp_dx + yoke_clamp_w / 2]];
 x_bay0 = yoke_x[0] - yoke_play;
 x_bay1 = yoke_x[1] + yoke_play;
-// the split upright (the lower sheets' joint) left of the throttle box,
-// the step upright (the upper sheets' joint) right of the NAV indicators
+// the split upright (the throttle sheet's left edge) left of the throttle
+// box, the step upright (the radio sheet's left edge) right of the NAV
+// indicators
 x_a = throttle_x0 - throttle_play - sheet_edge;
 x_r = nav_x + inst_cut_d / 2 + sheet_edge;
 radio_x = x_r + sheet_edge + radio_body.x / 2 + 0.5;   // the radio's and the DIY stack's middle
@@ -400,12 +412,15 @@ park_axis_z = park_z - park_axis_h;
 park_face = [park_x + park_face_x[0], park_z - park_size.z, park_x + park_face_x[1], park_z];
 // what it takes below the bar, [x0, z0, x1, z1]: stowed (the handle to the left) and set (down)
 park_reach = [park_x - park_handle, park_axis_z - park_handle, park_x + park_face_x[1], park_z];
-// waist: two bars, one on the other, under the desk top, the lower and upper sheets meet between them
-z_waist = -2 * ext;
+// waist: one bar under the desk top, the throttle sheet's top edge; the
+// sheets over it (and the yoke sheet left of it) start at the desk top,
+// the seam (z_seam), their bottom edges loose
+z_waist = -ext;
+z_seam = z_waist + ext;
 // yoke column hole; the left top bar just over the shaft
 col_cut = [col_x - yoke_hole_d / 2, col_z - yoke_hole_d / 2, col_x + yoke_hole_d / 2, col_z + yoke_hole_d / 2];
 z_tl = ceil(max(col_z + yoke_shaft_d / 2 + 3, col_cut[3] + sheet_web - ext) / round_cut) * round_cut;   // left top bar's bottom
-sheet_h = z_tl + ext;                        // left sheet's top above the desk (stage 1)
+sheet_h = z_tl + ext;                        // the yoke sheet's top above the desk (stage 1)
 // instruments (stage 2), centres [x, z]
 inst_c = concat([for (z = n172_six_dz, i = [-1 : 1]) [six_x + i * six_step, col_z + z]],
                 [for (z = n172_six_dz) [nav_x, col_z + z]],
@@ -433,26 +448,31 @@ cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut];   
 
 // Front part: uprights [left side x, z0, z1]
 uprights = [[0, z_bb, z_tr],                 // left end, as high as the right part: it carries a brace (and the stage 2 top bar)
-            [x_a, z_bb, z_waist],            // split, to the waist bars
-            [x_r, 0, z_tr],                  // step, on the waist bars
+            [x_a, z_bb, z_waist],            // split, to the waist bar
+            [x_r, z_seam, z_tr],             // step, on the waist bar
             [frame_w - ext, z_bb, z_tr]];    // right end
 upright_xs = [for (u = uprights) u[0]];
 // bars along x: [x0, x1, z0] (y 0 .. ext), the left top bar's bottom at z_l
 function front_bars_at(z_l) =
              [[0, frame_w, z_bb - ext],                // bottom bar
-              [x_a, frame_w - ext, z_waist],          // waist bars, on the split upright
-              [x_a, frame_w - ext, z_waist + ext],
+              [x_a, frame_w - ext, z_waist],          // waist bar, on the split upright
               [ext, x_r, z_l],                        // left top bar, between the left end and the step upright
               [x_r, frame_w, z_tr]];                  // right top bar
 front_bars = front_bars_at(z_tl);
 // throttle bar: behind the split and right end uprights (y ext .. 2 ext), the throttle box and flaps on it
 throttle_bar = [x_a, frame_w - ext, throttle_z - ext];
-// Sheets [x0, z0, x1, z1]: the left one is L shaped (lower part to the
-// split, upper part to the step), the lower right one to the waist bars'
-// joint, the upper right one from it
-sheet_left = [[0, sheet_bottom, x_a, -ext], [0, -ext, x_r, sheet_h]];
-sheet_lower_right = [x_a, sheet_bottom, frame_w, -ext];
-sheet_upper_right = [x_r, -ext, frame_w, sheet_h_r];
+// Sheets [x0, z0, x1, z1], rectangles meeting at the seam (z_seam, the
+// desk top), the split and the step upright. What holds each (the bars
+// behind its edges; the others are loose):
+// - switches: the left end upright, the bottom bar
+// - throttle: the split and the right end upright, the bottom bar, the waist bar
+// - yoke: the left end upright, the left top bar
+// - radio: the step and the right end upright, the right top bar
+// (the trim sheet, apron, is under the bottom bar)
+sheet_switches = [0, sheet_bottom, x_a, z_seam];
+sheet_throttle = [x_a, sheet_bottom, frame_w, z_seam];
+sheet_yoke = [0, z_seam, x_r, sheet_h];
+sheet_radio = [x_r, z_seam, frame_w, sheet_h_r];
 
 // desk part: the front rail behind the front part, cut at the yoke, at
 // least ear_len past the sheet at both ends
@@ -501,8 +521,12 @@ function spread(a, b, step) = let(n = max(1, ceil((b - a) / step))) [for (i = [0
 function clear_of(p, rects, m) =
    len([for (r = rects) if (p.x > r[0] - m && p.x < r[2] + m && p.y > r[1] - m && p.y < r[3] + m) 1]) == 0;
 avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face]);
-sheets = concat(sheet_left, [sheet_lower_right, sheet_upper_right]);
-function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + 5 && p.x <= r[2] - 5 && p.y >= r[1] + 5 && p.y <= r[3] - 5) 1]) > 0;
+sheets = [sheet_switches, sheet_throttle, sheet_yoke, sheet_radio];
+sheet_names = ["switches", "throttle", "yoke", "radio"];
+function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + sheet_screw_edge && p.x <= r[2] - sheet_screw_edge
+                                                                    && p.y >= r[1] + sheet_screw_edge && p.y <= r[3] - sheet_screw_edge) 1]) > 0;
+// the screws on one sheet
+function screws_on(screws, r) = [for (p = screws) if (on_sheet(p, [r])) p];
 // on the uprights (the left part's up to the left top bar's bottom z_l) and the bars
 function screws_for(z_l, avoid, sheets) = [for (p = concat(
       [for (u = uprights, z = spread(u[1] + 20, min(u[2], u[0] < x_r ? z_l : u[2]) - 20, screw_step_upright)) [u[0] + ext / 2, z]],
@@ -515,14 +539,14 @@ apron_screws = [for (p = concat(
       [for (x = spread(apron_bar[0] + ext / 2, apron_bar[1] - ext / 2, screw_step)) [x, apron[1] + ext / 2]]))
    if (clear_of(p, [pedestal_cut, pedestal_face], screw_edge)) p];
 // --- Stage 2 (views only): the physical instruments and the DIY radio stack ---
-// The left top bar at the right one's height, a full height left sheet
+// The left top bar at the right one's height, a full height yoke sheet
 // with the instruments' holes, the stack's cut-out for the Saitek radio's
-// (the upper right sheet cut again). The screws keep clear of the
+// (the radio sheet cut again). The screws keep clear of the
 // instruments' screw ears behind the sheet and the AI's bezel in front.
 function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
 front_bars2 = front_bars_at(z_tr);
-sheet_left2 = [sheet_left[0], [0, -ext, x_r, sheet_h_r]];
-sheets2 = concat(sheet_left2, [sheet_lower_right, sheet_upper_right]);
+sheet_yoke2 = [0, z_seam, x_r, sheet_h_r];
+sheets2 = [sheet_switches, sheet_throttle, sheet_yoke2, sheet_radio];
 cuts2 = concat([for (c = cuts) if (c != radio_cut) c], [stack_cut]);
 avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
                 [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
@@ -537,25 +561,25 @@ function inside(r, b, m) = r[0] >= b[0] + m && r[1] >= b[1] + m && r[2] <= b[2] 
 function apart(a, b, m) = a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[1] || b[3] + m <= a[1];
 // cut-outs on their sheets
 for (c = [ign_cut, switch_cut, primer_cut])
-   assert(c[0] >= sheet_edge && c[2] <= x_a - sheet_edge, "A lower left cut-out is too close to the left sheet's edges");
-assert(inside(col_cut, sheet_left[1], 0) && col_cut[0] >= sheet_edge && col_cut[3] + sheet_web <= sheet_h,
-       "Yoke column hole off the left sheet");
+   assert(inside(c, sheet_switches, sheet_edge), "A switches sheet cut-out is too close to its edges");
+assert(col_cut[0] >= sheet_edge && col_cut[2] <= x_r - sheet_edge && col_cut[1] >= z_seam + sheet_edge && col_cut[3] + sheet_web <= sheet_h,
+       "Yoke column hole off the yoke sheet");
 for (c = [throttle_cut, flaps_cut])
-   assert(c[0] - x_a >= sheet_edge && c[2] <= frame_w - sheet_edge && c[3] <= -ext - sheet_web,
-          "Throttle or flaps cut-out off the lower right sheet");
-assert(throttle_face[3] <= z_waist - 3 && flaps_face[3] <= z_waist - 3, "Throttle or flaps face runs into the waist bars");
+   assert(inside(c, sheet_throttle, sheet_edge) && c[3] <= z_waist - 3,
+          "Throttle or flaps cut-out off the throttle sheet");
+assert(throttle_face[3] <= z_waist - 3 && flaps_face[3] <= z_waist - 3, "Throttle or flaps face runs into the waist bar");
 assert(compass_x - compass_foot.x / 2 >= x_r && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the right top bar");
 assert(radio_cut[0] - x_r >= sheet_edge && stack_cut[0] - x_r >= sheet_edge, "Radio too close to the step upright");
 assert(frame_w - max(radio_cut[2], stack_cut[2], flaps_cut[2]) >= sheet_edge, "Right part's cut-outs too close to the sheet edge");
-assert(radio_cut[1] >= -ext + sheet_edge, "Radio too close to the upper right sheet's bottom");
+assert(radio_cut[1] >= z_seam + sheet_edge, "Radio too close to the radio sheet's bottom");
 assert(radio_front_z0 + radio_front.y <= z_tr - sheet_web && stack_cut[3] <= z_tr - sheet_web + 0.01,
-       "Radio or DIY stack too high for the upper right sheet");
-assert(stack_face[0] >= x_r + screw_edge && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the upper right sheet");
+       "Radio or DIY stack too high for the radio sheet");
+assert(stack_face[0] >= x_r + screw_edge && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the radio sheet");
 assert(radio_body.x <= radio_front.x - 6 && radio_body.y <= radio_front.y - 6, "Radio front does not cover its cut-out");
 assert(switch_cut[0] - ign_cut[2] >= sheet_web - 0.01, "Ignition and switch panel holes too close");
 assert(x_a - switch_cut[2] >= sheet_edge, "Switch panel too close to the split upright");
 assert(primer_face_r[2] + 1 <= x_sw0, "Primer face runs into the ignition face");
-assert(primer_face_r[0] >= 3 && primer_face_r[1] >= sheet_bottom + 3, "Primer face off the left sheet");
+assert(primer_face_r[0] >= 3 && primer_face_r[1] >= sheet_bottom + 3, "Primer face off the switches sheet");
 assert(primer_cut[3] <= back_top_max([primer_cut[0], primer_cut[2]]), "Primer's back runs into the desk");
 assert(primer_x - primer_back / 2 >= ext + 3, "Primer runs into the left upright behind the sheet");
 // its bracket goes behind the ignition's back (on the tube's end: panel_t + tube behind the sheet's back)
@@ -569,7 +593,12 @@ assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut
 assert(ign_cut[3] <= back_top_max([x_sw0 + switch_flange, x_ign1]) + switch_cut_clear, "Ignition's back runs into the desk or the yoke's clamps");
 assert(throttle_cut[3] <= back_top_max([throttle_x0, throttle_x0 + throttle_size.x]) + throttle_play, "Throttle box runs into the desk");
 assert(flaps_cut[3] <= back_top_max([flaps_cut[0], flaps_cut[2]]), "Flaps body runs into the desk");
-assert(z_waist + 2 * ext <= desk_low + desk.z, "Waist bars above the desk top");
+assert(z_seam <= desk_low + desk.z, "Waist bar above the desk top");
+// every sheet held by at least two screws on each bar behind it: on two edges at least
+for (i = [0 : len(sheets) - 1])
+   assert(len(screws_on(sheet_screws, sheets[i])) >= 4, str("The ", sheet_names[i], " sheet has too few screws"));
+for (i = [0 : len(sheets2) - 1])
+   assert(len(screws_on(sheet_screws2, sheets2[i])) >= 4, str("The ", sheet_names[i], " sheet (stage 2) has too few screws"));
 for (c = yoke_clamp_x)
    assert(c[1] + 3 <= x_a && c[0] >= ext + 3, "The yoke's clamps run into the split or the left upright");
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
@@ -579,15 +608,15 @@ assert(x_bay0 >= ext + 3 && x_bay1 + 3 <= x_r, "Yoke runs into the left or the s
 // instruments (stage 2)
 for (i = [0 : len(inst_c) - 1])
    let(r = circ(inst_c[i], inst_cut_d)) {
-      assert(r[0] >= sheet_edge && r[2] <= x_r - sheet_edge && r[3] <= z_tr - sheet_web + 0.01 && r[1] >= -ext + sheet_edge,
-             str(inst_names[i], " (stage 2) off the left sheet"));
+      assert(inside(r, sheet_yoke2, sheet_edge) && r[3] <= z_tr - sheet_web + 0.01,
+             str(inst_names[i], " (stage 2) off the yoke sheet"));
       assert(apart(r, col_cut, sheet_web), str(inst_names[i], " (stage 2) too close to the yoke column hole"));
       for (j = [0 : len(inst_c) - 1])
          assert(i == j || norm(inst_c[i] - inst_c[j]) >= max(inst_cut_d + 3, inst_body_d + 1), str(inst_names[i], " (stage 2) runs into another instrument"));
       let(b = circ(inst_c[i], inst_body_d))
          assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h || inst_depth <= ffb_front_y - 3,
                 str(inst_names[i], " (stage 2) runs into the force feedback yoke's housing"));
-      assert(r[2] <= x_a || r[1] >= z_waist + 2 * ext, str(inst_names[i], " (stage 2) over the split upright"));
+      assert(r[2] <= x_a || r[1] >= z_seam, str(inst_names[i], " (stage 2) over the split upright"));
    }
 let(i = search(["AI"], inst_names)[0])
    for (j = [0 : len(inst_c) - 1]) if (j != i)
@@ -613,7 +642,7 @@ for (n = ["NAV 1", "NAV 2"]) let(i = search([n], inst_names)[0], b = circ(inst_c
           || (!overlaps([inst_c[i].x + nav_deep_x, b[2]], yoke_x) || nav_depth <= ffb_front_y - 3) && nav_low_depth <= ffb_front_y - 3,
           str(n, " (stage 2) runs into the force feedback yoke's housing"));
 for (i = [0 : 7])
-   assert(inst_c[i].y - inst_cut_d / 2 >= sheet_h, str(inst_names[i], " hidden behind the stage 1 left sheet (the monitor shows it)"));
+   assert(inst_c[i].y - inst_cut_d / 2 >= sheet_h, str(inst_names[i], " hidden behind the stage 1 yoke sheet (the monitor shows it)"));
 assert(sheet_h <= sheet_h_max, "Left panel too high for the monitor");
 assert(sheet_h_r <= sheet_h_r_max, "Right part of the panel too high for the monitor");
 assert(abs(throttle_y0 + throttle_bolt_y - ext * 3 / 2) < 0.01, "Throttle floor bolts miss the throttle bar's slot");

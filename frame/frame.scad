@@ -6,9 +6,10 @@
 // column, the right one over the radios; the apron hanging under the
 // throttle) and the desk part (a ladder on the desk, cut at the yoke, which
 // stands on the desk with its own clamps), bolted together and braced at
-// 45 degrees; three ACM sheets over the front (left, lower right, upper
-// right) with a cut-out for every component, laid out like the X-Plane
-// 172N panel. Values, layout and checks are in frame.inc.scad; this file
+// 45 degrees; four 3 mm plywood or HDF sheets over the front, one per
+// group of components (switches, throttle, yoke, radio; the apron's trim
+// sheet under them), each mounted on its own, with a cut-out for every
+// component, laid out like the X-Plane 172N panel. Values, layout and checks are in frame.inc.scad; this file
 // has the views and the cut list (echo). It has no printed parts. The
 // main, front, back and behind views are the complete cockpit (stage 2),
 // with every component's own model (use, the cockpit_* modules); the
@@ -16,21 +17,21 @@
 //
 // Bought parts (lengths: see the echo of the build, or the README):
 // - 2020 extrusion, front part (cut to length): bottom bar, 4 uprights
-//   (left end, split, step, right end; the left end one as high as the right part), 2 waist bars, top bar left and
+//   (left end, split, step, right end; the left end one as high as the right part), waist bar, top bar left and
 //   right, throttle bar, 2 apron hangers, lower bar
 // - 2020 extrusion, desk part (stock lengths): front rail left and right,
 //   rear rail, 3 crossbars, 3 braces (cut square)
 // - 6 45 degree connectors for 2020, one at each brace end
 // - corner brackets, M5 screws and T-nuts (6 mm slot)
-// - 3 mm ACM sheet: the left (L shaped), lower right, upper right and apron sheets
+// - 3 mm plywood or HDF: the switches, throttle, yoke, radio and trim (apron) sheets
 // - 2 screw clamps with rubber jaws, at least ext + desk.z opening
 //   (clamp_open, clamp_reach), to clamp the rail ends onto the desk
-// - felt pads on the uprights' and waist bars' backs, against the desk edge
+// - felt pads on the uprights' and the waist bar's backs, against the desk edge
 //
 // Assembly:
 // 1. Front part, flat on the floor: the bottom bar, the left end, split
-//    and right end uprights on it, the waist bars on the split upright
-//    against the right end one, the step upright on them, the top bars
+//    and right end uprights on it, the waist bar on the split upright
+//    against the right end one, the step upright on it, the top bars
 //    (the left one between the left end and the step upright, the right
 //    one on the step and right end uprights), the throttle
 //    bar on the split and right end uprights' backs, the hangers under the
@@ -38,10 +39,11 @@
 //    brackets.
 // 2. Cut the sheets (sheet_* and cuts, col_cut (round), sheet_screws,
 //    apron_screws in the echo, the "sheet" view), drill their screw
-//    holes, and screw them onto the front slots with T-nuts.
+//    holes, and screw them onto the front slots with T-nuts (drop-in
+//    T-nuts, so every sheet comes off on its own).
 // 3. Desk part: the front rail halves, the rear rail and the crossbars.
 // 4. Put the desk part on the desk, stand the front part in front of the
-//    desk edge, the uprights' and waist bars' backs against the edge (felt
+//    desk edge, the uprights' and the waist bar's backs against the edge (felt
 //    pads), the lower panel hanging below the desk top, and bolt it on: a
 //    corner bracket from the left end, step and right end uprights' backs
 //    to the front rail, the braces from them to the crossbars with a 45
@@ -62,7 +64,7 @@
 //    (compass_bolts).
 //
 // Stage 2 (physical instruments): the left top bar moved up to the right
-// one's height, a full height left sheet with the instrument holes
+// one's height, a full height yoke sheet with the instrument holes
 // (inst_c, outlined in the "sheet" view); see the README.
 
 include <frame.inc.scad>
@@ -105,20 +107,20 @@ c_switch = "#3a3d42";
 
 echo(frame = [frame_w, frame_d], left_top = sheet_h, right_top = sheet_h_r, bottom = sheet_bottom);
 echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]],
-                            ["2 waist bars", frame_w - ext - x_a], ["top bar left", x_r - ext], ["top bar right", frame_w - x_r],
+                            ["waist bar", frame_w - ext - x_a], ["top bar left", x_r - ext], ["top bar right", frame_w - x_r],
                             ["throttle bar", throttle_bar[1] - throttle_bar[0]],
                             ["2 hangers", hanger_len], ["lower bar", apron_bar_len]]);
 echo(desk_part_2020 = [["front rail left", rails[0][1] - rails[0][0]], ["front rail right", rails[1][1] - rails[1][0]],
                        ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
                        [str(len(brace_xs), " braces, cut square"), brace_len]]);
-echo(sheet_left_L = sheet_left, sheet_lower_right = sheet_lower_right, sheet_upper_right = sheet_upper_right,
+echo(sheets = [for (i = [0 : len(sheets) - 1]) [sheet_names[i], sheets[i], len(screws_on(sheet_screws, sheets[i]))]],
      screws = len(sheet_screws));
 echo(switch_z = switch_z, switch_ign_rise = switch_ign_rise, throttle_z = throttle_z, col = [col_x, col_z]);
 echo(ign_cut = ign_cut, switch_cut = switch_cut, primer_cut = primer_cut, park_face = park_face,
      col_cut_round = [col_x, col_z, yoke_hole_d], throttle_cut = throttle_cut, flaps_cut = flaps_cut,
      radio_cut = radio_cut, stack_cut_reserved = stack_cut);
 echo(stage2_instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]], inst_cut_d = inst_cut_d,
-     stage2_left_sheet = [x_r, sheet_h_r - sheet_bottom]);
+     stage2_yoke_sheet = sheet_yoke2);
 echo(sheet_screws = sheet_screws, throttle_bolts = throttle_bolts, flaps_bolts = flaps_bolts);
 echo(apron_sheet = [apron[2] - apron[0], apron[3] - apron[1]], apron_screws = len(apron_screws));
 echo(pedestal_cut = pedestal_cut, pedestal_bolts = pedestal_bolts);
@@ -212,18 +214,14 @@ module rect(r) {
    translate([r[0], r[1]]) square([r[2] - r[0], r[3] - r[1]]);
 }
 
-// the left (L shaped), lower right and upper right sheet (a hairline apart in the views)
-// (stage 2: the full height left sheet, the instruments' holes, the DIY stack's cut-out)
+// the switches, throttle, yoke and radio sheets (a hairline apart in the views)
+// (stage 2: the full height yoke sheet, the instruments' holes, the DIY stack's cut-out)
 module sheet_2d(stage2 = false) {
    gap = 0.25;
-   left = stage2 ? sheet_left2 : sheet_left;
    difference() {
-      union() {
-         rect(left[0] - [0, 0, gap, 0]);
-         rect(left[1] - [0, 0, gap, 0]);
-         rect(sheet_lower_right + [gap, 0, 0, -gap]);
-         rect(sheet_upper_right + [gap, gap, 0, 0]);
-      }
+      union()
+         for (r = stage2 ? sheets2 : sheets)
+            rect(r + [r[0] > 0 ? gap : 0, r[1] >= z_seam ? gap : 0, 0, 0]);
       for (c = stage2 ? cuts2 : cuts) rect(c);
       translate([col_x, col_z]) circle(d = yoke_hole_d);
       if (stage2) for (c = inst_c) translate(c) circle(d = inst_cut_d, $fn = 120);
@@ -542,15 +540,15 @@ module stack_outline() {
                }
 }
 
-// Stage 2: the instruments' holes and the full height left sheet (outlines, view only)
+// Stage 2: the instruments' holes and the full height yoke sheet (outlines, view only)
 module inst_outline() {
    color("#e0b030")
       translate([0, -sheet_t - 0.5, 0]) rotate([90, 0, 0]) linear_extrude(0.5) {
          for (c = inst_c)
             translate(c) difference() { circle(d = inst_cut_d); circle(d = inst_cut_d - 3); }
          difference() {
-            rect([0, -ext, x_r, sheet_h_r]);
-            rect([1.5, -ext + 1.5, x_r - 1.5, sheet_h_r - 1.5]);
+            rect(sheet_yoke2);
+            rect(sheet_yoke2 + [1.5, 1.5, -1.5, -1.5]);
          }
       }
 }

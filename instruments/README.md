@@ -30,7 +30,7 @@ mechanisms of their own (see
 [Heading indicator](#heading-indicator),
 [Turn coordinator](#turn-coordinator) and
 [NAV indicators](#nav-indicators)). The instruments go into
-the holes of the stage 2 left sheet (see
+the holes of the stage 2 yoke sheet (see
 [Cockpit frame](../frame/README.md)): the stage 1 sheet is lower and its
 top bar is in the way.
 

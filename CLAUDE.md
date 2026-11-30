@@ -25,7 +25,7 @@ its own top-level directory; new components should follow the same layout.
   like the 172N's placard (WING FLAPS down the left, 0/10/20/30/40, 0 to
   10 twice as long as the others (`scale_at`), indicator slot, stepped
   lever slot). No housing, like the pedestal: front plate with a
-  flange left, right and bottom (none at the top: the waist bars), its
+  flange left, right and bottom (none at the top: the waist bar), its
   front layer (`face_t`) the face with flush white lettering (a second
   colour, `body_white`, printed with the body), a foot on the throttle bar (two
   M5, `foot_bolt_xs`), everything else on the plate's back within `body`;
@@ -270,7 +270,7 @@ its own top-level directory; new components should follow the same layout.
   `lib/stepper.inc.scad`'s (MEASURE).
 
 - `instruments/` — the analogue instruments (stage 2 holes in the frame's
-  left sheet, `inst_c`).
+  yoke sheet, `inst_c`).
   - `instrument.inc.scad` — the standard instrument, included by each:
     a 3 1/8" case put into the sheet's hole from behind (four screws from
     the front on the diagonals, like the real panel), lip, glass, dial (a
@@ -459,8 +459,8 @@ its own top-level directory; new components should follow the same layout.
     windows; the instruments do not include it (their `usb_plug` is a
     length).
 
-- `frame/` — the aluminium extrusion frame on the desk and the ACM panel
-  sheets over it, all 2020 profile. `frame.inc.scad` holds the
+- `frame/` — the aluminium extrusion frame on the desk and the 3 mm
+  plywood or HDF panel sheets over it, all 2020 profile. `frame.inc.scad` holds the
   extrusion/sheet standard, the
   sizes of the components it carries (copies of the other components'
   values and MEASURE values for the bought Saitek yoke and radio panel,
@@ -487,14 +487,19 @@ its own top-level directory; new components should follow the same layout.
   the instruments' deep cases fit in front of it. Stage 1 (now): the
   left part above the desk is only as high as the yoke column needs, the
   monitor shows the instruments; stage 2 (physical instruments) moves the
-  left top bar up to the right one's height and cuts a full height left
+  left top bar up to the right one's height and cuts a full height yoke
   sheet, nothing else moves. The width is computed (`frame_w`). The frame
   is two parts bolted together: the vertical front part in front of the
   desk edge (bottom bar, four uprights: left end, split, step, right end;
-  two waist bars just under the desk top right of the yoke's clamps, a low
+  a waist bar just under the desk top right of the yoke's clamps, a low
   left and a high right top bar, the throttle bar behind, the apron with
   the pedestal (`pedestal/`) hanging under the throttle; bars cut to length;
-  three sheets: an L shaped left one, lower right and upper right), and the
+  separate rectangular sheets, one per group, each mounted and taken off
+  on its own: switches (primer, ignition, switch row), throttle (throttle,
+  flaps), yoke (the column, stage 2 the instruments), radio and the
+  apron's trim sheet (pedestal); they meet at the desk top (`z_seam`) and
+  at the split and step uprights, at most one bar behind a seam and the
+  other sheet's edge loose, no bar where the yoke's clamps are), and the
   desk part (a ladder on the desk, stock lengths, its front rail cut at the
   yoke), with 45 degree braces between them (stock bars cut square,
   bought 45 degree connectors). The front rail runs past the sheet at both
