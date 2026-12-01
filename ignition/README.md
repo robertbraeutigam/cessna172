@@ -76,15 +76,16 @@ cable clamp.
 
 The panel is 97 x 100 mm (the back 77 x 80 mm), with the flange all
 round; it used to have none on its right end, where it met the switch
-row. It is one print, 3 mm thick like the switch panel, front side down,
-the position labels, tick marks and MAGNETOS around the key in white, a
-second colour 0.6 mm deep and flush with its front, in the first layers:
-load `ignition_panel.stl` and `ignition_panel_white.stl` into the slicer
-as one object with two parts and give each its filament. The heads of
-the four panel screws sit in 1 mm counterbores in its front. (It used to
-be a 2 mm panel with a separate 1 mm face, with holes around those
-heads; the new panel fits the same housing, lock and screws, so an old
-panel and face still work.)
+row. It is 3 mm thick like the switch panel: a 2 mm panel, printed front
+side down, and a separate 1 mm face in front of it, printed front side
+up, the position labels, tick marks and MAGNETOS around the key white
+letters standing 0.6 mm out of its front (a second colour only in the
+top layers: small letters print there, not as inlays on the bed): load
+`ignition_face.stl` and `ignition_face_white.stl` into the slicer as one
+object with two parts and give each its filament. The heads of the four
+panel screws sit in holes in the face. The mount screws and the lock's
+flange clamp the face (glue or double sided tape it on as well if it
+bows).
 The lock body goes through
 a cutout with flats, so it cannot turn, and the housing sits on the back,
 between the rims. The cutout is turned so the key points at OFF
@@ -110,7 +111,8 @@ between the rims. The cutout is turned so the key points at OFF
 ## Assembly
 
 1. Put the lock through the panel and the housing, screw the panel to the
-   housing, tighten the lock nut.
+   housing, tighten the lock nut. The face goes on in front of the panel
+   (over the panel screws' heads) when the panel is mounted.
 2. Mount the rotor with the lock's cam screw.
 3. Insert the ball and its spring, and the START spring with the shoe on
    its end (spigot in the spring, flat face out).

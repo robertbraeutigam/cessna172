@@ -94,9 +94,10 @@ bracket is wider than the cut-out, so it goes on from behind the sheet.
 | 4 | M3 x 10 pan head screw + nut | face flange onto the sheet |
 | - | 3 wires | pot to the switch panel's Nano |
 
-Printed: `primer_panel.stl` (front side down, two colours: its label is
-`primer_panel_white.stl` in the same place, load both as one object with
-two parts), `primer_knob.stl` (the head, front down), `primer_stem.stl`
+Printed: `primer_panel.stl` (front side down), `primer_face.stl` (front
+side up, two colours: its label, white letters standing out of its
+front, is `primer_face_white.stl` in the same place, load both as one
+object with two parts), `primer_knob.stl` (the head, front down), `primer_stem.stl`
 (on its lug end), `primer_bracket.stl`
 (on its spine), `primer_strap.stl` (2x), `primer_carrier.stl`.
 
@@ -111,7 +112,7 @@ stiffer spring pops harder, the pot slider's friction works against it.
 ### Assembly
 
 1. Push the panel through its
-   cut-out and screw the flange onto the sheet.
+   cut-out, the face in front of it, and screw the flange onto the sheet.
 2. From behind: put the knob's stem into the tube, the lug in the keyway,
    and push it in until its front end comes out of the face. Push the
    knob head onto it from the front, the flats lined up (the screw holes
@@ -156,11 +157,14 @@ is a row of circuit breakers, as in the X-Plane panel; they are for show
 only.
 
 The switch list (`groups` in the source) drives the layout. The
-panel is 216.6 x 100 mm (the back 196.6 x 80 mm), 3 mm thick, one print,
-front side down. Its labels are white, a second colour 0.6 mm deep and
-flush with its front, in the first layers: load `switches_panel.stl` and
-`switches_panel_white.stl` into the slicer as one object with two parts
-and give each its filament, like the ignition's. The switches and labels need about 61 mm of the back's height, the
+panel is 216.6 x 100 mm (the back 196.6 x 80 mm), 3 mm thick: a 2 mm
+panel printed front side down and a separate 1 mm face in front of it,
+printed front side up, its labels white letters standing 0.6 mm out of
+its front (a second colour only in the top layers: small letters print
+there, not as inlays on the bed): load `switches_face.stl` and
+`switches_face_white.stl` into the slicer as one object with two parts
+and give each its filament, like the ignition's. The toggle nuts, the
+rockers' lips and the mount screws clamp the face. The switches and labels need about 61 mm of the back's height, the
 rest is split between above and below them. The rim on the back stiffens
 it.
 
@@ -267,9 +271,10 @@ colours: `switches_breakers.stl` (the nuts, silver),
 `switches_breakers_button.stl` (the buttons, black) and
 `switches_breakers_white.stl` (the ratings, flush with the buttons'
 tops); load all three into the slicer as one object and give each part
-its filament. They are glued into 1 mm deep hex pockets in the panel
-front, which locate them and keep them straight; nothing goes through
-the panel.
+its filament. The rating is 2.6 mm high, as big as the KMA 26's button
+labels, the smallest that print flush. They are glued into hex holes in
+the 1 mm face (the panel behind them), which locate them and keep them
+straight; nothing goes through the panel.
 
 They are the ones of the X-Plane 172N's row over the toggles: FLAP 10,
 INST 5, AVN BUS 1 15, AVN BUS 2 15, TURN COORD 5, INST LTS 5 (its ALT
@@ -398,11 +403,12 @@ the panel.
    not need the panel yet, and it can be tested on the bench over USB.
 2. Solder the wires to the switches; the rockers are hard to get out
    again once snapped in. Glue the caps onto the rocker paddles.
-3. Put the toggles in from the back and tighten their nuts.
-4. Snap the rockers in from the front.
+3. Put the face on the panel's front, the toggles in from the back and
+   tighten their nuts.
+4. Snap the rockers in from the front, through the face.
 5. Screw the carrier onto its bosses on the panel back and solder the
    switch wires to the Nano. Plug the USB cable in.
-6. Glue the dummy breakers into their pockets.
+6. Glue the dummy breakers into their holes in the face.
 7. Mount the panel.
 
 ### Notes

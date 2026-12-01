@@ -25,9 +25,9 @@ its own top-level directory; new components should follow the same layout.
   like the 172N's placard (WING FLAPS down the left, 0/10/20/30/40, 0 to
   10 twice as long as the others (`scale_at`), indicator slot, stepped
   lever slot). No housing: front plate with a
-  flange left, right and bottom (none at the top), its
-  front layer (`face_t`) the face with flush white lettering (a second
-  colour, `body_white`, printed with the body), a foot on the frame's bottom bar (two
+  flange left, right and bottom (none at the top), the face
+  (`face_t`, a print of its own on the plate's front, raised white
+  lettering, `face_white`), a foot on the frame's bottom bar (two
   M5, `foot_bolt_xs`), everything else on the plate's back within `body`;
   `frame/frame.inc.scad` repeats `flaps_plate`, `flaps_body`,
   `flaps_face_t`, `flaps_bolt_xs`. Lever: continuous, no detents; the
@@ -53,9 +53,9 @@ its own top-level directory; new components should follow the same layout.
 - `pedestal/` — `pedestal.scad`: the top of the pedestal under the
   throttle, the elevator trim wheel and the trim indicator, hanging
   under the frame's bottom bar like the parking brake (on no sheet): a
-  box open at the back (`body`), its front plate's front layer
-  (`face_t`) the face in the sheet's front plane with flush white
-  lettering (a second colour, `body_white`, printed with the body), two
+  box open at the back (`body`), the face (`face_t`, a print of its own
+  glued onto the front plate, raised white lettering, `face_white`) in
+  the sheet's front plane, two
   M5 (`bolt_dx`) up through its top plate (`top_t`) into the bar's
   bottom slot, a `lip` on the plate behind the bar, everything else on
   the front plate's back and the bottom; `frame/frame.inc.scad` repeats
@@ -89,9 +89,10 @@ its own top-level directory; new components should follow the same layout.
   - `panel.inc.scad` — included by both (`ignition/` has an identical
     copy, keep them the same): back height (`panel_h`, the same
     for both), thickness, rim, face flange (`flange_w`) with the mount
-    holes, lettering (a white second colour flush with the front,
-    `label_depth`; every panel is one print with its face, `face_t` its
-    front layer, `panel_white`) and the
+    holes, the separate face (`face_t`, printed front side up, its
+    lettering white letters standing `label_raise` out of it,
+    `face_white`; the panel behind it `panel_t - face_t` at the front)
+    and the
     `panel_blank` plate (flange all round; `round0`/`round1` = false
     would leave it off an end). The back goes through a hole in the
     frame's sheet, the flange is screwed onto it; `frame/frame.inc.scad`
@@ -133,8 +134,8 @@ its own top-level directory; new components should follow the same layout.
 - `ignition/` — the left half of the switch panel, a component of its own.
   - `panel.inc.scad` — a copy of `switchpanel/panel.inc.scad`, keep them
     identical.
-  - `ignition.scad` — its panel (one print with its face, the panel
-    screws' heads in counterbores) and the
+  - `ignition.scad` — its panel and face (the panel screws' heads in
+    holes in the face) and the
     OFF/R/L/BOTH/START key switch built around a cheap
     mailbox cam lock (its 90° stop removed). It has a ball detent, end stops
     on a rotor lug, a spring-return START (pin + shoe + spring in an arc slot),
@@ -159,7 +160,7 @@ its own top-level directory; new components should follow the same layout.
   between the front wall and the collar. The body hangs under the frame's
   bottom bar (a top plate, two M5 up into the bar's bottom slot), open at
   the bottom and the tube's back; its front wall, in the sheet's front
-  plane, is the face (PARK BRAKE, white, flush, `body_white`). A magnet in the collar over an
+  plane, has the face glued on (PARK BRAKE, white, raised, `face_white`). A magnet in the collar over an
   A3144 in the tube wall when set; no Nano of its own: the sensor goes to
   the switch panel's Nano (D12). Its sensor and magnet are
   `lib/stepper.inc.scad`'s; `frame/frame.inc.scad` repeats its sizes
@@ -197,9 +198,10 @@ its own top-level directory; new components should follow the same layout.
   - `radio.inc.scad` — the stack's standard, included by every unit:
     unit width (`unit_w`, the KX155's, which checks it; every unit is as
     wide), the KX155's height (`unit_h`, 2.00"; each unit has its real
-    height), the face (`face_t`, the body's front layer, one print with
-    the body, its lettering a white second colour flush with the front:
-    `face_labels`, `*_body_white`)
+    height), the face (`face_t`, a print of its own in front of the
+    body's plate, its lettering white letters standing `label_raise` out
+    of it: `face_labels`, `*_face_white`; the button caps' labels flush,
+    at least `btn_text_min` high)
     and plate, flanges on the left and right ends only with two M3 mount
     holes each, the 7 segment digit sizes (`dig_*`, MEASURE), and the
     parts and shapes the units share (tactile switch, MAX7219 board,
@@ -683,6 +685,12 @@ so a version can be embossed into a part. Files are rendered from the copy in
   the rod nuts.
 - The printer is an Anycubic Kobra 3 V2 with a 255 x 255 mm bed. Pieces must
   fit it; files with big parts check it with a `bed = [255, 255]` parameter.
+- Lettering is a white second colour, never on the bed: a face with
+  lettering is a print of its own, front side up, its letters standing
+  0.6 mm (`label_raise`) out of its front (`face` and `face_white` STLs),
+  clamped by the mount screws or glued onto the body. Flush inlays
+  printed front side down only on small parts (button caps, knobs), their
+  letters at least 2.6 mm high (the KMA 26's button labels).
 - Values that depend on bought parts are grouped as parameters marked
   MEASURE, and `assert()`s check that derived geometry still fits, so a
   wrong measurement fails the build instead of printing a bad part.

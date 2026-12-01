@@ -24,10 +24,13 @@
 // - Above the toggles is a row of circuit breakers, like in the 172N, one
 //   over each toggle, with their names above them. They are for show only: printed dummy
 //   push-to-reset buttons (hex nut, button with the rating on it), glued
-//   into hex pockets in the panel front; three colours (silver nut, black button,
+//   into hex holes in the face; three colours (silver nut, black button,
 //   white rating flush with its top), an STL each in the same place.
-// - The panel is one print, front side down, its labels a white second
-//   colour flush with its front (panel_white) in the first layers.
+// - The front is a separate thin face (face_t, panel.inc.scad) with the
+//   labels white letters standing out of its front (face_white). It is
+//   printed front side up, the panel behind it front side down, so neither
+//   needs supports. The toggle nuts, the rocker lips and the mount screws
+//   clamp it on.
 // - A rim on the back stiffens the long, thin panel; it goes through the
 //   hole in the cockpit sheet and the face flange around it is screwed onto
 //   the sheet. It mounts to the right of the ignition panel (ignition/)
@@ -56,7 +59,8 @@
 //
 // Coordinates: the front of the panel is at z=0, +z points towards the
 // pilot, x to the pilot's right, y up. The panel starts at x=-margin_x, the
-// toggle centers are at y=0, the rocker centers at rk_y. The panel is behind z=0.
+// toggle centers are at y=0, the rocker centers at rk_y. The face is from
+// z=-face_t to 0, the panel behind it.
 //
 // Parts to buy (details in the README):
 // - 1 red and 1 black double rocker switch, 6 pin
@@ -77,7 +81,8 @@
 // from the back and tighten their nuts, snap the rockers in from the
 // front, screw the carrier onto its bosses, solder the other wire ends to
 // the Nano, plug the USB cable in, glue the
-// dummy breakers into their pockets, then mount the panel.
+// dummy breakers into their holes in the face, then mount the panel. The
+// face goes on before the toggle nuts and the rockers.
 
 $fn = 48;
 
@@ -204,8 +209,8 @@ breakers = [
    [["TURN", "COORD"], 5], [["INST", "LTS"], 5]
 ];
 cb_nut_af = 11;              // hex nut across flats
-cb_nut_t = 2.5;              // of which cb_pocket_depth sits in the panel
-cb_pocket_depth = 1;         // hex pocket in the panel front, locates the breaker for gluing
+cb_nut_t = 2.5;              // of which cb_pocket_depth sits in the face
+cb_pocket_depth = face_t;    // hex hole in the face, locates the breaker for gluing
 cb_pocket_clear = 0.15;      // added on every side of the pocket
 cb_button_d = 6.5;
 cb_button_h = 4;             // above the nut
@@ -390,6 +395,7 @@ assert(face_size.x <= bed.x && face_size.y <= bed.y, "Panel does not fit the pri
 assert(content_y1 - content_y0 <= panel_h, "Switches and labels do not fit panel_h, make it higher or the margins smaller");
 assert([for (g = groups) if (g[1] == "rocker2" && len(g[2]) != 2) g] == [], "A rocker2 group needs exactly two switches");
 assert(panel_t - rk_grip >= 1, "Rocker pockets too shallow, make panel_t thicker or rk_grip thinner");
+assert(rk_grip - face_t >= 0.4, "Panel ledge behind the face too thin around the rockers");
 assert(rk_cutout.x >= rk_body.x && rk_cutout.y >= rk_body.y, "Rocker body does not fit the cutout");
 assert(rk_bezel.x >= rk_cutout_c.x + 1.5 && rk_bezel.y >= rk_cutout_c.y + 1.5, "Rocker lip does not cover the cutout");
 assert(tg_thread_len + tg_body_z >= tg_washer_t + tg_nut_t + 1, "Toggle thread too short for the panel");
@@ -426,6 +432,9 @@ assert(rk_cap_t - rk_rib_depth >= 0.8 && rk_cap_end_t >= 1, "Rocker cap too thin
 assert(tg_pitch >= 2 * cb_r + 1.5 && tg_pitch >= max([for (i = [0 : len(breakers) - 1]) cb_label_w(i)]) + 1, "Breakers too close to each other, increase tg_pitch");
 assert(cb_pocket_depth < cb_nut_t, "Breaker nut sunk completely into the panel");
 assert(min_cb_mount_dist >= 0.5, "A mount screw runs into a breaker or its label");
+// Flush on the buttons' top (printed top down): no smaller than the KMA
+// 26's button labels (radio/), the smallest that print there
+assert(cb_rating_size >= 2.6, "Breaker rating too small to print flush");
 assert(cb_rating_size * 1.4 <= cb_button_d - 2 * cb_button_chamfer, "Breaker rating too big for the button");
 
 // --- Helpers ---
@@ -522,13 +531,11 @@ module panel() {
                   linear_extrude(tg_pocket_depth + 1)
                      square(tg_pocket, center = true);
             }
-      // Breaker pockets
-      for (x = cb_xs)
-         translate([x, cb_y, -cb_pocket_depth])
-            linear_extrude(cb_pocket_depth + 1)
-               circle(r = cb_r + cb_pocket_clear / cos(30), $fn = 6);
-      // The labels' pockets (face_labels fills them)
-      face_labels(over = 1);
+      // Room for the face
+      translate([0, 0, -face_t])
+         linear_extrude(face_t + 1)
+            offset(delta = 1)
+               face_2d();
       // Version on the back, mirrored so it reads from behind
       translate([panel_x1 - 30, panel_y1 + flange_w / 2, -panel_t - 1])
          linear_extrude(gitrev_depth + 1)
@@ -537,10 +544,31 @@ module panel() {
    }
 }
 
-// The panel's labels, white, flush with its front
-module face_labels(over = 0) {
-   translate([0, 0, -label_depth])
-      linear_extrude(label_depth + over)
+// Front face from z=-face_t to 0
+module face() {
+   translate([0, 0, -face_t])
+      linear_extrude(face_t)
+         difference() {
+            face_2d();
+            for (u = units)
+               translate([u[0], unit_y(u)])
+                  if (is_rocker(u))
+                     square(rk_cutout_c, center = true);
+                  else
+                     circle(d = tg_hole);
+            // Breaker pockets
+            for (x = cb_xs)
+               translate([x, cb_y])
+                  circle(r = cb_r + cb_pocket_clear / cos(30), $fn = 6);
+            for (h = mount_holes)
+               translate(h)
+                  circle(d = mount_d);
+         }
+}
+
+// The face's labels, white, standing out of its front
+module face_labels() {
+   linear_extrude(label_raise)
          labels_2d();
 }
 
@@ -848,10 +876,17 @@ module breakers_part() {
       }
 }
 
-// The panel with its white labels
+// Panel and face
 module panel_part() {
    color(c_panel)
       panel();
+   face_part();
+}
+
+// Face with its white labels
+module face_part() {
+   color(c_panel)
+      face();
    color(c_label)
       face_labels();
 }
@@ -963,7 +998,10 @@ module back_view() {
 
 // Rockers come in from the front, toggles from the back
 module exploded_view(e = 30) {
-   panel_part();
+   color(c_panel)
+      panel();
+   translate([0, 0, 0.5 * e])
+      face_part();
    for (u = units)
       translate([u[0], unit_y(u), 0])
          if (is_rocker(u)) {
@@ -1017,7 +1055,10 @@ module section_view(u, w = 40) {
    color(c_cut)
       render()
          intersection() {
-            panel();
+            union() {
+               panel();
+               face();
+            }
             translate([u[0] - w, panel_y0 - 1, -50])
                cube([w, panel_size.y + 2, 100]);
          }
@@ -1025,7 +1066,8 @@ module section_view(u, w = 40) {
 }
 
 rotate([0, 180, 0]) panel(); // Make module panel
-rotate([0, 180, 0]) face_labels(); // Make module panel_white
+translate([0, 0, face_t]) face(); // Make module face
+translate([0, 0, face_t]) face_labels(); // Make module face_white
 // Three colours, in the same place: load all three into the slicer as
 // one object and give each its filament
 breakers_plate("nut"); // Make module breakers

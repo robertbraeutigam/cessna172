@@ -31,8 +31,9 @@
 // - The body hangs under the frame's bottom bar, below the sheet (like
 //   the real one, it is not part of the panel): a top plate under the bar
 //   (two M5 up into its bottom slot, their heads under the plate), the
-//   tube under it, and a front wall in the sheet's front plane that is
-//   the face, its label white and flush (body_white). It is open at the
+//   tube under it, and a front wall with the face glued onto it in the
+//   sheet's front plane (a print of its own, its label white letters
+//   standing out of it, face_white). It is open at the
 //   bottom (the lug's head turns under the tube) and at the tube's back
 //   (spring and collar go in from there).
 //
@@ -42,13 +43,15 @@
 // Angles round the rod: from +x towards +z, counterclockwise seen from
 // the pilot (0 right, 90 up, 180 left, 270 down).
 //
-// Prints: the body on its front wall (two colours: body_white in the same
-// place), the handle on its side, the collar on its end.
+// Prints: the body on its front wall, the face front side up (two
+// colours: face_white in the same place, the label on its top layers), the
+// handle on its side, the collar on its end.
 //
 // Parts to buy (README.md): 6 mm rod (rod_len), compression spring
 // (spring_*), A3144 hall sensor, 5 x 2 mm disc magnet (two 5 x 1), M3
 // screws: 1x M3x8 socket head (the lug), 1x M3x4 socket head (the
-// handle); 2x M5 button head + T-nuts (frame).
+// handle); 2x M5 button head + T-nuts (frame); glue (CA or double sided
+// tape) for the face.
 
 $fn = 60;
 
@@ -94,16 +97,16 @@ pilot_d = 2.8;               // M3 self tapping
 
 // --- Body ---
 plate_t = 5;                 // the top plate, under the bar
-front_t = 5;                 // the front wall, the face
+front_t = 5;                 // the face and the front wall behind it
 body_w = 50;
 web_w = 8;                   // over the tube, up to the plate
 skin = 0.6;                  // tube wall left between the sensor and the collar
 
-// --- Face: the front wall, in the sheet's front plane ---
+// --- Face: in front of the front wall, in the sheet's front plane ---
 face = [-25, 38];            // x from, x to (frame: park_face_x); from the bar down to under the lug
 face_r = 4;                  // its lower corners rounded
-face_t = 1;                  // the front layer, the label in it
-label_depth = 0.6;
+face_t = 1;                  // a print of its own, glued onto the front wall (the label on it)
+label_raise = 0.6;           // the label out of its front (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
 label_size = 3;
 label = ["PARK", "BRAKE"];
@@ -140,7 +143,8 @@ tip_r = rod_d / 2;                            // the lug screw's tip on the rod
 head_r0 = tip_r + lug_screw[0];               // under its head
 tube_r = head_r0 - 0.5;                       // the tube's outside
 head_r1 = head_r0 + lug_screw[2];
-y_b0 = 0;                                     // the body's front (the face, the sheet's front plane)
+y_b0 = 0;                                     // the face's front (the sheet's front plane)
+y_f = y_b0 + face_t;                          // the body's front, behind the face
 y_wall = y_b0 + front_t;                      // the front wall's back, the spring's seat
 spring_rest = spring_solid + 1 + pull;        // the spring stowed (and pulled out: spring_solid + 1)
 y_cf = y_wall + spring_rest;                  // the collar's front, stowed
@@ -184,7 +188,6 @@ assert(handle_t - rod_hole >= 5, "Hub wall too thin round the rod");
 assert(113 * hs - rod_in_hub >= 3, "Rod too close to the horn's front");
 assert(hub_screw_v + pilot_d / 2 + 1 <= rod_in_hub && hub_screw_v - (hub_screw[1] + 0.7) / 2 >= hub_len,
        "Handle screw misses the rod or runs into the hub");
-assert(label_depth <= face_t - 0.4, "Label too deep for the face");
 assert(label_z + label_size <= axis_h - 1, "Label runs into the bar");
 assert(label_x + 9 <= face[1] - 1 && label_x - 9 >= hub_r + 2, "Label off the face or behind the handle's hub");
 
@@ -216,14 +219,14 @@ module slot(a0, y0, a1, y1) {
 
 // --- Parts ---
 
-// The body: top plate, front wall (the face), the tube with the gate, the web over it
+// The body: top plate, front wall (the face in front of it), the tube with the gate, the web over it
 module body() {
    difference() {
       union() {
-         translate([-body_w / 2, y_b0, axis_h - plate_t]) cube([body_w, y_b1 - y_b0, plate_t]);
-         rotate([90, 0, 0]) translate([0, 0, -front_t]) linear_extrude(front_t) face_2d();
-         ax() translate([0, 0, y_b0]) cylinder(r = tube_r, h = y_b1 - y_b0, $fn = 90);
-         translate([-web_w / 2, y_b0, 0]) cube([web_w, y_b1 - y_b0, axis_h]);
+         translate([-body_w / 2, y_f, axis_h - plate_t]) cube([body_w, y_b1 - y_f, plate_t]);
+         rotate([90, 0, 0]) translate([0, 0, -y_wall]) linear_extrude(y_wall - y_f) face_2d();
+         ax() translate([0, 0, y_f]) cylinder(r = tube_r, h = y_b1 - y_f, $fn = 90);
+         translate([-web_w / 2, y_f, 0]) cube([web_w, y_b1 - y_f, axis_h]);
       }
       // rod, collar
       ax() translate([0, 0, y_b0 - 1]) cylinder(d = rod_hole, h = front_t + 2);
@@ -236,7 +239,6 @@ module body() {
       sensor_cut();
       // the plate's bolts up into the bar, their heads under it
       for (s = [-1, 1]) translate([s * bolt_dx, bolt_y, axis_h - plate_t - 1]) cylinder(d = m5_d, h = plate_t + 2);
-      body_white(over = 1);
       // version under the plate's back end
       translate([body_w / 2 - 5, (y_wall + y_b1) / 2, axis_h - plate_t - 1 + gitrev_depth])
          linear_extrude(1) mirror([1, 0]) rotate(90) text("{{gitrev}}", size = 3, halign = "center", valign = "center");
@@ -283,10 +285,18 @@ module label_2d() {
          text(label[i], size = label_size, font = font, halign = "center");
 }
 
-// The label, white, flush with the face's front
-module body_white(over = 0) {
-   translate([0, y_b0 - over, 0]) rotate([-90, 0, 0]) mirror([0, 1, 0])
-      linear_extrude(label_depth + over) label_2d();
+// The face, glued onto the front wall
+module face() {
+   difference() {
+      rotate([90, 0, 0]) translate([0, 0, -y_f]) linear_extrude(face_t) face_2d();
+      ax() translate([0, 0, y_b0 - 1]) cylinder(d = rod_hole, h = face_t + 2);
+   }
+}
+
+// The label, white, standing out of the face's front
+module face_labels() {
+   translate([0, y_b0 - label_raise, 0]) rotate([-90, 0, 0]) mirror([0, 1, 0])
+      linear_extrude(label_raise) label_2d();
 }
 
 // The handle in its own coordinates: x out along the horn, y towards the
@@ -389,7 +399,8 @@ module moving_parts(p, t) {
 module assembled(p = view_pull, t = view_turn, bar = true) {
    if (bar) bar_part();
    color(c_body) body();
-   color(c_white) body_white();
+   color(c_body) face();
+   color(c_white) face_labels();
    sensor_part();
    moving_parts(p, t);
 }
@@ -400,7 +411,8 @@ module states_view() {
       translate([i * 110, 0, 0]) {
          bar_part();
          color(c_body) body();
-         color(c_white) body_white();
+         color(c_body) face();
+         color(c_white) face_labels();
          moving_parts([0, pull, set_out][i], [0, turn, turn][i]);
       }
 }
@@ -422,7 +434,10 @@ module gate_view(p = set_out, t = turn) {
 
 module exploded_view(e = explode) {
    color(c_body) body();
-   color(c_white) body_white();
+   translate([0, -e, 0]) {
+      color(c_body) face();
+      color(c_white) face_labels();
+   }
    sensor_part();
    color(c_handle) translate([0, -3.5 * e, 0]) handle_in_place(0, a_stow) handle();
    color(c_steel) ax() translate([0, 0, y_hub - rod_in_hub - e]) cylinder(d = rod_d, h = rod_len);
@@ -437,12 +452,14 @@ module exploded_view(e = explode) {
 // from here, installed, stowed or set
 module cockpit_parkbrake(set = false) {
    color(c_body) body();
-   color(c_white) body_white();
+   color(c_body) face();
+   color(c_white) face_labels();
    moving_parts(set ? set_out : 0, set ? turn : 0);
 }
 
-rotate([90, 0, 0]) translate([0, -y_b0, 0]) body(); // Make module body
-rotate([90, 0, 0]) translate([0, -y_b0, 0]) body_white(); // Make module body_white
+rotate([90, 0, 0]) translate([0, -y_f, 0]) body(); // Make module body
+rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 handle(); // Make module handle
 collar(); // Make module collar
 

@@ -22,9 +22,10 @@
 //   with natural (translucent) filament like the lamp lenses, flush with
 //   the front; a 2 x 5 mm rectangular LED on the board reaches into a
 //   channel in the cap's back and lights it.
-// - Marker lamps: lenses printed in their windows with the body
-//   (natural, translucent filament, flush with the front, the letter a
-//   black inlay); a 3 mm LED in its own cell behind each.
+// - Marker lamps: lenses printed in their windows in the plate with the
+//   body (natural, translucent filament, flush with the plate's front,
+//   behind the face's windows, the letter a black inlay); a 3 mm LED in
+//   its own cell behind each.
 // - Toggles: mini toggle switches (MTS type, 6 mm bushing), the volume a
 //   10 kOhm pot, the mic selector the KT 76C's 1 pole 12 way rotary switch
 //   set to 5 positions (its locating peg in a pocket in the plate's
@@ -46,14 +47,16 @@
 //   one piece and the jumpers' ends matched.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down (black, the lettering white, the
-// lenses natural with black letters: body_white, body_natural,
-// body_black), the button caps (gray, the labels white, the bars
+// Printed: the body front side down (black, the lenses natural with
+// black letters: body_natural, body_black), the face front side up
+// (black, its lettering white letters standing out of its front:
+// face_white), the button caps (gray, the labels white, the bars
 // natural: buttons_white, buttons_natural), the MKR MUTE cap
 // (white) and the knobs (the mic knob's pointer white) on their front.
-// Colours: inlays flush with the front, each a *_white, *_natural or
-// *_black STL in the same place as its part; load them into the slicer as
-// one object with several parts and give each its filament.
+// Colours: each a *_white, *_natural or *_black STL in the same place as
+// its part (on the caps, knobs and lenses inlays flush with the front);
+// load them into the slicer as one object with several parts and give
+// each its filament.
 //
 // Parts to buy:
 // - 1 Arduino Nano (ATmega328P, 5 V) and its USB cable (nano_*)
@@ -77,7 +80,8 @@
 // Assembly: button caps and the MUTE cap in from the back. Build the
 // boards as drawn (the LEDs standing on the board, their leads bent to
 // the drawn holes), screw the front boards onto their bosses. Toggles, pot and rotary
-// switch through plate and face from the back, nuts on the front. Logic
+// switch through the plate from the back, the face onto the plate, nuts
+// on the front (they clamp the face). Logic
 // board into its rails, wiring, USB cable tied onto the tie post. Knobs
 // on last, the mic knob pointing at EMG with the switch turned fully left.
 // Into the sheet over the KX155s, the 4 screws through the end flanges.
@@ -300,7 +304,7 @@ assert(lamp_pitch - lamp.y - 2 * fit >= 1.2, "Lamp cells' walls too thin");
 assert(lamp.y + 2 * fit >= led[1] + 0.4 && lamp.x + 2 * fit >= led[1] + 0.4, "Lamp LED does not fit its cell");
 assert(board_y - led[2] >= plate_t + 0.3, "Lamp LEDs touch the lenses");
 assert(cell_box[0] >= x_in0 + 0.3 && cell_box[1] >= wall && cell_box[3] <= ap_h - wall, "Lamp cells do not fit");
-assert(lamp_inlay <= face_t + plate_t - 1, "Lamp letters too deep for the lenses");
+assert(lamp_inlay <= plate_t - 1, "Lamp letters too deep for the lenses");
 // Marker board
 assert(mute_x - tact.x / 2 >= cell_box[2] + 0.5, "MUTE switch hits the lamp cells");
 assert(mk_board_x[1] + 1 <= tg_x - tg_body.x / 2, "Marker board hits the toggles");
@@ -326,6 +330,7 @@ assert(bar_dz + bar_led.y / 2 + 0.5 <= tact_dz - tact.x / 2, "Bar LED hits the t
 assert(bar_dz - chan.y / 2 >= -btn.y / 2 + 0.8, "Cap too thin under the LED channel");
 assert(bar.y <= chan.y, "Bar slot higher than the LED channel");
 assert(tact_dz + 1.75 <= btn.y / 2 - 0.8, "Switch post runs out of the cap");
+assert(btn_text >= btn_text_min, "Button labels too small to print flush");
 assert(btn_text_dz - btn_text * 0.4 >= bar_dz + bar.y / 2 + 0.6, "Button label runs into the bar");
 assert(bosses[2][0] + pb_boss_d / 2 + 0.5 <= btn_xs[0] - btn_flange.x / 2 && bosses[3][0] - pb_boss_d / 2 - 0.5 >= btn_xs[4] + btn_flange.x / 2, "Button board screws hit the caps");
 // Mic selector
@@ -388,8 +393,9 @@ module labels_2d() {
 
 // --- Printed parts ---
 
-// The body behind the front layer: plate, walls and what is on them
-module unit_back() {
+// The body behind the face: plate, walls and what is on them, one print,
+// front side down
+module unit_body() {
    difference() {
       union() {
          ext_y(0, plate_t)
@@ -438,48 +444,40 @@ module unit_back() {
    }
 }
 
-// The body: its front layer (face_t, the lettering's pockets in its front,
-// face_labels fills them) and what is behind it, one print, front side down
-module unit_body() {
-   unit_back();
-   front_layer();
-}
-
-module front_layer() {
+// The face, in front of the plate (y from -face_t to 0), a print of its
+// own, front side up; face_labels stand out of its front
+module face() {
    difference() {
-      difference() {
-         ext_y(-face_t, face_t)
-            difference() {
-               unit_face_2d(unit_w, ap_h);
-               lamp_windows_2d();
-               button_slots_2d(btn_play);
-               bush_holes_2d();
-               mount_holes_2d(unit_w, ap_h);
-               translate(cell_pos) circle(d = cell_d, $fn = 32);
-               translate(hole_pos) circle(d = hole_d, $fn = 24);
-            }
-         rot_peg_pocket(mic_x, mic_z);
-         // Divider lines
-         ext_y(-face_t - 1, groove[1] + 1)
-            for (x = groove_xs)
-               translate([x - groove.x / 2, -1]) square([groove.x, ap_h + 2]);
-      }
-      face_inlay(over = 0.01) labels_2d();
+      ext_y(-face_t, face_t)
+         difference() {
+            unit_face_2d(unit_w, ap_h);
+            lamp_windows_2d();
+            button_slots_2d(btn_play);
+            bush_holes_2d();
+            mount_holes_2d(unit_w, ap_h);
+            translate(cell_pos) circle(d = cell_d, $fn = 32);
+            translate(hole_pos) circle(d = hole_d, $fn = 24);
+         }
+      rot_peg_pocket(mic_x, mic_z);
+      // Divider lines
+      ext_y(-face_t - 1, groove[1] + 1)
+         for (x = groove_xs)
+            translate([x - groove.x / 2, -1]) square([groove.x, ap_h + 2]);
    }
 }
 
-// The lettering, white, flush with the front
+// The lettering, white, standing out of the face's front
 module face_labels() {
-   face_inlay() labels_2d();
+   face_raised() labels_2d();
 }
 
-// Marker lamp lens, installed: printed in its window (translucent
-// filament), flush with the front, through the front layer and the plate;
-// the letter's pocket in its front (lens_letter fills it)
+// Marker lamp lens, installed: printed in its window in the plate
+// (translucent filament), flush with the plate's front, behind the face's
+// window; the letter's pocket in its front (lens_letter fills it)
 module lens(letter) {
    difference() {
-      ext_y(-face_t, face_t + plate_t) square([lamp.x, lamp.y], center = true);
-      ext_y(-face_t - 1, 1 + lamp_inlay) lens_letter_2d(letter);
+      ext_y(0, plate_t) square([lamp.x, lamp.y], center = true);
+      ext_y(-1, 1 + lamp_inlay) lens_letter_2d(letter);
    }
 }
 
@@ -489,7 +487,7 @@ module lens_letter_2d(letter) {
 
 // The lens's letter, black, flush with its front (the lens's coordinates)
 module lens_letter(letter) {
-   ext_y(-face_t, lamp_inlay) lens_letter_2d(letter);
+   ext_y(0, lamp_inlay) lens_letter_2d(letter);
 }
 
 // Button cap, flange back at z=0, front to +z, the label's pocket in its
@@ -830,8 +828,12 @@ module knobs_part(i, e = 0) {
       translate([mic_x, -k_back - e, mic_z]) rotate([90, 0, 0]) rotate([0, 0, -mic_a(i)]) mic_pointer();
 }
 
-module face_part() {
-   color(c_label) face_labels();
+// The face with its lettering, e in front of its place
+module face_part(e = 0) {
+   translate([0, -e, 0]) {
+      color(c_face) face();
+      color(c_label) face_labels();
+   }
    for (p = unit_holes(unit_w, ap_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
@@ -864,7 +866,7 @@ module cockpit_kma26() {
 
 module exploded_view(e = explode) {
    color(c_face) unit_body();
-   face_part();
+   face_part(e);
    caps_part(e);
    lenses_part(["M"]);
    knobs_part(1, 2 * e);
@@ -882,6 +884,7 @@ module cut() {
 
 module section_view() {
    color(c_plate) cut() unit_body();
+   color(c_face) cut() face();
    color(c_cap) cut() caps_part();
    color(c_board) cut() boards_part();
    color(c_board) cut() logic_part();
@@ -903,7 +906,8 @@ module parts_view() {
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
-rotate([90, 0, 0]) face_labels(); // Make module body_white
+rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 rotate([90, 0, 0]) lenses(); // Make module body_natural
 rotate([90, 0, 0]) lenses(black = true); // Make module body_black
 translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute

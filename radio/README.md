@@ -14,18 +14,25 @@ to a hundred mA for its display and lamps. All units are 224 mm wide (`unit_w`, 
 width), each has its real height: the stack is 33 + 2 x 50.8 + 41.9 =
 176.5 mm high.
 
-Every unit's body is one print, black, front side down; its face is the
-body's front, the lettering white: a second colour flush with the front
-(`label_depth` deep), in the first layers, no paint. The body and its
-lettering are two STLs in the same place (`<unit>_body` and
-`<unit>_body_white`); load both into the slicer as one object with two
-parts and give each its filament. The small parts with lettering (button
-caps, flip caps, pointer knobs) are two colour prints the same way.
+Every unit's body is one print, black, front side down. Its face is a
+print of its own, 1 mm thick, black, front side up, the lettering white
+letters standing 0.6 mm out of its front (`label_raise`), no paint: the
+second colour is only in the top layers, on solid black, so even the
+2 mm letters print (on the bed, as flush inlays, they did not). The face
+and its lettering are two STLs in the same place (`<unit>_face` and
+`<unit>_face_white`); load both into the slicer as one object with two
+parts and give each its filament. The face goes onto the plate's front,
+clamped by the four mount screws and the nuts of everything nutted
+through it. The small parts with lettering (button caps, flip caps,
+pointer knobs) are two colour prints too, their labels flush with their
+front, printed front side down; their letters are at least 2.6 mm high
+(`btn_text_min`, the KMA 26's, checked), the smallest that print there.
 The font's strokes are made `label_bold` thicker on each side (and the
 letters spaced out to keep their gaps), about 0.6 mm instead of 0.4, so a
-0.4 mm nozzle can lay them. In the slicer, set elephant foot compensation
-to 0 (it shrinks the first layers, where the lettering is), the first
-layer's line width to about 0.42 mm, and use the Arachne wall generator.
+0.4 mm nozzle can lay them. For the caps, set elephant foot compensation
+to 0 in the slicer (it shrinks the first layers, where their labels
+are), the first layer's line width to about 0.42 mm, and use the Arachne
+wall generator.
 
 [![KMA 26](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)
 
@@ -36,9 +43,9 @@ layer's line width to about 0.42 mm, and use the Arachne wall generator.
 | File | Parts |
 |------|-------|
 | `radio.inc.scad` | the stack's standard: unit width, KX155 height, face, end flanges and mount holes, the 7 segment digit sizes, lettering; the parts the units share (tactile switch, MAX7219 board, rotary switch, 3 mm LED, bosses, knob shapes) |
-| `kma26.scad` | the KMA 26: body with its face and the marker lamp lenses (printed in one piece, four colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs |
-| `kx155.scad` | the KX155: body with its face (printed in one piece), outer and inner frequency knob, volume knob, flip-flop button |
-| `kt76c.scad` | the KT 76C: body with its face (printed in one piece), display mask, the 11 button caps (one print), function selector knob |
+| `kma26.scad` | the KMA 26: body with the marker lamp lenses (printed in one piece, three colours), face (two colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs |
+| `kx155.scad` | the KX155: body (printed in one piece), face (two colours), outer and inner frequency knob, volume knob, flip-flop button |
+| `kt76c.scad` | the KT 76C: body (printed in one piece), face (two colours), display mask, the 11 button caps (one print), function selector knob |
 
 ## KMA 26
 
@@ -59,9 +66,10 @@ maker's logo.
   LED on the board reaches into a channel in the cap's back and lights it
   evenly, so the bar shows which audio is on (unlit it is a pale bar, not
   an open slit).
-- **Marker lamps**: the lenses are printed in their windows with the
-  body, in natural (translucent) filament through the whole front, flush
-  with it, the letter a black inlay (`kma26_body_natural`,
+- **Marker lamps**: the lenses are printed in their windows in the plate
+  with the body, in natural (translucent) filament through the whole
+  plate, flush with its front behind the face's windows, the letter a
+  black inlay (`kma26_body_natural`,
   `kma26_body_black`). Behind each is a 3 mm LED of its color in its own
   cell.
 - **Knobs**: the real ones are dual concentric (VOL and CREW/PASS; the mic
@@ -121,10 +129,10 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 4 | M2 x 6 pan head self tapping screw | front boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
 
-Print the body front side down in four colours (`kma26_body` black,
-`kma26_body_white` the lettering, `kma26_body_natural` the lenses,
-`kma26_body_black` their letters; the same black filament as the body
-will do), the caps in gray, the MUTE cap in white, the knobs on their
+Print the body front side down in three colours (`kma26_body` black,
+`kma26_body_natural` the lenses, `kma26_body_black` their letters; the
+same black filament as the body will do), the face front side up in two
+(`kma26_face` black, `kma26_face_white` the lettering), the caps in gray, the MUTE cap in white, the knobs on their
 front. The button caps are a three colour print: `kma26_buttons` gray,
 `kma26_buttons_white` the labels and `kma26_buttons_natural` the bars
 (the lenses' natural filament); the mic knob is a two colour print with
@@ -138,7 +146,8 @@ Button caps and the MUTE cap in from the back. Build the boards
 as drawn (see [Boards](#boards)), the LEDs standing on the board; drill
 out the front boards' screw holes (the grid holes marked M2) to 2.4 mm
 and screw them onto their bosses. Toggles, pot and rotary switch
-through the plate from the back, nuts on the front. Logic board into
+through the plate from the back, the face onto the plate's front, nuts
+on the front (they clamp the face). Logic board into
 its rails, wiring, USB cable tied onto the tie post. Turn the rotary
 switch fully left (EMG) and press the MIC knob on pointing at EMG, then
 the INTERCOM knob. Into the sheet over the KX155s.
@@ -484,8 +493,8 @@ display mask onto the filter. Build the boards as drawn (see
 [Boards](#boards-2)), the LEDs sitting on the board, drill out the front
 board's three screw holes (the grid holes marked M2) to 2.4 mm and screw
 it onto the bosses: the digits go into the mask's openings and the LEDs
-into its cells. Rotary switch through the plate from the back, nut on
-the front. Driver board and logic board into their rails,
+into its cells. Rotary switch through the plate from the back, the face
+onto the plate's front, nut on the front (it clamps the face). Driver board and logic board into their rails,
 wiring, the USB cable plugged in and tied onto the tie post. Turn the switch fully left (OFF) and press the knob
 on pointing at OFF. Into the sheet under the KX155s.
 

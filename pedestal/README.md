@@ -46,12 +46,12 @@ its 5 mm top plate into T-nuts in the bar's bottom slot, and a lip on the
 top plate's back edge goes up behind the bar, so pushing the wheel does
 not tip the box. Everything else is on the front plate's back and the
 bottom (the cheeks are braced down to it) and goes in from behind. The
-face's lettering is a white second colour flush with it, printed with
-the body.
+face is a 2 mm print of its own glued onto the front plate, its
+lettering white letters standing 0.6 mm out of it.
 
 | File | Parts |
 |------|-------|
-| `pedestal.scad` | body (box with the face, top plate with the lip, cheeks, the encoder's plate, the rack's channel, the Nano's holder), its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
+| `pedestal.scad` | body (box with the front plate, top plate with the lip, cheeks, the encoder's plate, the rack's channel, the Nano's holder), face and its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
 
 The build checks that the wheel clears the bottom, the top plate and the
 slot, that everything stays within the walls (the encoder's wires, the
@@ -95,9 +95,12 @@ top plate with its lip, the bottom, the cheeks, the channel, the posts
 and the Nano's rails all stand on it),
 the wheel on its web, the rack on its side, the
 bracket on its front, the pinion and the keepers flat, the coupler on
-its collar, the Nano's keeper flat. The body is dark grey, its lettering white,
-in the first layers: load `pedestal_body.stl` and `pedestal_body_white.stl`
-into the slicer as one object with two parts and give each its filament. Print the rack white (its pointer shows).
+its collar, the Nano's keeper flat, the face front side up. The body and
+the face are dark grey, the face's lettering white, standing out of its
+front, so the second colour is only in the top layers (small letters
+print there, not as inlays on the bed): load `pedestal_face.stl` and
+`pedestal_face_white.stl` into the slicer as one object with two parts
+and give each its filament. Print the rack white (its pointer shows).
 
 ## Wiring
 
@@ -130,7 +133,8 @@ the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Connections](../R
    the coupler onto the rod's right end, against the hub. Solder the
    wires to the encoder, push its shaft into the coupler and put its nut
    on the bushing, loose. Put a pad into each keeper's pocket (a dab of
-   glue).
+   glue). Glue the face onto the body's front plate (CA or double sided
+   tape), its slots on the plate's.
 2. Hang the body under the frame's bottom bar first (the bracket covers
    the left bolt): the lip behind the bar, the face under the sheet, two
    T-nuts in the bar's bottom slot, the M5 bolts up through the top plate

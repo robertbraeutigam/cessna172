@@ -15,7 +15,7 @@
 // left past them. Mounted in the cockpit frame (frame/) like the pedestal,
 // with no housing: it is behind the sheet. Its front plate has a flange on
 // the left, the right and the bottom (none at the top), screwed onto the sheet (M3, nuts behind it), its
-// front the face (the lettering a white inlay); everything else hangs on the plate's back
+// front the face (a print of its own, the lettering white letters standing out of it); everything else hangs on the plate's back
 // and goes through the cut-out in the throttle sheet. A foot along the
 // plate's bottom stands on the frame's bottom bar, two M5 bolts through
 // it into T-nuts in the bar's top slot.
@@ -52,8 +52,9 @@
 // backwards, z up; y = 0 is the face's front, z = 0 the foot's underside
 // (the bottom bar's top, the cut-out's bottom), x = 0 the middle.
 //
-// Prints: the body on its face (front plate down, the lettering a white
-// inlay in the first layers, body_white: two colours), the lever on its left side, the paddle
+// Prints: the body on its front plate, the face front side up (the
+// lettering white letters standing label_raise out of its front, on its
+// top layers, face_white: two colours), the lever on its left side, the paddle
 // on its underside, the pinion on its end, the carrier on its left side,
 // the yoke, the strip, the servo arm and the Nano's keeper flat.
 
@@ -70,7 +71,7 @@ bed = [255, 255];
 
 // --- Body, the frame's flaps_body, flaps_plate (frame/frame.inc.scad) ---
 body = [68, 112, 78];        // what goes through the cut-out and behind the sheet: width, depth from the face's front, height
-face_t = 2;                  // the plate's front layer, the face (the lettering in it)
+face_t = 2;                  // the face, a print of its own in front of the plate (the lettering on it)
 plate_t = 3;                 // the front plate with the flange, behind it
 flange_w = 9;                // left, right and bottom
 face_r = 3;
@@ -116,7 +117,7 @@ paddle = [14, 24, 9];        // the paddle: width at the stem, at its end, thick
 paddle_l = 30;
 paddle_r = 2;
 paddle_sock = 8;             // the stem in the paddle
-paddle_clear = 1.5;          // the paddle to the face at 40 (it swings back towards it)
+paddle_clear = 1.5;          // the paddle to the lettering at 40 (it swings back towards it)
 
 // --- Gears: the lever's sector, the pot's pinion ---
 gear_m = 1;
@@ -165,7 +166,7 @@ end_h = 6;                   // the channel's end blocks (the strip's screws)
 play = 0.3;
 
 // --- Lettering ---
-label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)
+label_raise = 0.6;           // lettering out of the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
@@ -182,7 +183,7 @@ function theta(d) = atan((z_p - lever_z(d)) / y_p);   // the lever's angle down,
 t_max = theta(40);
 lever_xs = [x0, x0 + jog[0], x0 + J];   // the stem at 0..10, 10..20, 20..40
 function lever_x(d) = d < 10 ? lever_xs[0] : d < 20 ? lever_xs[1] : lever_xs[2];
-r_pb = (y_p + paddle_clear + paddle.z / 2 * sin(t_max)) / cos(t_max);
+r_pb = (y_p + label_raise + paddle_clear + paddle.z / 2 * sin(t_max)) / cos(t_max);
 y_pb = y_p - r_pb;                   // the paddle's back, at 0
 y_a0 = y_p - (y_p - y_in) + 3;       // the arm grows from the stem behind this (lever frame)
 hub_x = [-stem / 2, -stem / 2 + hub[1]];          // from the stem's middle
@@ -348,8 +349,8 @@ module front_holes() {
 module body() {
    difference() {
       union() {
-         along_y(0, y_in) front_outline();
-         translate([-body.x / 2, 0, 0]) cube([body.x, body.y, foot_t]);
+         along_y(face_t, y_in) front_outline();
+         translate([-body.x / 2, face_t, 0]) cube([body.x, body.y - face_t, foot_t]);
          // the carrier's channel and its end blocks (the strip's screws)
          for (w = [cw_l, cw_r]) box(w, [y_in - 0.01, strip_y[0]], chan_z);
          for (e = end_z) box([cw_l[0], cw_r[1]], [y_in - 0.01, strip_y[0]], e);
@@ -364,7 +365,6 @@ module body() {
          translate([nano_c.x, nano_c.y, foot_t]) nano_holder();
       }
       translate([0, -1, 0]) along_y(0, y_in + 2) front_holes();
-      labels_in_place(over = 1);
       // the rod: through the left wall, blind in the right one
       translate([lw[0] - 1, y_p, z_p]) rotate([0, 90, 0]) cylinder(d = rod_hole, h = rw[0] + wall_t - 1 - lw[0] + 1);
       // the pot's bushing and its tab
@@ -381,7 +381,13 @@ module body() {
    }
 }
 
-// --- Face: the body's front, the lettering a white inlay flush with it ---
+// --- Face: in front of the plate, a print of its own, the lettering on it ---
+module face() {
+   difference() {
+      along_y(0, face_t) front_outline();
+      translate([0, -1, 0]) along_y(0, face_t + 2) front_holes();
+   }
+}
 module labels_2d() {
    // the degrees left of the indicator's slot
    for (d = degs)
@@ -397,9 +403,9 @@ module labels_2d() {
    for (l = [["AVOID SLIPS WITH", 0], ["FLAPS EXTENDED", 1]])
       translate([0, -2.6 - l[1] * 3.6]) text(l[0], size = 2.3, font = font, halign = "center", valign = "center");
 }
-// the lettering, white, flush with the body's front (fills its pockets)
-module labels_in_place(over = 0) {
-   along_y(-over, label_depth) labels_2d();
+// the lettering, white, standing out of the face's front
+module labels_in_place() {
+   along_y(-label_raise, 0) labels_2d();
 }
 
 // --- Lever, at 0 (level), x from the stem's middle: hub, arm, stem, sector ---
@@ -443,7 +449,7 @@ module paddle() {
 module at_lever(d) {
    translate([lever_x(d), 0, 0]) translate([0, y_p, z_p]) rotate([theta(d), 0, 0]) translate([0, -y_p, -z_p]) children();
 }
-assert(y_pb + paddle.z / 2 * sin(0) <= -paddle_clear, "The paddle runs into the face at 0");
+assert(y_pb + paddle.z / 2 * sin(0) <= -label_raise - paddle_clear, "The paddle runs into the face at 0");
 
 // --- Pinion on the pot's D shaft, as wide as the sector's sweep ---
 module pinion() {
@@ -582,6 +588,7 @@ module indicator_parts(d = view_deg) {
 
 module assembled(d = view_deg, sheet = true) {
    color(c_body) body();
+   color(c_body) face();
    color(c_label) labels_in_place();
    lever_parts(d);
    color(c_print) strip();
@@ -599,7 +606,10 @@ module cockpit_flaps() {
 
 module exploded_view(e = explode) {
    color(c_body) body();
-   color(c_label) labels_in_place();
+   translate([0, -e, 0]) {
+      color(c_body) face();
+      color(c_label) labels_in_place();
+   }
    color("#f0f0f0") translate([0, -2 * e, 0]) at_lever(0) paddle();
    color(c_mech) translate([0, 0, e]) at_lever(0) lever();
    translate([e, 0, e]) rod_part(0);
@@ -625,8 +635,9 @@ module side_view() {
 }
 
 // Print places
-rotate([90, 0, 0]) body(); // Make module body
-rotate([90, 0, 0]) labels_in_place(); // Make module body_white
+rotate([90, 0, 0]) translate([0, -face_t, 0]) body(); // Make module body
+rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) labels_in_place(); // Make module face_white
 translate([0, 0, stem / 2]) rotate([0, -90, 0]) translate([0, -y_p, -z_p]) lever(); // Make module lever
 translate([0, 0, paddle.z / 2 - z_p]) paddle(); // Make module paddle
 pinion(); // Make module pinion

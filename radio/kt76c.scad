@@ -35,13 +35,13 @@
 // powered USB hub runs out of the open back, tied onto `tie_post`.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down (the lettering white, body_white),
-// the display mask front side down (black), the button
-// caps (cream or white, the labels black) and the knob (the pointer
-// white) on their front. Two colours: the body's lettering, the labels
-// and the pointer are inlays flush with the front, each a *_white or
-// *_black STL in the same place as its part; load both into the slicer as
-// one object with two parts and give each its filament.
+// Printed: the body front side down, the face front side up (its
+// lettering white letters standing out of its front, face_white), the
+// display mask front side down (black), the button caps (cream or white,
+// the labels black) and the knob (the pointer white) on their front. Two
+// colours: each a *_white or *_black STL in the same place as its part
+// (on the caps and the knob inlays flush with the front); load both into
+// the slicer as one object with two parts and give each its filament.
 //
 // Parts to buy:
 // - 1 rotary switch, 1 pole 12 way (RS26 type), 6 mm shaft, with stop washer (rot_*)
@@ -67,7 +67,8 @@
 // front_board_left/right, logic_board; digit fronts and LED tips level
 // with the mask's back, see the asserts), screw it onto the bosses (the
 // digits go into the mask's openings and the LEDs into its cells). Rotary
-// switch through the plate from the back, nut on the front. Driver board and logic board into their rails, wiring, the USB
+// switch through the plate from the back, the face onto the plate, nut on
+// the front (it clamps the face). Driver board and logic board into their rails, wiring, the USB
 // cable plugged in and tied onto the tie post. Knob on last, pointing at OFF with the switch turned fully left.
 // Into the sheet under the KX155s, the 4 screws through the end flanges.
 
@@ -302,6 +303,7 @@ model_pos = [btn_x0, idt_z + btn.y / 2 + 4];
 
 // --- Checks ---
 assert(unit_w <= bed.x && unit_d <= bed.y, "Body does not fit the bed");
+assert(btn_text >= btn_text_min, "Button labels too small to print flush");
 assert(btn_x0 - btn_flange.x / 2 >= x_in0 + 0.5, "Button 0 hits the left wall");
 assert(vfr_x + btn_flange.x / 2 <= x_in1 - 0.5, "VFR button hits the right wall");
 assert(btn_pitch >= btn_flange.x + 0.8, "Button flanges touch");
@@ -395,8 +397,9 @@ module stencil_2d(s) {
 
 // --- Printed parts ---
 
-// The body behind the front layer: plate, walls and what is on them
-module unit_back() {
+// The body behind the face: plate, walls and what is on them, one print,
+// front side down
+module unit_body() {
    difference() {
       union() {
          ext_y(0, plate_t)
@@ -447,14 +450,9 @@ module unit_back() {
    }
 }
 
-// The body: its front layer (face_t, the lettering's pockets in its front,
-// face_labels fills them) and what is behind it, one print, front side down
-module unit_body() {
-   unit_back();
-   front_layer();
-}
-
-module front_layer() {
+// The face, in front of the plate (y from -face_t to 0), a print of its
+// own, front side up; face_labels stand out of its front
+module face() {
    difference() {
       ext_y(-face_t, face_t)
          difference() {
@@ -465,13 +463,12 @@ module front_layer() {
             mount_holes_2d(unit_w, xp_h);
          }
       rot_peg_pocket(knob_x, knob_z);
-      face_inlay(over = 0.01) labels_2d();
    }
 }
 
-// The lettering, white, flush with the front
+// The lettering, white, standing out of the face's front
 module face_labels() {
-   face_inlay() labels_2d();
+   face_raised() labels_2d();
 }
 
 // The display mask behind the filter, y from dig_y0 to board_y: openings
@@ -669,8 +666,12 @@ module caps_part(e = 0) {
                button_label(b[0]);
 }
 
-module face_part() {
-   color(c_label) face_labels();
+// The face with its lettering, e in front of its place
+module face_part(e = 0) {
+   translate([0, -e, 0]) {
+      color(c_face) face();
+      color(c_label) face_labels();
+   }
    for (p = unit_holes(unit_w, xp_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
@@ -701,7 +702,7 @@ module cockpit_kt76c() {
 
 module exploded_view(e = explode) {
    color(c_face) unit_body();
-   face_part();
+   face_part(e);
    caps_part(e);
    knob_part(4, e);
    parts_inside();
@@ -718,6 +719,7 @@ module cut() {
 
 module section_view() {
    color(c_plate) cut() unit_body();
+   color(c_face) cut() face();
    color("#efe6c8") cut() caps_part();
    color("#151515") cut() display_mask();
    color(c_filter) cut() filter_part();
@@ -737,7 +739,8 @@ module parts_view() {
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
-rotate([90, 0, 0]) face_labels(); // Make module body_white
+rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 rotate([90, 0, 0]) translate([0, -dig_y0, 0]) display_mask(); // Make module mask
 // Two colours: <part> and its inlays <part>_black / <part>_white in the
 // same place; load both into the slicer as one object with two parts

@@ -38,7 +38,8 @@
 // Coordinates: z is the rod axis, z=0 is the back of the panel plate, +z
 // points backwards. x is to the pilot's left, y up (seen from the front,
 // positive rotation is clockwise). The panel is printed front side down,
-// its label white (panel_white, flush with its front), the bracket on its spine, the
+// its face front side up (panel.inc.scad; the label white letters standing
+// out of its front, face_white), the bracket on its spine, the
 // knob head front down, the stem on its lug end, the carrier on its end.
 //
 // Parts to buy:
@@ -49,9 +50,9 @@
 // - 2x throttle/clamp.scad "plain" (clamp_plain.stl) as rod collars
 // - compression spring over the 6 mm rod (pop_spring_*)
 //
-// Assembly: panel through the sheet, screw the flange on. From
+// Assembly: panel and face through the sheet, screw the flange on. From
 // behind: knob stem into the tube (lug in the keyway) until its front end
-// comes out of the front, the head onto it from the front (flats lined up,
+// comes out of the face, the head onto it from the front (flats lined up,
 // screw holes aligned), bracket onto the
 // tube (hex key through the holes in the rear wall), pot onto its stands
 // with the straps. Push the rod in from the back, through the rear
@@ -239,8 +240,8 @@ module lug_2d(a, w, r_out) {
 
 // --- Parts ---
 
-// Panel with the tube on its back, front at z=-panel_t, the label's pocket
-// in its front (face_labels fills it)
+// Panel with the tube on its back, front at z=-panel_t + face_t (the face
+// is in front of it)
 module panel() {
    difference() {
       union() {
@@ -261,7 +262,11 @@ module panel() {
          sector(0, key_r, key_angle - lug_arc / 2, key_angle + lock_turn + lug_arc / 2, tube_len);
       // Bracket screws
       tube_screw_holes(pilot_d, tube_len - 12, 13);
-      face_labels(over = 1);
+      // Room for the face
+      translate([0, 0, -panel_t - 1])
+         linear_extrude(face_t + 1)
+            offset(delta = 1)
+               panel_face_2d(back_x0, -back_x0, back_y0, h = back_w);
       // Version on the back of the flange
       translate([-back_x0 + flange_w / 2, 0, -gitrev_depth])
          linear_extrude(gitrev_depth + 1)
@@ -276,10 +281,23 @@ module labels_2d() {
          text(title, size = label_size, font = font, halign = "center");
 }
 
-// The panel's label, white, flush with its front
-module face_labels(over = 0) {
-   translate([0, 0, -panel_t - over])
-      linear_extrude(label_depth + over)
+// Front face from z=-panel_t to the panel
+module face() {
+   translate([0, 0, -panel_t])
+      linear_extrude(face_t)
+         difference() {
+            panel_face_2d(back_x0, -back_x0, back_y0, h = back_w);
+            circle(d = bore);
+            for (h = mount_holes)
+               translate(h)
+                  circle(d = mount_d);
+         }
+}
+
+// The face's label, white, standing out of its front
+module face_labels() {
+   translate([0, 0, -panel_t - label_raise])
+      linear_extrude(label_raise)
          labels_2d();
 }
 
@@ -518,6 +536,11 @@ module pop_spring_part(u) {
 
 module panel_part() {
    color(c_panel) panel();
+   face_part();
+}
+
+module face_part() {
+   color(c_panel) face();
    color(c_label) face_labels();
 }
 
@@ -548,6 +571,7 @@ module cut() {
 module section_view(u = stroke, locked = true) {
    t = locked ? lock_turn : 0;
    color(c_panel) cut() panel();
+   color(c_panel) cut() face();
    color(c_knob) cut() knob_in_place(u, t);
    color(c_bracket) cut() bracket();
    color(c_carrier) cut() for (i = [0, 1]) strap_in_place(i);
@@ -559,8 +583,8 @@ module section_view(u = stroke, locked = true) {
 }
 
 module exploded_view(e = explode) {
+   translate([0, 0, -2 * e]) face_part();
    color(c_panel) panel();
-   color(c_label) face_labels();
    color(c_knob) translate([0, 0, -3 * e]) knob_in_place(stroke, 0) knob_head();
    color(c_knob) translate([0, 0, e]) knob_in_place(stroke, 0) knob_stem();
    translate([0, 0, 2 * e]) {
@@ -584,7 +608,8 @@ module cockpit_primer() {
 }
 
 translate([0, 0, -explode]) panel(); // Make module panel
-translate([0, 0, -explode]) face_labels(); // Make module panel_white
+translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face(); // Make module face
+translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face_labels(); // Make module face_white
 translate([0, 0, knob_len]) knob_head(); // Make module knob
 translate([knob_d, 0, stem_len]) rotate([180, 0, 0]) knob_stem(); // Make module stem
 translate([0, 0, -spine_x + spine_t]) rotate([0, -90, 0]) bracket(); // Make module bracket

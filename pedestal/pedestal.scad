@@ -5,8 +5,9 @@
 // its bottom, and left of it the trim indicator, a pointer moving up and
 // down in a narrow slot past the TAKE OFF mark. It hangs under the
 // cockpit frame's (frame/) bottom bar, under the throttle box, on no
-// sheet (like the parking brake): a box open at the back, its front plate
-// the face (the lettering a white inlay) in the sheet's front plane. Two
+// sheet (like the parking brake): a box open at the back, the face (a
+// print of its own glued onto its front plate, the lettering white letters
+// standing out of it) in the sheet's front plane. Two
 // M5 bolts up through its top plate go into T-nuts in the bar's bottom
 // slot, and a lip on the top plate's back edge goes up behind the bar, so
 // pushing the wheel does not tip it. Everything else is on the front
@@ -42,15 +43,16 @@
 // the box's underside (its top, body.z, on the bar's bottom), x = 0 the
 // body's middle.
 //
-// Prints: the body on its face (front plate down, the walls, the cheeks,
-// the channel, the posts and the rails stand on it; the lettering a white
-// inlay in the first layers, body_white: two colours), the wheel on its web, the rack on its
+// Prints: the body on its front plate (the walls, the cheeks, the
+// channel, the posts and the rails stand on it), the face front side up
+// (the lettering white letters standing label_raise out of its front, on
+// its top layers, face_white: two colours), the wheel on its web, the rack on its
 // side, the bracket on its front, the pinion and the keepers flat, the
 // coupler on its collar, the Nano's keeper flat.
 //
 // Parts to buy (README.md): 6 mm rod (rod_len), EC11 rotary encoder,
 // SG90 servo, Arduino Nano, felt pad, M3 screws (bracket, keepers, the
-// Nano's keeper),
+// Nano's keeper), glue (CA or double sided tape) for the face,
 // 2 M5 bolts + T-nuts (frame).
 
 $fn = 60;
@@ -68,7 +70,7 @@ bed = [255, 255];
 body = [115, 120, 150];      // width, depth from the face's front, height (the frame's pedestal_size)
 wall = 3;                    // the side walls and the bottom
 top_t = 5;                   // the top plate, on the bar (the frame's pedestal_top_t)
-face_t = 2;                  // the front plate's front layer, the face (the lettering in it)
+face_t = 2;                  // the face, a print of its own glued onto the front plate (the lettering on it)
 plate_t = 3;                 // the body's front plate behind it
 sheet_t = 3;                 // the face's front in the sheet's front plane, the bar behind the sheet
 ext = 20;                    // the frame's bottom bar
@@ -147,12 +149,12 @@ ind_slot_w = 4;
 to_trim = 0.12;              // TAKE OFF mark at this trim (-1 nose down, at the top .. 1 nose up)
 
 // --- Lettering ---
-label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)
+label_raise = 0.6;           // lettering out of the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
 // --- Calculated ---
-y_pl = 0;                            // the front plate's front (its front layer, face_t, is the face)
+y_pl = face_t;                       // the front plate's front, the face in front of it
 y_in = face_t + plate_t;             // its back, the inside
 side_in = body.x / 2 - wall;         // everything inside stays within the walls, |x|
 top_in = body.z - top_t;             // and under the top plate
@@ -325,9 +327,9 @@ module body() {
       union() {
          // front plate, side walls, bottom, top plate, the lip behind the bar
          along_y(y_pl, y_in) front_outline();
-         for (x = [-body.x / 2, side_in]) translate([x, y_pl, 0]) cube([wall, body.y, body.z]);
-         translate([-body.x / 2, y_pl, 0]) cube([body.x, body.y, wall]);
-         translate([-body.x / 2, y_pl, top_in]) cube([body.x, body.y, top_t]);
+         for (x = [-body.x / 2, side_in]) translate([x, y_pl, 0]) cube([wall, body.y - y_pl, body.z]);
+         translate([-body.x / 2, y_pl, 0]) cube([body.x, body.y - y_pl, wall]);
+         translate([-body.x / 2, y_pl, top_in]) cube([body.x, body.y - y_pl, top_t]);
          translate([-body.x / 2, lip_y, top_in]) cube([body.x, lip[0], top_t + lip[1]]);
          // cheeks: the left one (the rod), the right one (the coupler), the encoder's plate
          along_x(ch_l[0], ch_l[1]) cheek_2d(cheek_h);
@@ -344,7 +346,6 @@ module body() {
       }
       // through the front
       translate([0, y_pl - 1, 0]) along_y(0, y_in - y_pl + 2) front_holes();
-      labels_in_place(over = 1);
       // bearings: the rod in the left cheek, the coupler in the right one, the encoder's bushing in its plate
       along_x(ch_l[0] - 1, ch_l[1] + 0.01) back_slot_2d(rod_hole);
       along_x(ch_r[0] - 0.01, ch_r[1] + 1) back_slot_2d(coupler_hole);
@@ -361,7 +362,13 @@ module body() {
    }
 }
 
-// --- Face: printed front side up, the lettering a white inlay flush with its front ---
+// --- Face: in front of the front plate, printed front side up, the lettering on it ---
+module face() {
+   difference() {
+      along_y(0, y_pl) front_outline();
+      translate([0, -1, 0]) along_y(0, y_pl + 2) front_holes();
+   }
+}
 module labels_2d() {
    lx = (-side_in + ind_x - ind_slot_w / 2) / 2;   // between the face's side wall and the indicator
    for (l = [["NOSE", z_ax + slot_hl - 6], ["DOWN", z_ax + slot_hl - 6 - 1.6 * label_size],
@@ -375,9 +382,9 @@ module labels_2d() {
    translate([ind_x + ind_slot_w / 2 + 0.6, to_z - 0.5]) square([3, 1]);
 }
 
-// the lettering, white, flush with the body's front (fills its pockets)
-module labels_in_place(over = 0) {
-   along_y(-over, label_depth) labels_2d();
+// the lettering, white, standing out of the face's front
+module labels_in_place() {
+   along_y(-label_raise, 0) labels_2d();
 }
 
 // --- Wheel: printed on its web (x = wx[0]) ---
@@ -538,6 +545,7 @@ module frame_part() {
 
 module assembled(t = view_trim, sheet = true) {
    color(c_body) body();
+   color(c_body) face();
    color(c_label) labels_in_place();
    color(c_wheel) wheel_in_place();
    color(c_print) coupler_in_place();
@@ -561,7 +569,10 @@ module cockpit_pedestal() {
 
 module exploded_view(e = explode) {
    color(c_body) body();
-   color(c_label) labels_in_place();
+   translate([0, -e, 0]) {
+      color(c_body) face();
+      color(c_label) labels_in_place();
+   }
    translate([0, 2 * e, 0]) {
       color(c_wheel) wheel_in_place();
       rod_part();
@@ -596,8 +607,9 @@ module indicator_view(t = view_trim) {
 }
 
 // Print places
-rotate([90, 0, 0]) body(); // Make module body
-rotate([90, 0, 0]) labels_in_place(); // Make module body_white
+rotate([90, 0, 0]) translate([0, -y_pl, 0]) body(); // Make module body
+rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) labels_in_place(); // Make module face_white
 wheel(); // Make module wheel
 translate([0, 0, cp_x[1] - cp_x[0]]) rotate([180, 0, 0]) coupler(); // Make module coupler
 keeper(rod_hole, rod_d / 2); // Make module keeper_left

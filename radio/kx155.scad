@@ -34,12 +34,12 @@
 // (nano_pins; the README has the table), so each unit is tested alone.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down (the lettering white, body_white),
-// the knobs on their front, the flip caps on their
-// flange (the arrows white), the Nano's keeper flat. Two colours: the
-// lettering and the arrows are inlays flush with the front, each a
-// *_white STL in the same place as its part; load both into the slicer as
-// one object with two parts and give each its filament.
+// Printed: the body front side down, the face front side up (its
+// lettering white letters standing out of its front, face_white), the
+// knobs on their front, the flip caps on their flange (the arrows white,
+// inlays flush with the front), the Nano's keeper flat. Two colours: each
+// a *_white STL in the same place as its part; load both into the slicer
+// as one object with two parts and give each its filament.
 //
 // Parts to buy, per unit:
 // - 2 dual concentric encoders with push switch (EC11EBB24C03 type, enc_*)
@@ -60,7 +60,8 @@
 // Assembly: filters into their frames on the plate back, digit boards
 // onto their bosses (digits against the filters), flip caps in from the
 // back, their switch boards onto the bosses. The encoders and pots
-// through the plate from the back, nuts on the front. Driver boards into their rails from the
+// through the plate from the back, the face onto the plate, nuts on the
+// front (they clamp the face). Driver boards into their rails from the
 // back, the Nano into its holder, its keeper screwed on, wiring, the USB
 // cable plugged in. Knobs pressed on last. Into the
 // sheet, the 4 screws through the end flanges.
@@ -340,9 +341,9 @@ module labels_2d() {
 
 // --- Printed parts ---
 
-// The body: face plate, walls, filter frames, bosses, driver rails
-// The body behind the front layer: plate, walls and what is on them
-module unit_back() {
+// The body behind the face: plate, walls and what is on them, one print,
+// front side down
+module unit_body() {
    difference() {
       union() {
          ext_y(0, plate_t)
@@ -395,30 +396,22 @@ module unit_back() {
    }
 }
 
-// The body: its front layer (face_t, the lettering's pockets in its front,
-// face_labels fills them) and what is behind it, one print, front side down
-module unit_body() {
-   unit_back();
-   front_layer();
+// The face, in front of the plate (y from -face_t to 0), a print of its
+// own, front side up; face_labels stand out of its front
+module face() {
+   ext_y(-face_t, face_t)
+      difference() {
+         unit_face_2d(unit_w);
+         windows_2d();
+         bush_holes_2d(0.4);
+         flip_slots_2d(flip_play);
+         mount_holes_2d(unit_w);
+      }
 }
 
-module front_layer() {
-   difference() {
-      ext_y(-face_t, face_t)
-         difference() {
-            unit_face_2d(unit_w);
-            windows_2d();
-            bush_holes_2d(0.4);
-            flip_slots_2d(flip_play);
-            mount_holes_2d(unit_w);
-         }
-      face_inlay(over = 0.01) labels_2d();
-   }
-}
-
-// The lettering, white, flush with the front
+// The lettering, white, standing out of the face's front
 module face_labels() {
-   face_inlay() labels_2d();
+   face_raised() labels_2d();
 }
 
 module knob_outer() {
@@ -588,8 +581,12 @@ module knobs_part(e = 0) {
          translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_arrows();
 }
 
-module face_part() {
-   color(c_label) face_labels();
+// The face with its lettering, e in front of its place
+module face_part(e = 0) {
+   translate([0, -e, 0]) {
+      color(c_face) face();
+      color(c_label) face_labels();
+   }
    for (p = unit_holes(unit_w))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
@@ -619,7 +616,7 @@ module assembled_view(freqs = freqs1) {
 
 module exploded_view(e = explode) {
    color(c_face) unit_body();
-   face_part();
+   face_part(e);
    translate([0, -e, 0]) knobs_part(e);
    parts_inside(freqs1);
 }
@@ -635,6 +632,7 @@ module cut() {
 
 module section_view() {
    color(c_plate) cut() unit_body();
+   color(c_face) cut() face();
    color(c_knob) cut() knobs_part();
    color(c_steel) cut() encoder_part(row_x(k_freq, 0));
    color(c_board) cut() boards_part();
@@ -664,7 +662,8 @@ module knobs_view() {
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
-rotate([90, 0, 0]) face_labels(); // Make module body_white
+rotate([-90, 0, 0]) face(); // Make module face
+rotate([-90, 0, 0]) face_labels(); // Make module face_white
 translate([0, 0, o_len]) rotate([180, 0, 0]) knob_outer(); // Make module knob_outer
 translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(); // Make module knob_inner
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol

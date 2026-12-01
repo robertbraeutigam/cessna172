@@ -44,8 +44,9 @@ still 42 mm out (`set_out`). To release it, pull it out of the notch (the
   (their heads under the plate, a hex key from below beside the tube).
   Under the plate are the tube, a web joining them, and a front wall in
   the sheet's front plane (the sheet ends at the bar's bottom, just over
-  it). The front wall is the face: 63 x 29 mm, its lower corners
-  rounded, the PARK BRAKE label in it (white, flush). The body is open at
+  it). The face is glued onto the front wall: 63 x 29 mm, 1 mm, its
+  lower corners rounded, the PARK BRAKE label white letters standing out
+  of it. The body is open at
   the bottom (the lug's head turns under the tube) and at the tube's back
   (spring and collar go in there).
 
@@ -87,7 +88,7 @@ It also checks the following:
 | 2 | disc magnet 5 x 1 mm, stacked (`magnet`) | in the collar |
 | 1 | M3 x 8 socket head screw (`lug_screw`) | the lug, clamps the collar |
 | 1 | M3 x 4 socket head screw (`hub_screw`) | the handle onto the rod |
-| - | 3 wire hookup cable, about 30 cm; CA glue | sensor to the switch panel's Nano |
+| - | 3 wire hookup cable, about 30 cm; CA glue | sensor to the switch panel's Nano; the magnets, the sensor and the face |
 | 2 | M5 x 10 button head screw + T-nut | top plate up into the bottom bar (counted in the frame) |
 
 The spring is a guess at a common one: any spring that slides over the
@@ -100,10 +101,12 @@ sizes are [`lib/stepper.inc.scad`](../lib/stepper.inc.scad)'s
 
 ## Print
 
-Print the body on its front wall (the face; the tube stands up, so the
-bore is round), the handle on its side, the collar on its end. The body
-is dark grey with white lettering in the first layers: load
-`parkbrake_body.stl` and `parkbrake_body_white.stl` into the slicer as
+Print the body on its front wall (the tube stands up, so the bore is
+round), the face front side up, the handle on its side, the collar on
+its end. The body and the face are dark grey, the face's lettering
+white, standing out of its front, so the second colour is only in the
+top layers (small letters print there, not as inlays on the bed): load
+`parkbrake_face.stl` and `parkbrake_face_white.stl` into the slicer as
 one object with two parts and give each its filament. Print the handle
 black.
 
@@ -132,6 +135,8 @@ turn it over.
 
 1. Glue the two magnets into the collar's pocket (test the pole with the
    sensor first). Glue the sensor into its pocket and solder its cable.
+   Glue the face onto the front wall (CA or double sided tape), its rod
+   hole on the wall's.
 2. Put the spring into the tube from the back, the collar after it with
    its lug hole up, and push the rod in from the front through the front
    wall and the spring into the collar, up to the end of its hole.

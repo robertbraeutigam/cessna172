@@ -12,17 +12,20 @@
 //
 // Coordinates are the cockpit's: x to the pilot's right, y backwards (into
 // the panel), z up. A unit's front plate starts at y=0 and is plate_t
-// thick, its front layer (the face: the lettering, smaller holes) is in
-// front of it (y from -face_t to 0), the body goes back from it; all one
-// print, front side down, the lettering a white inlay in the first layers. x goes from 0 (the face's left
-// end) to unit_w, z from 0 (its bottom) to the unit's height (unit_h for
-// the KX155).
+// thick, the face (the lettering, smaller holes) is in front of it (y from
+// -face_t to 0), the body goes back from it. The body is printed front side
+// down; the face is a print of its own, front side up, its lettering white
+// letters standing label_raise out of its front (a second colour on its top
+// layers: small letters print there, not on the bed), clamped onto the
+// plate by the mount screws and the nuts of what goes through it. x goes
+// from 0 (the face's left end) to unit_w, z from 0 (its bottom) to the
+// unit's height (unit_h for the KX155).
 
 // --- Unit ---
 unit_w = 224;                // every unit, the KX155's width (kx155.scad checks it)
 unit_h = 50.8;               // KX155 face height, 2.00"
 plate_t = 2;                 // printed plate behind the front layer
-face_t = 1;                  // the body's front layer (the face)
+face_t = 1;                  // the face, a print of its own in front of the plate
 flange_w = 9;                // face beyond the body, left and right
 wall = 2;                    // body walls
 corner_r = 1;                // face corners
@@ -99,9 +102,14 @@ rib_depth = 0.6;
 bore_play = 0.15;            // D bore
 crush = [0.3, 0.45];         // round bores: oversize, crush ribs reaching this far in
 
-// --- Lettering: a second colour (white), inlays flush with the front ---
-label_depth = 0.6;           // white filament: thick enough not to look grey
-assert(label_depth <= face_t - 0.4, "Lettering too deep for the face");
+// --- Lettering: a second colour (white) ---
+// On the faces raised, label_raise out of the front (printed on top); on
+// the button caps and knobs inlaid, label_depth deep and flush with their
+// front (printed front side down, so their letters are at least
+// btn_text_min high: the KMA 26's, the smallest that print there)
+label_raise = 0.6;           // white filament: thick enough not to look grey
+label_depth = 0.6;
+btn_text_min = 2.6;
 font = "Liberation Sans:style=Bold";
 label_size = 2.4;
 label_bold = 0.1;            // strokes this much wider each side: the font's thinnest
@@ -152,14 +160,14 @@ module label_text(t, size, halign = "left", valign = "baseline") {
            spacing = 1 + 2 * label_bold / (0.45 * size));
 }
 
-// Extrudes a 2D shape in x/z (z as the 2D y) from y0 to y0 + t
-// The face's lettering (its children, 2D) as an inlay label_depth deep
-// from the face's front; over: that much further out (to cut its pocket)
-module face_inlay(over = 0) {
-   ext_y(-face_t - over, label_depth + over)
+// The face's lettering (its children, 2D), standing label_raise out of the
+// face's front
+module face_raised() {
+   ext_y(-face_t - label_raise, label_raise)
       children();
 }
 
+// Extrudes a 2D shape in x/z (z as the 2D y) from y0 to y0 + t
 module ext_y(y0, t) {
    translate([0, y0 + t, 0])
       rotate([90, 0, 0])

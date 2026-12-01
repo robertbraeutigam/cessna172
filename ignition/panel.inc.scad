@@ -31,13 +31,16 @@ mount_nut_r = 3.2;           // M3 nut, across the corners / 2, behind the sheet
 sheet_cut_clear = 1;         // sheet hole beyond the back, all round (frame/)
 
 // --- Front face and lettering ---
-// The lettering is a second colour (white) flush with the front, a *_white
-// STL in the same place as its part, loaded into the slicer as one object
-// with two parts. Every panel is one print, front side down, the
-// lettering in the first layers; face_t is its front layer (the panels
-// used to have a separate face this thick).
+// The front of every panel is a separate thin face (face_t), printed front
+// side up, its lettering a second colour (white) standing label_raise out
+// of its front (on its top layers: small letters print there, not on the
+// bed), the face_white STL in the same place as the face, loaded into the
+// slicer as one object with two parts. The panel behind it is
+// panel_t - face_t thick at the front and printed front side down, so
+// neither needs supports. The mount screws and what is nutted through the
+// panel clamp the face on.
 face_t = 1;
-label_depth = 0.6;           // lettering into the face (white: thick enough not to look grey)
+label_raise = 0.6;           // lettering out of the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
 label_size = 3;
 group_label_size = 3.2;
@@ -50,7 +53,6 @@ c_label = "#f4f4f4";
 assert(mount_inset + mount_nut_r + 0.3 <= flange_w - sheet_cut_clear,
        "Mount nuts do not sit on the sheet, make flange_w wider");
 assert(face_t >= 0.8 && panel_t - face_t >= 1.6, "Face or panel plate too thin");
-assert(label_depth <= face_t - 0.4, "Lettering too deep for the face");
 assert(mount_d / 2 + 1.2 <= mount_inset, "Mount holes too close to the face edge");
 
 // Mount holes in the flange: top and bottom row. h is the back's height,
