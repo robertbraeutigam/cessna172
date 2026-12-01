@@ -271,11 +271,11 @@ module labels_2d() {
    for (i = [0 : len(modes) - 1])
       let (p = mode_pos(i), a = mode_a0 + i * rot_step)
          translate(p)
-            text(modes[i], size = label_size, font = font, halign = a < -20 ? "right" : "center", valign = "center");
+            label_text(modes[i], size = label_size, halign = a < -20 ? "right" : "center", valign = "center");
    translate(xpdr_pos)
-      text("XPDR", size = label_size, font = font, halign = "center", valign = "center");
+      label_text("XPDR", size = label_size, halign = "center", valign = "center");
    translate(model_pos)
-      text("KT 76C", size = label_size, font = font, halign = "center");
+      label_text("KT 76C", size = label_size, halign = "center");
 }
 
 // A word as stencil letters, centered on the origin: each letter on its
@@ -285,7 +285,7 @@ module stencil_2d(s) {
    for (i = [0 : n - 1])
       translate([(i - (n - 1) / 2) * ann_size, 0])
          difference() {
-            text(s[i], size = ann_size, font = font, halign = "center", valign = "center");
+            label_text(s[i], size = ann_size, halign = "center", valign = "center");
             if (search(s[i], "ABDOPQR") != [])
                square([bridge_w, 2 * ann_size], center = true);
          }
@@ -413,7 +413,7 @@ module button_cap(label) {
 module button_label(label, over = 0) {
    translate([0, 0, btn_flange.z + btn_len - label_depth])
       linear_extrude(label_depth + over)
-         text(label, size = btn_text, font = font, halign = "center", valign = "center");
+         label_text(label, size = btn_text, halign = "center", valign = "center");
 }
 
 // All 11 caps for one print, on their front; black: their labels

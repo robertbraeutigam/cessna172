@@ -84,6 +84,8 @@ label_depth = 0.6;           // white filament: thick enough not to look grey
 assert(label_depth <= face_t - 0.4, "Lettering too deep for the face");
 font = "Liberation Sans:style=Bold";
 label_size = 2.4;
+label_bold = 0.1;            // strokes this much wider each side: the font's thinnest
+                             // (~0.4 mm) are a 0.4 nozzle's single line, ~0.6 prints
 gitrev_depth = 0.4;
 
 // --- View colors ---
@@ -119,6 +121,15 @@ module mount_holes_2d(w, h = unit_h) {
    for (p = unit_holes(w, h))
       translate(p)
          circle(d = mount_d, $fn = 24);
+}
+
+// Lettering (2D) in the font, label_bold thicker, spaced out so the gaps
+// between letters stay as they were (K X, the tightest pair, needs 0.45); every
+// inlay, its pocket and the stencils take it, so they stay the same shape
+module label_text(t, size, halign = "left", valign = "baseline") {
+   offset(delta = label_bold)
+      text(t, size = size, font = font, halign = halign, valign = valign,
+           spacing = 1 + 2 * label_bold / (0.45 * size));
 }
 
 // Extrudes a 2D shape in x/z (z as the 2D y) from y0 to y0 + t

@@ -273,12 +273,12 @@ module bush_holes_2d(grow) {
 module labels_2d() {
    for (i = [0 : 3])
       translate([vx(i) + vw(i) / 2, dig_z + win_h / 2 + 1.3])
-         text(groups[i][0], size = label_size, font = font, halign = "center");
+         label_text(groups[i][0], size = label_size, halign = "center");
    for (h = [0, 1])
       translate([row_x(k_vol, h), 3])
-         text(h == 0 ? "COMM" : "NAV", size = label_size, font = font, halign = "center");
+         label_text(h == 0 ? "COMM" : "NAV", size = label_size, halign = "center");
    translate([(row_x(k_freq, 0) + row_x(k_vol, 1)) / 2, 3])
-      text("KX 155", size = label_size, font = font, halign = "center");
+      label_text("KX 155", size = label_size, halign = "center");
 }
 
 // --- Printed parts ---

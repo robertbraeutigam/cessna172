@@ -357,7 +357,7 @@ module bush_holes_2d() {
 module labels_2d() {
    for (l = labels)
       translate(l[1])
-         text(l[0], size = l[2], font = font, halign = l[3], valign = "center");
+         label_text(l[0], size = l[2], halign = l[3], valign = "center");
    // CREW -o- PASS: the balance mark between the words
    translate([vol_x, 3.3]) {
       difference() {
@@ -464,7 +464,7 @@ module lens(letter) {
 }
 
 module lens_letter_2d(letter) {
-   text(letter, size = lamp_text, font = font, halign = "center", valign = "center");
+   label_text(letter, size = lamp_text, halign = "center", valign = "center");
 }
 
 // The lens's letter, black, flush with its front (the lens's coordinates)
@@ -499,7 +499,7 @@ module button_cap(label) {
 module button_label(label, over = 0) {
    translate([0, btn_text_dz, btn_flange.z + btn_len - label_depth])
       linear_extrude(label_depth + over)
-         text(label, size = btn_text, font = font, halign = "center", valign = "center");
+         label_text(label, size = btn_text, halign = "center", valign = "center");
 }
 
 // All 10 caps for one print, on their front; white: their labels

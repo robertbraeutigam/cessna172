@@ -21,6 +21,11 @@ lettering are two STLs in the same place (`<unit>_body` and
 `<unit>_body_white`); load both into the slicer as one object with two
 parts and give each its filament. The small parts with lettering (button
 caps, flip caps, pointer knobs) are two colour prints the same way.
+The font's strokes are made `label_bold` thicker on each side (and the
+letters spaced out to keep their gaps), about 0.6 mm instead of 0.4, so a
+0.4 mm nozzle can lay them. In the slicer, set elephant foot compensation
+to 0 (it shrinks the first layers, where the lettering is), the first
+layer's line width to about 0.42 mm, and use the Arachne wall generator.
 
 [![KMA 26](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)
 
