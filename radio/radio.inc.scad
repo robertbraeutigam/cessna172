@@ -197,14 +197,22 @@ module mount_screw(len) {
       }
 }
 
+// A perfboard screwed onto bosses: M2 self tapping, through a grid hole
+// drilled out (pb_drill), its pan head (pb_head) and its boss (pb_boss_d)
+// over the board, so the 4 holes beside it stay free (CLAUDE.md, Perfboards)
+pb_drill = 2.4;
+pb_head = 3.8;
+pb_boss_d = 4.5;
+pb_pilot = 2.1;
+
 // Boss on the plate back, up to y1, with a pilot hole
-module boss(x, z, y1) {
+module boss(x, z, y1, d = boss_d, pilot = pilot_d) {
    translate([x, plate_t - 0.01, z])
       rotate([-90, 0, 0])
          difference() {
-            cylinder(d = boss_d, h = y1 - plate_t + 0.01, $fn = 32);
+            cylinder(d = d, h = y1 - plate_t + 0.01, $fn = 32);
             translate([0, 0, 2])
-               cylinder(d = pilot_d, h = y1, $fn = 24);
+               cylinder(d = pilot, h = y1, $fn = 24);
          }
 }
 

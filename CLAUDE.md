@@ -662,8 +662,8 @@ so a version can be embossed into a part. Files are rendered from the copy in
   computed from them; reuse the same names across files (e.g. `pin.scad`
   repeats the `big_pot_*` values from `throttle_box.scad`).
 - Hole clearances used so far: 3.2–3.3 mm for M3 screws, 2.8 mm for M3 self
-  tapping pilot holes, 2.1 mm for M2 pilot holes (only the ignition, built;
-  use M3 for new parts; M2 does not go through the Nano's 1.8 mm
+  tapping pilot holes, 2.1 mm for M2 pilot holes (the ignition, built,
+  and perfboards' screws, see Perfboards; use M3 for other new parts; M2 does not go through the Nano's 1.8 mm
   mounting holes, it goes in rails), 4.2 mm for M4 / the USB cable, 5.3 mm for M5 (frame), 6.2 mm for the 6 mm rods, 11.2 mm for
   the rod nuts.
 - The printer is an Anycubic Kobra 3 V2 with a 255 x 255 mm bed. Pieces must
@@ -671,6 +671,31 @@ so a version can be embossed into a part. Files are rendered from the copy in
 - Values that depend on bought parts are grouped as parameters marked
   MEASURE, and `assert()`s check that derived geometry still fits, so a
   wrong measurement fails the build instead of printing a bad part.
+
+### Perfboards
+
+How a perfboard (2.54 mm grid) and what holds it are designed, as the
+KMA 26's boards (`radio/kma26.scad`) are:
+
+- Everything on a board sits in its grid holes. Where parts on a board
+  must line up with the face (switches under caps, LEDs behind windows),
+  the face is laid out on the board's grid, not the other way round, and
+  asserts check every part lands on its holes.
+- A board is a list of parts on holes, each pin on a named net. The model,
+  the checks (on the grid, no hole used twice, parts apart, every net in
+  one piece, jumpers matched to the header pins they plug onto) and its
+  drawing (a `Make view` of the board as built, the back's wiring drawn
+  through it, like the old hub's shield) all come from that list.
+- Screws holding a board are M2 pan head self tapping (`pb_*` in
+  `radio/radio.inc.scad`: a 2.4 mm hole, a 3.8 mm head, a 4.5 mm boss, a
+  2.1 mm pilot), each through an existing grid hole drilled out, never
+  between holes, so it is easy to drill. The four holes beside it stay
+  free (the head and the boss cover them), and it stays at least 1.5 mm
+  plus the hole's radius from the edge. The exception: a standard size
+  board used uncut keeps its own mounting holes (usually 3 mm, in the
+  corners), with M3 through them.
+- A board in rails (the radios' logic and driver boards) needs no screws;
+  its edge columns are under the rails, keep them free.
 
 ## Verifying changes
 

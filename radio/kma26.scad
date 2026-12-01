@@ -67,8 +67,9 @@
 // - 2 female headers 1 x 15 (the Nano), 41 male header pins (cut from
 //   strips), 41 female Dupont jumper wires, 20 cm (one plug cut off, that
 //   end soldered on)
-// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 4x M3x8 self
-//   tapping (front boards onto the bosses)
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet); M2: 4x M2x6
+//   pan head self tapping (front boards onto the bosses, through grid
+//   holes drilled out to 2.4 mm)
 //
 // Assembly: button caps and the MUTE cap in from the back. Build the
 // boards as drawn (the LEDs standing on the board, their leads bent to
@@ -204,8 +205,6 @@ board_z = [wall + board_gap, ap_h - wall - board_gap];
 mk_board_x = [x_in0 + board_edge, mute_x + 5.5];
 bt_margin = 6.5;                             // button board beyond the outer flanges' pitch
 bt_board_x = [btn_xs[0] - btn_pitch / 2 - bt_margin, btn_xs[4] + btn_pitch / 2 + bt_margin];
-bosses = [[mute_x + 2.5, 5.5], [mute_x + 2.5, 27],
-          [bt_board_x[0] + 3.3, ap_h / 2], [bt_board_x[1] - 3.3, ap_h / 2]];
 cell_box = [lamp_x - lamp.x / 2 - fit - cell_wall, lamp_zs[len(lamps) - 1] - lamp.y / 2 - fit - cell_wall,
             lamp_x + lamp.x / 2 + fit + cell_wall, lamp_zs[0] + lamp.y / 2 + fit + cell_wall];
 
@@ -301,10 +300,6 @@ assert(cell_box[0] >= x_in0 + 0.3 && cell_box[1] >= wall && cell_box[3] <= ap_h 
 assert(lamp_inlay <= face_t + plate_t - 1, "Lamp letters too deep for the lenses");
 // Marker board
 assert(mute_x - tact.x / 2 >= cell_box[2] + 0.5, "MUTE switch hits the lamp cells");
-assert(bosses[0][1] + boss_d / 2 + 0.5 <= mute_z - tact.x / 2, "Lower marker board screw hits the MUTE switch");
-assert(bosses[1][1] - boss_d / 2 - 0.5 >= mute_z + tact.x / 2, "Upper marker board screw hits the MUTE switch");
-for (b = [bosses[0], bosses[1]])
-   assert(b[0] + pilot_d / 2 + 1.5 <= mk_board_x[1] && b[1] - pilot_d / 2 - 1.5 >= board_z[0] && b[1] + pilot_d / 2 + 1.5 <= board_z[1], "Marker board screw too close to its edge");
 assert(mk_board_x[1] + 1 <= tg_x - tg_body.x / 2, "Marker board hits the toggles");
 // Toggles
 assert(tg_zs[0] - tg_body.y / 2 >= tg_zs[1] + tg_body.y / 2 + 0.5, "Toggle bodies touch");
@@ -329,8 +324,7 @@ assert(bar_dz - chan.y / 2 >= -btn.y / 2 + 0.8, "Cap too thin under the LED chan
 assert(bar.y <= chan.y, "Bar slot higher than the LED channel");
 assert(tact_dz + 1.75 <= btn.y / 2 - 0.8, "Switch post runs out of the cap");
 assert(btn_text_dz - btn_text * 0.4 >= bar_dz + bar.y / 2 + 0.6, "Button label runs into the bar");
-assert(bosses[2][0] + boss_d / 2 + 0.5 <= btn_xs[0] - btn_flange.x / 2 && bosses[3][0] - boss_d / 2 - 0.5 >= btn_xs[4] + btn_flange.x / 2, "Button board screws hit the caps");
-assert(bosses[2][0] - pilot_d / 2 - 1.5 >= bt_board_x[0] && bosses[3][0] + pilot_d / 2 + 1.5 <= bt_board_x[1], "Button board screws too close to its edge");
+assert(bosses[2][0] + pb_boss_d / 2 + 0.5 <= btn_xs[0] - btn_flange.x / 2 && bosses[3][0] - pb_boss_d / 2 - 0.5 >= btn_xs[4] + btn_flange.x / 2, "Button board screws hit the caps");
 // Mic selector
 assert(bt_board_x[1] + 0.5 <= mic_x - rot_body[0] / 2, "Button board hits the rotary switch");
 assert(rot_wall_left(mic_z, ap_h) >= 1, "Rotary switch leaves the floor or the top wall too thin");
@@ -411,7 +405,7 @@ module unit_back() {
             }
          // Front board bosses
          for (b = bosses)
-            boss(b[0], b[1], board_y);
+            boss(b[0], b[1], board_y, pb_boss_d, pb_pilot);
          // Logic board rails and their front stop
          for (i = [0, 1])
             translate([lg_x + i * lg_pitch, lg_y0 - 2, wall - 0.01])
@@ -695,6 +689,12 @@ function pb_apart(a, b) = a[2] <= b[0] + 0.001 || b[2] <= a[0] + 0.001 || a[3] <
 // two holes, the switches' and LEDs' rows on holes)
 bt_g = pb_grid(bt_board_x[0], bt_board_x[1], board_z[0], board_z[1], [btn_xs[0] - pb / 2, btn_zs[1] + tact_dz]);
 mk_g = pb_grid(mk_board_x[0], mk_board_x[1], board_z[0], board_z[1], [lamp_x - pb / 2, lamp_z0]);
+// Their screws, each through a grid hole drilled out: the button board's
+// at its ends in the row between the buttons, the marker board's right of
+// the lamp cells, over and under MUTE
+bt_screws = [[0, 5], [bt_g[1] - 1, 5]];
+mk_screws = [[mk_g[1] - 2, 0], [mk_g[1] - 2, mk_g[2] - 1]];
+bosses = concat([for (h = mk_screws) pb_pos(mk_g, h)], [for (h = bt_screws) pb_pos(bt_g, h)]);
 // A tactile switch: the diagonal legs are the switch (the others are
 // joined to them inside); top left the signal, bottom right GND
 function tact_on(g, label, p) = ["tact", label, pb_c(g, p),
@@ -796,9 +796,20 @@ for (b = buttons, d = [tact_dz, bar_dz])
 for (p = concat([for (i = [0 : len(lamps) - 1]) [lamp_x, lamp_zs[i]]], [[mute_x, mute_z]]))
    let (c = pb_c(mk_g, p))
       assert(abs(c.x - floor(c.x) - 0.5) < 0.01 && abs(c.y - round(c.y)) < 0.01, "A lamp or MUTE is off the marker board's grid");
-// The front boards' screws (pan heads) clear of every pin
-for (b = [[bt_g, bt_parts, [bosses[2], bosses[3]]], [mk_g, mk_parts, [bosses[0], bosses[1]]]], s = b[2], h = pb_holes(b[1]))
-   assert(norm(pb_pos(b[0], h) - s) >= 2.8 + 1, str("A front board screw is on a pin at ", h));
+// The front boards' screws: in a grid hole, the 4 beside it free (the
+// head behind, the boss in front), the boss clear of every part, far
+// enough from the board's edge
+for (b = [["Button board", bt_g, bt_parts, bt_screws, bt_board_x], ["Marker board", mk_g, mk_parts, mk_screws, mk_board_x]],
+     s = b[3]) {
+   for (h = pb_holes(b[2]))
+      assert(norm(h - s) > 1, str(b[0], ": the screw at ", s, " is on or beside a pin"));
+   for (p = b[2])
+      assert(pb_apart(pb_body(p), [s.x, s.y, s.x, s.y] + [-1, -1, 1, 1] * pb_boss_d / 2 / pb), str(b[0], ": the screw's boss at ", s, " runs into ", p[1]));
+   assert(s.x >= 0 && s.x < b[1][1] && s.y >= 0 && s.y < b[1][2], str(b[0], ": the screw at ", s, " is off the grid"));
+   let (p = pb_pos(b[1], s))
+      assert(min(p.x - b[4][0], b[4][1] - p.x, p.y - board_z[0], board_z[1] - p.y) >= pb_drill / 2 + 1.5, str(b[0], ": the screw at ", s, " is too close to the edge"));
+}
+assert(bosses[0][1] + pb_boss_d / 2 + 0.5 <= mute_z - tact.x / 2 && bosses[1][1] - pb_boss_d / 2 - 0.5 >= mute_z + tact.x / 2, "A marker board screw hits the MUTE switch");
 // Every front board net leaves on a jumper or stays on its board, and
 // every jumper to a front board has its net there
 for (b = [["button board", bt_parts], ["marker board", mk_parts]], n = pb_nets(b[1]))
@@ -837,10 +848,16 @@ module pb_drawing(rect, g, parts, screws = [], keep = [], front = false, title =
    // Board, holes
    color(c_perf) layer(0) difference() {
       translate([rect[0], rect[1]]) square([rect[2] - rect[0], rect[3] - rect[1]]);
-      for (s = screws) translate(s) circle(d = 3.2, $fn = 24);
+      for (s = screws) translate(s) circle(d = pb_drill, $fn = 24);
    }
-   color("#b08a3e") layer(1) for (c = [0 : g[1] - 1], r = [0 : g[2] - 1]) translate(at([c, r])) circle(d = 1.2, $fn = 12);
-   color("#3a2f1a") layer(2) for (c = [0 : g[1] - 1], r = [0 : g[2] - 1]) translate(at([c, r])) circle(d = 0.5, $fn = 8);
+   function drilled(c, r) = len([for (s = screws) if (norm(at([c, r]) - s) < 0.1) 1]) > 0;
+   color("#b08a3e") layer(1) for (c = [0 : g[1] - 1], r = [0 : g[2] - 1]) if (!drilled(c, r)) translate(at([c, r])) circle(d = 1.2, $fn = 12);
+   color("#3a2f1a") layer(2) for (c = [0 : g[1] - 1], r = [0 : g[2] - 1]) if (!drilled(c, r)) translate(at([c, r])) circle(d = 0.5, $fn = 8);
+   // Screws: a grid hole drilled out to pb_drill, an M2 through it
+   for (s = screws) {
+      color("#2471a3") layer(3) translate(s) difference() { circle(d = pb_head, $fn = 32); circle(d = pb_head - 0.3, $fn = 32); }
+      translate(s + [0, pb_head / 2 + 0.2]) label("M2", 0.6, "#2471a3", va = "bottom", patch = true);
+   }
    // Keep free
    for (k = keep) {
       color("#e74c3c") layer(3) difference() {

@@ -116,7 +116,7 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 41 | male header pin (cut from strips) | the logic board's jumper pins |
 | 41 | female Dupont jumper wire, 20 cm | one plug cut off, that end soldered onto a front board, toggle, pot or switch lug |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
-| 4 | M3 x 8 self tapping screw | front boards onto the bosses |
+| 4 | M2 x 6 pan head self tapping screw | front boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
 
 Print the body front side down in four colours (`kma26_body` black,
 `kma26_body_white` the lettering, `kma26_body_natural` the lenses,
@@ -130,8 +130,9 @@ part into the slicer as one object and give each part its filament.
 ### Assembly
 
 Button caps and the MUTE cap in from the back. Build the boards
-as drawn (see [Boards](#boards)), the LEDs standing on the board, and
-screw the front boards onto their bosses. Toggles, pot and rotary switch
+as drawn (see [Boards](#boards)), the LEDs standing on the board; drill
+out the front boards' screw holes (the grid holes marked M2) to 2.4 mm
+and screw them onto their bosses. Toggles, pot and rotary switch
 through the plate from the back, nuts on the front. Logic board into
 its rails, wiring, USB cable tied onto the tie post. Turn the rotary
 switch fully left (EMG) and press the MIC knob on pointing at EMG, then
@@ -180,7 +181,8 @@ wire, run as you like (black GND, red 5 V, green signals). The build
 checks that every part is on its holes, no hole is used twice, the parts
 do not run into each other, every net is in one piece, and that every
 jumper from a front board has its header pin on the logic board and the
-other way round.
+other way round, and that each screw is in a grid hole with the four
+holes beside it free (its head and its boss cover them).
 
 The front boards, seen from the front (the parts' side): each switch's
 diagonal legs are the switch (the signal top left, GND bottom right; the
