@@ -432,12 +432,15 @@ function nano_on(c, nets) =
     [for (k = [0 : nano_row_pins - 1]) each
        [[c + [3, 7 - k], f(nano_digital_row[k], false)], [c + [-3, 7 - k], f(nano_analog_row[k], true)]]]];
 // The mux breakout, C0 at hole h: channel nets C0..C15, the control row's
-// [[name, net]] (EN to GND, VCC 5V unless given)
-function mux_on(h, ch, ctl) =
-   let (f = function (n) let (m = [for (c = ctl) if (c[0] == n) c[1]]) len(m) ? m[0] : n == "EN" ? "GND" : n == "VCC" ? "5V" : n)
-   ["mux", "CD74HC4067", h + [7.5, mux_rows / 2],
-    concat([for (k = [0 : 15]) [h + [k, 0], k < len(ch) ? ch[k] : ""]],
-           [for (j = [0 : 7]) [h + [mux_ctl_dx + j, mux_rows], f(mux_ctl[j])]])];
+// [[name, net]] (EN to GND, VCC 5V unless given); along_y: turned 90
+// degrees, the channels up along y, the control row a column left of them
+function mux_on(h, ch, ctl, along_y = false) =
+   let (f = function (n) let (m = [for (c = ctl) if (c[0] == n) c[1]]) len(m) ? m[0] : n == "EN" ? "GND" : n == "VCC" ? "5V" : n,
+        r = function (v) along_y ? [-v.y, v.x] : v)
+   ["mux", "CD74HC4067", h + r([7.5, mux_rows / 2]),
+    concat([for (k = [0 : 15]) [h + r([k, 0]), k < len(ch) ? ch[k] : ""]],
+           [for (j = [0 : 7]) [h + r([mux_ctl_dx + j, mux_rows]), f(mux_ctl[j])]]),
+    along_y, along_y ? [mux_board.y, mux_board.x] : mux_board];
 
 // --- Board checks ---
 module pb_checks(name, parts, g, edge_cols = 0) {
@@ -573,21 +576,34 @@ module pb_drawing(rect, g, parts, screws = [], keep = [], jumpers = [], title = 
          label(nano_analog_row[k], 0.6, "#1d4fa0", "left", patch = true, p = at(p[2] + [-3, 7 - k]) + [1.1, 0]);
       }
    for (p = parts) if (p[0] == "mux") {
-      for (k = [0 : 15]) label(str("C", k), 0.55, "#6a1b9a", va = "bottom", patch = true, p = at(p[3][k][0]) + [0, 1.1]);
-      for (j = [0 : 7]) label(mux_ctl[j], 0.55, "#6a1b9a", va = "top", patch = true, p = at(p[3][16 + j][0]) - [0, 1.1]);
+      // inside the board: the channels' labels towards the control row's
+      for (k = [0 : 15]) label(str("C", k), 0.55, "#6a1b9a", p[4] ? "right" : "center", p[4] ? "center" : "bottom", patch = true,
+                               p = at(p[3][k][0]) + (p[4] ? [-1.1, 0] : [0, 1.1]));
+      for (j = [0 : 7]) label(mux_ctl[j], 0.55, "#6a1b9a", p[4] ? "left" : "center", p[4] ? "center" : "top", patch = true,
+                              p = at(p[3][16 + j][0]) + (p[4] ? [1.1, 0] : [0, -1.1]));
    }
-   // Header pins: their net, and where the jumper goes
+   // Header pins: their net, and where the jumper goes; along the front
+   // and back edges outside the board, turned; in the column beside a
+   // rail outside the board, beside it, the jumpers' ends further out
+   // (once a group); in a column inside the board right of the pin
+   function rail_side(h) = h.y == 0 || h.y == g[2] - 1 ? 0 : h.x == 1 ? -1 : h.x == g[1] - 2 ? 1 : 0;
    for (p = parts) if (p[0] == "pin") {
       h = p[3][0];
       side = h[0].y == 0 ? -1 : h[0].y == g[2] - 1 ? 1 : 0;
+      rs = rail_side(h[0]);
       if (side != 0) label(str(h[1], h[1] == "GND" || h[1] == "5V" ? str(" ", p[1]) : ""), 0.65, net_c(h[1]), side > 0 ? "left" : "right", patch = true, p = at(h[0]) + [0, side * 1.3], a = 90);
+      else if (rs != 0) label(h[1], 0.65, net_c(h[1]), rs > 0 ? "left" : "right", p = [rs > 0 ? rect[2] + 0.6 : rect[0] - 0.6, at(h[0]).y]);
       else label(h[1], 0.65, net_c(h[1]), "left", patch = true, p = at(h[0]) + [1.3, 0]);
    }
-   // Header pins in a column inside the board: where their jumpers go, once a group
-   inner = [for (p = parts) if (p[0] == "pin" && p[3][0][0].y > 0 && p[3][0][0].y < g[2] - 1) p];
-   for (d = [for (i = [0 : len(inner) - 1]) if (i == 0 || inner[i][1] != inner[i - 1][1]) inner[i][1]])
+   function groups(ps) = [for (i = [0 : len(ps) - 1]) if (i == 0 || ps[i][1] != ps[i - 1][1]) ps[i][1]];
+   function mid(rs) = (min([for (r = rs) r.y]) + max([for (r = rs) r.y])) / 2;
+   inner = [for (p = parts) if (p[0] == "pin" && p[3][0][0].y > 0 && p[3][0][0].y < g[2] - 1 && rail_side(p[2]) == 0) p];
+   if (len(inner)) for (d = groups(inner))
       let (rs = [for (p = inner) if (p[1] == d) p[2]])
-         label(d, 0.65, "#555555", va = "bottom", patch = true, p = at([rs[0].x, (min([for (r = rs) r.y]) + max([for (r = rs) r.y])) / 2]) - [1.4, 0], a = 90);
+         label(d, 0.65, "#555555", va = "bottom", patch = true, p = at([rs[0].x, mid(rs)]) - [1.4, 0], a = 90);
+   for (s = [-1, 1]) let (edge = [for (p = parts) if (p[0] == "pin" && rail_side(p[2]) == s) p]) if (len(edge)) for (d = groups(edge))
+      let (rs = [for (p = edge) if (p[1] == d) p[2]])
+         label(d, 0.65, "#555555", s > 0 ? "left" : "right", p = [s > 0 ? rect[2] + 5 : rect[0] - 5, at([0, mid(rs)]).y]);
    // Jumper wire ends, at the first pin of each jumper net
    for (n = jumpers)
       let (h = pb_net_holes(parts, n)[0], p = [for (p = parts) if (pb_in(h, [for (q = p[3]) q[0]])) p][0], q = [h, n]) {
@@ -632,7 +648,7 @@ module pb_parts_3d(g, parts) {
          color("#202020") for (dx = [-1, 1]) translate([dx * nano_row / 2 - 1.27, -nano_row_pins * pb / 2, 0]) cube([2.54, nano_row_pins * pb, 8.5]);
          color("#1d4fa0") translate([-nano_board.x / 2, -nano_board.y / 2, 8.5]) cube([nano_board.x, nano_board.y, nano_t]);
          color(c_steel) translate([-nano_usb.x / 2, nano_board.y / 2 - nano_usb_len + nano_usb_out, 8.5 + nano_t]) cube([nano_usb.x, nano_usb_len, nano_usb.y]);
-      } else if (p[0] == "mux") translate(c) {
+      } else if (p[0] == "mux") translate(c) rotate(p[4] ? 90 : 0) {
          color("#202020") for (dy = [-1, 1]) translate([-mux_board.x / 2 + 1, dy * mux_rows * pb / 2 - 1.27, 0]) cube([mux_board.x - 2, 2.54, 2.5]);
          color("#6a1b9a") translate([-mux_board.x / 2, -mux_board.y / 2, 2.5]) cube([mux_board.x, mux_board.y, 1.6]);
       } else if (p[0] == "dip") {

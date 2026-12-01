@@ -122,7 +122,7 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 10 | rectangular LED 2 x 5 mm, white | annunciator bars |
 | 3 | LED 3 mm: blue, amber, white | marker lamps O, M, I |
 | 2 | resistor network, 8 x 1 kOhm isolated, DIP 16 (Bourns 4116R-1-102) | the LEDs' resistors, beside the 595s |
-| - | perfboard, 2.54 mm grid | marker board (20 x 28 mm), button board (102 x 28 mm), logic board (72 x 50 mm), cut to size |
+| - | perfboard, 2.54 mm grid | marker board (20 x 28 mm), button board (102 x 28 mm), logic board (75 x 50 mm), cut to size |
 | 2 | female header 1 x 15 | the Nano onto the logic board |
 | 41 | male header pin (cut from strips) | the logic board's jumper pins |
 | 41 | female Dupont jumper wire, 20 cm | one plug cut off, that end soldered onto a front board, toggle, pot or switch lug |
@@ -159,8 +159,8 @@ when active, like everywhere in the cockpit:
 
 | Signal | Nano pin | MobiFlight device |
 |--------|---------------|-------------------|
-| mux S0..S3 | D2, D3, D4, D5 | *Multiplexer* |
-| mux SIG | D6 | (its data pin) |
+| mux SIG | D2 | (its data pin) |
+| mux S3..S0 | D3, D4, D5, D6 | *Multiplexer* (S0 on D6, S3 on D3) |
 | MIC EMG, C1, C2, C3, PA (the rotary switch's common to GND) | A1, A2, A3, A4, A5 | 5 *Buttons* |
 | 74HC595 DATA, CLOCK, LATCH | D12, D13, A0 | *Shift Register*, 2 chained |
 | INTERCOM pot wiper (pot between 5 V and GND) | A7 (analog only) | *Analog input* |
@@ -212,14 +212,17 @@ on the front: the cell walls come within 0.3 mm of the board.
 [![Marker board](https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png)
 
 The logic board, from above, the front edge at the bottom: the Nano on
-female headers (its jack at the back), the mux breakout on its pins (its
-pin rows, `mux_*` in `radio.inc.scad`, are guesses: check them against
-yours first), each 74HC595 in a socket with its network right behind it (Q1
-to Q7 bridged across, Q0 a wire). Along the front edge the mux inputs'
-header pins (each bridged to its channel) and the toggles' GND, beside the
-Nano's analog row the pot's and the MIC switch's (each bridged over the
-free column to its Nano pin), along the back edge the LEDs' (each
-bridged to its resistor) and the front boards' GND. The rails cover the
+female headers in the middle (its jack at the back), the mux breakout
+on its pins right of it, turned so its control pins run along the Nano's
+digital row (its pin rows, `mux_*` in `radio.inc.scad`, are guesses:
+check them against yours first), the two 74HC595s on the left, each in
+a socket with its network beside it (Q1 to Q7 bridged across, Q0 a
+wire), the first turned round. Every pin that can be is bridged over a
+free column instead of wired: the mux's SIG, S3..S0 to D2..D6, the mux
+inputs' header pins (along the right edge, with the toggles' GND) to
+their channels, and the pot's and the MIC switch's (left of the Nano) to
+its analog row. The LEDs' header pins are along the front and back
+edges (each bridged to its resistor), with the front boards' GND. The rails cover the
 outer columns (red).
 
 [![Logic board](https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png)
