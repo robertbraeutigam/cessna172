@@ -509,18 +509,18 @@ The KT 76C has 16 buttons and selector positions, more inputs than its
 Nano has pins besides the display and the annunciators, so they go
 through a CD74HC4067 mux on the logic board, like the KMA 26's. The
 logic board (a perfboard, `lg_board`) lies in rails on the floor left of
-the driver board, the Nano on female headers at its back right (USB jack
-at the back edge), the mux at its front left, the LEDs' resistor network
-behind it (see [Boards](#boards-2)). All inputs go to GND when
+the driver board, the Nano on female headers in its middle (USB jack
+at the back edge), the mux right of it, the LEDs' resistor network left
+of it (see [Boards](#boards-2)). All inputs go to GND when
 active (the mux's SIG has the Nano's internal pull-up). `nano_pins` and
 `mux_inputs` in `kt76c.scad`:
 
 | Nano pin | Signal | MobiFlight device |
 |----------|--------|-------------------|
-| D2, D3, D4, D5 | mux S0..S3 | *Multiplexer* |
-| D6 | mux SIG | (its data pin) |
+| D2 | mux SIG | (its data pin) |
+| D3, D4, D5, D6 | mux S3..S0 | *Multiplexer* (S0 on D6, S3 on D3) |
 | D7, D8, D9 | MAX7219 DIN, CS, CLK | *LED Module*, 1 module (7 of its 8 digits) |
-| D10, D11, D12, A0, A1, A2 | R, FL, ALT, ON, GND, SBY annunciators | 6 *Outputs* (LED anode through its resistor, cathode to GND) |
+| A0, A1, A2, A3, A4, A5 | R, FL, ALT, ON, GND, SBY annunciators | 6 *Outputs* (LED anode through its resistor, cathode to GND) |
 | 5V, GND | the mux, the MAX7219, the switches' and the rotary switch's common | |
 
 | Mux | Input | Mux | Input |
@@ -531,7 +531,7 @@ active (the mux's SIG has the Nano's internal pull-up). `nano_pins` and
 | C10 | IDT | C14 | ON |
 | | | C15 | ALT |
 
-The mux's EN goes to GND. D13 and A3..A7 are free. On the MAX7219, digits 0..2 are the
+The mux's EN goes to GND. D10..D13, A6 and A7 are free. On the MAX7219, digits 0..2 are the
 flight level (left to right) and 3..6 the code; leave the two hidden
 digits of the last module unwired.
 
@@ -555,13 +555,16 @@ the display mask (red) only the digits and the LEDs.
 
 [![Front board, right](https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png)](https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png)
 
-The logic board, from above, the front edge at the bottom: the Nano, the
-mux (its pin rows, `mux_*`, are guesses), the LEDs' network behind it
-(the Nano's annunciator pins wired to its front row, its back row bridged
-to the LEDs' header pins). Along the front edge the mux inputs' pins and
-the selector's GND, beside the mux the MAX7219's (DIN, CS, CLK, 5V, GND:
-its input header), along the back edge the LEDs' and the front board's
-GND.
+The logic board, from above, the front edge at the bottom, laid out
+like the KMA 26's for solder bridges instead of wires: the Nano in the
+middle, the mux turned right of it (its pin rows, `mux_*`, are guesses),
+its SIG, S3..S0 bridged to D2..D6, the mux inputs' pins (and the
+selector's GND) along the right edge bridged to its channels. Left of
+the Nano the LEDs' network turned on end, its inputs bridged to A0..A5,
+its outputs to the LEDs' header pins (and the front board's GND) along
+the left edge; under it the MAX7219's (DIN, CS, GND, CLK, 5V: its input
+header), GND and 5V bridged to the Nano, DIN, CS and CLK wired to
+D7..D9.
 
 [![Logic board](https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png)
 

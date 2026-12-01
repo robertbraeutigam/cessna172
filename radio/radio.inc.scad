@@ -409,11 +409,15 @@ function led_on(g, type, label, p, size = undef, colour = "#c01010", vertical = 
    [type, label, pb_c(g, p), [[pb_h(g, p - d), str(label, " LED")], [pb_h(g, p + d), "GND"]], undef, size, colour];
 // A DIP 16 from above, h its front left pin: up, pins 1..8 in its back
 // row (pin 1 at the right), else in its front row (pin 1 at the left);
-// pins k and 17 - k face each other. socket: in a DIP socket (wider)
-function dip_on(label, h, nets, up, socket = false) = ["dip", label, h + [3.5, 1.5],
-   [for (j = [0 : 7]) each up ? [[h + [j, 3], nets[7 - j]], [h + [j, 0], nets[8 + j]]]
-                              : [[h + [j, 0], nets[j]], [h + [j, 3], nets[15 - j]]]],
-   up ? h + [7, 3] : h, [8 * pb, 3 * pb + (socket ? 2.5 : -0.9)]];
+// pins k and 17 - k face each other. socket: in a DIP socket (wider);
+// along_y: all of it turned 90 degrees about h (its rows along y, the
+// "back" row 3 left of the "front")
+function dip_on(label, h, nets, up, socket = false, along_y = false) =
+   let (r = function (v) along_y ? [-v.y, v.x] : v, s = [8 * pb, 3 * pb + (socket ? 2.5 : -0.9)])
+   ["dip", label, h + r([3.5, 1.5]),
+    [for (j = [0 : 7]) each up ? [[h + r([j, 3]), nets[7 - j]], [h + r([j, 0]), nets[8 + j]]]
+                               : [[h + r([j, 0]), nets[j]], [h + r([j, 3]), nets[15 - j]]]],
+    up ? h + r([7, 3]) : h, along_y ? [s.y, s.x] : s];
 // A 7 segment module, its middle at p (mm, between two holes): pre the
 // segment nets' prefix ("SEG " gives "SEG A"), digits its 3 digits' nets
 // (left to right, "" unwired), dp: its decimal points wired
@@ -443,6 +447,13 @@ function mux_on(h, ch, ctl, along_y = false) =
     along_y, along_y ? [mux_board.y, mux_board.x] : mux_board];
 
 // --- Board checks ---
+// Links [[hole, hole]] that must be solder bridges: both holes a pin on
+// the same net, in a line, at most 3 apart, no used hole between
+module pb_bridge_checks(name, parts, links) {
+   for (l = links)
+      let (n = [for (p = parts, q = p[3]) if (q[0] == l[0]) q[1]], m = [for (p = parts, q = p[3]) if (q[0] == l[1]) q[1]])
+         assert(len(n) == 1 && len(m) == 1 && n[0] != "" && n[0] == m[0] && pb_bridge(parts, l), str(name, ": ", l[0], " and ", l[1], " are not bridged"));
+}
 module pb_checks(name, parts, g, edge_cols = 0) {
    hs = pb_holes(parts);
    for (i = [0 : len(hs) - 1]) {
@@ -548,10 +559,11 @@ module pb_drawing(rect, g, parts, screws = [], keep = [], jumpers = [], title = 
       } else if (p[0] == "dip") {
          color(c_part) layer(6) frame(p, 0.3);
          // the notch at the pin 1 end, the pin 1 number
-         n = p[4].x > p[2].x ? 1 : -1;
-         color(c_part) layer(6) translate([at(p[2]).x + n * 3.7 * pb, at(p[2]).y]) circle(d = 1.6, $fn = 16);
-         label(p[1], 0.9, p = c);
-         label("1", 0.6, "#555555", patch = true, p = at(p[4]) + [0, p[4].y > p[2].y ? 1.5 : -1.5]);
+         ly = p[5].y > p[5].x;   // its length along y
+         n = ly ? (p[4].y > p[2].y ? 1 : -1) : (p[4].x > p[2].x ? 1 : -1);
+         color(c_part) layer(6) translate(c + (ly ? [0, n] : [n, 0]) * 3.7 * pb) circle(d = 1.6, $fn = 16);
+         label(p[1], 0.9, p = c, a = ly ? 90 : 0);
+         label("1", 0.6, "#555555", patch = true, p = at(p[4]) + (ly ? [p[4].x > p[2].x ? 1.5 : -1.5, 0] : [0, p[4].y > p[2].y ? 1.5 : -1.5]));
       } else if (p[0] == "nano" || p[0] == "mux") {
          color(p[0] == "nano" ? "#1d4fa0" : "#6a1b9a") layer(6) frame(p, 0.35);
          label(p[1], 1.2, p[0] == "nano" ? "#1d4fa0" : "#6a1b9a", patch = true, p = c);
@@ -653,7 +665,7 @@ module pb_parts_3d(g, parts) {
          color("#6a1b9a") translate([-mux_board.x / 2, -mux_board.y / 2, 2.5]) cube([mux_board.x, mux_board.y, 1.6]);
       } else if (p[0] == "dip") {
          b = pb_body(p);
-         color(c_part) translate(pb_pos(g, [b[0], b[1]])) cube([(b[2] - b[0]) * pb, (b[3] - b[1]) * pb, p[5].y > 3 * pb ? 8 : 5]);
+         color(c_part) translate(pb_pos(g, [b[0], b[1]])) cube([(b[2] - b[0]) * pb, (b[3] - b[1]) * pb, min(p[5]) > 3 * pb ? 8 : 5]);
       } else if (p[0] == "pin") translate(c) {
          color(c_part) translate([-1.27, -1.27, 0]) cube([2.54, 2.54, 2.5]);
          color(c_steel) translate([-0.32, -0.32, 0]) cube([0.64, 0.64, 8.5]);

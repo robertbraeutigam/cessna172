@@ -124,12 +124,12 @@ ann_cols = [["R", "FL"], ["ALT", "GND"], ["ON", "SBY"]];
 // --- Body ---
 board_dz = 0.5;              // board edge beyond the tactile switches
 board_gap = 0.5;             // board to the walls and the rotary switch
-lg_board = [72, 50];         // logic board (perfboard) in its rails: x, y; the Nano at its back right, the mux at its front left
+lg_board = [72, 50];         // logic board (perfboard) in its rails: x, y; the Nano in the middle, the mux right of it, the LEDs' network left
 lg_high = 14;                // the parts on it, above the board
 // --- Nano pins and mux inputs, in the order of the README's tables ---
-nano_pins = [["D2", "mux S0"], ["D3", "mux S1"], ["D4", "mux S2"], ["D5", "mux S3"], ["D6", "mux SIG"],
+nano_pins = [["D2", "mux SIG"], ["D3", "mux S3"], ["D4", "mux S2"], ["D5", "mux S1"], ["D6", "mux S0"],
              ["D7", "MAX7219 DIN"], ["D8", "MAX7219 CS"], ["D9", "MAX7219 CLK"],
-             ["D10", "R"], ["D11", "FL"], ["D12", "ALT"], ["A0", "ON"], ["A1", "GND"], ["A2", "SBY"]];
+             ["A0", "R"], ["A1", "FL"], ["A2", "ALT"], ["A3", "ON"], ["A4", "GND"], ["A5", "SBY"]];
 mux_inputs = ["0", "1", "2", "3", "4", "5", "6", "7", "CLR", "VFR", "IDT", "OFF", "SBY", "TST", "ON", "ALT"];
 
 // --- Calculated ---
@@ -237,27 +237,37 @@ kt_front = concat(
 // Logic board, from above, the front edge at row 0
 lg_g = [[(lg_board.x - (floor((lg_board.x - 3) / pb)) * pb) / 2, (lg_board.y - (floor((lg_board.y - 3) / pb)) * pb) / 2],
         floor((lg_board.x - 3) / pb) + 1, floor((lg_board.y - 3) / pb) + 1];
-lg_nano = [23, 9];           // the Nano's middle (on female headers), the jack at the back
-lg_mux = [1, 2];             // C0
-lg_net = [1, 12];            // the LEDs' 1 kOhm network, its front left pin (pin 1)
+// Laid out for solder bridges (over a free column), not wires:
+lg_nano = [11, 9];           // the Nano's middle (on female headers), the jack at the back
+lg_an = lg_nano + [-3, -6];  // its analog row's GND pin (5V 2 above it, A5..A0 5..10)
+// the mux turned (along_y), C0 at the front: its control column two right
+// of the Nano's digital row (SIG, S3..S0 to D2..D6), its inputs' header
+// pins two right of its channels
+lg_mux = lg_nano + [11, -7];
+// the LEDs' 1 kOhm network turned (along_y), pin 1 at the front: pins 1..6
+// two left of A5..A0, pins 16..11 three further left, the LEDs' header
+// pins two left of them
+lg_net = lg_an + [-2, 5];
 dupont_h = 21;               // a female Dupont plug on a header pin and its bent wire, over the board
-ann_order = ["R", "FL", "ALT", "ON", "GND", "SBY"];   // the annunciators on the Nano's pins, in nano_pins' order
-lg_nano_nets = [["D2", "S0"], ["D3", "S1"], ["D4", "S2"], ["D5", "S3"], ["D6", "SIG"],
+ann_order = ["R", "FL", "ALT", "ON", "GND", "SBY"];   // the annunciators on A0..A5 (nano_pins)
+function ann_at(j) = ann_order[len(ann_order) - 1 - j];   // network pin j + 1's (A5 - j's)
+lg_nano_nets = [["D2", "SIG"], ["D3", "S3"], ["D4", "S2"], ["D5", "S1"], ["D6", "S0"],
                 ["D7", "DIN"], ["D8", "CS"], ["D9", "CLK"],
-                ["D10", "R in"], ["D11", "FL in"], ["D12", "ALT in"], ["A0", "ON in"], ["A1", "GND in"], ["A2", "SBY in"],
+                each [for (i = [0 : len(ann_order) - 1]) [str("A", i), str(ann_order[i], " in")]],
                 ["5V", "5V"], ["GND", "GND"]];
 // Header pins: [hole, net, where its jumper goes]
 lg_headers = concat(
-   [for (k = [0 : 15]) [lg_mux + [k, -2], mux_inputs[k], k < 11 ? "front board" : "MODE switch"]],
-   [[[17, 0], "GND", "MODE switch"]],
-   [for (k = [0 : 4]) [[18, k], ["DIN", "CS", "CLK", "5V", "GND"][k], "MAX7219"]],
-   [for (j = [0 : len(ann_order) - 1]) [lg_net + [j, 6], str(ann_order[j], " LED"), "front board"]],
-   [[lg_net + [8, 6], "GND", "front board"]]);
+   [for (k = [0 : 15]) [lg_mux + [2, k], mux_inputs[k], k < 11 ? "front board" : "MODE switch"]],
+   [[lg_mux + [2, 16], "GND", "MODE switch"]],
+   // the MAX7219's two left of the analog row, GND and 5V bridged to it
+   [for (k = [0 : 4]) [lg_an + [-2, k - 2], ["DIN", "CS", "GND", "CLK", "5V"][k], "MAX7219"]],
+   [for (j = [0 : len(ann_order) - 1]) [lg_net + [-5, j], str(ann_at(j), " LED"), "front board"]],
+   [[lg_net + [-5, len(ann_order)], "GND", "front board"]]);
 lg_header_nets = [for (h = lg_headers) h[1]];
 kt_logic = concat(
-   [nano_on(lg_nano, lg_nano_nets), mux_on(lg_mux, mux_inputs, [])],
-   [dip_on("1k x 8", lg_net, concat([for (j = [0 : 7]) j < len(ann_order) ? str(ann_order[j], " in") : ""],
-                                    [for (k = [9 : 16]) let (j = 16 - k) j < len(ann_order) ? str(ann_order[j], " LED") : ""]), false)],
+   [nano_on(lg_nano, lg_nano_nets), mux_on(lg_mux, mux_inputs, [], along_y = true)],
+   [dip_on("1k x 8", lg_net, concat([for (j = [0 : 7]) j < len(ann_order) ? str(ann_at(j), " in") : ""],
+                                    [for (k = [8 : 15]) let (j = 15 - k) j < len(ann_order) ? str(ann_at(j), " LED") : ""]), false, along_y = true)],
    [for (h = lg_headers) pin_on(h[0], h[1], h[2])]);
 
 // --- Board checks ---
@@ -266,6 +276,14 @@ pb_on_grid("Front board", kt_g, kt_front);
 pb_cut_checks("Front board", kt_g, kt_front, kt_cut);
 pb_screw_checks("Front board", kt_g, kt_front, kt_screws, kt_rect);
 pb_checks("Logic board", kt_logic, lg_g, 1);   // its edge columns are in the rails
+pb_bridge_checks("Logic board", kt_logic, concat(
+   [for (j = [0 : 4]) [lg_mux + [-mux_rows, mux_ctl_dx + j], lg_nano + [3, -3 + j]]],   // SIG, S3..S0
+   [for (k = [0 : 15]) [lg_mux + [0, k], lg_mux + [2, k]]],
+   [for (j = [0 : len(ann_order) - 1]) each [[lg_net + [0, j], lg_an + [0, 5 + j]], [lg_net + [-3, j], lg_net + [-5, j]]]],
+   [[lg_an + [-2, 0], lg_an], [lg_an + [-2, 2], lg_an + [0, 2]]]));
+// nano_pins (the README's) and the board's Nano say the same
+for (n = nano_pins)
+   assert(len([for (m = lg_nano_nets) if (m[0] == n[0]) 1]) == 1, str("Nano pin ", n[0], " is not on the logic board"));
 for (b = buttons)
    let (c = pb_c(kt_g, [b[1], b[2]]))
       assert(abs(c.x - floor(c.x) - 0.5) < 0.01 && abs(c.y - round(c.y)) < 0.01, str(b[0], ": its switch is off the grid"));
@@ -353,7 +371,7 @@ assert(board_size.x <= 220 && board_size.y <= 100, "Front board does not fit a 1
 assert(len(mod_xs) * dig_n - (dig_n * code_mods - code_shown) <= 8, "More than 8 digits for one MAX7219");
 assert(tie_x + tie_post.x <= x_in1 - 0.5, "Logic board, driver board and tie post do not fit side by side");
 assert(lg_board_z + board_t + max(lg_high, nano_high) <= xp_h - wall - 0.5, "Parts on the logic board hit the top");
-assert(nano_board.x + mux_board.x + 6 <= lg_board.x && nano_board.y + 4 <= lg_board.y, "Nano and mux do not fit the logic board");
+assert(mux_board.x + 4 <= lg_board.y && nano_board.y + 4 <= lg_board.y, "Nano or mux too long for the logic board");
 assert(len(mux_inputs) == 16 && len(nano_pins) <= 18, "16 mux inputs, at most 18 Nano pins");
 
 // --- 2D shapes in x/z ---
