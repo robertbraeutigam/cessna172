@@ -73,8 +73,13 @@ maker's logo.
   PILOT/CREW/ALL. The middle position is the one with no contact.
 - **Inside**: two front perfboards on bosses on the plate back: the
   marker board (the lamp LEDs, the MUTE switch) and the button board (10
-  switches, 10 LEDs), each LED with its resistor beside it. Behind them,
-  in rails on the floor like the KX155's driver boards, the logic board.
+  switches, 10 LEDs). The face is laid out on their 2.54 mm grid (buttons
+  7 holes apart, rows 5, lamps 3), so every switch and LED sits in its
+  holes. Behind them, in rails on the floor like the KX155's driver
+  boards, the logic board: the Nano, the mux, the two shift registers and
+  a 1 kOhm network for each. Jumper wires, soldered on at the front boards
+  and the switches, plug onto header pins on the logic board (see
+  [Boards](#boards)).
 - **Its own board**: the audio panel needs 20 inputs, 13 lamps and a pot,
   more than a Nano has pins. So it runs MobiFlight on an Arduino Nano on
   the logic board, with a
@@ -105,8 +110,11 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 11 | tactile switch, 6 x 6 mm, 5 mm high | 10 buttons, MKR MUTE |
 | 10 | rectangular LED 2 x 5 mm, white | annunciator bars |
 | 3 | LED 3 mm: blue, amber, white | marker lamps O, M, I |
-| 13 | resistor 1 kOhm | one per LED |
-| - | perfboard | marker board, button board, logic board |
+| 2 | resistor network, 8 x 1 kOhm isolated, DIP 16 (Bourns 4116R-1-102) | the LEDs' resistors, beside the 595s |
+| - | perfboard, 2.54 mm grid | marker board (20 x 28 mm), button board (102 x 28 mm), logic board (72 x 50 mm), cut to size |
+| 2 | female header 1 x 15 | the Nano onto the logic board |
+| 41 | male header pin (cut from strips) | the logic board's jumper pins |
+| 41 | female Dupont jumper wire, 20 cm | one plug cut off, that end soldered onto a front board, toggle, pot or switch lug |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 4 | M3 x 8 self tapping screw | front boards onto the bosses |
 
@@ -121,9 +129,9 @@ part into the slicer as one object and give each part its filament.
 
 ### Assembly
 
-Button caps and the MUTE cap in from the back. Solder the
-switches, LEDs (standing on the board) and resistors onto the front
-boards and screw them onto their bosses. Toggles, pot and rotary switch
+Button caps and the MUTE cap in from the back. Build the boards
+as drawn (see [Boards](#boards)), the LEDs standing on the board, and
+screw the front boards onto their bosses. Toggles, pot and rotary switch
 through the plate from the back, nuts on the front. Logic board into
 its rails, wiring, USB cable tied onto the tie post. Turn the rotary
 switch fully left (EMG) and press the MIC knob on pointing at EMG, then
@@ -148,8 +156,9 @@ ADF, AUX, MONI; C10 MKR MUTE; C11 HI SENS, C12 TEST; C13 PILOT, C14 ALL
 register outputs: the first chip's Q0..Q7 are the bars of COM1..ADF, the
 second's Q0..Q4 the bars of AUX and MONI and the lamps O, M, I; Q5..Q7
 are free. Each LED's anode goes through its 1 kOhm resistor to its 595
-output, the cathode to GND. White and blue LEDs are dim on 1 kOhm: go
-down to 470 Ohm, not lower (a 595 gives about 70 mA in all).
+output, the cathode to GND. White and blue LEDs are dim on 1 kOhm: take
+the 470 Ohm network (4116R-1-471), not lower (a 595 gives about 70 mA in
+all).
 
 D0 and D1 are the Nano's USB serial, A1..A6 are free (A6 and A7 are
 analog only; the Connector numbers A0..A7 as 14..21). D13 also drives the
@@ -160,6 +169,49 @@ Nano firmware takes up to 18 buttons, 6 multiplexers, 6 shift registers
 and 8 analog inputs, but has little memory for the configuration: keep
 the device names short (EMG, C1, VOL, LAMPS, MUX); the panel then uses
 about a third of it.
+
+### Boards
+
+The three perfboards as built (views of `kma26.scad`, drawn from the
+lists the model uses: `bt_parts`, `mk_parts`, `lg_parts`). The wiring of
+the back is drawn through the board: a grey bar is a solder bridge (or a
+bit of tinned wire) between holes in a line, a thin line an insulated
+wire, run as you like (black GND, red 5 V, green signals). The build
+checks that every part is on its holes, no hole is used twice, the parts
+do not run into each other, every net is in one piece, and that every
+jumper from a front board has its header pin on the logic board and the
+other way round.
+
+The front boards, seen from the front (the parts' side): each switch's
+diagonal legs are the switch (the signal top left, GND bottom right; the
+other two are joined to them inside), each LED's anode left. A blue ring
+is where a jumper wire is soldered on (on the back, to the lead), its
+other end's plug onto the logic board's header pin of that name; one GND
+jumper a board. Behind the lamp cells (red) nothing but the LEDs may be
+on the front: the cell walls come within 0.3 mm of the board.
+
+[![Button board](https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board.png)
+
+[![Marker board](https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png)
+
+The logic board, from above, the front edge at the bottom: the Nano on
+female headers (its jack at the back), the mux breakout on its pins (its
+pin rows, `mux_*` in `radio.inc.scad`, are guesses: check them against
+yours first), each 74HC595 in a socket with its network right behind it (Q1
+to Q7 bridged across, Q0 a wire). Along the front edge the mux inputs'
+header pins (each bridged to its channel) and the toggles' GND, beside the
+mux the pot's and the MIC switch's, along the back edge the LEDs' (each
+bridged to its resistor) and the front boards' GND. The rails cover the
+outer columns (red).
+
+[![Logic board](https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png)
+
+The toggles, the pot and the MIC switch get their jumpers soldered onto
+their lugs: each toggle's middle lug to its GND pin, the outer ones to
+HI SENS and TEST (PILOT and ALL), which lug is which by the lever (check
+with a meter); the pot's ends to 5V and GND (VOL turns up clockwise), its
+wiper to VOL; the MIC switch's common to its GND pin, positions 1..5 to
+EMG..PA.
 
 ### In X-Plane
 

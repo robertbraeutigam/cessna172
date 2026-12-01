@@ -56,6 +56,12 @@ nano_high = 14;              // MEASURE: on a logic board: female header, board,
 
 // --- CD74HC4067 breakout, MEASURE ---
 mux_board = [41, 18];
+// Its pins, in holes of 2.54 mm: C0..C15 in a row along one long edge,
+// the control row along the other mux_rows holes away, its first pin
+// mux_ctl_dx holes along from C0 (guesses)
+mux_rows = 6;
+mux_ctl = ["SIG", "S3", "S2", "S1", "S0", "EN", "VCC", "GND"];
+mux_ctl_dx = 4;
 
 // --- Rotary switch, MEASURE (1 pole 12 way, RS26 type; the bushing and
 // nut are guesses) ---

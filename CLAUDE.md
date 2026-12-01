@@ -237,9 +237,16 @@ its own top-level directory; new components should follow the same layout.
     tactile switches, the annunciator bar a slot lit by a 2 x 5 mm LED in
     a channel in the cap), MIC selector on the KT 76C's rotary switch (5
     positions); the concentric knob pairs are one stepped knob each.
-    Marker board and button board on bosses; a logic board in floor rails
+    Marker board and button board on bosses (the face is laid out on
+    their 2.54 mm grid, `pb`); a logic board in floor rails
     with an Arduino Nano running MobiFlight, a CD74HC4067 mux
-    (inputs) and two 74HC595 (lamps), USB out the back. `labels` drives
+    (inputs) and two 74HC595 (lamps) with a 1 kOhm network each, USB out
+    the back; jumper wires soldered on at the front boards plug onto its
+    header pins. The boards are lists (`bt_parts`, `mk_parts`, `lg_parts`:
+    parts on holes, pins with nets) that the model, the checks (holes,
+    overlaps, nets in one piece, jumpers matched to headers) and the
+    drawings (views `button_board`, `marker_board`, `logic_board`, like
+    the old hub's shield) all use. `labels` drives
     the face lettering (asserts keep it off everything else). The `tg_*`,
     `vol_*`, `bar_led`, `nano_high` values are MEASURE (guesses).
     The frame still has the Saitek radio panel, but its right part is
