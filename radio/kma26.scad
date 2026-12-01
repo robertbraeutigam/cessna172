@@ -681,10 +681,11 @@ lg_g = [[(lg_board.x - (floor((lg_board.x - 3) / pb)) * pb) / 2, (lg_board.y - (
         floor((lg_board.x - 3) / pb) + 1, floor((lg_board.y - 3) / pb) + 1];
 lg_nano = [23, 9];           // the Nano's middle (on female headers), the jack at the back
 lg_mux = [1, 2];             // C0
+lg_an = lg_nano + [-3, -6];  // the Nano's analog row's GND pin (A7 3 above it, A1 9)
 lg_dips = [[1, 10], [10, 10]];   // the 74HC595s, pin 16 (each with its 1 kOhm network behind it)
 dupont_h = 21;               // a female Dupont plug on a header pin and its bent wire, over the board
 nano_nets = [["D2", "S0"], ["D3", "S1"], ["D4", "S2"], ["D5", "S3"], ["D6", "SIG"],
-             ["D7", "EMG"], ["D8", "C1"], ["D9", "C2"], ["D10", "C3"], ["D11", "PA"],
+             ["A1", "EMG"], ["A2", "C1"], ["A3", "C2"], ["A4", "C3"], ["A5", "PA"],
              ["D12", "DATA"], ["D13", "CLOCK"], ["A0", "LATCH"], ["A7", "VOL"], ["5V", "5V"], ["GND", "GND"]];
 // The mux inputs, C0.. (README: Wiring), and where each comes from
 mux_in = [["COM1", "button board"], ["COM2", "button board"], ["COM3", "button board"], ["NAV1", "button board"],
@@ -708,10 +709,12 @@ function net_nets(i) = concat([for (j = [0 : 7]) str("Q", sr_q(j), "-", i)],
 // Header pins: [hole, net, where its jumper goes]
 lg_headers = concat(
    [for (k = [0 : len(mux_in) - 1]) [lg_mux + [k, -2], mux_in[k][0], mux_in[k][1]]],
-   [[[16, 0], "GND", "HI/LO/TEST toggle"], [[17, 0], "GND", "PILOT/CREW/ALL toggle"],
-    [[18, 0], "GND", "volume pot"], [[18, 1], "VOL", "volume pot"], [[18, 2], "5V", "volume pot"]],
-   [for (k = [0 : len(mics) - 1]) [[18, 3 + k], mics[k], "MIC switch"]],
-   [[[18, 3 + len(mics)], "GND", "MIC switch"]],
+   [[[16, 0], "GND", "HI/LO/TEST toggle"], [[17, 0], "GND", "PILOT/CREW/ALL toggle"]],
+   // the pot's and the MIC switch's two holes left of their Nano pins
+   // (bridged over the free column between), the GNDs bridged to its GND
+   [[lg_an + [-2, 0], "GND", "volume pot"], [lg_an + [-2, 1], "GND", "MIC switch"],
+    [lg_an + [-2, 2], "5V", "volume pot"], [lg_an + [-2, 3], "VOL", "volume pot"]],
+   [for (k = [0 : len(mics) - 1]) [lg_an + [-2, 9 - k], mics[k], "MIC switch"]],
    [for (i = [0, 1], j = [0 : 7]) let (l = lamps_sr[i][sr_q(j)]) if (l != "")
       [lg_dips[i] + [j, 8], str(l, " LED"), lamp_board(l)]],
    // GND to the front boards, where the second network's unused Q5..Q7 would be
@@ -746,6 +749,12 @@ for (b = [["button board", bt_parts], ["marker board", mk_parts]], n = pb_nets(b
 for (h = lg_headers)
    let (parts = h[2] == "button board" ? bt_parts : h[2] == "marker board" ? mk_parts : [])
       assert(len(parts) == 0 || pb_in(h[1], pb_nets(parts)), str("Logic board: header ", h[1], " has no pin on the ", h[2]));
+// The pot's and the MIC switch's headers are bridged to their Nano pins
+// (the MIC switch's GND to the pot's under it)
+for (h = lg_headers) if (h[2] == "volume pot" || h[2] == "MIC switch")
+   assert(pb_in(h[0] + [2, 0], pb_net_holes(lg_parts, h[1])) && !pb_in(h[0] + [1, 0], pb_holes(lg_parts))
+          || pb_in(h[0] + [0, -1], pb_net_holes(lg_parts, h[1])),
+          str("Logic board: header ", h[1], " for the ", h[2], " is not beside its Nano pin"));
 // Every logic board net joins at least two pins
 for (n = pb_nets(lg_parts))
    assert(len(pb_net_holes(lg_parts, n)) >= 2, str("Logic board: net ", n, " has one pin"));

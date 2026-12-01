@@ -161,7 +161,7 @@ when active, like everywhere in the cockpit:
 |--------|---------------|-------------------|
 | mux S0..S3 | D2, D3, D4, D5 | *Multiplexer* |
 | mux SIG | D6 | (its data pin) |
-| MIC EMG, C1, C2, C3, PA (the rotary switch's common to GND) | D7, D8, D9, D10, D11 | 5 *Buttons* |
+| MIC EMG, C1, C2, C3, PA (the rotary switch's common to GND) | A1, A2, A3, A4, A5 | 5 *Buttons* |
 | 74HC595 DATA, CLOCK, LATCH | D12, D13, A0 | *Shift Register*, 2 chained |
 | INTERCOM pot wiper (pot between 5 V and GND) | A7 (analog only) | *Analog input* |
 
@@ -175,8 +175,9 @@ output, the cathode to GND. White and blue LEDs are dim on 1 kOhm: take
 the 470 Ohm network (4116R-1-471), not lower (a 595 gives about 70 mA in
 all).
 
-D0 and D1 are the Nano's USB serial, A1..A6 are free (A6 and A7 are
-analog only; the Connector numbers A0..A7 as 14..21). D13 also drives the
+D0 and D1 are the Nano's USB serial, D7..D11 and A6 are free (A6 and A7
+are analog only; the Connector numbers A0..A7 as 14..21). The MIC switch
+is on A1..A5 so its header pins sit beside them. D13 also drives the
 Nano's own LED, which flickers with the shift register clock. In the
 Connector, flash the Nano with the MobiFlight firmware like the others (it
 tries both bootloader speeds, so old bootloader clones work too). The
@@ -216,7 +217,8 @@ pin rows, `mux_*` in `radio.inc.scad`, are guesses: check them against
 yours first), each 74HC595 in a socket with its network right behind it (Q1
 to Q7 bridged across, Q0 a wire). Along the front edge the mux inputs'
 header pins (each bridged to its channel) and the toggles' GND, beside the
-mux the pot's and the MIC switch's, along the back edge the LEDs' (each
+Nano's analog row the pot's and the MIC switch's (each bridged over the
+free column to its Nano pin), along the back edge the LEDs' (each
 bridged to its resistor) and the front boards' GND. The rails cover the
 outer columns (red).
 
