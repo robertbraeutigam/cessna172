@@ -19,8 +19,10 @@
 // Inside: each frequency is two 3 digit modules (NAV leaves the first
 // digit off, behind the face) driven by its own MAX7219, 4 per unit, in a
 // chain (one MobiFlight LED Module with 4 modules: DIN, CLK, CS). The
-// digits are on two perfboards (COM, NAV) right behind the filters,
-// screwed onto bosses on the plate; the MAX7219s are the cheap 8x8 matrix
+// digits are on two perfboards (COM, NAV) right behind the filters, on
+// their 2.54 mm grid (a frequency's modules 9 holes apart, so 0.36 mm
+// apart; radio.inc.scad, Perfboards), screwed onto bosses on the plate
+// (drawn: views com_board, nav_board, flip_boards); the MAX7219s are the cheap 8x8 matrix
 // kit boards without the matrix, lying on the floor in rails, wired to the
 // digit boards with jumpers. The encoders and the pots are nutted onto the
 // face, the flip buttons press tactile switches on small perfboard pieces.
@@ -48,9 +50,12 @@
 // - 1 Arduino Nano (ATmega328P, 5 V, nano_*), a mini USB cable
 // - 4 red transparent acrylic pieces, filter_t thick (filter_size)
 // - perfboard: 2 digit boards, 2 flip switch boards
-// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 8x M3x8 self
-//   tapping (boards onto the bosses), 1x M3x8 button head self tapping
-//   (the Nano's keeper)
+// - 54 male Dupont jumper wires, 20 cm (digit boards to the MAX7219s'
+//   matrix sockets), one plug cut off, that end soldered on
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 1x M3x8 button
+//   head self tapping (the Nano's keeper); M2: 8x M2x6 pan head self
+//   tapping (boards onto the bosses, through grid holes drilled out to
+//   2.4 mm)
 //
 // Assembly: filters into their frames on the plate back, digit boards
 // onto their bosses (digits against the filters), flip caps in from the
@@ -89,8 +94,10 @@ drv_n = 4;
 // shown are the first ones, behind the face
 groups = [["USE", 6], ["STBY", 6], ["USE", 5], ["STBY", 5]];
 dig_mods = 2;
-gap_use = 5;                 // between USE and STBY
-gap_half = 8;                // between COM and NAV
+// The digit boards' parts are on their 2.54 mm grid (pb): a frequency's
+// two modules 9 holes apart, a board's two frequencies 20
+mod_pitch = 9 * pb;
+grp_pitch = 20 * pb;
 dsp_margin = 2;              // first and last module to the inner wall
 dig_z = 39;                  // digit center height
 win_h = 12;
@@ -123,8 +130,8 @@ flip_btn = [8, 4.5];         // x, z, at the face
 flip_out = 2.5;              // in front of the face
 flip_flange = [11, 7.5, 1.2];
 flip_play = 0.2;
-flip_board = [24, 10];       // switch perfboard: x, z
-flip_boss_dx = 9;
+flip_board = [24, 9.5];      // switch perfboard: x, z
+flip_boss_dx = 3.5 * pb;     // its screws, on its grid
 
 // --- Body ---
 drv_y0 = 22;                 // driver boards from here back
@@ -136,24 +143,28 @@ nano_pins = [["D2", "MAX7219 DIN"], ["D3", "MAX7219 CS"], ["D4", "MAX7219 CLK"],
              ["A4", "COM on/off"], ["A5", "NAV on/off"], ["A6", "COM volume"], ["A7", "NAV volume"]];
 
 // --- Calculated ---
-gw = dig_mods * dig_mod.x;
+gw = (dig_mods - 1) * mod_pitch + dig_mod.x;   // a frequency's modules
+gap_use = grp_pitch - gw;    // between USE and STBY
 x_in0 = flange_w + wall;
 gx0 = x_in0 + dsp_margin;
+// between COM and NAV: what is left of the stack's width (unit_w)
+gap_half = unit_w - flange_w - wall - dsp_margin - gx0 - 4 * gw - 2 * gap_use;
 gx = [gx0, gx0 + gw + gap_use, gx0 + 2 * gw + gap_use + gap_half, gx0 + 3 * gw + 2 * gap_use + gap_half];
 x_in1 = gx[3] + gw + dsp_margin;
 function hidden(i) = dig_mods * dig_n - groups[i][1];
-function vx(i) = gx[i] + hidden(i) * dig_pitch;
-function vw(i) = groups[i][1] * dig_pitch;
+// The middle of digit d (0: the first, hidden or not) of frequency i
+function dig_x(i, d) = gx[i] + floor(d / dig_n) * mod_pitch + (d % dig_n + 0.5) * dig_pitch;
+function vx(i) = dig_x(i, hidden(i)) - dig_pitch / 2;
+function vw(i) = dig_x(i, dig_mods * dig_n - 1) + dig_pitch / 2 - vx(i);
 function win(i) = [vx(i) - win_margin, dig_z - win_h / 2, vw(i) + 2 * win_margin, win_h];
 function filter_size(i) = [vw(i) + 2 * (win_margin + filter_over), win_h + 2 * filter_over];
 
 dig_y0 = plate_t + filter_t;                 // digit fronts
 board_y = dig_y0 + dig_mod.y;                // digit boards' front
-board_z0 = 25;
+board_z0 = 24.8;
 board_z1 = unit_h - wall - 0.5;
 board_x = [for (h = [0, 1]) [gx[2 * h] - 1.5, gx[2 * h + 1] + gw + 1.5]];
-board_boss_z = board_z0 + 3;
-board_boss_x = [for (i = [0 : 3]) gx[i] + gw / 2];
+
 
 // Bottom row: [kind, x, half]
 k_vol = 0; k_flip = 1; k_freq = 2;
@@ -198,6 +209,53 @@ nano_box = unit_nano_box(nano_x, nano_y1);
 
 bed = [255, 255];
 
+// --- The boards (radio.inc.scad, Perfboards) ---
+// Digit boards (h: 0 COM, 1 NAV), from the front: the grid on the
+// modules (their middles between two holes, their pin rows on holes)
+function dg_g(h) = pb_grid(board_x[h][0], board_x[h][1], board_z0, board_z1,
+                           [gx[2 * h] + dig_mod.x / 2 - pb / 2, dig_z - dig_rows / 2 * pb]);
+// Its two screws, each through a grid hole drilled out, between a
+// frequency's two modules, 4.5 rows under the digits
+board_boss_z = dig_z - 4.5 * pb;
+board_boss_x = [for (i = [0 : 3]) gx[i] + (mod_pitch + dig_mod.x) / 2];
+function dg_screws(h) = [for (i = [2 * h, 2 * h + 1]) pb_h(dg_g(h), [board_boss_x[i], board_boss_z])];
+// Frequency i's MAX7219 lines: segments "<p>A".., the decimal point
+// "<p>DP", digits "<p>d0".. from its first shown digit (a hidden one
+// unwired), p its prefix: U. (USE) or S. (STBY)
+function grp_pre(i) = i % 2 == 0 ? "U." : "S.";
+function grp_digit(i, d) = d < hidden(i) ? "" : str(grp_pre(i), "d", d - hidden(i));
+function dg_parts(h) = [for (i = [2 * h, 2 * h + 1], m = [0 : dig_mods - 1])
+   dig_on(dg_g(h), str(groups[i][0], " ", m + 1), [gx[i] + m * mod_pitch + dig_mod.x / 2, dig_z], grp_pre(i),
+          [for (k = [0 : dig_n - 1]) grp_digit(i, m * dig_n + k)], dp = true)];
+// Flip switch boards (h: 0 COM, 1 NAV): the grid on the switch (between
+// two holes), the screws 3.5 holes beside it
+function fl_g(h) = pb_grid(row_x(k_flip, h) - flip_board.x / 2, row_x(k_flip, h) + flip_board.x / 2,
+                           flip_z - flip_board.y / 2, flip_z + flip_board.y / 2, [row_x(k_flip, h) - pb / 2, flip_z]);
+function fl_rect(h) = [row_x(k_flip, h) - flip_board.x / 2, flip_z - flip_board.y / 2, row_x(k_flip, h) + flip_board.x / 2, flip_z + flip_board.y / 2];
+function fl_screws(h) = [for (dx = [-flip_boss_dx, flip_boss_dx]) pb_h(fl_g(h), [row_x(k_flip, h) + dx, flip_z])];
+function fl_parts(h) = [tact_on(fl_g(h), h == 0 ? "COM flip" : "NAV flip", [row_x(k_flip, h), flip_z])];
+
+// --- Board checks ---
+for (h = [0, 1]) {
+   name = h == 0 ? "COM digit board" : "NAV digit board";
+   pb_checks(name, dg_parts(h), dg_g(h));
+   pb_on_grid(name, dg_g(h), dg_parts(h));
+   pb_screw_checks(name, dg_g(h), dg_parts(h), dg_screws(h), [board_x[h][0], board_z0, board_x[h][1], board_z1]);
+   for (i = [2 * h, 2 * h + 1], m = [0 : dig_mods - 1])
+      let (c = pb_c(dg_g(h), [gx[i] + m * mod_pitch + dig_mod.x / 2, dig_z]))
+         assert(abs(c.x - floor(c.x) - 0.5) < 0.01 && abs(c.y - floor(c.y) - 0.5) < 0.01, str(name, ": a module is off the grid"));
+   for (i = [2 * h, 2 * h + 1], f = ["A", "B", "C", "D", "E", "F", "G", "DP"])
+      assert(pb_in(str(grp_pre(i), f), pb_nets(dg_parts(h))), str(name, ": no segment ", f));
+   fname = h == 0 ? "COM flip board" : "NAV flip board";
+   pb_checks(fname, fl_parts(h), fl_g(h));
+   pb_on_grid(fname, fl_g(h), fl_parts(h));
+   pb_screw_checks(fname, fl_g(h), fl_parts(h), fl_screws(h), fl_rect(h));
+   for (k = [0, 1])
+      assert(norm(pb_pos(fl_g(h), fl_screws(h)[k]) - [row_x(k_flip, h) + [-1, 1][k] * flip_boss_dx, flip_z]) < 0.01, str(fname, ": a screw is off the grid"));
+}
+for (h = [0, 1], k = [0, 1])
+   assert(norm(pb_pos(dg_g(h), dg_screws(h)[k]) - [board_boss_x[2 * h + k], board_boss_z]) < 0.01, "A digit board screw is off the grid");
+
 // --- Checks ---
 assert(abs(x_in1 + wall + flange_w - unit_w) < 0.01, "The KX155's layout is not unit_w wide, change unit_w in radio.inc.scad");
 assert(unit_w <= bed.x && unit_d <= bed.y, "Body does not fit the bed");
@@ -218,8 +276,8 @@ for (h = [0, 1]) {
 }
 assert(row_x(k_freq, 0) + o_skirt[0] / 2 + 1 <= row_x(k_vol, 1) - v_skirt[0] / 2, "COM frequency knob too close to the NAV volume knob");
 assert(row_x(k_freq, 0) + enc_body.x / 2 + 0.5 <= row_x(k_vol, 1) - pot_body[0] / 2, "COM encoder hits the NAV pot");
-assert(board_boss_z + boss_d / 2 <= dig_z - win_h / 2 - filter_over - fit, "Digit board bosses hit the filters");
-assert(board_boss_z - pilot_d / 2 - 1.5 >= board_z0, "Digit board screws too close to its edge");
+assert(board_boss_z + pb_boss_d / 2 <= dig_z - win_h / 2 - filter_over - fit, "Digit board bosses hit the filters");
+assert(gap_half >= 4, "No room between COM and NAV, widen unit_w in radio.inc.scad");
 assert(dig_z + dig_mod.z / 2 <= board_z1 && dig_z + win_h / 2 + filter_over + fit + lip_w <= unit_h - wall, "Digits do not fit under the top wall");
 assert(dig_char_h <= win_h - 2, "Window lower than the digits");
 assert(enc_bush[1] - plate_t - face_t >= enc_nut[1] + 1, "Encoder bushing too short for the face and its nut");
@@ -231,8 +289,7 @@ assert(knob_gap_in >= enc_push + 0.3, "Inner knob touches the outer one when pus
 assert(o_skirt[0] / 2 - o_nut_recess[0] / 2 >= 1, "Outer knob skirt too thin around the nut");
 assert(v_skirt[0] / 2 - v_nut_recess[0] / 2 >= 0.8, "Volume knob skirt too thin around the nut");
 assert(i_d / 2 + 1 <= o_d / 2 - 2, "Inner knob not smaller than the outer one");
-assert(flip_boss_dx - boss_d / 2 >= flip_flange.x / 2 + 0.5, "Flip bosses hit the cap flange");
-assert(flip_boss_dx + pilot_d / 2 + 1.5 <= flip_board.x / 2, "Flip board screws too close to its edge");
+assert(flip_boss_dx - pb_boss_d / 2 >= flip_flange.x / 2 + 0.5, "Flip bosses hit the cap flange");
 assert(drv_span <= x_in1 - x_in0 - 1, "Driver boards do not fit side by side");
 assert(drv_y0 >= plate_t + max(pot_body[1], enc_body.y + enc_pins, flip_board_y + board_t) + 3, "Driver boards too close to the parts on the face");
 assert(wall + rail.y + drv_high <= board_z0 || drv_y0 >= board_y + board_t + 3, "Driver boards hit the digit boards");
@@ -306,10 +363,10 @@ module unit_back() {
                   }
          // Digit board bosses
          for (x = board_boss_x)
-            boss(x, board_boss_z, board_y);
+            boss(x, board_boss_z, board_y, pb_boss_d, pb_pilot);
          // Flip switch board bosses
          for (h = [0, 1], dx = [-flip_boss_dx, flip_boss_dx])
-            boss(row_x(k_flip, h) + dx, flip_z, flip_board_y);
+            boss(row_x(k_flip, h) + dx, flip_z, flip_board_y, pb_boss_d, pb_pilot);
          // Driver board rails and their front stop
          for (i = [0 : drv_n])
             translate([drv_x0 + i * drv_pitch, drv_y0 - 2, wall - 0.01])
@@ -429,13 +486,13 @@ module arrows_2d() {
 module frequency_2d(i, s, p) {
    n = groups[i][1];
    for (j = [0 : n - 1])
-      translate([vx(i) + (j + 0.5) * dig_pitch, dig_z])
+      translate([dig_x(i, hidden(i) + j), dig_z])
          digit_2d(s[j], j == p);
 }
 
 module digits_part(freqs) {
    for (i = [0 : 3], m = [0 : dig_mods - 1])
-      translate([gx[i] + m * dig_mod.x, dig_y0, dig_z])
+      translate([gx[i] + m * mod_pitch, dig_y0, dig_z])
          digit_module_part();
    color(c_lit)
       ext_y(dig_y0 - 0.05, 0.06)
@@ -449,6 +506,22 @@ module filters_part() {
          let (f = filter_size(i))
             translate([vx(i) + vw(i) / 2 - f.x / 2, plate_t, dig_z - f.y / 2])
                cube([f.x, filter_t, f.y]);
+}
+
+// --- Board drawings ---
+module digit_board_view(h) {
+   pb_drawing([board_x[h][0], board_z0, board_x[h][1], board_z1], dg_g(h), dg_parts(h),
+              [for (k = [0, 1]) [board_boss_x[2 * h + k], board_boss_z]], jumpers = pb_nets(dg_parts(h)),
+              title = str(h == 0 ? "COM" : "NAV", " digit board, seen from the front (the parts' side)"));
+   pb_legend([board_x[h][0] + 2, board_z0 - 3], true,
+             "jumper wire soldered on here, to the MAX7219's matrix socket: U. the USE frequency's, S. the STBY's (A..G, DP the segments, d0.. the digits from the left)");
+}
+
+module flip_board_view() {
+   for (h = [0, 1]) translate([(h - row_x(k_flip, h)) + h * (flip_board.x + 12), 0])
+      pb_drawing(fl_rect(h), fl_g(h), fl_parts(h), [for (dx = [-flip_boss_dx, flip_boss_dx]) [row_x(k_flip, h) + dx, flip_z]],
+                 jumpers = [fl_parts(h)[0][1], "GND"], title = str(h == 0 ? "COM" : "NAV", " flip board, from the front"));
+   translate([-flip_board.x / 2, flip_z - flip_board.y / 2 - 3]) pb_legend([0, 0], true, "wire soldered on here, to the Nano's pin of that name (nano_pins) and its GND");
 }
 
 module boards_part() {
@@ -607,3 +680,6 @@ nano_holder_keeper(print = true); // Make module nano_keeper
 //assembled_view(); // Make view back 60,0,150
 //section_view(); // Make view section 90,0,-90
 //knobs_view(); // Make view knobs 55,0,25
+//digit_board_view(0); // Make view com_board 0,0,0
+//digit_board_view(1); // Make view nav_board 0,0,0
+//flip_board_view(); // Make view flip_boards 0,0,0

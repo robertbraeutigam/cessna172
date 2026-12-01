@@ -84,7 +84,6 @@ $fn = 64;
 include <radio.inc.scad>
 
 explode = 30;
-pb = 2.54;                   // perfboard hole pitch: what sits on a front board is on its grid
 
 // --- Unit ---
 ap_h = 33;                   // KMA 26 face height, 1.30"
@@ -640,51 +639,7 @@ module boards_part() {
             }
 }
 
-// --- The boards ---
-// Each perfboard on its 2.54 mm grid, holes [column, row] from its first
-// hole: parts are lists [type, label, centre (holes), pins [[hole, net]]]
-// (net "" a leg with nothing on it). A net runs from pin to pin, each to
-// the nearest one already joined: a solder bridge (or tinned wire) on the
-// back where the two holes are in a line at most 3 apart with nothing
-// between, else an insulated wire on the back. The front boards' pins
-// whose net is a logic board header's get a jumper wire, soldered on there,
-// its Dupont plug onto that header pin.
-
-// A grid: [first hole, columns, rows], its holes in [x0, x1] x [y0, y1],
-// at least edge from the edges, on the lines through anchor
-function pb_grid(x0, x1, y0, y1, anchor, edge = 1.5) =
-   let (c0 = ceil((x0 + edge - anchor.x) / pb), c1 = floor((x1 - edge - anchor.x) / pb),
-        r0 = ceil((y0 + edge - anchor.y) / pb), r1 = floor((y1 - edge - anchor.y) / pb))
-      [anchor + [c0, r0] * pb, c1 - c0 + 1, r1 - r0 + 1];
-function pb_pos(g, h) = g[0] + h * pb;              // hole -> position
-function pb_c(g, p) = (p - g[0]) / pb;              // position -> holes, not rounded
-function pb_h(g, p) = let (c = pb_c(g, p)) [round(c.x), round(c.y)];
-function pb_in(h, l) = len([for (x = l) if (x == h) 1]) > 0;
-function pb_pins(parts) = [for (p = parts, q = p[3]) q];
-function pb_holes(parts) = [for (q = pb_pins(parts)) q[0]];
-function pb_nets(parts) = let (n = [for (q = pb_pins(parts)) if (q[1] != "") q[1]])
-   [for (i = [0 : len(n) - 1]) if (len([for (j = [0 : i]) if (n[j] == n[i]) 1]) == 1) n[i]];
-function pb_net_holes(parts, net) = [for (q = pb_pins(parts)) if (q[1] == net) q[0]];
-// A net's links: each pin to the nearest one already joined
-function pb_tree(done, rest) =
-   len(rest) == 0 ? [] :
-   let (c = [for (a = done, k = [0 : len(rest) - 1]) [norm(a - rest[k]), a, k]],
-        m = min([for (x = c) x[0]]), b = [for (x = c) if (x[0] == m) x][0])
-      concat([[b[1], rest[b[2]]]], pb_tree(concat(done, [rest[b[2]]]), [for (k = [0 : len(rest) - 1]) if (k != b[2]) rest[k]]));
-function pb_links(parts, net) = let (h = pb_net_holes(parts, net)) len(h) < 2 ? [] : pb_tree([h[0]], [for (k = [1 : len(h) - 1]) h[k]]);
-// A link is a bridge: in a line, at most 3 apart, no used hole between
-function pb_bridge(parts, l) =
-   let (d = l[1] - l[0], n = max(abs(d.x), abs(d.y)))
-      (d.x == 0 || d.y == 0) && n <= 3 && len([for (k = [1 : max(1, n - 1)]) if (n > 1 && pb_in(l[0] + d / n * k, pb_holes(parts))) 1]) == 0;
-// Part bodies on the board, [x0, y0, x1, y1] in holes (a 74HC595 in its
-// socket, the network bare; a header pin its Dupont plug)
-function pb_body(p) =
-   let (s = p[0] == "tact" ? [tact.x, tact.x] : p[0] == "bar" ? [bar_led.x, bar_led.y] : p[0] == "led3" ? [led[1], led[1]]
-          : p[0] == "dip" ? [8 * pb, 3 * pb + (p[1] == "74HC595" ? 2.5 : -0.9)] : p[0] == "pin" ? [pb, pb] : p[0] == "nano" ? nano_board
-          : p[0] == "mux" ? mux_board : [0, 0])
-      [p[2].x - s.x / pb / 2, p[2].y - s.y / pb / 2, p[2].x + s.x / pb / 2, p[2].y + s.y / pb / 2];
-function pb_apart(a, b) = a[2] <= b[0] + 0.001 || b[2] <= a[0] + 0.001 || a[3] <= b[1] + 0.001 || b[3] <= a[1] + 0.001;
-
+// --- The boards (radio.inc.scad, Perfboards) ---
 // Front boards: grids on the parts (the buttons and the lamps between
 // two holes, the switches' and LEDs' rows on holes)
 bt_g = pb_grid(bt_board_x[0], bt_board_x[1], board_z[0], board_z[1], [btn_xs[0] - pb / 2, btn_zs[1] + tact_dz]);
@@ -695,19 +650,11 @@ mk_g = pb_grid(mk_board_x[0], mk_board_x[1], board_z[0], board_z[1], [lamp_x - p
 bt_screws = [[0, 5], [bt_g[1] - 1, 5]];
 mk_screws = [[mk_g[1] - 2, 0], [mk_g[1] - 2, mk_g[2] - 1]];
 bosses = concat([for (h = mk_screws) pb_pos(mk_g, h)], [for (h = bt_screws) pb_pos(bt_g, h)]);
-// A tactile switch: the diagonal legs are the switch (the others are
-// joined to them inside); top left the signal, bottom right GND
-function tact_on(g, label, p) = ["tact", label, pb_c(g, p),
-   [[pb_h(g, p + [-1.5, 1] * pb), label], [pb_h(g, p + [1.5, -1] * pb), "GND"],
-    [pb_h(g, p + [1.5, 1] * pb), ""], [pb_h(g, p + [-1.5, -1] * pb), ""]]];
-// An LED, leads along x: anode left, cathode (GND) right
-function led_on(g, type, label, p) = [type, label, pb_c(g, p),
-   [[pb_h(g, p - [pb / 2, 0]), str(label, " LED")], [pb_h(g, p + [pb / 2, 0]), "GND"]]];
 bt_parts = concat(
    [for (b = buttons) tact_on(bt_g, b[0], [b[1], b[2] + tact_dz])],
-   [for (b = buttons) led_on(bt_g, "bar", b[0], [b[1], b[2] + bar_dz])]);
+   [for (b = buttons) led_on(bt_g, "bar", b[0], [b[1], b[2] + bar_dz], [bar_led.x, bar_led.y], "#f4f4f0")]);
 mk_parts = concat(
-   [for (i = [0 : len(lamps) - 1]) led_on(mk_g, "led3", lamps[i][0], [lamp_x, lamp_zs[i]])],
+   [for (i = [0 : len(lamps) - 1]) led_on(mk_g, "led3", lamps[i][0], [lamp_x, lamp_zs[i]], colour = lamps[i][1])],
    [tact_on(mk_g, "MUTE", [mute_x, mute_z])]);
 
 // Logic board, from above, the front edge (towards the face) at row 0
@@ -719,9 +666,7 @@ lg_dips = [[1, 10], [10, 10]];   // the 74HC595s, pin 16 (each with its 1 kOhm n
 dupont_h = 21;               // a female Dupont plug on a header pin and its bent wire, over the board
 nano_nets = [["D2", "S0"], ["D3", "S1"], ["D4", "S2"], ["D5", "S3"], ["D6", "SIG"],
              ["D7", "EMG"], ["D8", "C1"], ["D9", "C2"], ["D10", "C3"], ["D11", "PA"],
-             ["D12", "DATA"], ["D13", "CLOCK"], ["A0", "LATCH"], ["A7", "VOL"], ["5V", "5V"]];
-function nano_net(name, analog) = analog && name == "GND" ? "GND"
-   : let (m = [for (n = nano_nets) if (n[0] == name) n[1]]) len(m) ? m[0] : "";
+             ["D12", "DATA"], ["D13", "CLOCK"], ["A0", "LATCH"], ["A7", "VOL"], ["5V", "5V"], ["GND", "GND"]];
 // The mux inputs, C0.. (README: Wiring), and where each comes from
 mux_in = [["COM1", "button board"], ["COM2", "button board"], ["COM3", "button board"], ["NAV1", "button board"],
           ["NAV2", "button board"], ["MKR", "button board"], ["DME", "button board"], ["ADF", "button board"],
@@ -731,13 +676,6 @@ mux_in = [["COM1", "button board"], ["COM2", "button board"], ["COM3", "button b
 // The lamps on the shift registers' Q0..Q7 (README: Wiring)
 lamps_sr = [["COM1", "COM2", "COM3", "NAV1", "NAV2", "MKR", "DME", "ADF"], ["AUX", "MONI", "O", "M", "I", "", "", ""]];
 function lamp_board(l) = len([for (x = lamps) if (x[0] == l) 1]) ? "marker board" : "button board";
-// A DIP 16 from above, h its front left pin: up, pins 1..8 in its back
-// row (pin 1 at the right), else in its front row (pin 1 at the left);
-// pins k and 17 - k face each other. [type, label, centre, pins, pin 1]
-function dip_on(label, h, nets, up) = ["dip", label, h + [3.5, 1.5],
-   [for (j = [0 : 7]) each up ? [[h + [j, 3], nets[7 - j]], [h + [j, 0], nets[8 + j]]]
-                              : [[h + [j, 0], nets[j]], [h + [j, 3], nets[15 - j]]]],
-   up ? h + [7, 3] : h];
 // 74HC595 i (pins 1..8 at the back, facing its network): nets of pins 1..16
 function sr_nets(i) = let (s = str(i))
    [for (k = [1 : 7]) str("Q", k, "-", s), "GND", i == 0 ? "QH" : "", "5V", "CLOCK", "LATCH", "GND",
@@ -760,55 +698,26 @@ lg_headers = concat(
    // GND to the front boards, where the second network's unused Q5..Q7 would be
    [[lg_dips[1] + [1, 8], "GND", "marker board"], [lg_dips[1] + [2, 8], "GND", "button board"]]);
 lg_parts = concat(
-   [["nano", "Nano", lg_nano,
-     [for (k = [0 : nano_row_pins - 1]) each
-        [[lg_nano + [3, 7 - k], nano_net(nano_digital_row[k], false)],
-         [lg_nano + [-3, 7 - k], nano_net(nano_analog_row[k], true)]]]]],
-   [["mux", "CD74HC4067", lg_mux + [7.5, mux_rows / 2],
-     concat([for (k = [0 : 15]) [lg_mux + [k, 0], k < len(mux_in) ? mux_in[k][0] : ""]],
-            [for (j = [0 : 7]) [lg_mux + [mux_ctl_dx + j, mux_rows],
-                                mux_ctl[j] == "EN" ? "GND" : mux_ctl[j] == "VCC" ? "5V" : mux_ctl[j]]])]],
-   [for (i = [0, 1]) dip_on("74HC595", lg_dips[i], sr_nets(i), true)],
+   [nano_on(lg_nano, nano_nets), mux_on(lg_mux, [for (m = mux_in) m[0]], [])],
+   [for (i = [0, 1]) dip_on("74HC595", lg_dips[i], sr_nets(i), true, socket = true)],
    [for (i = [0, 1]) dip_on("1k x 8", lg_dips[i] + [0, 4], net_nets(i), false)],
-   [for (h = lg_headers) ["pin", h[2], h[0], [[h[0], h[1]]]]]);
+   [for (h = lg_headers) pin_on(h[0], h[1], h[2])]);
 lg_header_nets = [for (h = lg_headers) h[1]];
 
 // --- Board checks ---
-module pb_checks(name, parts, g, edge_cols = 0) {
-   hs = pb_holes(parts);
-   for (i = [0 : len(hs) - 1]) {
-      assert(hs[i].x >= edge_cols && hs[i].x < g[1] - edge_cols && hs[i].y >= 0 && hs[i].y < g[2], str(name, ": hole ", hs[i], " off the grid"));
-      for (j = [0 : i - 1]) if (i > 0) assert(hs[i] != hs[j], str(name, ": hole ", hs[i], " used twice"));
-   }
-   for (i = [0 : len(parts) - 1], j = [0 : len(parts) - 1])
-      if (i < j) assert(pb_apart(pb_body(parts[i]), pb_body(parts[j])), str(name, ": ", parts[i][1], " runs into ", parts[j][1]));
-}
 pb_checks("Button board", bt_parts, bt_g);
 pb_checks("Marker board", mk_parts, mk_g);
 pb_checks("Logic board", lg_parts, lg_g, 1);   // its edge columns are in the rails
-// The front boards' parts are on their grid (the face is laid out on it)
-for (b = [[bt_g, bt_parts], [mk_g, mk_parts]], p = b[1], q = p[3])
-   let (c = pb_c(b[0], pb_pos(b[0], q[0])))
-      assert(norm(c - q[0]) < 0.01, str(p[1], " is off its board's grid"));
+pb_on_grid("Button board", bt_g, bt_parts);
+pb_on_grid("Marker board", mk_g, mk_parts);
 for (b = buttons, d = [tact_dz, bar_dz])
    let (c = pb_c(bt_g, [b[1], b[2] + d]))
       assert(abs(c.x - floor(c.x) - 0.5) < 0.01 && abs(c.y - round(c.y)) < 0.01, str(b[0], ": its switch or LED is off the grid"));
 for (p = concat([for (i = [0 : len(lamps) - 1]) [lamp_x, lamp_zs[i]]], [[mute_x, mute_z]]))
    let (c = pb_c(mk_g, p))
       assert(abs(c.x - floor(c.x) - 0.5) < 0.01 && abs(c.y - round(c.y)) < 0.01, "A lamp or MUTE is off the marker board's grid");
-// The front boards' screws: in a grid hole, the 4 beside it free (the
-// head behind, the boss in front), the boss clear of every part, far
-// enough from the board's edge
-for (b = [["Button board", bt_g, bt_parts, bt_screws, bt_board_x], ["Marker board", mk_g, mk_parts, mk_screws, mk_board_x]],
-     s = b[3]) {
-   for (h = pb_holes(b[2]))
-      assert(norm(h - s) > 1, str(b[0], ": the screw at ", s, " is on or beside a pin"));
-   for (p = b[2])
-      assert(pb_apart(pb_body(p), [s.x, s.y, s.x, s.y] + [-1, -1, 1, 1] * pb_boss_d / 2 / pb), str(b[0], ": the screw's boss at ", s, " runs into ", p[1]));
-   assert(s.x >= 0 && s.x < b[1][1] && s.y >= 0 && s.y < b[1][2], str(b[0], ": the screw at ", s, " is off the grid"));
-   let (p = pb_pos(b[1], s))
-      assert(min(p.x - b[4][0], b[4][1] - p.x, p.y - board_z[0], board_z[1] - p.y) >= pb_drill / 2 + 1.5, str(b[0], ": the screw at ", s, " is too close to the edge"));
-}
+pb_screw_checks("Button board", bt_g, bt_parts, bt_screws, [bt_board_x[0], board_z[0], bt_board_x[1], board_z[1]]);
+pb_screw_checks("Marker board", mk_g, mk_parts, mk_screws, [mk_board_x[0], board_z[0], mk_board_x[1], board_z[1]]);
 assert(bosses[0][1] + pb_boss_d / 2 + 0.5 <= mute_z - tact.x / 2 && bosses[1][1] - pb_boss_d / 2 - 0.5 >= mute_z + tact.x / 2, "A marker board screw hits the MUTE switch");
 // Every front board net leaves on a jumper or stays on its board, and
 // every jumper to a front board has its net there
@@ -825,149 +734,15 @@ assert(lg_board_z + board_t + dupont_h <= ap_h - wall - 0.5, "No room over the l
 assert(lg_board_z + board_t + 8.5 + nano_t + nano_usb.y <= ap_h - wall - 0.5, "The Nano on its female headers hits the top");
 
 // --- Board drawings ---
-// A board as built, seen from its component side: rect [x0, y0, x1, y1]
-// (mm), the grid, its parts, screw holes [[x, y]], keep-free areas [[x0,
-// y0, x1, y1], text], the wiring of its back drawn through it (the wires
-// as straight lines, run them as you like); front: the jumpers' wire ends
-c_perf = "#d9c79a";
-c_net = ["#1e8449", "#c0392b", "#222222"];   // signal, 5 V, GND wires
-function net_c(n) = n == "GND" ? c_net[2] : n == "5V" ? c_net[1] : c_net[0];
-module pb_drawing(rect, g, parts, screws = [], keep = [], front = false, title = "", title_dy = 2) {
-   lt = 0.05;
-   module layer(n) translate([0, 0, n * lt]) linear_extrude(lt) children();
-   module label(t, size = 0.7, c = "#222222", ha = "center", va = "center", l = 12, patch = false) {
-      color(c) layer(l) text(t, size = size, font = font, halign = ha, valign = va);
-      if (patch) color(c_perf) layer(l - 1) offset(delta = 0.15) hull() text(t, size = size, font = font, halign = ha, valign = va);
-   }
-   function at(h) = pb_pos(g, h);
-   function body(p) = let (b = pb_body(p)) [at([b[0], b[1]]), at([b[2], b[3]])];
-   module frame(p, w = 0.25) {
-      b = body(p);
-      difference() { translate(b[0]) square(b[1] - b[0]); translate(b[0] + [w, w]) square(b[1] - b[0] - [2 * w, 2 * w]); }
-   }
-   // Board, holes
-   color(c_perf) layer(0) difference() {
-      translate([rect[0], rect[1]]) square([rect[2] - rect[0], rect[3] - rect[1]]);
-      for (s = screws) translate(s) circle(d = pb_drill, $fn = 24);
-   }
-   function drilled(c, r) = len([for (s = screws) if (norm(at([c, r]) - s) < 0.1) 1]) > 0;
-   color("#b08a3e") layer(1) for (c = [0 : g[1] - 1], r = [0 : g[2] - 1]) if (!drilled(c, r)) translate(at([c, r])) circle(d = 1.2, $fn = 12);
-   color("#3a2f1a") layer(2) for (c = [0 : g[1] - 1], r = [0 : g[2] - 1]) if (!drilled(c, r)) translate(at([c, r])) circle(d = 0.5, $fn = 8);
-   // Screws: a grid hole drilled out to pb_drill, an M2 through it
-   for (s = screws) {
-      color("#2471a3") layer(3) translate(s) difference() { circle(d = pb_head, $fn = 32); circle(d = pb_head - 0.3, $fn = 32); }
-      translate(s + [0, pb_head / 2 + 0.2]) label("M2", 0.6, "#2471a3", va = "bottom", patch = true);
-   }
-   // Keep free
-   for (k = keep) {
-      color("#e74c3c") layer(3) difference() {
-         translate([k[0][0], k[0][1]]) square([k[0][2] - k[0][0], k[0][3] - k[0][1]]);
-         translate([k[0][0] + 0.3, k[0][1] + 0.3]) square([k[0][2] - k[0][0] - 0.6, k[0][3] - k[0][1] - 0.6]);
-      }
-      translate([(k[0][0] + k[0][2]) / 2, k[0][3] + 0.3]) label(k[1], 0.6, "#e74c3c", va = "bottom", patch = true);
-   }
-   // The back: bridges, then wires
-   for (n = pb_nets(parts), l = pb_links(parts, n))
-      if (pb_bridge(parts, l)) color("#7f8c8d") layer(4) hull() for (h = l) translate(at(h)) circle(d = 0.9, $fn = 12);
-      else color(net_c(n)) layer(5) hull() for (h = l) translate(at(h)) circle(d = 0.28, $fn = 8);
-   // Parts
-   for (p = parts) {
-      c = at(p[2]);
-      if (p[0] == "tact") {
-         color(c_part) layer(6) frame(p, 0.3);
-         color("#777777") layer(6) translate(c) circle(d = 3.5, $fn = 24);
-         translate(c) label(p[1], 0.8, "#ffffff", l = 7);
-      } else if (p[0] == "bar" || p[0] == "led3") {
-         color(p[0] == "bar" ? "#f4f4f0" : [for (x = lamps) if (x[0] == p[1]) x[1]][0]) layer(6)
-            if (p[0] == "bar") translate(c) square([bar_led.x, bar_led.y], center = true);
-            else translate(c) difference() { circle(d = led[1], $fn = 32); translate([led[1] / 2 - 0.4, -2]) square(4); }
-         translate(at(p[3][0][0]) - [1.5, 0]) label("+", 1);   // the anode
-         if (p[0] == "led3") translate(c + [0, 2.4]) label(p[1], 0.9, patch = true);
-      } else if (p[0] == "dip") {
-         color(c_part) layer(6) frame(p, 0.3);
-         // the notch at the pin 1 end, the pin 1 number
-         n = p[4].x > p[2].x ? 1 : -1;
-         color(c_part) layer(6) translate([at(p[2]).x + n * 3.7 * pb, at(p[2]).y]) circle(d = 1.6, $fn = 16);
-         translate(c) label(p[1], 0.9);
-         translate(at(p[4]) + [0, p[4].y > p[2].y ? 1.5 : -1.5]) label("1", 0.6, "#555555", patch = true);
-      } else if (p[0] == "nano" || p[0] == "mux") {
-         color(p[0] == "nano" ? "#1d4fa0" : "#6a1b9a") layer(6) frame(p, 0.35);
-         translate(c) label(p[1], 1.2, p[0] == "nano" ? "#1d4fa0" : "#6a1b9a", patch = true);
-         if (p[0] == "nano") color(c_steel) layer(6) translate(at(p[2]) + [-4, nano_board.y / 2 - 5]) square([8, 6]);
-         if (p[0] == "nano") translate(at(p[2]) + [0, nano_board.y / 2 + 0.8]) label("USB, back", 0.8, "#555555", va = "bottom");
-      } else if (p[0] == "pin") {
-         color(c_part) layer(6) translate(c) square(1.9, center = true);
-      }
-   }
-   // Pins: copper ring coloured by net, names beside the Nano's and the mux's
-   for (p = parts, q = p[3]) {
-      color(q[1] == "" ? "#9a8a60" : net_c(q[1])) layer(8) translate(at(q[0])) difference() { circle(d = 1.3, $fn = 16); circle(d = 0.6, $fn = 12); }
-   }
-   for (p = parts) if (p[0] == "nano")
-      for (k = [0 : nano_row_pins - 1]) {
-         translate(at(p[2] + [3, 7 - k]) - [1.1, 0]) label(nano_digital_row[k], 0.6, "#1d4fa0", "right", patch = true);
-         translate(at(p[2] + [-3, 7 - k]) + [1.1, 0]) label(nano_analog_row[k], 0.6, "#1d4fa0", "left", patch = true);
-      }
-   for (p = parts) if (p[0] == "mux") {
-      for (k = [0 : 15]) translate(at(lg_mux + [k, 0]) + [0, 1.1]) label(str("C", k), 0.55, "#6a1b9a", va = "bottom", patch = true);
-      for (j = [0 : 7]) translate(at(lg_mux + [mux_ctl_dx + j, mux_rows]) - [0, 1.1]) label(mux_ctl[j], 0.55, "#6a1b9a", va = "top", patch = true);
-   }
-   // Header pins: their net, and where the jumper goes
-   for (p = parts) if (p[0] == "pin") {
-      h = p[3][0];
-      side = h[0].y == 0 ? -1 : h[0].y == g[2] - 1 ? 1 : 0;
-      if (side != 0) translate(at(h[0]) + [0, side * 1.3])
-         rotate(90) label(str(h[1], h[1] == "GND" || h[1] == "5V" ? str(" ", p[1]) : ""), 0.65, net_c(h[1]), side > 0 ? "left" : "right", patch = true);
-      else translate(at(h[0]) + [1.3, 0]) label(h[1], 0.65, net_c(h[1]), "left", patch = true);
-   }
-   // Header pins in a column inside the board: where their jumpers go, once a group
-   inner = [for (p = parts) if (p[0] == "pin" && p[3][0][0].y > 0 && p[3][0][0].y < g[2] - 1) p];
-   for (d = [for (i = [0 : len(inner) - 1]) if (i == 0 || inner[i][1] != inner[i - 1][1]) inner[i][1]])
-      let (rs = [for (p = inner) if (p[1] == d) p[2]])
-         translate(at([rs[0].x, (min([for (r = rs) r.y]) + max([for (r = rs) r.y])) / 2]) - [1.4, 0])
-            rotate(90) label(d, 0.65, "#555555", va = "bottom", patch = true);
-   // Jumper wire ends (front boards)
-   if (front) {
-      gnd = [for (p = parts, q = p[3]) if (q[1] == "GND") q[0]][0];
-      for (p = parts, q = p[3]) if ((q[1] != "GND" && pb_in(q[1], lg_header_nets)) || q[0] == gnd) {
-         led = p[0] == "bar" || p[0] == "led3";
-         color("#2471a3") layer(9) translate(at(q[0])) difference() { circle(d = 2.1, $fn = 20); circle(d = 1.6, $fn = 20); }
-         // over the pin, an LED's under it
-         translate(at(q[0]) + [0, led ? -1.5 : 1.5]) label(q[1], 0.6, "#2471a3", va = led ? "top" : "bottom", patch = true);
-      }
-   }
-   if (title != "") translate([(rect[0] + rect[2]) / 2, rect[3] + title_dy]) label(title, 1.6, va = "bottom", l = 12);
-}
-
-module pb_legend(at, front) {
-   lt = 0.05;
-   module layer(n) translate([0, 0, n * lt]) linear_extrude(lt) children();
-   items = concat(
-      [[0, "solder bridge (or tinned wire) on the back"],
-       [1, "insulated wire on the back: signal, 5 V, GND (run as you like)"]],
-      front ? [[2, "jumper wire soldered on here, to the logic board's header pin of that name"],
-               [3, "keep free: something comes within 0.3 mm of the board"]]
-            : [[4, "male header pin, a jumper's Dupont plug on it (where it goes beside it)"]]);
-   for (i = [0 : len(items) - 1]) translate(at + [0, -i * 2.2]) {
-      k = items[i][0];
-      if (k == 0) color("#7f8c8d") layer(4) square([2, 0.9], center = true);
-      else if (k == 1) for (j = [0 : 2]) color(c_net[j]) layer(5) translate([-1, -0.5 + j * 0.4]) square([2, 0.28]);
-      else if (k == 2) color("#2471a3") layer(9) difference() { circle(d = 2.1, $fn = 20); circle(d = 1.6, $fn = 20); }
-      else if (k == 3) color("#e74c3c") layer(3) difference() { square([2, 1.4], center = true); square([1.4, 0.8], center = true); }
-      else color(c_part) layer(6) square(1.9, center = true);
-      color("#222222") layer(12) translate([2, 0]) text(items[i][1], size = 0.9, font = font, valign = "center");
-   }
-}
-
 module button_board_view() {
    pb_drawing([bt_board_x[0], board_z[0], bt_board_x[1], board_z[1]], bt_g, bt_parts, [bosses[2], bosses[3]],
-              front = true, title = "Button board, seen from the front (the parts' side)");
+              jumpers = [for (n = pb_nets(bt_parts)) if (pb_in(n, lg_header_nets)) n], title = "Button board, seen from the front (the parts' side)");
    pb_legend([bt_board_x[0] + 2, board_z[0] - 3], true);
 }
 
 module marker_board_view() {
    pb_drawing([mk_board_x[0], board_z[0], mk_board_x[1], board_z[1]], mk_g, mk_parts, [bosses[0], bosses[1]],
-              keep = [[cell_box, "lamp cells"]], front = true, title = "Marker board, from the front");
+              keep = [[cell_box, "lamp cells"]], jumpers = [for (n = pb_nets(mk_parts)) if (pb_in(n, lg_header_nets)) n], title = "Marker board, from the front");
    pb_legend([mk_board_x[0], board_z[0] - 3], true);
 }
 
@@ -983,24 +758,7 @@ module logic_board_view() {
 module logic_part() {
    translate([lg_board_x0, lg_y0, lg_board_z]) {
       color(c_board) cube([lg_board.x, lg_board.y, board_t]);
-      translate([0, 0, board_t])
-         for (p = lg_parts) {
-            c = pb_pos(lg_g, p[2]);
-            if (p[0] == "nano") translate(c) {
-               color("#202020") for (dx = [-1, 1]) translate([dx * nano_row / 2 - 1.27, -nano_row_pins * pb / 2, 0]) cube([2.54, nano_row_pins * pb, 8.5]);
-               color("#1d4fa0") translate([-nano_board.x / 2, -nano_board.y / 2, 8.5]) cube([nano_board.x, nano_board.y, nano_t]);
-               color(c_steel) translate([-nano_usb.x / 2, nano_board.y / 2 - nano_usb_len + nano_usb_out, 8.5 + nano_t]) cube([nano_usb.x, nano_usb_len, nano_usb.y]);
-            } else if (p[0] == "mux") translate(c) {
-               color("#202020") for (dy = [-1, 1]) translate([-mux_board.x / 2 + 1, dy * mux_rows * pb / 2 - 1.27, 0]) cube([mux_board.x - 2, 2.54, 2.5]);
-               color("#6a1b9a") translate([-mux_board.x / 2, -mux_board.y / 2, 2.5]) cube([mux_board.x, mux_board.y, 1.6]);
-            } else if (p[0] == "dip") {
-               b = pb_body(p);
-               color(c_part) translate(pb_pos(lg_g, [b[0], b[1]])) cube([(b[2] - b[0]) * pb, (b[3] - b[1]) * pb, p[1] == "74HC595" ? 8 : 5]);
-            } else if (p[0] == "pin") translate(c) {
-               color(c_part) translate([-1.27, -1.27, 0]) cube([2.54, 2.54, 2.5]);
-               color(c_steel) translate([-0.32, -0.32, 0]) cube([0.64, 0.64, 8.5]);
-            }
-         }
+      translate([0, 0, board_t]) pb_parts_3d(lg_g, lg_parts);
    }
 }
 

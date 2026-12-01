@@ -203,7 +203,13 @@ its own top-level directory; new components should follow the same layout.
     and plate, flanges on the left and right ends only with two M3 mount
     holes each, the 7 segment digit sizes (`dig_*`, MEASURE), and the
     parts and shapes the units share (tactile switch, MAX7219 board,
-    rotary switch `rot_*`, 3 mm LED `led`, bosses, knob body, crush bore, 7 segment drawing). Installed
+    rotary switch `rot_*`, 3 mm LED `led`, bosses, knob body, crush bore, 7 segment drawing,
+    the 7 segment module's pins `dig_rows`, `dig_pinout`, MEASURE), and the
+    perfboard machinery every unit's boards use (`pb_*`, see Perfboards:
+    grids, parts on holes with nets (`tact_on`, `led_on`, `dig_on`,
+    `dip_on`, `nano_on`, `mux_on`, `pin_on`), checks, the drawing
+    `pb_drawing` with `cut` for L shaped boards and `clip` for long ones,
+    `pb_parts_3d`). Installed
     coordinates (x right, y back, z up).
   - `kx155.scad` — the KX155: COM USE/STBY with 6 digits (8.33 kHz,
     three decimals), NAV with 5, red 0.28" digits (two 3 digit modules per
@@ -211,7 +217,11 @@ its own top-level directory; new components should follow the same layout.
     the real one; dual concentric frequency knobs (outer MHz, inner kHz,
     printed outer, inner and volume knobs), volume pots with switch,
     flip buttons on tactile switches. `groups` drives the display layout,
-    `row` the bottom row. Its Nano is in `lib/`'s holder on the
+    `row` the bottom row. The digit boards' modules are on their grid (a
+    frequency's two 9 holes apart, the board's two frequencies 20;
+    `gap_half` takes what is left of `unit_w`), the boards are lists
+    (`dg_parts`, `fl_parts`) drawn in views `com_board`, `nav_board`,
+    `flip_boards`, M2 screws through grid holes. Its Nano is in `lib/`'s holder on the
     floor right of the driver boards (clear of the last rail's groove), every line on a pin of its own
     (`nano_pins`: 17 digital, the pots on A6/A7). The `enc_*`, `pot_*`,
     `tact`, `drv_*` values are MEASURE.
@@ -224,7 +234,12 @@ its own top-level directory; new components should follow the same layout.
     limited to 5 positions. One L shaped front board carries the digits,
     LEDs and switches. A logic board in floor rails (like the KMA 26's)
     carries its Nano and a CD74HC4067 mux for the 16 buttons and selector
-    positions (`nano_pins`, `mux_inputs`). The `rot_*` values are MEASURE
+    positions (`nano_pins`, `mux_inputs`) and a 1 kOhm network for the
+    annunciator LEDs. The face is laid out on the front board's grid
+    (buttons 7 holes apart, the selector over VFR: `knob_x`, the digits,
+    the LED columns); the boards are lists (`kt_front`, `kt_logic`)
+    drawn in views `front_board_left`, `front_board_right`,
+    `logic_board`, M2 screws through grid holes. The `rot_*` values are MEASURE
     (body and shaft the bought RS26 type's, the rest guesses); its locating
     peg goes in a slot in the plate's back (`rot_peg_pocket`), the walls
     give way to its body (`rot_clearance`).
@@ -675,7 +690,9 @@ so a version can be embossed into a part. Files are rendered from the copy in
 ### Perfboards
 
 How a perfboard (2.54 mm grid) and what holds it are designed, as the
-KMA 26's boards (`radio/kma26.scad`) are:
+radio units' boards are (the machinery, `pb_*`, in
+`radio/radio.inc.scad`; a component outside the radio copies what it
+needs):
 
 - Everything on a board sits in its grid holes. Where parts on a board
   must line up with the face (switches under caps, LEDs behind windows),

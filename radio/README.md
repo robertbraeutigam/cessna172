@@ -258,7 +258,10 @@ switches that radio off (a pot with a switch).
   the units stack without a gap and the cut-out is as high as the stack.
 - **Inside**: the digits are soldered on two perfboards (COM, NAV),
   screwed onto bosses on the back of the face plate, pressing the digits
-  against the filters. The encoders and pots are nutted through the face
+  against the filters. The modules are on the board's 2.54 mm grid: a
+  frequency's two 22.5 mm modules 9 holes (22.86 mm) apart, so there is a
+  0.36 mm gap between its third and fourth digit, and a board's two
+  frequencies 20 holes apart (see [Boards](#boards-1)). The encoders and pots are nutted through the face
   (the nuts sit under the knob skirts). Each flip button presses a 6 x 6
   mm tactile switch on a small perfboard on two bosses behind it. The four
   MAX7219s are the cheap 8x8 matrix kit boards with the matrix left off,
@@ -304,9 +307,10 @@ Per KX155:
 | 4 | MAX7219 8x8 dot matrix kit board (without the matrix) | digit drivers |
 | 1 | Arduino Nano (ATmega328P, 5 V), mini USB cable | MobiFlight board of the unit |
 | 4 | red transparent acrylic, 2 mm, cut to the window plus 1.5 mm all round | display filters |
-| - | perfboard | 2 digit boards, 2 flip switch boards |
+| - | perfboard, 2.54 mm grid | 2 digit boards, 2 flip switch boards |
+| 54 | male Dupont jumper wire, 20 cm | digit boards to the MAX7219s' matrix sockets, one plug cut off, that end soldered on |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
-| 8 | M3 x 8 self tapping screw | boards onto the bosses |
+| 8 | M2 x 6 pan head self tapping screw | boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 
 
@@ -332,15 +336,39 @@ two units' Nanos apart in the Connector (e.g. COM1 and COM2); their
 configurations are the same but for the datarefs (`com1`/`nav1` or
 `com2`/`nav2`). The four
 MAX7219s are chained DOUT to DIN, in the order COM USE, COM STBY, NAV USE,
-NAV STBY. On each digit board, wire digit 0 of a MAX7219 to the leftmost
-digit of its frequency. The pots go between 5 V and GND, the wiper to
-its pin.
+NAV STBY. The digit boards are wired as drawn (see [Boards](#boards-1)):
+digit 0 of a MAX7219 is the leftmost shown digit of its frequency. The
+pots go between 5 V and GND, the wiper to its pin.
 
 The MAX7219s take their current from the Nano's 5 V pin (USB, behind the
 Nano's diode): keep the brightness low in the Connector (the real
 displays are not bright either). If the Nano resets, feed the digits
 from the USB 5 V before the diode or a separate 5 V supply, its GND
 joined to the Nano's.
+
+### Boards
+
+The digit and flip switch boards as built (views of `kx155.scad`, drawn
+from the lists the model uses, `dg_parts`, `fl_parts`; the drawings read
+like the [KMA 26's](#boards)). Seen from the front (the parts' side).
+Each frequency's two modules share their segment lines (a wire on the
+back from pin to pin); a blue ring is where a jumper wire is soldered on
+(on the back, to the lead), its male plug into the MAX7219's matrix
+socket: `U.` the USE frequency's driver, `S.` the STBY's, `A`..`G`, `DP`
+the segments, `d0`.. the digits from the left (NAV's hidden first digit
+is not wired). Which socket hole is which MAX7219 line depends on the kit
+board: follow its traces or check with a meter. The module's pinout
+(`dig_pinout` in `radio.inc.scad`) is a guess: check yours. The screws
+(M2) go through grid holes drilled out.
+
+[![COM digit board](https://robertbraeutigam.github.io/cessna172/radio/kx155_com_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kx155_com_board.png)
+
+[![NAV digit board](https://robertbraeutigam.github.io/cessna172/radio/kx155_nav_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kx155_nav_board.png)
+
+Each flip switch board has the switch's diagonal legs wired to the
+Nano's pin (A2 COM, A3 NAV) and GND.
+
+[![Flip switch boards](https://robertbraeutigam.github.io/cessna172/radio/kx155_flip_boards.png)](https://robertbraeutigam.github.io/cessna172/radio/kx155_flip_boards.png)
 
 ### In X-Plane
 
@@ -398,7 +426,11 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
 - **Inside**: one front perfboard, cut L shaped (its lower strip runs
   under the rotary switch to CLR and VFR), carries the digit modules, the
   LEDs and all 11 tactile switches; it is screwed onto three bosses on
-  the plate back. The MAX7219 is the matrix kit board without the matrix
+  the plate back. The face is laid out on its 2.54 mm grid: buttons 7
+  holes apart, CLR 13 holes from 7, the selector over VFR, the digits
+  between two rows, the code's two modules 9 holes apart (a 0.36 mm gap
+  between its third and fourth digit), each annunciator LED on a column
+  (see [Boards](#boards-2)). The MAX7219 is the matrix kit board without the matrix
   in rails on the floor, like the KX155's; left of it the logic board with
   the unit's Nano and a mux (see [Wiring](#wiring-2)). Its USB cable
   leaves through the open back, tied onto the tie post.
@@ -420,14 +452,18 @@ labels do not collide.
 | 11 | tactile switch, 6 x 6 mm, 5 mm high | IDT, 0..7, CLR, VFR |
 | 3 | 7 segment module, 0.28", 3 digits, common cathode, red (e.g. Lumex LDT-N2804RI) | flight level, code |
 | 1 | MAX7219 8x8 dot matrix kit board (without the matrix) | digit driver |
-| 1 | Arduino Nano (ATmega328P, 5 V), female headers, mini USB cable, cable tie | MobiFlight board of the unit |
+| 1 | Arduino Nano (ATmega328P, 5 V), 2 female headers 1 x 15, mini USB cable, cable tie | MobiFlight board of the unit |
 | 1 | CD74HC4067 16 channel mux breakout | the 16 buttons and selector positions |
-| 1 | perfboard, 72 x 50 mm (`lg_board`) | logic board: the Nano and the mux |
-| 6 | red LED, 3 mm, and a 1 kOhm resistor each | annunciators |
+| 1 | perfboard, 72 x 50 mm (`lg_board`) | logic board: the Nano, the mux, the LEDs' resistors |
+| 6 | red LED, 3 mm | annunciators |
+| 1 | resistor network, 8 x 1 kOhm isolated, DIP 16 (Bourns 4116R-1-102) | the LEDs' resistors |
+| 29 | male header pin (cut from strips) | the logic board's jumper pins |
+| 29 | female Dupont jumper wire, 20 cm | to the logic board's pins, one plug cut off, that end soldered on |
+| 14 | male Dupont jumper wire, 20 cm | front board to the MAX7219's matrix socket, the same |
 | 1 | red transparent acrylic, 2 mm, 137 x 17 mm | display filter |
 | 1 | perfboard, 10 x 22 cm, cut to the front board | everything on the face |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
-| 3 | M3 x 8 self tapping screw | front board onto the bosses |
+| 3 | M2 x 6 pan head self tapping screw | front board onto the bosses, each through a grid hole drilled out to 2.4 mm |
 
 Print the display mask in black (light must not shine through it), front
 side down, so the stencil bridges are in the first layers. The button
@@ -439,8 +475,9 @@ object with two parts and give each its filament.
 ### Assembly
 
 Filter into its frame on the plate back, button caps in from the back,
-display mask onto the filter. Solder the digit modules, LEDs and tactile
-switches onto the front board, the LEDs sitting on the board, and screw
+display mask onto the filter. Build the boards as drawn (see
+[Boards](#boards-2)), the LEDs sitting on the board, drill out the front
+board's three screw holes (the grid holes marked M2) to 2.4 mm and screw
 it onto the bosses: the digits go into the mask's openings and the LEDs
 into its cells. Rotary switch through the plate from the back, nut on
 the front. Driver board and logic board into their rails,
@@ -454,7 +491,8 @@ Nano has pins besides the display and the annunciators, so they go
 through a CD74HC4067 mux on the logic board, like the KMA 26's. The
 logic board (a perfboard, `lg_board`) lies in rails on the floor left of
 the driver board, the Nano on female headers at its back right (USB jack
-at the back edge), the mux at its front left. All inputs go to GND when
+at the back edge), the mux at its front left, the LEDs' resistor network
+behind it (see [Boards](#boards-2)). All inputs go to GND when
 active (the mux's SIG has the Nano's internal pull-up). `nano_pins` and
 `mux_inputs` in `kt76c.scad`:
 
@@ -477,6 +515,39 @@ active (the mux's SIG has the Nano's internal pull-up). `nano_pins` and
 The mux's EN goes to GND. D13 and A3..A7 are free. On the MAX7219, digits 0..2 are the
 flight level (left to right) and 3..6 the code; leave the two hidden
 digits of the last module unwired.
+
+### Boards
+
+The front board and the logic board as built (views of `kt76c.scad`,
+drawn from the lists the model uses, `kt_front`, `kt_logic`; they read
+like the [KMA 26's](#boards)). The front board, seen from the front (the
+parts' side), in two halves: each switch's diagonal legs are the switch,
+each LED's anode up. The modules share their segment lines (a wire on the
+back from pin to pin). A blue ring is where a jumper wire is soldered on
+(on the back, to the lead): `A`..`G` (the segments) and `d0`..`d6` (the
+digits: the flight level, then the code) with a male plug into the
+MAX7219's matrix socket (which hole is which MAX7219 line depends on the
+kit board: follow its traces or check with a meter), the others with a
+female plug onto the logic board's header pin of that name. The module's
+pinout (`dig_pinout` in `radio.inc.scad`) is a guess: check yours. Behind
+the display mask (red) only the digits and the LEDs.
+
+[![Front board, left](https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left.png)](https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left.png)
+
+[![Front board, right](https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png)](https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png)
+
+The logic board, from above, the front edge at the bottom: the Nano, the
+mux (its pin rows, `mux_*`, are guesses), the LEDs' network behind it
+(the Nano's annunciator pins wired to its front row, its back row bridged
+to the LEDs' header pins). Along the front edge the mux inputs' pins and
+the selector's GND, beside the mux the MAX7219's (DIN, CS, CLK, 5V, GND:
+its input header), along the back edge the LEDs' and the front board's
+GND.
+
+[![Logic board](https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png)](https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png)
+
+The selector switch gets its jumpers soldered onto its lugs: the common
+to its GND pin, positions 1..5 to OFF, SBY, TST, ON, ALT.
 
 ### In X-Plane
 
