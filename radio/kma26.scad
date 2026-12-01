@@ -144,9 +144,9 @@ groove_dx = 3.5;             // from the outer caps
 hole_d = 2;                  // the small dummy hole between COM2 and COM3
 
 // --- Knobs ---
-vol_x = 67;
+vol_x = 68;
 vol_z = 16.5;
-mic_x = 197;
+mic_x = 198.5;
 mic_z = 16;
 mics = ["EMG", "C1", "C2", "C3", "PA"];
 mic_a0 = -60;                // EMG, degrees clockwise from up
@@ -221,10 +221,17 @@ unit_d = lg_y0 + lg_board.y + 4;
 bed = [255, 255];
 
 // Label positions, sizes and boxes [x0, z0, x1, z1]
-function tw(s, size) = len(s) * size * 0.92;    // Liberation Sans Bold capitals, about
+// Liberation Sans Bold advances (em; capitals, digits, space), text()
+// makes an em about 1.39 size, label_text() spaces them out for
+// label_bold: a little over the drawing
+tw_caps = [0.722, 0.722, 0.722, 0.722, 0.667, 0.611, 0.778, 0.722, 0.278, 0.556, 0.722, 0.611, 0.833,
+           0.722, 0.778, 0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944, 0.667, 0.667, 0.611];
+function tw_adv(c) = c == " " ? 0.278 : ord(c) >= 48 && ord(c) <= 57 ? 0.556 : tw_caps[ord(c) - 65];
+function tw_sum(s, i = 0) = i < len(s) ? tw_adv(s[i]) + tw_sum(s, i + 1) : 0;
+function tw(s, size) = tw_sum(s) * size * 1.39 * (1 + 2 * label_bold / (0.45 * size));
 function box(p, s, size, h = "center") =
    let (w = tw(s, size), x0 = h == "left" ? p.x : h == "right" ? p.x - w : p.x - w / 2)
-      [x0, p.y - size * 0.4, x0 + w, p.y + size * 0.4];
+      [x0, p.y - size * 0.55, x0 + w, p.y + size * 0.55];
 function apart(a, b) = a[2] + 0.5 <= b[0] || b[2] + 0.5 <= a[0] || a[3] + 0.5 <= b[1] || b[3] + 0.5 <= a[1];
 // box a off the round thing [x, z, d]
 function apart_c(a, c) = norm([max(a[0] - c[0], 0, c[0] - a[2]), max(a[1] - c[1], 0, c[1] - a[3])]) >= c[2] / 2 + 0.5;
@@ -234,15 +241,15 @@ function mic_h(i) = mic_a(i) < -20 ? "right" : mic_a(i) > 20 ? "left" : "center"
 tg_lx = tg_x + corners(tg_nut[0]) / 2 + 1;     // toggle labels' left end
 // [text, position, size, halign]
 labels = concat(
-   [["MKR", [lamp_x + lamp.x / 2 + 2.5, lamp_zs[0]], lbl_big, "left"],
+   [["MKR", [lamp_x + lamp.x / 2 + 2, lamp_zs[0]], lbl_big, "left"],
     ["MKR", [mute_x, 7.6], lbl_small, "center"],
     ["MUTE", [mute_x, 4.6], lbl_small, "center"],
-    ["INTERCOM", [vol_x, 28.4], 2.6, "center"],
-    ["PUSH VOX", [vol_x, 25.6], lbl_small, "center"],
+    ["INTERCOM", [vol_x, 30], 2.6, "center"],
+    ["PUSH VOX", [vol_x, 26.9], lbl_small, "center"],
     ["VOL", [vol_x, 6.9], lbl_small, "center"],
     ["CREW", [vol_x - 2, 3.3], lbl_small, "right"],
     ["PASS", [vol_x + 2, 3.3], lbl_small, "left"],
-    ["MIC", [mic_x - 13.5, 29.6], 2.6, "center"],
+    ["MIC", [mic_x - 13.5, 29.8], 2.6, "center"],
     ["PUSH SPKR", [mic_x, 3], lbl_small, "center"],
     ["KMA 26", [unit_w - flange_w - 1, 29.8], lbl_small, "right"]],
    [for (t = [0, 1], l = [0 : 2]) [tg_labels[t][l], [tg_lx, tg_zs[t] + (1 - l) * tg_line], lbl_small, "left"]],
