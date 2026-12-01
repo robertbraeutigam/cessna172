@@ -41,8 +41,8 @@
 //   turned beside the Nano's digital row, the pot's and MIC switch's
 //   header pins beside its analog row. Jumper wires, soldered on at the front
 //   boards and the switches, plug onto header pins on the logic board.
-//   Its USB cable runs out of the open back to the powered USB hub, tied
-//   onto the tie post.
+//   Its USB cable runs out of the back panel (radio.inc.scad, Back panel;
+//   its stop bar keeps the logic board in its rails) to the powered USB hub.
 // - Board drawings (views button_board, marker_board, logic_board): every
 //   board as built, from the lists the model uses (bt_parts, mk_parts,
 //   lg_parts); the checks keep each part on its grid and holes, nets in
@@ -75,7 +75,8 @@
 // - 2 female headers 1 x 15 (the Nano), 41 male header pins (cut from
 //   strips), 41 female Dupont jumper wires, 20 cm (one plug cut off, that
 //   end soldered on)
-// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet); M2: 4x M2x6
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 4x M3x8 pan
+//   head self tapping (the back panel); M2: 4x M2x6
 //   pan head self tapping (front boards onto the bosses, through grid
 //   holes drilled out to 2.4 mm)
 //
@@ -83,8 +84,9 @@
 // boards as drawn (the LEDs standing on the board, their leads bent to
 // the drawn holes), screw the front boards onto their bosses. Toggles, pot and rotary
 // switch through the plate from the back, the face onto the plate, nuts
-// on the front (they clamp the face). Logic
-// board into its rails, wiring, USB cable tied onto the tie post. Knobs
+// on the front (they clamp the face). Logic board into its rails,
+// wiring, the USB cable's mini plug through the back panel's slot and
+// into the Nano, the back panel screwed on. Knobs
 // on last, the mic knob pointing at EMG with the switch turned fully left.
 // Into the sheet over the KX155s, the 4 screws through the end flanges.
 
@@ -190,7 +192,6 @@ lbl_small = 2.0;
 board_gap = 0.5;
 board_edge = 0.5;            // front boards to the walls
 lg_gap = 3;                  // logic board behind the parts on the face
-tie_x = 175;
 
 // --- Calculated ---
 x_in0 = flange_w + wall;
@@ -234,9 +235,10 @@ m_bush_recess = [rot_bush[0] + 0.6, rot_bush[1] - plate_t + 0.5 - k_back];
 lg_y0 = max(board_y + board_t, plate_t + rot_body[1], plate_t + tg_body.z + tg_lugs, plate_t + vol_body[1]) + lg_gap;
 lg_pitch = lg_board.x - 2 * drv_over + 2 * fit + rail.x;    // rail to rail
 lg_x = lg_cx - lg_pitch / 2 - rail.x / 2;                  // left rail
-lg_board_x0 = lg_x + rail.x + fit - drv_over;
-lg_board_z = wall + rail.y - 1.6 - board_t;
 unit_d = lg_y0 + lg_board.y + 4;
+lg_rails = [lg_x, lg_pitch, 1, lg_y0, lg_y0 + lg_board.y];   // radio.inc.scad, Board rails
+lg_board_x0 = rail_board_x0(lg_rails, 0);
+lg_board_z = rail_board_z;
 
 bed = [255, 255];
 
@@ -350,7 +352,6 @@ assert(len(mics) * rot_step <= 360 && len(mics) <= 12, "Too many mic positions f
 assert(lg_x >= x_in0 + 0.5 && lg_x + lg_pitch + rail.x <= x_in1 - 0.5, "Logic board does not fit");
 assert(lg_board_z + board_t + max(lg_high, nano_high) <= ap_h - wall - 0.5, "Parts on the logic board hit the top");
 assert(mux_board.x + 4 <= lg_board.y && nano_board.y + 4 <= lg_board.y, "Nano or mux too long for the logic board");
-assert(tie_x + tie_post.x <= x_in1 - 0.5 && (tie_x >= lg_x + lg_pitch + rail.x + 1 || tie_x + tie_post.x <= lg_x - 1), "Tie post does not fit beside the rails");
 // Inputs: 10 buttons, MUTE, 2 per toggle on the mux
 assert(len(buttons) + 1 + 4 <= 16, "More inputs than the mux has");
 assert(len(buttons) + len(lamps) <= 16, "More lamps than the two shift registers have");
@@ -417,15 +418,10 @@ module unit_body() {
          // Front board bosses
          for (b = bosses)
             boss(b[0], b[1], board_y, pb_boss_d, pb_pilot);
-         // Logic board rails and their front stop
-         for (i = [0, 1])
-            translate([lg_x + i * lg_pitch, lg_y0 - 2, wall - 0.01])
-               cube([rail.x, unit_d - lg_y0 + 2, rail.y + 0.01]);
-         translate([lg_x, lg_y0 - 2, wall - 0.01])
-            cube([lg_pitch + rail.x, 2, rail.y + 0.01]);
-         // Cable tie post, at the back
-         translate([tie_x + tie_post.x / 2, unit_d - tie_post.y / 2, wall])
-            tie_post();
+         // Logic board rails, the back panel's bosses
+         board_rails(lg_rails, unit_d);
+         for (p = back_screws)
+            back_boss_body(p, ap_h, unit_d);
       }
       // Lamp windows, the LEDs shine through them onto the lenses
       ext_y(-1, plate_t + 2)
@@ -438,10 +434,9 @@ module unit_body() {
          }
       rot_peg_pocket(mic_x, mic_z);
       rot_clearance(mic_x, mic_z);
-      // Grooves in the rails for the logic board edges
-      for (i = [0, 1])
-         translate([lg_x + i * lg_pitch - drv_over - fit, lg_y0, wall + rail.y - 1.6 - board_t - fit])
-            cube([rail.x + 2 * (drv_over + fit), unit_d, board_t + 2 * fit]);
+      board_slots(lg_rails, unit_d);
+      for (p = back_screws)
+         back_boss_hole(p, unit_d);
       gitrev_cut(unit_w - flange_w / 2, ap_h / 2);
    }
 }
@@ -782,6 +777,14 @@ for (n = pb_nets(lg_parts))
 assert(lg_board_z + board_t + dupont_h <= ap_h - wall - 0.5, "No room over the logic board for the jumpers' plugs");
 assert(lg_board_z + board_t + 8.5 + nano_t + nano_usb.y <= ap_h - wall - 0.5, "The Nano on its female headers hits the top");
 
+// --- Back panel (radio.inc.scad) ---
+back_screws = concat(back_corners(ap_h), [rail_screw(lg_rails, 0), rail_screw(lg_rails, 1)]);
+back_usb = [lg_board_x0 + pb_pos(lg_g, lg_nano).x, lg_board_z + board_t + 8.5 + nano_t + nano_usb.y / 2];   // the plug's middle
+back_checks("KMA 26", ap_h, back_screws, back_usb);
+module back_part() {
+   back_panel(ap_h, unit_d, back_screws, back_usb, rail_stops(lg_rails));
+}
+
 // --- Board drawings ---
 module button_board_view() {
    pb_drawing([bt_board_x[0], board_z[0], bt_board_x[1], board_z[1]], bt_g, bt_parts, [bosses[2], bosses[3]],
@@ -881,8 +884,10 @@ module parts_inside() {
 
 lit_bars = ["COM1", "NAV1", "MKR"];
 
-module assembled_view() {
+// back: with the back panel on
+module assembled_view(back = true) {
    color(c_face) unit_body();
+   if (back) color(c_face) back_part();
    face_part();
    caps_part();
    bars_part(lit_bars);
@@ -898,6 +903,7 @@ module cockpit_kma26() {
 
 module exploded_view(e = explode) {
    color(c_face) unit_body();
+   color(c_face) translate([0, e, 0]) back_part();
    face_part(e);
    caps_part(e);
    lenses_part(["M"], e);
@@ -951,6 +957,7 @@ button_caps(white = true); // Make module buttons_white
 button_caps(natural = true); // Make module buttons_natural
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mic(); // Make module knob_mic
 translate([0, 0, m_len]) rotate([180, 0, 0]) mic_pointer(); // Make module knob_mic_white
+rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
 //assembled_view(); // Ignore module
 
@@ -958,6 +965,7 @@ translate([0, 0, m_len]) rotate([180, 0, 0]) mic_pointer(); // Make module knob_
 //assembled_view(); // Make view front 90,0,0
 //exploded_view(); // Make view exploded 70,0,-35
 //assembled_view(); // Make view back 60,0,150
+//assembled_view(back = false); // Make view inside 60,0,150
 //section_view(); // Make view section 90,0,-90
 //parts_view(); // Make view parts 40,0,20
 //button_board_view(); // Make view button_board 0,0,0

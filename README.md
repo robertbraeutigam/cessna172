@@ -92,9 +92,8 @@ width (`nano_board`) before printing, clones differ.
 the compass and the instruments: the 28BYJ-48, the ULN2003 board (with
 the places of its standoffs), the A3144 hall sensor and the homing
 magnet, their sizes and view models.
-[`lib/usb.inc.scad`](lib/usb.inc.scad) has the USB cable (plug, cable and
-tie sizes) and the tie post the cable is tied onto where the Nano is not
-in the holder (the KT 76C's and KMA 26's logic boards).
+[`lib/usb.inc.scad`](lib/usb.inc.scad) has the USB cable (plug and cable
+sizes).
 
 The printer is an Anycubic Kobra 3 V2 (255 x 255 mm bed). Large parts must
 fit on it, and the files check it. Values that depend on bought parts
@@ -129,8 +128,8 @@ component's README has its pins, its wiring and what it takes from USB.
   told apart whichever COM port Windows gives them. The configuration
   (one file for the whole cockpit) refers to them by that name.
 - **The USB cable** plugs into the Nano at the component (no connector of
-  our own); the Nano's holder takes the pull and the push (the radio's
-  logic boards: a cable tie next to the plug). USB 2.0 is good for 5 m, plenty from the panel to the desk.
+  our own); the Nano's holder takes the pull and the push (the radio
+  units' boards: their rails and the stop bars on the back panel). USB 2.0 is good for 5 m, plenty from the panel to the desk.
 
 ### MobiFlight
 

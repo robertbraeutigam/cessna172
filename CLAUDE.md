@@ -189,12 +189,19 @@ its own top-level directory; new components should follow the same layout.
 - `radio/` — the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs
   and the KT 76C transponder (top to bottom) stacked without gaps in one
   cut-out of the sheet; every unit has its own Arduino Nano running
-  MobiFlight (USB out of its open back). The KX155's Nano is in `lib/`'s
+  MobiFlight (USB out through its back panel). The KX155's Nano is in `lib/`'s
   holder on the floor (`unit_nano_holder` in `radio.inc.scad`, on a pad
   `unit_nano_pad` where the floor is thinner than `nano_holder_surface`);
   the KT 76C's and KMA 26's sit on female headers on a logic board in
-  floor rails, the cable tied onto `tie_post`. `radio.inc.scad` also has
-  the mux board's size.
+  floor rails. The driver and logic boards slide into rails on the floor
+  from the back (`board_rails`, `board_slots` in `radio.inc.scad`, a
+  group `g` = first rail's x, pitch, boards, the boards' front and back
+  edge: the slot cut into a rail's side, closed outside); every unit's
+  back is closed by a back panel (`back_panel`, `<unit>_back`, a print
+  of its own): four M3 into bosses (`back_corners`, `rail_screw`), vents,
+  the USB plug's slot, stop bars (`rail_stops`) up to the boards' back
+  edges so they cannot slide out. `radio.inc.scad` also has the mux
+  board's size.
   - `radio.inc.scad` — the stack's standard, included by every unit:
     unit width (`unit_w`, the KX155's, which checks it; every unit is as
     wide), the KX155's height (`unit_h`, 2.00"; each unit has its real
@@ -477,11 +484,8 @@ its own top-level directory; new components should follow the same layout.
     `uln_part` on a plate at z=0), the A3144 (`sensor`) and the magnet
     (`magnet`), all MEASURE (the parking brake takes the last two). The holders (motor posts and plates,
     carriers, sensor pockets) stay in the components.
-  - `usb.inc.scad` — the USB cable: plug (`usb_plug`), cable (`cable_d`)
-    and tie (`tie`, `tie_slot`) sizes (MEASURE), and `tie_post` (beside
-    the cable with a tunnel along it, in its own coordinates: foot on z=0,
-    middle over the origin, cable along x) for the KT 76C's and KMA 26's
-    logic boards, the only Nanos not in `lib/`'s holder.
+  - `usb.inc.scad` — the USB cable: plug (`usb_plug`) and cable
+    (`cable_d`) sizes (MEASURE).
     The throttle and the compass take `usb_plug` for their back wall
     windows; the instruments do not include it (their `usb_plug` is a
     length).

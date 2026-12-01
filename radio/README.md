@@ -6,7 +6,7 @@ The KMA 26 audio panel at the top, two KX155 NAV/COM
 radios (COM1/NAV1, then COM2/NAV2) and the KT 76C transponder at the
 bottom, stacked in one cut-out of the panel sheet like the real stack.
 Every unit has an Arduino Nano of its own running MobiFlight, with a USB
-cable out of its open back to the powered USB hub (see
+cable out of its back panel to the powered USB hub (see
 [Connections](../README.md#connections)), so each one is tested on
 its own: four ports on the powered USB hub. Each unit takes about 50 mA
 for its Nano and, with the MAX7219 digits at low brightness, some tens
@@ -33,6 +33,20 @@ letters spaced out to keep their gaps), about 0.6 mm instead of 0.4, so a
 to 0 in the slicer (it shrinks the first layers, where their labels
 are), the first layer's line width to about 0.42 mm, and use the Arachne
 wall generator.
+
+The boards behind the face (the KX155's and KT 76C's MAX7219s, the KMA
+26's and KT 76C's logic boards) slide into rails on the floor from the
+back: each rail is a block with the slot for the board's edge cut into
+its side and closed on the outside (between two boards a slot on each
+side of a 2 mm core), with a stop across their front ends. A back
+panel, a print of its own (`<unit>_back`, black, its outside on the
+bed), closes every unit: four M3 x 8 self tapping screws into bosses in
+the top corners and on the outer rails' ends, a lip inside the top wall,
+vent slots, a slot for the mini USB plug, and on its inside a stop bar
+between each board's rails up to the board's back edge, so the boards
+cannot slide out backwards. Thread the cable's mini plug through its
+slot from behind before plugging it into the Nano; a pull on the cable
+then unplugs it rather than moving the board.
 
 [![KMA 26](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)
 
@@ -95,8 +109,8 @@ maker's logo.
   more than a Nano has pins. So it runs MobiFlight on an Arduino Nano on
   the logic board, with a
   CD74HC4067 mux for 15 of the inputs and two chained 74HC595 shift
-  registers for the lamps; its USB cable leaves through the open back,
-  tied onto the tie post, to the powered USB hub. The Connector shows it
+  registers for the lamps; its USB cable leaves through the back panel
+  to the powered USB hub. The Connector shows it
   as a board of its own.
 - **Size**: 224 x 33 mm (the real 1.30"), 77 mm deep; mounted like the
   KX155s with two M3 screws in each end flange, on top of the stack.
@@ -127,9 +141,11 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 41 | male header pin (cut from strips) | the logic board's jumper pins |
 | 41 | female Dupont jumper wire, 20 cm | one plug cut off, that end soldered onto a front board, toggle, pot or switch lug |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
+| 4 | M3 x 8 pan head self tapping screw | back panel |
 | 4 | M2 x 6 pan head self tapping screw | front boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
 
-Print the body front side down in black (`kma26_body`), the face front
+Print the body front side down in black (`kma26_body`), the back panel
+on its outside in black (`kma26_back`), the face front
 side up in three colours (`kma26_face` black with the lens letters,
 `kma26_face_white` the lettering, `kma26_face_natural` the lenses), the
 caps in gray, the MUTE cap in white, the knobs on their
@@ -148,7 +164,8 @@ out the front boards' screw holes (the grid holes marked M2) to 2.4 mm
 and screw them onto their bosses. Toggles, pot and rotary switch
 through the plate from the back, the face onto the plate's front, nuts
 on the front (they clamp the face). Logic board into
-its rails, wiring, USB cable tied onto the tie post. Turn the rotary
+its rails, wiring, the USB cable's mini plug through the back panel's
+slot and into the Nano, the back panel screwed on. Turn the rotary
 switch fully left (EMG) and press the MIC knob on pointing at EMG, then
 the INTERCOM knob. Into the sheet over the KX155s.
 
@@ -284,11 +301,12 @@ switches that radio off (a pot with a switch).
   (the nuts sit under the knob skirts). Each flip button presses a 6 x 6
   mm tactile switch on a small perfboard on two bosses behind it. The four
   MAX7219s are the cheap 8x8 matrix kit boards with the matrix left off,
-  slid into rails on the floor from the open back (at the left wall) and
+  slid into rails on the floor from the back (at the left wall) and
   wired to the digit boards with jumpers from their matrix sockets.
 - **Its own board**: an Arduino Nano running MobiFlight sits in the
   shared Nano holder of [`lib/nano.inc.scad`](../lib/nano.inc.scad) on the
-  floor right of the driver boards, its USB jack at the open back. It drops
+  floor right of the driver boards, its USB jack at the back, behind the
+  back panel's USB slot. It drops
   into the holder's pocket from above (walls along its long edges, stops
   beside the plug at the back, a stop at the front), and a printed keeper
   (`kx155_nano_keeper.stl`, printed flat) clamps its front end down with
@@ -331,6 +349,7 @@ Per KX155:
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 8 | M2 x 6 pan head self tapping screw | boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| 4 | M3 x 8 pan head self tapping screw | back panel |
 
 
 ### Wiring
@@ -452,7 +471,7 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   (see [Boards](#boards-2)). The MAX7219 is the matrix kit board without the matrix
   in rails on the floor, like the KX155's; left of it the logic board with
   the unit's Nano and a mux (see [Wiring](#wiring-2)). Its USB cable
-  leaves through the open back, tied onto the tie post.
+  leaves through the back panel.
 - **Size**: 224 x 41.9 mm (the real height, 1.65"), 77 mm deep; mounted
   like the KX155s with two M3 screws in each end flange.
 
@@ -471,7 +490,7 @@ labels do not collide.
 | 11 | tactile switch, 6 x 6 mm, 5 mm high | IDT, 0..7, CLR, VFR |
 | 3 | 7 segment module, 0.28", 3 digits, common cathode, red (e.g. Lumex LDT-N2804RI) | flight level, code |
 | 1 | MAX7219 8x8 dot matrix kit board (without the matrix) | digit driver |
-| 1 | Arduino Nano (ATmega328P, 5 V), 2 female headers 1 x 15, mini USB cable, cable tie | MobiFlight board of the unit |
+| 1 | Arduino Nano (ATmega328P, 5 V), 2 female headers 1 x 15, mini USB cable | MobiFlight board of the unit |
 | 1 | CD74HC4067 16 channel mux breakout | the 16 buttons and selector positions |
 | 1 | perfboard, 72 x 50 mm (`lg_board`) | logic board: the Nano, the mux, the LEDs' resistors |
 | 6 | red LED, 3 mm | annunciators |
@@ -482,6 +501,7 @@ labels do not collide.
 | 1 | red transparent acrylic, 2 mm, 137 x 17 mm | display filter |
 | 1 | perfboard, 10 x 22 cm, cut to the front board | everything on the face |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
+| 4 | M3 x 8 pan head self tapping screw | back panel |
 | 3 | M2 x 6 pan head self tapping screw | front board onto the bosses, each through a grid hole drilled out to 2.4 mm |
 
 Print the display mask in black (light must not shine through it), front
@@ -500,7 +520,8 @@ board's three screw holes (the grid holes marked M2) to 2.4 mm and screw
 it onto the bosses: the digits go into the mask's openings and the LEDs
 into its cells. Rotary switch through the plate from the back, the face
 onto the plate's front, nut on the front (it clamps the face). Driver board and logic board into their rails,
-wiring, the USB cable plugged in and tied onto the tie post. Turn the switch fully left (OFF) and press the knob
+wiring, the USB cable's mini plug through the back panel's slot and into
+the Nano, the back panel screwed on. Turn the switch fully left (OFF) and press the knob
 on pointing at OFF. Into the sheet under the KX155s.
 
 ### Wiring

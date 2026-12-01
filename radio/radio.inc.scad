@@ -55,11 +55,10 @@ drv_high = 14;               // the parts on it, above the board
 
 // --- Arduino Nano (lib/nano.inc.scad: the board, its pinout, its holder) ---
 // Every unit has its own, running MobiFlight, with a USB cable out of the
-// open back to the powered USB hub (README.md, Connections); along y, the
+// back panel to the powered USB hub (README.md, Connections); along y, the
 // USB jack at the back end
 include <nano.inc.scad>
-// The USB cable, tied onto a tie post beside the logic board where the
-// Nano sits on one (lib/usb.inc.scad); a Nano of its own is in lib's holder
+// The USB cable (lib/usb.inc.scad): its plug through the back panel
 include <usb.inc.scad>
 nano_high = 14;              // MEASURE: on a logic board: female header, board, USB jack
 
@@ -95,8 +94,9 @@ led = [3, 3.8, 5.3];         // diameter, flange diameter, height over the board
 fit = 0.3;
 pilot_d = 2.8;               // M3 self tapping
 boss_d = 5.6;
-rail = [3, 5, 1];            // driver board rails: width, height, groove depth
-drv_over = 1;                // driver board edge in the groove
+rail = [4.6, 5];             // driver and logic board rails: width, height
+rail_lip = 1.6;              // a rail's lip over its board
+drv_over = 1;                // a board's edge in its rail's slot
 rib_w = 0.8;                 // knob ribs
 rib_depth = 0.6;
 bore_play = 0.15;            // D bore
@@ -230,6 +230,119 @@ module boss(x, z, y1, d = boss_d, pilot = pilot_d) {
          }
 }
 
+// --- Board rails ---
+// A group of boards side by side in rails on the floor, g = [x of its
+// first rail, pitch (rail to rail), boards, y of the boards' front edge,
+// y of their back edge]. A rail is a block on the floor, from the front
+// stop (a bar across the rails in front of the boards) to the back; the
+// slot for a board's edge is cut into its inner side (both sides between
+// two boards), its outer side closes it: the ledge under the board, the
+// lip over it and the side hang together.
+rail_slot = drv_over + fit;                           // the slot's depth into the rail
+rail_board_z = wall + rail.y - rail_lip - board_t;    // a board's bottom
+assert(rail.x - 2 * rail_slot >= 1.6, "A rail between two boards is too thin between its slots");
+assert(rail_board_z - fit - wall >= 1, "The rails' ledge under the boards is too thin");
+function rail_x(g, i) = g[0] + i * g[1];
+function rail_board_x0(g, i) = rail_x(g, i) + rail.x + fit - drv_over;   // board i's left edge
+module board_rails(g, y1) {
+   for (i = [0 : g[2]])
+      translate([rail_x(g, i), g[3] - 2, wall - 0.01])
+         cube([rail.x, y1 - g[3] + 2, rail.y + 0.01]);
+   translate([g[0], g[3] - 2, wall - 0.01])
+      cube([g[2] * g[1] + rail.x, 2, rail.y + 0.01]);
+}
+// in the body's difference
+module board_slots(g, y1) {
+   for (i = [0 : g[2]], s = [-1, 1])
+      if ((s < 0 && i > 0) || (s > 0 && i < g[2]))
+         translate([s > 0 ? rail_x(g, i) + rail.x - rail_slot : rail_x(g, i) - 0.01, g[3], rail_board_z - fit])
+            cube([rail_slot + 0.01, y1 - g[3] + 1, board_t + 2 * fit]);
+}
+
+// --- Back panel ---
+// A print of its own (its outside on the bed) closing the unit's back
+// (y1, the walls' end), as large as the body behind the flanges. Four M3
+// self tapping screws into bosses: the top corners, and at the bottom
+// the ends of the outer rails (the boss on the rail, its inner face
+// flush with the rail's, so the boards still slide in), each boss
+// chamfered 45 degrees towards its wall for printing the body front
+// down. A lip inside the top wall, vent slots over the rails' bosses, a
+// slot for the USB plug (threaded through before it is plugged in), and
+// on its inside a stop bar on the floor between each board's rails up to
+// the board's back edge: the boards cannot leave their rails backwards
+// (the front stop holds them forwards), a pull on the cable unplugs it.
+back_t = 2.5;
+back_boss = 6.5;             // square
+back_boss_len = 8;           // along y
+back_hole = 3.3;
+back_lip = [1.6, 3];         // inside the top wall: thickness, depth
+usb_clear = 0.5;             // the USB plug to its slot
+vent = [2, 5];               // vent slots: width, pitch
+vent_margin = 2;
+back_x = [flange_w, unit_w - flange_w];
+back_in = [flange_w + wall, unit_w - flange_w - wall];
+stop_top = rail_board_z + board_t + 1;
+// The screw places [x, z]: the top corners of a unit h high, the end of
+// group g's left (side 0) or right (side 1) rail
+function back_corners(h) = [[back_in[0] + back_boss / 2, h - wall - back_boss / 2], [back_in[1] - back_boss / 2, h - wall - back_boss / 2]];
+function rail_screw(g, side) = [side == 0 ? rail_x(g, 0) + rail.x - back_boss / 2 : rail_x(g, g[2]) + back_boss / 2, wall + rail.y + back_boss / 2];
+// The stop bars of group g: [x0, x1, y0] (from y0 to the panel)
+function rail_stops(g) = [for (i = [0 : g[2] - 1]) [rail_x(g, i) + rail.x + fit, rail_x(g, i + 1) - fit, g[4] + fit]];
+// A boss on the body, the screw at p, from the floor (low) or the top
+// wall (high) of a unit h high
+module back_boss_body(p, h, y1) {
+   low = p.y < h / 2;
+   z0 = low ? wall - 0.01 : p.y - back_boss / 2;
+   z1 = low ? p.y + back_boss / 2 : h - wall + 0.01;
+   hull() {
+      translate([p.x - back_boss / 2, y1 - back_boss_len, z0]) cube([back_boss, back_boss_len, z1 - z0]);
+      translate([p.x - back_boss / 2, y1 - back_boss_len - 1.2 * (z1 - z0), low ? z0 : z1 - 0.01]) cube([back_boss, 0.01, 0.01]);
+   }
+}
+// its pilot hole, in the body's difference
+module back_boss_hole(p, y1) {
+   translate([p.x, y1 + 0.01, p.y]) rotate([90, 0, 0]) cylinder(d = pilot_d, h = back_boss_len - 1, $fn = 24);
+}
+function usb_box(u) = [u.x - usb_plug.x / 2 - usb_clear, u.y - usb_plug.y / 2 - usb_clear, u.x + usb_plug.x / 2 + usb_clear, u.y + usb_plug.y / 2 + usb_clear];
+// The vent slots [x, z0, z1] of a unit h high, its USB plug's middle at
+// u: over the bottom bosses and the stop bars, under the lip, between
+// the top bosses, none beside the USB slot
+function back_vents(h, u) =
+   let (za = max(wall + rail.y + back_boss, stop_top) + vent_margin, zb = h - wall - fit - back_lip[0] - vent_margin,
+        xa = back_in[0] + back_boss + vent_margin, xb = back_in[1] - back_boss - vent_margin, b = usb_box(u),
+        n = floor((xb - xa - vent.x) / vent.y), x0 = (xa + xb - n * vent.y - vent.x) / 2)
+      [for (k = [0 : n]) let (x = x0 + k * vent.y)
+         if (x + vent.x <= b[0] - vent_margin || x >= b[2] + vent_margin || b[3] + vent_margin <= za || b[1] - vent_margin >= zb)
+            [x, za, zb]];
+// The panel of a unit h high, as installed (from y1 back): screws [[x,
+// z]], the USB plug's middle u [x, z], stop bars (rail_stops)
+module back_panel(h, y1, screws, u, stops) {
+   b = usb_box(u);
+   difference() {
+      union() {
+         translate([back_x[0], y1, 0]) cube([back_x[1] - back_x[0], back_t, h]);
+         translate([back_in[0] + back_boss + fit, y1 - back_lip[1], h - wall - fit - back_lip[0]])
+            cube([back_in[1] - back_in[0] - 2 * (back_boss + fit), back_lip[1] + 0.01, back_lip[0]]);
+         for (s = stops)
+            translate([s[0], s[2], wall + fit]) cube([s[1] - s[0], y1 - s[2] + 0.01, stop_top - wall - fit]);
+      }
+      for (p = screws)
+         translate([p.x, y1 - 1, p.y]) rotate([-90, 0, 0]) cylinder(d = back_hole, h = back_t + 2, $fn = 24);
+      translate([b[0], y1 - 1, b[1]]) cube([b[2] - b[0], back_t + 2, b[3] - b[1]]);
+      for (v = back_vents(h, u))
+         translate([v[0], y1 - 1, v[1]]) cube([vent.x, back_t + 2, v[2] - v[1]]);
+   }
+}
+// Its checks: the USB slot on the panel, clear of the walls and the screws
+module back_checks(name, h, screws, u) {
+   b = usb_box(u);
+   assert(b[1] >= wall + 0.5 && b[3] <= h - wall - fit - back_lip[0] - 0.5 && b[0] >= back_in[0] && b[2] <= back_in[1], str(name, ": the USB slot is off the back panel"));
+   for (p = screws)
+      assert(p.x + back_hole / 2 + 1 <= b[0] || p.x - back_hole / 2 - 1 >= b[2] || p.y + back_hole / 2 + 1 <= b[1] || p.y - back_hole / 2 - 1 >= b[3],
+             str(name, ": a back panel screw is in the USB slot"));
+   assert(len(back_vents(h, u)) > 0, str(name, ": no vents"));
+}
+
 // Version, engraved into the back of the plate at x, z (on a flange)
 module gitrev_cut(x, z) {
    translate([x, plate_t + 0.01, z])
@@ -311,7 +424,7 @@ module driver_board_part() {
 
 // A Nano of its own in lib's holder on the floor (lib/nano.inc.scad:
 // dropped in from above, its far end clamped by the keeper, one screw),
-// the jack stops' back at y1 (the open back), centered on x = cx. On a pad
+// the jack stops' back at y1 (the back panel), centered on x = cx. On a pad
 // where the floor is thinner than the keeper's screw needs.
 unit_nano_pad = max(0, nano_holder_surface - wall);
 unit_nano_z = wall + unit_nano_pad;                   // the holder's surface

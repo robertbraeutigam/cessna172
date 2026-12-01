@@ -28,7 +28,9 @@
 // face, the flip buttons press tactile switches on small perfboard pieces.
 // Everything goes to an Arduino Nano of its own running MobiFlight, in
 // lib's holder on the floor right of the driver boards (under the NAV
-// encoder), its USB jack at the open back: dropped in, its far end
+// encoder), its USB jack at the back panel's USB slot (radio.inc.scad,
+// Back panel; its stop bars keep the driver boards in their rails):
+// dropped in, its far end
 // clamped by a printed keeper with one screw, so the USB cable to the
 // powered USB hub plugs in and out without moving it. Each pin is a line of its own
 // (nano_pins; the README has the table), so each unit is tested alone.
@@ -53,7 +55,8 @@
 // - 54 male Dupont jumper wires, 20 cm (digit boards to the MAX7219s'
 //   matrix sockets), one plug cut off, that end soldered on
 // - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 1x M3x8 button
-//   head self tapping (the Nano's keeper); M2: 8x M2x6 pan head self
+//   head self tapping (the Nano's keeper), 4x M3x8 pan head self tapping
+//   (the back panel); M2: 8x M2x6 pan head self
 //   tapping (boards onto the bosses, through grid holes drilled out to
 //   2.4 mm)
 //
@@ -63,7 +66,8 @@
 // through the plate from the back, the face onto the plate, nuts on the
 // front (they clamp the face). Driver boards into their rails from the
 // back, the Nano into its holder, its keeper screwed on, wiring, the USB
-// cable plugged in. Knobs pressed on last. Into the
+// cable's mini plug through the back panel's slot and into the Nano, the
+// back panel screwed on. Knobs pressed on last. Into the
 // sheet, the 4 screws through the end flanges.
 
 $fn = 64;
@@ -204,8 +208,9 @@ drv_pitch = drv_board.x - 2 * drv_over + 2 * fit + rail.x;
 drv_span = drv_n * drv_pitch + rail.x;
 drv_x0 = x_in0 + 1;                          // driver boards at the left wall
 unit_d = drv_y0 + drv_board.y + 4;
-nano_x = drv_x0 + drv_span + drv_over + fit + 1 + nano_rail_hw;   // right of them (and of the last rail's groove)
-nano_y1 = unit_d;                            // its holder's jack stops at the open back
+drv_rails = [drv_x0, drv_pitch, drv_n, drv_y0, drv_y0 + drv_board.y];   // radio.inc.scad, Board rails
+nano_x = rail_x(drv_rails, drv_n) + back_boss + 1 + nano_rail_hw;   // right of them (and of the last rail's back panel boss)
+nano_y1 = unit_d;                            // its holder's jack stops at the back panel
 nano_box = unit_nano_box(nano_x, nano_y1);
 
 bed = [255, 255];
@@ -235,6 +240,14 @@ function fl_g(h) = pb_grid(row_x(k_flip, h) - flip_board.x / 2, row_x(k_flip, h)
 function fl_rect(h) = [row_x(k_flip, h) - flip_board.x / 2, flip_z - flip_board.y / 2, row_x(k_flip, h) + flip_board.x / 2, flip_z + flip_board.y / 2];
 function fl_screws(h) = [for (dx = [-flip_boss_dx, flip_boss_dx]) pb_h(fl_g(h), [row_x(k_flip, h) + dx, flip_z])];
 function fl_parts(h) = [tact_on(fl_g(h), h == 0 ? "COM flip" : "NAV flip", [row_x(k_flip, h), flip_z])];
+
+// --- Back panel (radio.inc.scad) ---
+back_screws = concat(back_corners(unit_h), [rail_screw(drv_rails, 0), rail_screw(drv_rails, 1)]);
+back_usb = [nano_x, unit_nano_z + nano_top_h + nano_usb.y / 2];   // the plug's middle
+back_checks("KX155", unit_h, back_screws, back_usb);
+module back_part() {
+   back_panel(unit_h, unit_d, back_screws, back_usb, rail_stops(drv_rails));
+}
 
 // --- Board checks ---
 for (h = [0, 1]) {
@@ -368,12 +381,10 @@ module unit_body() {
          // Flip switch board bosses
          for (h = [0, 1], dx = [-flip_boss_dx, flip_boss_dx])
             boss(row_x(k_flip, h) + dx, flip_z, flip_board_y, pb_boss_d, pb_pilot);
-         // Driver board rails and their front stop
-         for (i = [0 : drv_n])
-            translate([drv_x0 + i * drv_pitch, drv_y0 - 2, wall - 0.01])
-               cube([rail.x, unit_d - drv_y0 + 2, rail.y + 0.01]);
-         translate([drv_x0, drv_y0 - 2, wall - 0.01])
-            cube([drv_span, 2, rail.y + 0.01]);
+         // Driver board rails, the back panel's bosses
+         board_rails(drv_rails, unit_d);
+         for (p = back_screws)
+            back_boss_body(p, unit_h, unit_d);
          // The Nano's holder
          unit_nano_holder(nano_x, nano_y1);
       }
@@ -387,10 +398,9 @@ module unit_body() {
             mount_holes_2d(unit_w);
          }
       unit_nano_holes(nano_x, nano_y1);
-      // Grooves in the rails for the driver board edges
-      for (i = [0 : drv_n])
-         translate([drv_x0 + i * drv_pitch - drv_over - fit, drv_y0, wall + rail.y - 1.6 - board_t - fit])
-            cube([rail.x + 2 * (drv_over + fit), unit_d, board_t + 2 * fit]);
+      board_slots(drv_rails, unit_d);
+      for (p = back_screws)
+         back_boss_hole(p, unit_d);
       // Version on the back of the right flange
       gitrev_cut(unit_w - flange_w / 2, unit_h / 2);
    }
@@ -533,7 +543,7 @@ module boards_part() {
 
 module drivers_part() {
    for (i = [0 : drv_n - 1])
-      translate([drv_x0 + rail.x + fit + i * drv_pitch - drv_over, drv_y0, wall + rail.y - 1.6 - board_t])
+      translate([rail_board_x0(drv_rails, i), drv_y0, rail_board_z])
          driver_board_part();
 }
 
@@ -607,8 +617,10 @@ module parts_inside(freqs) {
    }
 }
 
-module assembled_view(freqs = freqs1) {
+// back: with the back panel on
+module assembled_view(freqs = freqs1, back = true) {
    color(c_face) unit_body();
+   if (back) color(c_face) back_part();
    face_part();
    knobs_part();
    parts_inside(freqs);
@@ -616,6 +628,7 @@ module assembled_view(freqs = freqs1) {
 
 module exploded_view(e = explode) {
    color(c_face) unit_body();
+   color(c_face) translate([0, e, 0]) back_part();
    face_part(e);
    translate([0, -e, 0]) knobs_part(e);
    parts_inside(freqs1);
@@ -670,6 +683,7 @@ translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 flip_cap(); // Make module flip_cap
 flip_arrows(); // Make module flip_cap_white
 nano_holder_keeper(print = true); // Make module nano_keeper
+rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
 //assembled_view(); // Ignore module
 
@@ -677,6 +691,7 @@ nano_holder_keeper(print = true); // Make module nano_keeper
 //stack_view(); // Make view front 90,0,0
 //exploded_view(); // Make view exploded 70,0,-35
 //assembled_view(); // Make view back 60,0,150
+//assembled_view(back = false); // Make view inside 60,0,150
 //section_view(); // Make view section 90,0,-90
 //knobs_view(); // Make view knobs 55,0,25
 //digit_board_view(0); // Make view com_board 0,0,0

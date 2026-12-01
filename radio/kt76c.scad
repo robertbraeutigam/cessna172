@@ -32,7 +32,8 @@
 // selector positions through a CD74HC4067 mux (more inputs than the Nano
 // has pins), the MAX7219 and the 6 annunciator LEDs on pins of their own
 // (nano_pins, mux_inputs; the README has the tables). Its USB cable to the
-// powered USB hub runs out of the open back, tied onto `tie_post`.
+// powered USB hub runs out of the back panel (radio.inc.scad, Back
+// panel; its stop bars keep the boards in their rails).
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
@@ -49,7 +50,7 @@
 // - 3 7 segment modules, 0.28", 3 digits, common cathode, red (dig_*)
 // - 1 MAX7219 8x8 matrix kit board (drv_board), leave the matrix off
 // - 1 Arduino Nano (ATmega328P, 5 V, nano_*) with 2 female headers 1 x 15,
-//   a mini USB cable, a cable tie; 1 CD74HC4067 mux breakout (mux_board,
+//   a mini USB cable; 1 CD74HC4067 mux breakout (mux_board,
 //   mux_*); perfboard for the logic board (lg_board)
 // - 6 red LEDs, 3 mm; 1 resistor network 8 x 1 kOhm isolated, DIP 16
 //   (Bourns 4116R-1-102), their resistors
@@ -58,7 +59,8 @@
 // - 29 male header pins (the logic board's), 29 female Dupont jumper
 //   wires and 14 male ones (front board to the MAX7219's matrix socket),
 //   20 cm, one plug cut off, that end soldered on
-// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet); M2: 3x M2x6
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 4x M3x8 pan
+//   head self tapping (the back panel); M2: 3x M2x6
 //   pan head self tapping (board onto the bosses, through grid holes
 //   drilled out to 2.4 mm)
 //
@@ -68,8 +70,9 @@
 // with the mask's back, see the asserts), screw it onto the bosses (the
 // digits go into the mask's openings and the LEDs into its cells). Rotary
 // switch through the plate from the back, the face onto the plate, nut on
-// the front (it clamps the face). Driver board and logic board into their rails, wiring, the USB
-// cable plugged in and tied onto the tie post. Knob on last, pointing at OFF with the switch turned fully left.
+// the front (it clamps the face). Driver board and logic board into their
+// rails, wiring, the USB cable's mini plug through the back panel's slot
+// and into the Nano, the back panel screwed on. Knob on last, pointing at OFF with the switch turned fully left.
 // Into the sheet under the KX155s, the 4 screws through the end flanges.
 
 $fn = 64;
@@ -202,12 +205,14 @@ m_bush_recess = [rot_bush[0] + 0.6, rot_bush[1] - plate_t + 0.5 - m_back];
 drv_y0 = max(board_y + board_t, plate_t + rot_body[1]) + 3;   // the driver and logic boards from here back
 lg_pitch = lg_board.x - 2 * drv_over + 2 * fit + rail.x;    // logic board: rail to rail
 lg_x = x_in0 + 1;                                          // its left rail, at the left wall
-lg_board_x0 = lg_x + rail.x + fit - drv_over;
-lg_board_z = wall + rail.y - 1.6 - board_t;
 drv_pitch = drv_board.x - 2 * drv_over + 2 * fit + rail.x;
 drv_x = lg_x + lg_pitch + rail.x + 2;                      // driver board's left rail, right of it
-tie_x = drv_x + drv_pitch + rail.x + 3;
 unit_d = drv_y0 + max(drv_board.y, lg_board.y) + 4;
+// radio.inc.scad, Board rails
+lg_rails = [lg_x, lg_pitch, 1, drv_y0, drv_y0 + lg_board.y];
+drv_rails = [drv_x, drv_pitch, 1, drv_y0, drv_y0 + drv_board.y];
+lg_board_x0 = rail_board_x0(lg_rails, 0);
+lg_board_z = rail_board_z;
 
 bed = [255, 255];
 
@@ -269,6 +274,14 @@ kt_logic = concat(
    [dip_on("1k x 8", lg_net, concat([for (j = [0 : 7]) j < len(ann_order) ? str(ann_at(j), " in") : ""],
                                     [for (k = [8 : 15]) let (j = 15 - k) j < len(ann_order) ? str(ann_at(j), " LED") : ""]), false, along_y = true)],
    [for (h = lg_headers) pin_on(h[0], h[1], h[2])]);
+
+// --- Back panel (radio.inc.scad) ---
+back_screws = concat(back_corners(xp_h), [rail_screw(lg_rails, 0), rail_screw(drv_rails, 1)]);
+back_usb = [lg_board_x0 + pb_pos(lg_g, lg_nano).x, lg_board_z + board_t + 8.5 + nano_t + nano_usb.y / 2];   // the plug's middle
+back_checks("KT 76C", xp_h, back_screws, back_usb);
+module back_part() {
+   back_panel(xp_h, unit_d, back_screws, back_usb, concat(rail_stops(lg_rails), rail_stops(drv_rails)));
+}
 
 // --- Board checks ---
 pb_checks("Front board", kt_front, kt_g);
@@ -369,7 +382,6 @@ assert(btn_stem >= 0.5, "Front board too close to the plate for the tactile swit
 assert(drv_x >= x_in0 + 0.5 && drv_x + 2 * rail.x + drv_board.x <= x_in1 - 0.5, "Driver board does not fit");
 assert(board_size.x <= 220 && board_size.y <= 100, "Front board does not fit a 10 x 22 cm perfboard");
 assert(len(mod_xs) * dig_n - (dig_n * code_mods - code_shown) <= 8, "More than 8 digits for one MAX7219");
-assert(tie_x + tie_post.x <= x_in1 - 0.5, "Logic board, driver board and tie post do not fit side by side");
 assert(lg_board_z + board_t + max(lg_high, nano_high) <= xp_h - wall - 0.5, "Parts on the logic board hit the top");
 assert(mux_board.x + 4 <= lg_board.y && nano_board.y + 4 <= lg_board.y, "Nano or mux too long for the logic board");
 assert(len(mux_inputs) == 16 && len(nano_pins) <= 18, "16 mux inputs, at most 18 Nano pins");
@@ -437,17 +449,11 @@ module unit_body() {
          // Board bosses
          for (b = bosses)
             boss(b[0], b[1], board_y, pb_boss_d, pb_pilot);
-         // Driver and logic board rails and their front stops
-         for (r = [[drv_x, drv_pitch], [lg_x, lg_pitch]]) {
-            for (i = [0, 1])
-               translate([r[0] + i * r[1], drv_y0 - 2, wall - 0.01])
-                  cube([rail.x, unit_d - drv_y0 + 2, rail.y + 0.01]);
-            translate([r[0], drv_y0 - 2, wall - 0.01])
-               cube([r[1] + rail.x, 2, rail.y + 0.01]);
-         }
-         // Cable tie post, at the back
-         translate([tie_x + tie_post.x / 2, unit_d - tie_post.y / 2, wall])
-            tie_post();
+         // Driver and logic board rails, the back panel's bosses
+         for (g = [drv_rails, lg_rails])
+            board_rails(g, unit_d);
+         for (p = back_screws)
+            back_boss_body(p, xp_h, unit_d);
       }
       // Window, a bit bigger than the face's
       ext_y(-1, plate_t + 1.01)
@@ -460,10 +466,10 @@ module unit_body() {
          }
       rot_peg_pocket(knob_x, knob_z);
       rot_clearance(knob_x, knob_z);
-      // Grooves in the rails for the board edges
-      for (r = [[drv_x, drv_pitch], [lg_x, lg_pitch]], i = [0, 1])
-         translate([r[0] + i * r[1] - drv_over - fit, drv_y0, wall + rail.y - 1.6 - board_t - fit])
-            cube([rail.x + 2 * (drv_over + fit), unit_d, board_t + 2 * fit]);
+      for (g = [drv_rails, lg_rails])
+         board_slots(g, unit_d);
+      for (p = back_screws)
+         back_boss_hole(p, unit_d);
       gitrev_cut(unit_w - flange_w / 2, xp_h / 2);
    }
 }
@@ -613,7 +619,7 @@ module board_part() {
 }
 
 module driver_part() {
-   translate([drv_x + rail.x + fit - drv_over, drv_y0, wall + rail.y - 1.6 - board_t])
+   translate([rail_board_x0(drv_rails, 0), drv_y0, rail_board_z])
       driver_board_part();
 }
 
@@ -705,8 +711,10 @@ module parts_inside() {
    rotary_part();
 }
 
-module assembled_view() {
+// back: with the back panel on
+module assembled_view(back = true) {
    color(c_face) unit_body();
+   if (back) color(c_face) back_part();
    face_part();
    caps_part();
    knob_part(4);
@@ -720,6 +728,7 @@ module cockpit_kt76c() {
 
 module exploded_view(e = explode) {
    color(c_face) unit_body();
+   color(c_face) translate([0, e, 0]) back_part();
    face_part(e);
    caps_part(e);
    knob_part(4, e);
@@ -766,6 +775,7 @@ button_caps(); // Make module buttons
 button_caps(black = true); // Make module buttons_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mode(); // Make module knob
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob_white
+rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
 //assembled_view(); // Ignore module
 
@@ -773,6 +783,7 @@ translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob
 //assembled_view(); // Make view front 90,0,0
 //exploded_view(); // Make view exploded 70,0,-35
 //assembled_view(); // Make view back 60,0,150
+//assembled_view(back = false); // Make view inside 60,0,150
 //section_view(); // Make view section 90,0,-90
 //parts_view(); // Make view parts 40,0,20
 //front_board_view(0); // Make view front_board_left 0,0,0
