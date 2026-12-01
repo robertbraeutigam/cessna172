@@ -246,8 +246,9 @@ its own top-level directory; new components should follow the same layout.
     peg goes in a slot in the plate's back (`rot_peg_pocket`), the walls
     give way to its body (`rot_clearance`).
   - `kma26.scad` — the KMA 26 audio panel, 1.30" high (`ap_h`): marker
-    lamps O, M, I (lenses printed in their windows with the body in
-    translucent filament, black letters: `body_natural`, `body_black`; a
+    lamps O, M, I (lenses printed in their windows with the face in
+    translucent filament, black letters in the face's black:
+    `face_natural`; a
     3 mm LED in a cell each), MKR MUTE,
     two mini toggles (HI SENS/LO SENS/TEST, PILOT/CREW/ALL), INTERCOM
     volume pot, 10 audio select buttons in two rows (printed caps on

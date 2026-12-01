@@ -43,7 +43,7 @@ wall generator.
 | File | Parts |
 |------|-------|
 | `radio.inc.scad` | the stack's standard: unit width, KX155 height, face, end flanges and mount holes, the 7 segment digit sizes, lettering; the parts the units share (tactile switch, MAX7219 board, rotary switch, 3 mm LED, bosses, knob shapes) |
-| `kma26.scad` | the KMA 26: body with the marker lamp lenses (printed in one piece, three colours), face (two colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs |
+| `kma26.scad` | the KMA 26: body (printed in one piece), face with the marker lamp lenses (three colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs |
 | `kx155.scad` | the KX155: body (printed in one piece), face (two colours), outer and inner frequency knob, volume knob, flip-flop button |
 | `kt76c.scad` | the KT 76C: body (printed in one piece), face (two colours), display mask, the 11 button caps (one print), function selector knob |
 
@@ -66,12 +66,12 @@ maker's logo.
   LED on the board reaches into a channel in the cap's back and lights it
   evenly, so the bar shows which audio is on (unlit it is a pale bar, not
   an open slit).
-- **Marker lamps**: the lenses are printed in their windows in the plate
-  with the body, in natural (translucent) filament through the whole
-  plate, flush with its front behind the face's windows, the letter a
-  black inlay (`kma26_body_natural`,
-  `kma26_body_black`). Behind each is a 3 mm LED of its color in its own
-  cell.
+- **Marker lamps**: the lenses are printed in their windows with the
+  face, in natural (translucent) filament through the whole face, flush
+  with its front, the letter a black inlay in its top layers
+  (`kma26_face_natural`; the letters are in `kma26_face`, the face's
+  black). Behind each, through a window in the plate, is a 3 mm LED of
+  its color in its own cell.
 - **Knobs**: the real ones are dual concentric (VOL and CREW/PASS; the mic
   selector and PUSH SPKR). X-Plane has no use for the second knob, so
   each is one printed stepped knob shaped like the pair: the INTERCOM knob
@@ -129,10 +129,10 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 4 | M2 x 6 pan head self tapping screw | front boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
 
-Print the body front side down in three colours (`kma26_body` black,
-`kma26_body_natural` the lenses, `kma26_body_black` their letters; the
-same black filament as the body will do), the face front side up in two
-(`kma26_face` black, `kma26_face_white` the lettering), the caps in gray, the MUTE cap in white, the knobs on their
+Print the body front side down in black (`kma26_body`), the face front
+side up in three colours (`kma26_face` black with the lens letters,
+`kma26_face_white` the lettering, `kma26_face_natural` the lenses), the
+caps in gray, the MUTE cap in white, the knobs on their
 front. The button caps are a three colour print: `kma26_buttons` gray,
 `kma26_buttons_white` the labels and `kma26_buttons_natural` the bars
 (the lenses' natural filament); the mic knob is a two colour print with

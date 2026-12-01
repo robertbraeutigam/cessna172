@@ -22,10 +22,10 @@
 //   with natural (translucent) filament like the lamp lenses, flush with
 //   the front; a 2 x 5 mm rectangular LED on the board reaches into a
 //   channel in the cap's back and lights it.
-// - Marker lamps: lenses printed in their windows in the plate with the
-//   body (natural, translucent filament, flush with the plate's front,
-//   behind the face's windows, the letter a black inlay); a 3 mm LED in
-//   its own cell behind each.
+// - Marker lamps: lenses printed in their windows with the face
+//   (natural, translucent filament, flush with its front, the letter a
+//   black inlay in its top layers, part of the face's black); a 3 mm LED
+//   in its own cell behind each, through a window in the plate.
 // - Toggles: mini toggle switches (MTS type, 6 mm bushing), the volume a
 //   10 kOhm pot, the mic selector the KT 76C's 1 pole 12 way rotary switch
 //   set to 5 positions (its locating peg in a pocket in the plate's
@@ -47,10 +47,10 @@
 //   one piece and the jumpers' ends matched.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
-// Printed: the body front side down (black, the lenses natural with
-// black letters: body_natural, body_black), the face front side up
+// Printed: the body front side down (black), the face front side up
 // (black, its lettering white letters standing out of its front:
-// face_white), the button caps (gray, the labels white, the bars
+// face_white, the lenses natural with black letters: face_natural), the
+// button caps (gray, the labels white, the bars
 // natural: buttons_white, buttons_natural), the MKR MUTE cap
 // (white) and the knobs (the mic knob's pointer white) on their front.
 // Colours: each a *_white, *_natural or *_black STL in the same place as
@@ -124,7 +124,7 @@ lamp_z0 = 24;                // top lamp
 lamp_pitch = 3 * pb;
 lamp = [6, 5.5];             // window: x, z
 lamp_text = 4;
-lamp_inlay = 0.8;            // letter depth (black: opaque against the LED)
+lamp_inlay = 0.6;            // letter depth (black: opaque against the LED)
 cell_wall = 0.8;
 
 // --- MKR MUTE, photocell (a dummy: a hole in the face) ---
@@ -304,7 +304,7 @@ assert(lamp_pitch - lamp.y - 2 * fit >= 1.2, "Lamp cells' walls too thin");
 assert(lamp.y + 2 * fit >= led[1] + 0.4 && lamp.x + 2 * fit >= led[1] + 0.4, "Lamp LED does not fit its cell");
 assert(board_y - led[2] >= plate_t + 0.3, "Lamp LEDs touch the lenses");
 assert(cell_box[0] >= x_in0 + 0.3 && cell_box[1] >= wall && cell_box[3] <= ap_h - wall, "Lamp cells do not fit");
-assert(lamp_inlay <= plate_t - 1, "Lamp letters too deep for the lenses");
+assert(lamp_inlay <= face_t - 0.3, "Lamp letters too deep for the lenses");
 // Marker board
 assert(mute_x - tact.x / 2 >= cell_box[2] + 0.5, "MUTE switch hits the lamp cells");
 assert(mk_board_x[1] + 1 <= tg_x - tg_body.x / 2, "Marker board hits the toggles");
@@ -425,7 +425,7 @@ module unit_body() {
          translate([tie_x + tie_post.x / 2, unit_d - tie_post.y / 2, wall])
             tie_post();
       }
-      // Lamp windows, the lenses fill them
+      // Lamp windows, the LEDs shine through them onto the lenses
       ext_y(-1, plate_t + 2)
          lamp_windows_2d();
       ext_y(-1, plate_t + 2)
@@ -445,8 +445,10 @@ module unit_body() {
 }
 
 // The face, in front of the plate (y from -face_t to 0), a print of its
-// own, front side up; face_labels stand out of its front
+// own, front side up, with the lens letters (the same black); face_labels
+// stand out of its front, the lenses fill its lamp windows
 module face() {
+   lenses(black = true);
    difference() {
       ext_y(-face_t, face_t)
          difference() {
@@ -471,13 +473,13 @@ module face_labels() {
    face_raised() labels_2d();
 }
 
-// Marker lamp lens, installed: printed in its window in the plate
-// (translucent filament), flush with the plate's front, behind the face's
-// window; the letter's pocket in its front (lens_letter fills it)
+// Marker lamp lens, installed: printed in its window in the face
+// (translucent filament), flush with its front; the letter's pocket in
+// its front (lens_letter fills it)
 module lens(letter) {
    difference() {
-      ext_y(0, plate_t) square([lamp.x, lamp.y], center = true);
-      ext_y(-1, 1 + lamp_inlay) lens_letter_2d(letter);
+      ext_y(-face_t, face_t) square([lamp.x, lamp.y], center = true);
+      ext_y(-face_t - 1, 1 + lamp_inlay) lens_letter_2d(letter);
    }
 }
 
@@ -487,7 +489,7 @@ module lens_letter_2d(letter) {
 
 // The lens's letter, black, flush with its front (the lens's coordinates)
 module lens_letter(letter) {
-   ext_y(0, lamp_inlay) lens_letter_2d(letter);
+   ext_y(-face_t, lamp_inlay) lens_letter_2d(letter);
 }
 
 // Button cap, flange back at z=0, front to +z, the label's pocket in its
@@ -545,7 +547,7 @@ module mute_cap() {
    cylinder(d = mute_d, h = mute_flange[1] + mute_len, $fn = 32);
 }
 
-// The three lenses in place (printed with the body); black: their letters
+// The three lenses in place (printed with the face); black: their letters
 module lenses(black = false) {
    for (i = [0 : len(lamps) - 1])
       translate([lamp_x, 0, lamp_zs[i]])
@@ -868,7 +870,7 @@ module exploded_view(e = explode) {
    color(c_face) unit_body();
    face_part(e);
    caps_part(e);
-   lenses_part(["M"]);
+   lenses_part(["M"], e);
    knobs_part(1, 2 * e);
    parts_inside();
 }
@@ -908,8 +910,7 @@ module parts_view() {
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
 rotate([-90, 0, 0]) face_labels(); // Make module face_white
-rotate([90, 0, 0]) lenses(); // Make module body_natural
-rotate([90, 0, 0]) lenses(black = true); // Make module body_black
+rotate([-90, 0, 0]) lenses(); // Make module face_natural
 translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 // Two colours: <part> and its inlays <part>_white / <part>_black in the
