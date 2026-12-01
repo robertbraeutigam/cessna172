@@ -225,7 +225,9 @@ its own top-level directory; new components should follow the same layout.
     LEDs and switches. A logic board in floor rails (like the KMA 26's)
     carries its Nano and a CD74HC4067 mux for the 16 buttons and selector
     positions (`nano_pins`, `mux_inputs`). The `rot_*` values are MEASURE
-    (guesses).
+    (body and shaft the bought RS26 type's, the rest guesses); its locating
+    peg goes in a slot in the plate's back (`rot_peg_pocket`), the walls
+    give way to its body (`rot_clearance`).
   - `kma26.scad` — the KMA 26 audio panel, 1.30" high (`ap_h`): marker
     lamps O, M, I (lenses printed in their windows with the body in
     translucent filament, black letters: `body_natural`, `body_black`; a

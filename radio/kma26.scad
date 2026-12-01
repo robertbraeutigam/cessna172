@@ -25,7 +25,8 @@
 //   black inlay); a 3 mm LED in its own cell behind each.
 // - Toggles: mini toggle switches (MTS type, 6 mm bushing), the volume a
 //   10 kOhm pot, the mic selector the KT 76C's 1 pole 12 way rotary switch
-//   set to 5 positions; all nutted onto the face.
+//   set to 5 positions (its locating peg in a pocket in the plate's
+//   back); all nutted onto the face.
 // - Inside: two front perfboards on bosses on the plate back: the marker
 //   board (lamp LEDs, MKR MUTE switch) and the button board (10 switches,
 //   10 LEDs), every LED with its resistor beside it. Like every unit, the
@@ -48,7 +49,7 @@
 // Parts to buy:
 // - 1 Arduino Nano (ATmega328P, 5 V) and its USB cable (nano_*)
 // - 1 CD74HC4067 mux breakout (mux_board), 2 74HC595 + DIP 16 sockets
-// - 1 rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (rot_*)
+// - 1 rotary switch, 1 pole 12 way (RS26 type), 6 mm shaft, with stop washer (rot_*)
 // - 1 pot 10 kOhm linear, 6 mm shaft (vol_*)
 // - 1 mini toggle ON-OFF-(ON) (TEST momentary), 1 mini toggle ON-OFF-ON,
 //   6 mm bushing (tg_*)
@@ -146,7 +147,7 @@ hole_d = 2;                  // the small dummy hole between COM2 and COM3
 // --- Knobs ---
 vol_x = 68;
 vol_z = 16.5;
-mic_x = 198.5;
+mic_x = 198.4;
 mic_z = 16;
 mics = ["EMG", "C1", "C2", "C3", "PA"];
 mic_a0 = -60;                // EMG, degrees clockwise from up
@@ -276,6 +277,7 @@ for (i = [0 : len(labels) - 1]) {
       assert(apart(label_boxes[i], t), str(labels[i][0], " runs into something on the face"));
    for (c = face_rounds)
       assert(apart_c(label_boxes[i], c), str(labels[i][0], " runs into a knob, nut, hole or screw"));
+   assert(apart(label_boxes[i], rot_peg_box(mic_x, mic_z)), str(labels[i][0], " is over the rotary switch's peg pocket"));
    for (j = [0 : len(labels) - 1])
       if (j > i)
          assert(apart(label_boxes[i], label_boxes[j]), str(labels[i][0], " and ", labels[j][0], " overlap"));
@@ -320,7 +322,7 @@ assert(bosses[2][0] + boss_d / 2 + 0.5 <= btn_xs[0] - btn_flange.x / 2 && bosses
 assert(bosses[2][0] - pilot_d / 2 - 1.5 >= bt_board_x[0] && bosses[3][0] + pilot_d / 2 + 1.5 <= bt_board_x[1], "Button board screws too close to its edge");
 // Mic selector
 assert(bt_board_x[1] + 0.5 <= mic_x - rot_body[0] / 2, "Button board hits the rotary switch");
-assert(mic_z - rot_body[0] / 2 >= wall + 0.3 && mic_z + rot_body[0] / 2 <= ap_h - wall - 0.3, "Rotary switch does not fit in the height");
+assert(rot_wall_left(mic_z, ap_h) >= 1, "Rotary switch leaves the floor or the top wall too thin");
 assert(mic_x + rot_body[0] / 2 <= x_in1 - 0.3, "Rotary switch hits the right wall");
 assert(mic_x + m_back_part[0] / 2 <= unit_w - flange_w, "Mic knob runs onto the flange");
 assert(mic_r >= m_back_part[0] / 2 + 1.5, "Mic labels under the knob");
@@ -418,6 +420,8 @@ module unit_back() {
             bush_holes_2d();
             mount_holes_2d(unit_w, ap_h);
          }
+      rot_peg_pocket(mic_x, mic_z);
+      rot_clearance(mic_x, mic_z);
       // Grooves in the rails for the logic board edges
       for (i = [0, 1])
          translate([lg_x + i * lg_pitch - drv_over - fit, lg_y0, wall + rail.y - 1.6 - board_t - fit])
@@ -446,6 +450,7 @@ module front_layer() {
                translate(cell_pos) circle(d = cell_d, $fn = 32);
                translate(hole_pos) circle(d = hole_d, $fn = 24);
             }
+         rot_peg_pocket(mic_x, mic_z);
          // Divider lines
          ext_y(-face_t - 1, groove[1] + 1)
             for (x = groove_xs)

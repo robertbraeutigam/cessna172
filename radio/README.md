@@ -65,7 +65,9 @@ maker's logo.
   selector and PUSH SPKR). X-Plane has no use for the second knob, so
   each is one printed stepped knob shaped like the pair: the INTERCOM knob
   on a 10 kOhm pot (the radio volume), the MIC knob on the KT 76C's 1 pole
-  12 way rotary switch, set to 5 positions, every position on its own pin.
+  12 way rotary switch, set to 5 positions, every position on its own pin
+  (its locating peg in a pocket in the plate's back; its 28.5 mm body
+  nearly fills the height, the floor gives way to it).
 - **Toggles**: mini toggle switches with a 6 mm bushing, nutted onto the
   face: ON-OFF-(ON) for HI/LO/TEST (TEST springs back), ON-OFF-ON for
   PILOT/CREW/ALL. The middle position is the one with no contact.
@@ -80,7 +82,7 @@ maker's logo.
   registers for the lamps; its USB cable leaves through the open back,
   tied onto the tie post, to the powered USB hub. The Connector shows it
   as a board of its own.
-- **Size**: 224 x 33 mm (the real 1.30"), 75 mm deep; mounted like the
+- **Size**: 224 x 33 mm (the real 1.30"), 77 mm deep; mounted like the
   KX155s with two M3 screws in each end flange, on top of the stack.
 
 The toggle, pot, rectangular LED and Nano sizes (`tg_*`, `vol_*`,
@@ -96,7 +98,7 @@ the buttons, lamp cells, boards, switches and knobs do not collide.
 | 1 | Arduino Nano (ATmega328P, 5 V), female headers, USB cable | MobiFlight board of the audio panel |
 | 1 | CD74HC4067 16 channel mux breakout | inputs |
 | 2 | 74HC595 + DIP 16 socket | lamp outputs |
-| 1 | rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (Lorlin CK type) | MIC selector |
+| 1 | rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (RS26 type, 28.5 mm body) | MIC selector |
 | 1 | pot 10 kOhm linear, 6 mm shaft | INTERCOM volume |
 | 1 | mini toggle switch ON-OFF-(ON), 6 mm bushing | HI SENS / LO SENS / TEST |
 | 1 | mini toggle switch ON-OFF-ON, 6 mm bushing | PILOT / CREW / ALL |
@@ -334,6 +336,8 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   flange, a post on their back presses a 6 x 6 mm tactile switch.
 - **Function selector**: a 1 pole 12 way rotary switch with its stop
   washer set to 5 positions (30 degrees apart), nutted onto the face,
+  the locating peg on its body's front in a pocket in the plate's back
+  (a radial slot right of the shaft, so it need not be measured exactly),
   every position on its own mux input, so the sim always follows the
   knob. The printed knob has a white pointer line, a second colour flush
   with its front.
@@ -344,11 +348,13 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   in rails on the floor, like the KX155's; left of it the logic board with
   the unit's Nano and a mux (see [Wiring](#wiring-2)). Its USB cable
   leaves through the open back, tied onto the tie post.
-- **Size**: 224 x 41.9 mm (the real height, 1.65"), 75 mm deep; mounted
+- **Size**: 224 x 41.9 mm (the real height, 1.65"), 77 mm deep; mounted
   like the KX155s with two M3 screws in each end flange.
 
 The rotary switch (`rot_*`) and LED sizes are MEASURE values (the rotary
-switch is a guess until it is bought). The `assert`s check that the
+switch's body and shaft are the bought one's, its bushing, nut and peg
+guesses). Its 28.5 mm body is nearly as high as the inside, so the top
+wall gives way to it (`rot_clearance`, at least 1 mm left). The `assert`s check that the
 buttons, the display, the board screws, the rotary switch and the knob
 labels do not collide.
 
@@ -356,7 +362,7 @@ labels do not collide.
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (Lorlin CK type) | function selector |
+| 1 | rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (RS26 type, 28.5 mm body) | function selector |
 | 11 | tactile switch, 6 x 6 mm, 5 mm high | IDT, 0..7, CLR, VFR |
 | 3 | 7 segment module, 0.28", 3 digits, common cathode, red (e.g. Lumex LDT-N2804RI) | flight level, code |
 | 1 | MAX7219 8x8 dot matrix kit board (without the matrix) | digit driver |

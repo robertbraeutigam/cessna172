@@ -23,7 +23,8 @@
 // 11 tactile switches under the button caps; it is screwed onto three
 // bosses on the plate back and clamps the display mask against the filter.
 // The selector is a 1 pole 12 way rotary switch with its stop washer set to
-// 5 positions, nutted onto the face. The MAX7219 is the 8x8 matrix kit
+// 5 positions, nutted onto the face, its locating peg in a pocket in the
+// plate's back. The MAX7219 is the 8x8 matrix kit
 // board without the matrix, in rails on the floor like the KX155's.
 // Everything goes to an Arduino Nano of its own running MobiFlight, on a
 // logic board in rails on the floor like the KMA 26's: 16 buttons and
@@ -42,7 +43,7 @@
 // one object with two parts and give each its filament.
 //
 // Parts to buy:
-// - 1 rotary switch, 1 pole 12 way, 6 mm shaft, with stop washer (rot_*)
+// - 1 rotary switch, 1 pole 12 way (RS26 type), 6 mm shaft, with stop washer (rot_*)
 // - 11 tactile switches 6 x 6 mm, 5 mm high (tact)
 // - 3 7 segment modules, 0.28", 3 digits, common cathode, red (dig_*)
 // - 1 MAX7219 8x8 matrix kit board (drv_board), leave the matrix off
@@ -77,7 +78,7 @@ xp_h = 41.9;                 // KT 76C face height, 1.65" (the KT 76A's, which i
 modes = ["OFF", "SBY", "TST", "ON", "ALT"];
 mode_a0 = -135;              // OFF, degrees clockwise from up
 knob_x = 198;                // = the VFR button's x
-knob_z = 25;
+knob_z = 26.25;
 mode_r = 12.5;               // labels' inner end from the knob axis
 
 // --- Buttons ---
@@ -226,7 +227,7 @@ assert(bosses[2][0] - boss_d / 2 >= frame_x[1] + 0.5 && bosses[2][0] + boss_d / 
 assert(bosses[2][1] + pilot_d / 2 + 1.5 <= board_z[2] && bosses[2][1] + boss_d / 2 <= xp_h - wall, "Right board screw too high");
 assert(bosses[1][0] + boss_d / 2 <= rot_x0 - 0.5 || bosses[1][1] + boss_d / 2 <= rot_z0 - 0.5, "Bottom board screw hits the rotary switch");
 assert(board_z[1] <= rot_z0 - board_gap, "Board strip hits the rotary switch");
-assert(knob_z + rot_body[0] / 2 <= xp_h - wall - 0.5, "Rotary switch hits the top wall");
+assert(rot_wall_left(knob_z, xp_h) >= 1, "Rotary switch leaves the top wall too thin");
 assert(knob_x + rot_body[0] / 2 <= x_in1 - 0.5, "Rotary switch hits the right wall");
 assert(knob_x + m_d / 2 <= unit_w - flange_w, "Knob runs onto the flange");
 assert(knob_z - m_d / 2 >= btn_z + btn.y / 2 + 1.5, "Knob too close to VFR");
@@ -244,6 +245,11 @@ for (i = [0 : len(modes) - 2])
 assert(xpdr_pos.x + word_w("XPDR") / 2 + 1 <= mode_box(4)[0] && xpdr_pos.x - word_w("XPDR") / 2 >= win_x[1] + 1 || xpdr_pos.y - label_size / 2 >= dig_z + win_h / 2 + 1, "XPDR label does not fit");
 assert(xpdr_pos.y - label_size / 2 >= mode_box(3)[3] + 0.5 || xpdr_pos.x + word_w("XPDR") / 2 <= mode_box(3)[0] - 0.5, "XPDR runs into ON");
 assert(model_pos.y + label_size <= xp_h - 1.5, "Model label runs off the face");
+// The rotary switch's peg pocket goes a little into the face: no lettering over it
+peg_box = rot_peg_box(knob_x, knob_z);
+for (b = concat([for (i = [0 : len(modes) - 1]) mode_box(i)],
+                [[xpdr_pos.x - word_w("XPDR") / 2, xpdr_pos.y - label_size / 2, xpdr_pos.x + word_w("XPDR") / 2, xpdr_pos.y + label_size / 2]]))
+   assert(b[2] + 0.5 <= peg_box[0] || peg_box[2] + 0.5 <= b[0] || b[3] + 0.5 <= peg_box[1] || peg_box[3] + 0.5 <= b[1], "Selector lettering over the rotary switch's peg pocket");
 assert(btn_stem >= 0.5, "Front board too close to the plate for the tactile switches");
 assert(drv_x >= x_in0 + 0.5 && drv_x + 2 * rail.x + drv_board.x <= x_in1 - 0.5, "Driver board does not fit");
 assert(board_size.x <= 220 && board_size.y <= 100, "Front board does not fit a 10 x 22 cm perfboard");
@@ -339,6 +345,8 @@ module unit_back() {
             translate([knob_x, knob_z]) circle(d = rot_bush[0] + 0.4);
             mount_holes_2d(unit_w, xp_h);
          }
+      rot_peg_pocket(knob_x, knob_z);
+      rot_clearance(knob_x, knob_z);
       // Grooves in the rails for the board edges
       for (r = [[drv_x, drv_pitch], [lg_x, lg_pitch]], i = [0, 1])
          translate([r[0] + i * r[1] - drv_over - fit, drv_y0, wall + rail.y - 1.6 - board_t - fit])
@@ -364,6 +372,7 @@ module front_layer() {
             translate([knob_x, knob_z]) circle(d = rot_bush[0] + 0.4);
             mount_holes_2d(unit_w, xp_h);
          }
+      rot_peg_pocket(knob_x, knob_z);
       face_inlay(over = 0.01) labels_2d();
    }
 }

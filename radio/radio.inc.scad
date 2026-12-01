@@ -57,12 +57,20 @@ nano_high = 14;              // MEASURE: on a logic board: female header, board,
 // --- CD74HC4067 breakout, MEASURE ---
 mux_board = [41, 18];
 
-// --- Rotary switch, MEASURE (1 pole 12 way, Lorlin CK type; all guesses) ---
-// KT 76C function selector, KMA 26 mic selector
-rot_bush = [9.5, 9];         // threaded bushing (3/8"): diameter, length from the mounting face
+// --- Rotary switch, MEASURE (1 pole 12 way, RS26 type; the bushing and
+// nut are guesses) ---
+// KT 76C function selector, KMA 26 mic selector. The one ordered: 28.5 mm
+// across its clips, 38 mm from the shaft's tip to the pins' ends, the
+// shaft 5.9 mm (knurled) 11 mm out of the bushing; a stop washer under
+// the nut sets the positions, a peg on the body's front locates it in a
+// pocket in the plate's back (rot_peg_pocket)
+rot_bush = [9.5, 9];         // threaded bushing: diameter, length from the mounting face
 rot_nut = [14, 2.4];         // its nut: across flats, thickness
-rot_body = [26, 16];         // body: diameter, depth behind the mounting face (with the lugs)
-rot_shaft = [6, 18];         // diameter, length from the mounting face
+rot_body = [28.5, 38 - 11 - rot_bush[1]];   // body: diameter, depth behind the mounting face (with the pins)
+rot_shaft = [6, rot_bush[1] + 11];          // diameter, length from the mounting face
+rot_peg = [2.5, 2];          // locating peg: diameter, height over the body's front
+rot_peg_r = [10.5, 13];      // its distance from the axis, somewhere in here: the pocket is a slot over it
+rot_peg_a = 90;              // the pocket's direction, degrees clockwise from up (the units keep their lettering out of its way)
 rot_step = 30;               // degrees per position
 
 // --- 3 mm LED, MEASURE ---
@@ -146,6 +154,33 @@ module ext_y(y0, t) {
          linear_extrude(t)
             children();
 }
+
+// The rotary switch's locating peg pocket, a radial slot blind in the
+// plate's back (and a little into the face), the axis at [x, z]
+rot_peg_depth = rot_peg[1] + 0.3;
+module rot_peg_pocket_2d(x, z) {
+   translate([x, z]) rotate(-rot_peg_a)
+      hull() for (r = rot_peg_r) translate([0, r]) circle(d = rot_peg[0] + 2 * fit, $fn = 24);
+}
+module rot_peg_pocket(x, z) {
+   ext_y(plate_t - rot_peg_depth, rot_peg_depth + 0.01) rot_peg_pocket_2d(x, z);
+}
+// Its box on the face [x0, z0, x1, z1]: the lettering stays off it
+function rot_peg_box(x, z) =
+   let (e = [for (r = rot_peg_r) [x + r * sin(rot_peg_a), z + r * cos(rot_peg_a)]], h = rot_peg[0] / 2 + fit)
+      [min(e[0].x, e[1].x) - h, min(e[0].y, e[1].y) - h, max(e[0].x, e[1].x) + h, max(e[0].y, e[1].y) + h];
+assert(rot_peg_depth <= plate_t + face_t - 0.6, "Rotary switch peg pocket leaves the face too thin");
+assert(rot_peg_r[1] + rot_peg[0] / 2 <= rot_body[0] / 2, "Rotary switch peg off its body");
+
+// Room for the rotary switch's body behind the plate, the axis at [x, z]:
+// cut from the unit's back, the walls give way where it comes near them
+rot_gap = 0.3;
+module rot_clearance(x, z) {
+   translate([x, plate_t - 0.01, z]) rotate([-90, 0, 0])
+      cylinder(d = rot_body[0] + 2 * rot_gap, h = rot_body[1] + 0.5, $fn = 64);
+}
+// The thinnest the floor or the top wall is left there (unit height h)
+function rot_wall_left(z, h) = min(wall, z - rot_body[0] / 2 - rot_gap, h - z - rot_body[0] / 2 - rot_gap);
 
 // Pan head screw from the front, head at y=0, shank to +y
 module mount_screw(len) {
