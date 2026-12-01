@@ -54,8 +54,11 @@ maker's logo.
 - **Buttons**: printed gray caps (the labels white, printed in as a
   second colour flush with the front) through the face, held behind the plate by their flange; a post
   presses a 6 x 6 mm tactile switch. The annunciator bar is a slot through
-  the cap: a 2 x 5 mm rectangular LED on the board reaches into a channel
-  in the cap's back and lights it, so the bar shows which audio is on.
+  the cap, its front 1 mm filled with natural (translucent) filament like
+  the marker lenses, flush with the cap's front: a 2 x 5 mm rectangular
+  LED on the board reaches into a channel in the cap's back and lights it
+  evenly, so the bar shows which audio is on (unlit it is a pale bar, not
+  an open slit).
 - **Marker lamps**: the lenses are printed in their windows with the
   body, in natural (translucent) filament through the whole front, flush
   with it, the letter a black inlay (`kma26_body_natural`,
@@ -122,10 +125,12 @@ Print the body front side down in four colours (`kma26_body` black,
 `kma26_body_white` the lettering, `kma26_body_natural` the lenses,
 `kma26_body_black` their letters; the same black filament as the body
 will do), the caps in gray, the MUTE cap in white, the knobs on their
-front. The button caps and the mic knob are two colour prints: each
-comes with a second STL in the same place, `kma26_buttons_white` (the
-labels) and `kma26_knob_mic_white` (the pointer line); load the STLs of a
-part into the slicer as one object and give each part its filament.
+front. The button caps are a three colour print: `kma26_buttons` gray,
+`kma26_buttons_white` the labels and `kma26_buttons_natural` the bars
+(the lenses' natural filament); the mic knob is a two colour print with
+`kma26_knob_mic_white` (the pointer line). The STLs of a part are in the
+same place; load them into the slicer as one object and give each part
+its filament.
 
 ### Assembly
 
