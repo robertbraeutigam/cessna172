@@ -8,7 +8,7 @@ The 172's magnetic ("wet") compass, sized like the Airpath C2300 in the
 172N (2.57" square front, about 4" deep). The card is a drum turned by a
 28BYJ-48 geared stepper. MobiFlight on an Arduino Nano of its own drives
 it from X-Plane's compass heading. The compass stands over the panel on the
-frame's right top bar, about where the windshield's middle is (see
+frame's top bar, about where the windshield's middle is (see
 [Cockpit frame](../frame/README.md)).
 
 | File | Parts |
@@ -162,7 +162,7 @@ white acrylic across the raised marks, or use a white paint pen.
 | 4 | M3 x 8 self tapping screw | ULN2003 board |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 10 | M3 x 10 countersunk self tapping screw | bezel (4), base into the shell (2), base onto the stand (4) |
-| 2 | M5 x 10 button head screw + T-nut | stand onto the frame's right top bar |
+| 2 | M5 x 10 button head screw + T-nut | stand onto the frame's top bar |
 
 ## Assembly
 
@@ -189,7 +189,7 @@ white acrylic across the raised marks, or use a white paint pen.
 6. With one colour, paint the lubber line and the lettering. Lay the bezel back on its
    back, the clear sheet into its pocket (film off, no fingerprints), the
    bezel on it, and screw both on together.
-7. Bolt the stand onto the right top bar (T-nuts in the top slot).
+7. Bolt the stand onto the frame's top bar (T-nuts in the top slot).
 
 ## Wiring
 

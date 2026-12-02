@@ -274,13 +274,12 @@ its own top-level directory; new components should follow the same layout.
     the old hub's shield) all use. `labels` drives
     the face lettering (asserts keep it off everything else). The `tg_*`,
     `vol_*`, `bar_led`, `nano_high` values are MEASURE (guesses).
-    The frame still has the Saitek radio panel, but its right part is
-    already as high as the whole stack needs (`stack_units_h` in
+    The frame cuts the stack's one cut-out (`stack_units_h` in
     `frame/frame.inc.scad`).
 
 - `compass/` — `compass.scad`: the 172's magnetic compass (Airpath C2300
   size), standing over the panel on a printed stand bolted into the frame's
-  right top bar (`frame/frame.inc.scad` repeats its sizes). The card is a
+  top bar (`frame/frame.inc.scad` repeats its sizes). The card is a
   drum (inverted cup) pressed onto a 28BYJ-48 stepper's shaft, over the
   motor, printed in black, its ticks and numbers standing out of the band
   (`mark_h`, painted white), numbers falling to the right like the real
@@ -303,7 +302,7 @@ its own top-level directory; new components should follow the same layout.
   line), drum, stand. The motor, ULN2003, sensor and magnet values are
   `lib/stepper.inc.scad`'s (MEASURE).
 
-- `instruments/` — the analogue instruments (stage 2 holes in the frame's
+- `instruments/` — the analogue instruments (holes in the frame's
   yoke sheet, `inst_c`).
   - `instrument.inc.scad` — the standard instrument, included by each:
     a 3 1/8" case put into the sheet's hole from behind (four screws from
@@ -491,52 +490,52 @@ its own top-level directory; new components should follow the same layout.
     length).
 
 - `frame/` — the aluminium extrusion frame on the desk and the 3 mm
-  plywood or HDF panel sheets over it, all 2020 profile. `frame.inc.scad` holds the
+  plywood or HDF panel sheets over it, all 2020 profile, planned for the
+  finished cockpit only (physical instruments, DIY radio stack, force
+  feedback yoke; the Saitek yoke and radio panel are bridged outside the
+  model). `frame.inc.scad` holds the
   extrusion/sheet standard, the
   sizes of the components it carries (copies of the other components'
-  values and MEASURE values for the bought Saitek yoke and radio panel,
-  keep them in sync), the layout and its checks (and the stage 2 sheet:
-  `front_bars2`, `cuts2`, `sheet_screws2`); `frame.scad` has the
+  values and MEASURE values for the yoke, keep them in sync), the layout
+  and its checks; `frame.scad` has the
   views and the cut list (echo), no printed parts. Its `main`, `front`,
-  `back` and `behind` views are the complete cockpit in stage 2: it `use`s
+  `back` and `behind` views are the complete cockpit: it `use`s
   every component's file and places its own model (a `cockpit_*` module
   in each component, in that component's coordinates, the instruments'
   `*_parts`); keep those modules when a component's views change, and
-  give a new component one. The other views are stage 1 with blocks. Every
+  give a new component one. The other views show blocks. Every
   component brings its own front face and is screwed onto a cut-out in the
   sheet; heavy or pulled ones also stand on the frame. The layout follows
-  the X-Plane 172N panel (`n172_*`) around the yoke column: the Saitek
-  yoke stands on the desk, clamped on its edge, its shaft through a round
-  hole in the sheet; above it the reserved instruments (`inst_c`: six-pack,
+  the X-Plane 172N panel (`n172_*`) around the yoke column (its height
+  the Saitek yoke's, its shaft through a round hole in the sheet): above
+  it the instruments (`inst_c`: six-pack,
   NAV 1 and 2 right of it, RPM beside the column), right of them the radio
-  stack; below the desk top the lower panel (primer, ignition,
+  stack (`stack_cut`, in the middle of the radio sheet); below the desk top the lower panel (primer, ignition,
   switch row, throttle box and flaps (`flaps/`) on the bottom bar),
-  its backs under the desk's underside and the yoke's clamps, its bottom
+  its backs under the desk's underside and the Saitek yoke's clamps
+  (`yoke_clamp_*`, kept for the bridge), its bottom
   over the pilot's knees (`knee_z`, the chair lowered), the parking brake
-  (`parkbrake/`) hanging under it between the knees (`knee_gap`). Stage 2 also
-  brings a DIY force feedback yoke, its housing set back (`ffb_back`) so
-  the instruments' deep cases fit in front of it. Stage 1 (now): the
-  left part above the desk is only as high as the yoke column needs, the
-  monitor shows the instruments; stage 2 (physical instruments) moves the
-  left top bar up to the right one's height and cuts a full height yoke
-  sheet, nothing else moves. The width is computed (`frame_w`). The frame
+  (`parkbrake/`) hanging under it between the knees (`knee_gap`). The DIY
+  force feedback yoke's housing stands set back (`ffb_back`), behind the
+  front rail, so the instruments' deep cases fit in front of it. The
+  width is computed (`frame_w`). The frame
   is two parts bolted together: the vertical front part in front of the
   desk edge (a bottom bar, three uprights on it: left end, the post
   (`x_p`) between the switch panel and the throttle box and between the
-  NAV indicators and the radios, right end; a low left and a high right
-  top bar; the pedestal (`pedestal/`) hanging under the bottom bar under
+  NAV indicators and the radios, right end; a top bar on them; both bars
+  continuous over the whole width; the pedestal (`pedestal/`) hanging under the bottom bar under
   the throttle; bars cut to length; four separate rectangular sheets,
   one per group, each mounted and taken off on its own: switches
   (primer, ignition, switch row), throttle (throttle, flaps), yoke (the
-  column, stage 2 the instruments), radio; each held on three sides
+  column, the instruments), radio; each held on three sides
   (`sides_held`, checked): they meet at the desk top (`z_seam`, loose, no
   bar where the yoke's clamps are) and at the post's left side
   (`x_seam`): the right sheets cover the post and are screwed onto it,
   the left ones onto corner brackets on its left side slot
   (`post_bracket`, `post_brackets`), their free legs flush with its
   front), and the
-  desk part (a ladder on the desk, stock lengths, its front rail cut at the
-  yoke), with 45 degree braces between them (stock bars cut square,
+  desk part (a ladder on the desk, stock lengths, both rails continuous
+  (`rail`)), with 45 degree braces between them (stock bars cut square,
   bought 45 degree connectors). The front rail runs past the sheet at both
   ends (`ear_len`), where two bought screw clamps clamp it onto the desk
   (no printed parts in the load path: they creep under constant load).

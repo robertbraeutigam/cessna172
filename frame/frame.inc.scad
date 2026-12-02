@@ -4,8 +4,8 @@
 // bolted together. 3 mm plywood or HDF sheets cover the front, one
 // rectangle per group of components, each mounted and taken off on its
 // own: switches (primer, ignition, switch row), throttle (throttle box,
-// flaps), radio (the stack) and yoke (the yoke column, the instruments in
-// stage 2). Every cockpit component brings its own front face, a hole is
+// flaps), radio (the stack) and yoke (the yoke column and the
+// instruments). Every cockpit component brings its own front face, a hole is
 // cut into its sheet for it and its face is screwed onto the sheet. Heavy
 // or pulled components (the throttle box) also stand on the frame and are
 // bolted to it; the parking brake and the pedestal hang under the bottom
@@ -30,31 +30,30 @@
 // clamps are in the way); the pilot lowers the chair for it.
 //
 //   yoke sheet                                 radio sheet
-//   six-pack | NAV 1/2 (stage 2), monitor      radio stack
-//   yoke column, RPM (stage 2)
+//   six-pack | NAV 1/2                         radio stack
+//   yoke column, RPM
 //   ---------------------------- desk top ------------------------------
 //   switches sheet: primer,       |  throttle sheet: throttle, flaps
 //   ignition, switches            |
 //   (parking brake under the column)  (pedestal under the throttle)
 //
-// Stage 1 (now): the yoke sheet is only as high as the yoke column needs,
-// the monitor behind it shows the six-pack, the NAV indicators and (partly)
-// the RPM. Stage 2 (physical instruments): the left top bar moves up to
-// the right one's height and a full height yoke sheet gets the reserved
-// instrument holes (inst_c, outlined in the "sheet" view); nothing else
-// moves.
+// The frame is planned for the physical instruments, the DIY radio stack
+// and the force feedback yoke only (the Saitek yoke and radio panel are
+// bridged outside the model; the lower panel keeps clear of the Saitek
+// yoke's clamps, yoke_clamp_*, for that).
 //
 // - Front part, vertical, in front of the desk edge: a bottom bar under
-//   the lower panel, three uprights standing on it, all as high as the
-//   right part (the left end one, the post between the switch panel and
-//   the throttle box below and between the NAV indicators and the radios
-//   above, the right end one), and two top bars: the left one low, the
-//   right one over the radio stack. The uprights' backs touch the desk edge
-//   (felt pads). The throttle box and the flaps panel stand on the bottom
-//   bar, the parking brake and the pedestal hang under it.
+//   the lower panel, three uprights standing on it (the left end one, the
+//   post between the switch panel and the throttle box below and between
+//   the NAV indicators and the radios above, the right end one) and one
+//   top bar on them over the instruments and the radio stack, the bottom
+//   and the top bar continuous over the whole width. The uprights' backs
+//   touch the desk edge (felt pads). The throttle box and the flaps panel
+//   stand on the bottom bar, the parking brake and the pedestal hang under
+//   it.
 // - Desk part, flat on the desk behind it: a ladder (front rail, rear rail,
-//   crossbars), the front rail cut at the yoke, which stands on the desk
-//   with its own clamps on the desk edge. The front part is bolted to the
+//   crossbars), both rails continuous; the force feedback yoke's housing
+//   stands behind the front rail (ffb_back). The front part is bolted to the
 //   front rail, and a 45 degree brace from each upright down to a crossbar
 //   stops it from rocking: a stock length, cut square, held by a bought 45
 //   degree connector at each end. The powered USB hub (README.md,
@@ -84,10 +83,7 @@ m5_head_d = 9.5;             // button head
 
 // --- Sheet ---
 sheet_t = 3;                 // plywood or HDF, the same as the printed panel_t
-sheet_h_max = 260;           // stage 1: left panel height above the desk at most; the monitor shows the
-                             // instruments over it (sheet_h is computed from the parts on it)
-sheet_h_r_max = 330;         // the right part's (sheet_h_r) at most: it may cover the monitor's bottom right
-                             // corner, where X-Plane draws its own radios
+sheet_h_max = 330;           // the panel's height above the desk (sheet_h) at most: the monitor shows the view over it
 sheet_edge = 25;             // sheet edge to a cut-out, at least
 sheet_web = 20;              // sheet between two cut-outs, at least
 screw_edge = 6;              // screw hole center to a cut-out, at least
@@ -113,47 +109,36 @@ edge_play = 2;               // front part back to the desk edge: a felt pad, th
 frame_overhang = ext + edge_play;     // frame front in front of the desk edge
 desk_low = -(desk.z + desk_skirt);    // the desk's underside at its front edge
 
-// --- Saitek Pro Flight Yoke, MEASURE ---
-// Spec sheet: 310 mm wide (the wheel), 380-464 mm deep with the shaft in /
-// out. The housing is about 100 mm high and about as wide as the radio
-// panel that sat on it (from memory). It stands on the desk, its front at
-// the desk edge, its two clamps on the desk edge: their spines go down in
-// front of the edge (behind the sheet), their jaws under the desk.
+// --- Yoke, MEASURE ---
+// The force feedback yoke (DIY): its housing (a guess, as wide and deep as
+// the Saitek yoke's) stands on the desk set back ffb_back behind the desk
+// edge, behind the front rail, so the instruments' cases fit in front of
+// it; its shaft is made as long as that needs. The column (shaft height,
+// wheel) is the Saitek yoke's, which stands at the desk edge until then
+// (spec sheet: 310 mm wide (the wheel), 380-464 mm deep with the shaft in
+// / out), its two clamps on the desk edge: their spines go down in front
+// of the edge (behind the sheet), their jaws under the desk; the lower
+// panel keeps clear of them.
 yoke_housing = [283, 280, 100];   // housing body: width, depth, height
-ffb_h = 130;                 // the future force feedback yoke's height
-// The force feedback yoke (DIY, stage 2, with the physical instruments):
-// its housing as wide and deep as the Saitek's (a guess), set back this
-// far behind the Saitek's front (the desk edge), so the instruments' cases
-// fit in front of it; its shaft is made as long as that needs.
-ffb_back = 36;
+ffb_h = 130;                 // the force feedback yoke's height
+ffb_back = 36;               // its housing front behind the desk edge
 yoke_shaft_z = 65;           // shaft center above the desk (the yoke column)
 yoke_shaft_d = 22;           // the shaft through the sheet
 yoke_hole_d = 28;            // its round hole in the sheet
-yoke_play = 5;               // housing to the front rail ends
+yoke_play = 5;               // housing to the crossbars
 yoke_reach = 100;            // housing front to the wheel's front, shaft in (spec: 380 deep) (view only)
 yoke_wheel_t = 45;           // the wheel with its grips, front to back
 yoke_wheel_w = 310;          // view only
-yoke_clamp_dx = 100;         // its clamps from the housing's middle
+yoke_clamp_dx = 100;         // the Saitek's clamps from the housing's middle
 yoke_clamp_w = 30;           // across (x)
 yoke_clamp_t = 10;           // spine, in front of the desk edge
 yoke_clamp_low = 20;         // below the desk underside (jaw and screw pad)
 
-// --- Saitek Pro Flight Radio Panel, MEASURE ---
-// Spec sheet: 283 x 84 mm front, 55 mm deep (106 mm with the bracket).
-// Logitech publishes the cut-out ("Construction dimensions for Flight
-// Panels"); radio_body is a guess until then.
-radio_front = [283, 84];
-radio_front_t = 3;
-radio_body = [275, 76];      // what goes through the sheet
-radio_depth = 55;            // behind the sheet
-
 // --- DIY radio stack, from radio/ ---
-// Reserved: the frame still has the Saitek radio panel, but the radio
-// sheet is already as high as the DIY stack needs, which hangs from
-// where the 172N's starts (n172_stack_dz), the Saitek panel at its bottom.
-// Its units are stack_w wide with a flange on the left and right ends
-// only, stacked without gaps in one cut-out as high as the stack. When it
-// replaces the Saitek panel, the radio sheet is cut again.
+// It hangs from where the 172N's starts (n172_stack_dz), in the middle of
+// the radio sheet. Its units are stack_w wide with a flange on the left
+// and right ends only, stacked without gaps in one cut-out as high as the
+// stack.
 stack_w = 224;               // unit_w
 stack_flange = 9;            // flange_w
 stack_cut_clear = 1;         // sheet_cut_clear
@@ -192,7 +177,7 @@ flaps_play = 0.5;            // body to its cut-out, sheet_cut_clear
 flaps_gap = 40;              // throttle box face to the flaps plate (172N: 70; less, as the box is moved right for the post)
 
 // --- Compass, from compass/compass.scad ---
-// It stands over the panel on the right top bar, about at the windshield's
+// It stands over the panel on the top bar, about at the windshield's
 // middle like the 172's (which hangs from the windshield's top): a printed
 // stand, its foot bolted into the bar's top slot (two M5, T-nuts), the
 // compass on its neck. It has its own Nano on a USB cable, nothing on the
@@ -294,7 +279,7 @@ n172_stack_dz = 224;         // radio stack's top over the yoke column
 n172_glare_dz = 241;         // glareshield (the panel top) over the yoke column
 n172_compass_dx = 290;       // the compass (the windshield's middle) right of the yoke column, a guess:
                              // about over the radio stack's left edge
-// Instruments (stage 2, reserved): 3 1/8" on 3.5" centres, the standard
+// Instruments: 3 1/8" on 3.5" centres, the standard
 // instrument from instruments/instrument.inc.scad: the case goes into the
 // hole from behind, four screws through the sheet on the diagonals
 six_step = 89;
@@ -346,22 +331,21 @@ x_rc = x_sw0 + n172_throttle_dx + throttle_shift;   // the throttle box's middle
 throttle_x0 = x_rc - throttle_size.x / 2;
 throttle_face_w = throttle_size.x + 2 * throttle_flange;
 flaps_x = x_rc + throttle_face_w / 2 + flaps_gap + flaps_plate.x / 2;
-// instruments (stage 2): six-pack, NAV 1 and 2 right of it, RPM under its right column
+// instruments: six-pack, NAV 1 and 2 right of it, RPM under its right column
 six_x = col_x + n172_six_dx;
 nav_x = six_x + six_step + n172_nav_dx;
-// yoke: housing, clamps, the front rail's ends
+// yoke: housing, the Saitek's clamps, the crossbars beside the housing
 yoke_x = [col_x - yoke_housing.x / 2, col_x + yoke_housing.x / 2];
 yoke_clamp_x = [for (s = [-1, 1]) [col_x + s * yoke_clamp_dx - yoke_clamp_w / 2, col_x + s * yoke_clamp_dx + yoke_clamp_w / 2]];
 x_bay0 = yoke_x[0] - yoke_play;
 x_bay1 = yoke_x[1] + yoke_play;
-// the post: the seam on its middle, right of the NAV indicators (stage 2)
+// the post: the seam on its middle, right of the NAV indicators
 // and left of the throttle box (checked)
 x_seam = nav_x + inst_cut_d / 2 + sheet_edge + seam_gap / 2;
 x_p = x_seam + seam_gap / 2;                 // the post's left side: the right sheets cover it
 x_br = x_p - post_bracket.x;                 // the brackets' left end, behind the left sheets
-radio_x = x_seam + sheet_edge + radio_body.x / 2 + 0.5;   // the radio's and the DIY stack's middle
-compass_x = col_x + n172_compass_dx;         // its card axis, on the right top bar
-compass_bolts = [for (s = [-1, 1]) [compass_x + s * compass_bolt_dx, ext / 2]];   // M5 into the right top bar's top slot, [x, y]
+compass_x = col_x + n172_compass_dx;         // its card axis, on the top bar
+compass_bolts = [for (s = [-1, 1]) [compass_x + s * compass_bolt_dx, ext / 2]];   // M5 into the top bar's top slot, [x, y]
 
 // --- Layout, z ---
 // Lower panel: the backs reach behind the sheet under the desk, so they
@@ -414,58 +398,51 @@ park_face = [park_x + park_face_x[0], park_z - park_size.z, park_x + park_face_x
 park_reach = [park_x - park_handle, park_axis_z - park_handle, park_x + park_face_x[1], park_z];
 // the sheets meet at the desk top (z_seam), their edges there loose
 z_seam = 0;
-// yoke column hole; the left top bar just over the shaft
+// yoke column hole
 col_cut = [col_x - yoke_hole_d / 2, col_z - yoke_hole_d / 2, col_x + yoke_hole_d / 2, col_z + yoke_hole_d / 2];
-z_tl = ceil(max(col_z + yoke_shaft_d / 2 + 3, col_cut[3] + sheet_web - ext) / round_cut) * round_cut;   // left top bar's bottom
-sheet_h = z_tl + ext;                        // the yoke sheet's top above the desk (stage 1)
-// instruments (stage 2), centres [x, z]
+// instruments, centres [x, z]
 inst_c = concat([for (z = n172_six_dz, i = [-1 : 1]) [six_x + i * six_step, col_z + z]],
                 [for (z = n172_six_dz) [nav_x, col_z + z]],
                 [[six_x + six_step + n172_rpm[0], col_z + n172_rpm[1]]]);
 inst_names = ["TC", "HI", "VSI", "ASI", "AI", "ALT", "NAV 1", "NAV 2", "RPM"];   // the lower row first
 inst_box = [min([for (c = inst_c) c.x]) - inst_cut_d / 2, min([for (c = inst_c) c.y]) - inst_cut_d / 2,
             max([for (c = inst_c) c.x]) + inst_cut_d / 2, max([for (c = inst_c) c.y]) + inst_cut_d / 2];
-// right top bar: over the instruments' top row (stage 2), at the glareshield
+// top bar: over the instruments' top row, at the glareshield
 z_tr = ceil(max(inst_box[3] + sheet_web, col_z + n172_glare_dz - ext) / round_cut) * round_cut;
-sheet_h_r = z_tr + ext;                      // right part's top (and the whole panel's in stage 2)
-// radio: the DIY stack hangs from the 172N's stack top, the Saitek panel at its bottom
+sheet_h = z_tr + ext;                        // the panel's top above the desk
+// radio: the DIY stack hangs from the 172N's stack top
 stack_top = min(col_z + n172_stack_dz, z_tr - sheet_web);
-radio_z0 = stack_top - stack_h;
-radio_cut = [radio_x - radio_body.x / 2 - 0.5, radio_z0,
-             radio_x + radio_body.x / 2 + 0.5, radio_z0 + radio_body.y + 1];
-radio_front_z0 = radio_cut[1] + 0.5 - (radio_front.y - radio_body.y) / 2;
-stack_cut = [radio_x - stack_w / 2 + stack_flange - stack_cut_clear, radio_z0,
-             radio_x + stack_w / 2 - stack_flange + stack_cut_clear, stack_top];
-stack_face = [radio_x - stack_w / 2, radio_z0, radio_x + stack_w / 2, stack_top];
+stack_z0 = stack_top - stack_h;
+stack_cut_w = stack_w - 2 * (stack_flange - stack_cut_clear);
 
-// frame width: the right end upright right of the radios and the flaps
-frame_w = ceil((max(radio_cut[2], stack_face[2], flaps_face[2], throttle_face[2]) + sheet_edge) / round_d) * round_d;
+// frame width: the right end upright right of the stack and the flaps
+frame_w = ceil(max(x_seam + seam_gap / 2 + 2 * sheet_edge + stack_cut_w, flaps_face[2] + sheet_edge, throttle_face[2] + sheet_edge)
+               / round_d) * round_d;
+stack_x = (x_seam + seam_gap / 2 + frame_w) / 2;   // the stack's middle, in the radio sheet's
+stack_cut = [stack_x - stack_cut_w / 2, stack_z0, stack_x + stack_cut_w / 2, stack_top];
+stack_face = [stack_x - stack_w / 2, stack_z0, stack_x + stack_w / 2, stack_top];
 
-cuts = [ign_cut, switch_cut, throttle_cut, radio_cut, primer_cut, flaps_cut];   // [x0, z0, x1, z1] on the sheet (col_cut is round)
+cuts = [ign_cut, switch_cut, throttle_cut, stack_cut, primer_cut, flaps_cut];   // [x0, z0, x1, z1] on the sheet (col_cut and the instruments' are round)
 
-// Front part: uprights on the bottom bar, all as high as the right part,
-// [left side x, z0, z1]: the left end one (a brace, the stage 2 top bar),
-// the post, the right end one
+// Front part: uprights on the bottom bar, under the top bar,
+// [left side x, z0, z1]: the left end one, the post, the right end one
 uprights = [[0, z_bb, z_tr], [x_p, z_bb, z_tr], [frame_w - ext, z_bb, z_tr]];
 upright_xs = [for (u = uprights) u[0]];
-// bars along x: [x0, x1, z0] (y 0 .. ext), the left top bar's bottom at z_l
-function front_bars_at(z_l) =
-             [[0, frame_w, z_bb - ext],                // bottom bar
-              [ext, x_p, z_l],                        // left top bar, between the left end upright and the post
-              [x_p, frame_w, z_tr]];                  // right top bar, on the post and the right end upright
-front_bars = front_bars_at(z_tl);
+// bars along x, both over the whole width: [x0, x1, z0] (y 0 .. ext)
+front_bars = [[0, frame_w, z_bb - ext],            // bottom bar, under the uprights
+              [0, frame_w, z_tr]];                 // top bar, on them
 // Sheets [x0, z0, x1, z1], rectangles meeting at the desk top (z_seam,
 // loose) and at the post's left side (x_seam). Each is held on three sides:
 // - switches: the left end upright, the bottom bar, the post's brackets
 // - throttle: the post, the bottom bar, the right end upright
-// - yoke: the left end upright, the left top bar, the post's brackets
-// - radio: the post, the right top bar, the right end upright
+// - yoke: the left end upright, the top bar, the post's brackets
+// - radio: the post, the top bar, the right end upright
 sheet_switches = [0, sheet_bottom, x_seam - seam_gap / 2, z_seam];
 sheet_throttle = [x_seam + seam_gap / 2, sheet_bottom, frame_w, z_seam];
 sheet_yoke = [0, z_seam, x_seam - seam_gap / 2, sheet_h];
-sheet_radio = [x_seam + seam_gap / 2, z_seam, frame_w, sheet_h_r];
+sheet_radio = [x_seam + seam_gap / 2, z_seam, frame_w, sheet_h];
 
-// desk part: the front rail behind the front part, cut at the yoke, at
+// desk part: the front rail behind the front part, one stock length, at
 // least ear_len past the sheet at both ends
 crossbar_xs = upright_xs;    // left sides: under the uprights on the desk
 brace_xs = upright_xs;
@@ -477,14 +454,14 @@ brace_room = 30;             // upright above the brace, for the connector's leg
 brace_rise = brace_len / sqrt(2);
 brace_top = ext + brace_rise;
 brace_foot_y = ext + brace_rise + ext * sqrt(2);   // the brace's back end on the crossbar
-yoke_front_y = frame_overhang;               // housing front at the desk edge
-ffb_front_y = yoke_front_y + ffb_back;       // the force feedback yoke's housing front (stage 2)
+yoke_front_y = frame_overhang;               // the desk edge, the Saitek's housing front
+ffb_front_y = yoke_front_y + ffb_back;       // the force feedback yoke's housing front
 crossbar_len = ceil((ffb_front_y + yoke_housing.y - ext) / round_d) * round_d;
 rear_y = 2 * ext + crossbar_len;
 frame_d = rear_y + ext;
-rails = [[x_bay0 - ceil((x_bay0 + ear_len) / round_d) * round_d, x_bay0],
-         [x_bay1, x_bay1 + ceil((frame_w - x_bay1 + ear_len) / round_d) * round_d]];
-clamp_xs = [rails[0][0] + ear_len / 2, rails[1][1] - ear_len / 2];   // desk clamps, on the rail ends
+rail_len = ceil((frame_w + 2 * ear_len) / round_d) * round_d;
+rail = [(frame_w - rail_len) / 2, (frame_w + rail_len) / 2];   // the front rail's ends, [x0, x1]
+clamp_xs = [rail[0] + ear_len / 2, rail[1] - ear_len / 2];   // desk clamps, on the rail ends
 
 // --- Pedestal, under the bottom bar ---
 legs = [col_x - knee_w / 2, col_x + knee_w / 2];         // open for the legs (under knee_z)
@@ -496,7 +473,11 @@ pedestal_face = [pedestal_x - pedestal_size.x / 2, pedestal_z, pedestal_x + pede
 function spread(a, b, step) = let(n = max(1, ceil((b - a) / step))) [for (i = [0 : n]) a + (b - a) * i / n];
 function clear_of(p, rects, m) =
    len([for (r = rects) if (p.x > r[0] - m && p.x < r[2] + m && p.y > r[1] - m && p.y < r[3] + m) 1]) == 0;
-avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face]);
+// The screws keep clear of the instruments' screw ears behind the sheet
+// and the AI's bezel in front.
+function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
+avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
+               [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
 sheets = [sheet_switches, sheet_throttle, sheet_yoke, sheet_radio];
 sheet_names = ["switches", "throttle", "yoke", "radio"];
 function on_sheet(p, sheets = sheets) = len([for (r = sheets) if (p.x >= r[0] + sheet_screw_edge && p.x <= r[2] - sheet_screw_edge
@@ -514,40 +495,23 @@ function sides_held(screws, r) = let(s = screws_on(screws, r), m = ext / 2 + sea
    + (side_held([for (p = rel) if (p.y <= m) p], 0, w) ? 1 : 0) + (side_held([for (p = rel) if (h - p.y <= m) p], 0, w) ? 1 : 0);
 // the left sheets' screws in the post's brackets, below and above the
 // desk top: clear of the corner brackets of the post's joints on its left
-// side (the bottom bar's over it, the left top bar's under the bar at z_l),
-// the two brackets either side of the desk top apart
-function bracket_screws_for(z_l, avoid) =
+// side (under the top bar, over the bottom bar), the two brackets either
+// side of the desk top apart
+post_brackets =
    [for (r = [[z_bb + ext + post_bracket.y / 2, z_seam - post_bracket.y / 2 - 1],
-              [z_seam + post_bracket.y / 2 + 1, z_l - ext - post_bracket.y / 2]],
+              [z_seam + post_bracket.y / 2 + 1, z_tr - ext - post_bracket.y / 2]],
          z = spread(r[0], r[1], screw_step_upright))
       if (clear_of([x_p - post_bracket_hole, z], avoid, screw_edge)) [x_p - post_bracket_hole, z]];
-// on the uprights (below and above the desk top, for the sheets there;
-// the left end one up to the left top bar's bottom z_l, the post from the
-// bottom bar's slot to the right top bar's), the bars, and the brackets
-function screws_for(z_l, avoid, sheets) = concat([for (p = concat(
-      [for (u = [uprights[0], uprights[2]], r = [[u[1] + 20, z_seam - sheet_screw_edge], [z_seam + sheet_screw_edge, (u[0] == 0 ? z_l : u[2]) - 20]],
+// on the end uprights (below and above the desk top, for the sheets
+// there), the post (from the bottom bar's slot to the top bar's), the
+// bars, and the brackets, [x, z]
+sheet_screws = concat([for (p = concat(
+      [for (u = [uprights[0], uprights[2]], r = [[u[1] + 20, z_seam - sheet_screw_edge], [z_seam + sheet_screw_edge, u[2] - 20]],
             z = spread(r[0], r[1], screw_step_upright)) [u[0] + ext / 2, z]],
       [for (r = [[z_bb - ext / 2, z_seam - sheet_screw_edge], [z_seam + sheet_screw_edge, z_tr + ext / 2]],
             z = spread(r[0], r[1], screw_step_upright / 2)) [x_p + ext / 2, z]],   // closer: the throttle face's flange covers some
-      [for (b = front_bars_at(z_l), x = spread(b[0] + ext / 2, b[1] - ext / 2, screw_step)) [x, b[2] + ext / 2]]))
-   if (clear_of(p, avoid, screw_edge) && on_sheet(p, sheets)) p], bracket_screws_for(z_l, avoid));
-// the brackets' screws, [x, z] (stage 1, stage 2)
-post_brackets = bracket_screws_for(z_tl, avoid);
-sheet_screws = screws_for(z_tl, avoid, sheets);
-// --- Stage 2 (views only): the physical instruments and the DIY radio stack ---
-// The left top bar at the right one's height, a full height yoke sheet
-// with the instruments' holes, the stack's cut-out for the Saitek radio's
-// (the radio sheet cut again). The screws keep clear of the
-// instruments' screw ears behind the sheet and the AI's bezel in front.
-function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
-front_bars2 = front_bars_at(z_tr);
-sheet_yoke2 = [0, z_seam, x_seam - seam_gap / 2, sheet_h_r];
-sheets2 = [sheet_switches, sheet_throttle, sheet_yoke2, sheet_radio];
-cuts2 = concat([for (c = cuts) if (c != radio_cut) c], [stack_cut]);
-avoid2 = concat(cuts2, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
-                [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
-sheet_screws2 = screws_for(z_tr, avoid2, sheets2);
-post_brackets2 = bracket_screws_for(z_tr, avoid2);
+      [for (b = front_bars, x = spread(b[0] + ext / 2, b[1] - ext / 2, screw_step)) [x, b[2] + ext / 2]]))
+   if (clear_of(p, avoid, screw_edge) && on_sheet(p)) p], post_brackets);
 // M5 through the throttle box floor into T-nuts in the bottom bar's top slot, [x, y]
 throttle_bolts = [for (x = throttle_bolt_xs) [throttle_x0 + x, throttle_y0 + throttle_bolt_y]];
 // M5 up through the pedestal's top plate into T-nuts in the bottom bar's bottom slot, [x, y]
@@ -566,16 +530,14 @@ for (c = [throttle_cut, flaps_cut])
    assert(c[0] >= x_seam + sheet_edge && c[2] <= frame_w - sheet_edge && c[3] <= z_seam - sheet_edge,
           "Throttle or flaps cut-out off the throttle sheet");
 assert(post_bracket_hole >= sheet_screw_edge + seam_gap, "The brackets' screws too close to the left sheets' edge");
-for (b = [post_brackets, post_brackets2], i = [0 : len(b) - 2])
-   assert(b[i + 1].y - b[i].y >= post_bracket.y + 1, "The post's brackets overlap");
-assert(compass_x - compass_foot.x / 2 >= x_p && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the right top bar");
-assert(radio_cut[0] - x_seam >= sheet_edge && stack_cut[0] - x_seam >= sheet_edge, "Radio too close to the post");
-assert(frame_w - max(radio_cut[2], stack_cut[2], flaps_cut[2]) >= sheet_edge, "Right part's cut-outs too close to the sheet edge");
-assert(radio_cut[1] >= z_seam + sheet_edge, "Radio too close to the radio sheet's bottom");
-assert(radio_front_z0 + radio_front.y <= z_tr - sheet_web && stack_cut[3] <= z_tr - sheet_web + 0.01,
-       "Radio or DIY stack too high for the radio sheet");
-assert(stack_face[0] >= x_seam + screw_edge && stack_face[2] <= frame_w - screw_edge, "DIY radio stack runs off the radio sheet");
-assert(radio_body.x <= radio_front.x - 6 && radio_body.y <= radio_front.y - 6, "Radio front does not cover its cut-out");
+for (i = [0 : len(post_brackets) - 2])
+   assert(post_brackets[i + 1].y - post_brackets[i].y >= post_bracket.y + 1, "The post's brackets overlap");
+assert(compass_x - compass_foot.x / 2 >= 0 && compass_x + compass_foot.x / 2 <= frame_w, "Compass stand off the top bar");
+assert(stack_cut[0] - x_seam >= sheet_edge, "Radio stack too close to the post");
+assert(frame_w - max(stack_cut[2], flaps_cut[2]) >= sheet_edge, "Right part's cut-outs too close to the sheet edge");
+assert(stack_cut[1] >= z_seam + sheet_edge, "Radio stack too close to the radio sheet's bottom");
+assert(stack_cut[3] <= z_tr - sheet_web + 0.01, "Radio stack too high for the radio sheet");
+assert(stack_face[0] >= x_seam + screw_edge && stack_face[2] <= frame_w - screw_edge, "Radio stack runs off the radio sheet");
 assert(switch_cut[0] - ign_cut[2] >= sheet_web - 0.01, "Ignition and switch panel holes too close");
 assert(x_seam - switch_cut[2] >= sheet_edge && x_s0 + switch_back.x + 3 <= x_br, "Switch panel too close to the post or its brackets");
 assert(primer_face_r[2] + 1 <= x_sw0, "Primer face runs into the ignition face");
@@ -596,27 +558,25 @@ assert(flaps_cut[3] <= back_top_max([flaps_cut[0], flaps_cut[2]]), "Flaps body r
 // every sheet held on three sides at least, two screws on each
 for (i = [0 : len(sheets) - 1])
    assert(sides_held(sheet_screws, sheets[i]) >= 3, str("The ", sheet_names[i], " sheet is held on fewer than three sides"));
-for (i = [0 : len(sheets2) - 1])
-   assert(sides_held(sheet_screws2, sheets2[i]) >= 3, str("The ", sheet_names[i], " sheet (stage 2) is held on fewer than three sides"));
 for (c = yoke_clamp_x)
-   assert(c[1] + 3 <= x_br && c[0] >= ext + 3, "The yoke's clamps run into the post's brackets or the left upright");
+   assert(c[1] + 3 <= x_br && c[0] >= ext + 3, "The Saitek yoke's clamps run into the post's brackets or the left upright");
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
-assert(col_z + yoke_shaft_d / 2 <= z_tl - 3, "Yoke shaft runs into the left top bar");
 assert(yoke_hole_d >= yoke_shaft_d + 4, "Yoke column hole too tight");
 assert(x_bay0 >= ext + 3 && x_bay1 + 3 <= x_p, "Yoke runs into the left upright's or the post's crossbar");
-// instruments (stage 2)
+assert(ffb_front_y >= 2 * ext + 3, "Force feedback yoke's housing runs into the front rail");
+// instruments
 for (i = [0 : len(inst_c) - 1])
    let(r = circ(inst_c[i], inst_cut_d)) {
-      assert(inside(r, sheet_yoke2, sheet_edge) && r[3] <= z_tr - sheet_web + 0.01,
-             str(inst_names[i], " (stage 2) off the yoke sheet"));
-      assert(apart(r, col_cut, sheet_web), str(inst_names[i], " (stage 2) too close to the yoke column hole"));
+      assert(inside(r, sheet_yoke, sheet_edge) && r[3] <= z_tr - sheet_web + 0.01,
+             str(inst_names[i], " off the yoke sheet"));
+      assert(apart(r, col_cut, sheet_web), str(inst_names[i], " too close to the yoke column hole"));
       for (j = [0 : len(inst_c) - 1])
-         assert(i == j || norm(inst_c[i] - inst_c[j]) >= max(inst_cut_d + 3, inst_body_d + 1), str(inst_names[i], " (stage 2) runs into another instrument"));
+         assert(i == j || norm(inst_c[i] - inst_c[j]) >= max(inst_cut_d + 3, inst_body_d + 1), str(inst_names[i], " runs into another instrument"));
       let(b = circ(inst_c[i], inst_body_d))
          assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h || inst_depth <= ffb_front_y - 3,
-                str(inst_names[i], " (stage 2) runs into the force feedback yoke's housing"));
-      assert(r[2] <= x_seam - sheet_edge, str(inst_names[i], " (stage 2) too close to the post"));
-      assert(circ(inst_c[i], inst_body_d)[2] + 3 <= x_br, str(inst_names[i], " (stage 2) case runs into the post's brackets"));
+                str(inst_names[i], " runs into the force feedback yoke's housing"));
+      assert(r[2] <= x_seam - sheet_edge, str(inst_names[i], " too close to the post"));
+      assert(circ(inst_c[i], inst_body_d)[2] + 3 <= x_br, str(inst_names[i], " case runs into the post's brackets"));
    }
 let(i = search(["AI"], inst_names)[0])
    for (j = [0 : len(inst_c) - 1]) if (j != i)
@@ -625,33 +585,30 @@ let(i = search(["AI"], inst_names)[0])
                 str("AI's bezel runs into ", inst_names[j]));
 let(i = search(["AI"], inst_names)[0], b = circ(inst_c[i], inst_body_d))
    assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h || ai_depth <= ffb_front_y - 3,
-          "AI (stage 2) runs into the force feedback yoke's housing");
+          "AI runs into the force feedback yoke's housing");
 let(i = search(["ALT"], inst_names)[0], b = circ(inst_c[i], inst_body_d))
    assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h || alt_depth <= ffb_front_y - 3,
-          "ALT (stage 2) runs into the force feedback yoke's housing");
+          "ALT runs into the force feedback yoke's housing");
 let(i = search(["HI"], inst_names)[0], b = circ(inst_c[i], inst_body_d))
    assert(!overlaps([b[0], b[2]], yoke_x) || (inst_c[i].y + hi_deep_z >= ffb_h || hi_depth <= ffb_front_y - 3)
                                            && (b[1] >= ffb_h || hi_low_depth <= ffb_front_y - 3),
-          "HI (stage 2) runs into the force feedback yoke's housing");
+          "HI runs into the force feedback yoke's housing");
 let(i = search(["TC"], inst_names)[0], b = circ(inst_c[i], inst_body_d))
    assert(!overlaps([b[0], b[2]], yoke_x) || (inst_c[i].y + tc_deep_z >= ffb_h || tc_depth <= ffb_front_y - 3)
                                            && (b[1] >= ffb_h || tc_low_depth <= ffb_front_y - 3),
-          "TC (stage 2) runs into the force feedback yoke's housing");
+          "TC runs into the force feedback yoke's housing");
 for (n = ["NAV 1", "NAV 2"]) let(i = search([n], inst_names)[0], b = circ(inst_c[i], inst_body_d))
    assert(!overlaps([b[0], b[2]], yoke_x) || b[1] >= ffb_h
           || (!overlaps([inst_c[i].x + nav_deep_x, b[2]], yoke_x) || nav_depth <= ffb_front_y - 3) && nav_low_depth <= ffb_front_y - 3,
-          str(n, " (stage 2) runs into the force feedback yoke's housing"));
-for (i = [0 : 7])
-   assert(inst_c[i].y - inst_cut_d / 2 >= sheet_h, str(inst_names[i], " hidden behind the stage 1 yoke sheet (the monitor shows it)"));
-assert(sheet_h <= sheet_h_max, "Left panel too high for the monitor");
-assert(sheet_h_r <= sheet_h_r_max, "Right part of the panel too high for the monitor");
+          str(n, " runs into the force feedback yoke's housing"));
+assert(sheet_h <= sheet_h_max, "Panel too high for the monitor");
 assert(abs(throttle_y0 + throttle_bolt_y - ext / 2) < 0.01, "Throttle floor bolts miss the bottom bar's slot");
 assert(x_p + ext + 3 <= throttle_x0 - throttle_play && flaps_cut[2] <= frame_w - ext, "Throttle box or flaps over an upright");
 assert(throttle_z + throttle_rod_z <= switch_z + n172_throttle_dz, "Throttle rods higher than in the 172N");
 assert(throttle_cut[1] - sheet_bottom >= ext && flaps_cut[1] - sheet_bottom >= ext, "Throttle or flaps cut-out over the bottom bar");
 assert(ext + brace_rise + ext / sqrt(2) <= rear_y, "Braces do not land on the crossbars");
 assert(brace_top + brace_room <= z_tr, "Braces too long: no room for the connector on the upright");
-assert(rails[1][1] - rails[0][0] <= desk.x && frame_d <= frame_overhang + desk.y, "Frame does not fit on the desk");
+assert(rail_len <= desk.x && frame_d <= frame_overhang + desk.y, "Frame does not fit on the desk");
 assert(2 * ext - frame_overhang >= 10, "Front rail barely on the desk");
 // leg room: under the desk top only what stays over the knees
 assert(sheet_bottom >= knee_z + 10 || legs[1] <= 0, "Lower panel runs into the knees (lower the chair, knee_z)");

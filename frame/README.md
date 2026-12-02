@@ -7,15 +7,21 @@ the panel sheet over it.
 
 [![Cockpit frame](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)
 
-The `main`, `front`, `back` and `behind` views show the complete cockpit
-as it will be in stage 2, every component's own model in its place: the
+The `main`, `front`, `back` and `behind` views show the complete cockpit,
+every component's own model in its place: the
 instruments, the DIY radio stack, the compass, the DIY yoke's wheel in
 front of the force feedback yoke's housing (a box), the lower panel and
 the pedestal. `frame.scad` takes them with `use` from the components'
 files (each has a `cockpit_*` module, the instruments their `*_parts`),
-so they are rendered again when one of them changes. The `stage1` view
-and the others show the frame as it is built now, the components as
-blocks (the Saitek yoke and radio panel).
+so they are rendered again when one of them changes. The `blocks` view
+and the others show the components as blocks.
+
+The frame is planned for the finished cockpit only: the physical
+instruments, the DIY radio stack and the force feedback yoke. Until they
+are built, the Saitek yoke and radio panel are bridged outside the model
+(for example the yoke raised onto the front rail); the lower panel still
+keeps clear of the Saitek yoke's clamps under the desk edge
+(`yoke_clamp_*`).
 
 The panel is laid out like the X-Plane 172N's (the `n172_*` values,
 measured off its panel and scaled by its 3 1/8" instruments), with the
@@ -26,24 +32,21 @@ beside the column, the radio stack right of those, and the lower panel
 far below the column as in the 172N or lower where the desk or the
 yoke's clamps are in the way, with the parking brake and the pedestal
 hanging under it.
-Lower the chair for it: the knees go under the lower panel. In stage 1 (now) the left part above the desk is
-only as high as the yoke column needs and the monitor behind it shows
-the instruments; in stage 2 physical instruments go into a full height
-yoke sheet without moving anything else (see below).
+Lower the chair for it: the knees go under the lower panel. The monitor
+behind the panel shows the view over it (the panel is 330 mm high above
+the desk, checked against `sheet_h_max`).
 
 The frame is all 2020 extrusion (one profile, M5 T-nuts everywhere) in two
 parts, each built on its own and then bolted together:
 
 - **Front part**, vertical, in front of the desk edge, from below the
-  lower panel up to the top bars: a bottom bar under the lower panel;
-  three uprights standing on it, all as high as the right part: the left
+  lower panel up to the top bar: a bottom bar under the lower panel;
+  three uprights standing on it: the left
   end one, the post (between the switch panel and the throttle box below
   the desk top, between the NAV indicators and the radios above it) and
-  the right end one; a low left top bar between the left end upright and
-  the post, just over the yoke's shaft, and the right top bar over the
-  radios, on the post and the right end upright. The left end upright is
-  as high as the right part already, for its brace and the stage 2 top
-  bar. The throttle box and the flaps panel stand on the bottom bar, the
+  the right end one; the top bar on them, over the instruments and the
+  radios. The bottom and the top bar are continuous over the whole width
+  (900 mm), the uprights between them. The throttle box and the flaps panel stand on the bottom bar, the
   parking brake and the pedestal hang under it (there is no bar of their
   own). The uprights' backs touch the desk edge (felt pads), so pushing
   the frame away hits a stop. Its bars are cut to length (`round_cut`), as
@@ -51,27 +54,26 @@ parts, each built on its own and then bolted together:
   rectangular sheets of 3 mm plywood or HDF (see *Sheets* below), one per
   group of components, screwed onto its front slots.
 - **Desk part**, flat on the desk behind it: a ladder of a front rail, a
-  rear rail and three crossbars (under the three uprights), stock lengths. The front rail is cut at
-  the yoke. The front part is bolted to the front rail with corner
+  rear rail and three crossbars (under the three uprights), stock lengths,
+  both rails continuous (the force feedback yoke's housing stands behind
+  the front rail). The front part is bolted to the front rail with corner
   brackets, and a 45 degree brace from each upright down to a crossbar stops it from rocking. The braces are 200 mm
   stock bars cut square, held by a bought 45 degree connector for 2020 at
   each end, in the obtuse angle (at the top the upright needs 30 mm above
   the brace for it).
 
-**Yoke**: the Saitek yoke stands on the desk between the front rail's
-halves, its front on the desk edge, clamped on the edge with its own
-clamps, whose spines go down behind the sheet (no part of the front part
-is there). Its shaft comes through a round hole in the yoke sheet
-(`yoke_hole_d`, 28 mm), 65 mm above the desk (`yoke_shaft_z`) and 266 mm
-from the left edge; the left top bar is just over it, so the yoke sheet
-ends 100 mm above the desk. With the shaft in, the wheel is about 30 mm in
-front of the sheet (`yoke_reach`, checked). The stand-in for a future
-force feedback yoke (DIY, comes with the stage 2 instruments: `ffb_h`,
-130 mm high) stands 30 mm over the yoke sheet, its housing 36 mm further
-back than the Saitek's (`ffb_back`, its shaft made as long as that needs),
-so the instruments' cases fit in front of it. The Saitek could not go
-back: its clamps need the desk edge, and its wheel would come within
-about 2 mm of the sheet with the shaft in.
+**Yoke**: the force feedback yoke (DIY; its housing a stand-in box,
+`yoke_housing`, 130 mm high, `ffb_h`) stands on the desk 36 mm behind
+the desk edge (`ffb_back`), behind the front rail (checked), so the
+instruments' cases fit in front of it. Its shaft comes through a round
+hole in the yoke sheet (`yoke_hole_d`, 28 mm), 65 mm above the desk
+(`yoke_shaft_z`) and 315 mm from the left edge, made as long as that
+needs. With the shaft in, the wheel is about 30 mm in front of the sheet
+(`yoke_reach`, checked). The column's height and the wheel are the
+Saitek yoke's. The Saitek itself stands at the desk edge with its clamps
+on the edge (their spines go down behind the sheet), where the front rail
+now lies, so until the force feedback yoke exists it has to be bridged,
+for example raised onto the rail.
 
 **Lower panel**, below the desk top. The panels' backs reach behind the
 sheet under the desk, so they stay under its underside (30 mm, `desk`)
@@ -113,28 +115,20 @@ its top plate into the bar's bottom slot (`pedestal_bolts`) and a lip on
 the top plate behind the bar, so pushing the wheel does not tip it. There
 is no sheet or bar of its own.
 
-**Right part**: the **Saitek radio panel**, at the bottom of the place of
-the DIY [radio stack](../radio/README.md), right of the NAV indicators and the post. The
-stack hangs from where the 172N's starts (`n172_stack_dz`, its top 289 mm
+**Right part**: the DIY [radio stack](../radio/README.md), right of the
+NAV indicators and the post, in the middle of the radio sheet (`stack_x`).
+It hangs from where the 172N's starts (`n172_stack_dz`, its top 289 mm
 above the desk): the KMA 26 audio panel (33 mm, 1.30"), the two KX155s and
-the KT 76C, 176.5 mm in all (`stack_units_h`). The right top bar is over
-the instruments' top row and at the 172N's glareshield, so the right part
-is 330 mm high, checked against `sheet_h_r_max` (330 mm): it covers the
-monitor's bottom right corner, where X-Plane draws its own radios. The
-`sheet` view outlines the stack's place. The frame ends 25 mm of sheet
-right of the radio panel (`frame_w` is computed, 900 mm).
+the KT 76C, 176.5 mm in all (`stack_units_h`), in one cut-out
+(`stack_cut`). The frame is as wide as the flaps panel needs (25 mm of
+sheet right of it; `frame_w` is computed, 900 mm).
 
-**Stage 2, physical instruments.** The instruments' places are reserved
-(`inst_c`, outlined in the `sheet` view): 81 mm holes (3 1/8"
+**Instruments.** The top bar is over the instruments' top row and at the
+172N's glareshield. The instruments' holes (`inst_c`) are 81 mm (3 1/8"
 instruments) on 89 mm (3.5") centres, the six-pack in two rows 92 and
 180 mm over the yoke column, its middle column 9 mm left of it; NAV 1 and
 NAV 2 in a column 100 mm right of the six-pack's, in the same rows; the
-RPM indicator beside the column, under the VSI. In stage 1 the
-six-pack and the NAV indicators are above the yoke sheet, where the
-monitor shows them; the RPM is mostly behind it. For stage 2 the left top
-bar moves up to the right one's height (the left end upright already
-reaches there), and a new yoke sheet, as high as the radio sheet, is cut
-with all the instruments' holes; the monitor goes up behind the glareshield. The
+RPM indicator beside the column, under the VSI. The
 build checks that the instruments stay on the yoke sheet, clear of each
 other, the yoke column hole and the post (25 mm of sheet to the seam,
 their cases clear of the post's brackets behind it), and that their cases
@@ -164,8 +158,8 @@ The frame overhangs the desk edge by 22 mm (`frame_overhang`: a 2020 and
 a 2 mm felt pad), so the sheet is 22 mm in front of the desk edge; the
 front rail lies 18 mm on the desk.
 
-**Desk clamps**: the front rail runs at least 50 mm past the sheet at each
-end (`ear_len`; its halves are 250 and 500 mm). There a
+**Desk clamps**: the front rail runs 50 mm past the sheet at each
+end (`ear_len`; it is 1000 mm). There a
 bought screw clamp with rubber jaws clamps each
 rail end onto the desk (the `clamp` view): the fixed jaw on the rail, the
 spine in front of it beside the sheet, the screw jaw on the desk
@@ -182,7 +176,7 @@ per group of components, each cut, fitted with its components, wired,
 mounted and taken off on its own (drop-in T-nuts in the slots, so no
 bar has to come off). Each is held on three sides, the fourth is loose:
 they meet at the desk top (the seam, `z_seam`) with no bar behind them
-(the yoke's clamps are there), and at the post's left side (`x_seam`),
+(the Saitek yoke's clamps are there), and at the post's left side (`x_seam`),
 1 mm apart (`seam_gap`). The throttle and radio sheets cover the post
 and are screwed into its front slot. The switches and yoke sheets'
 edges there are screwed onto 2020 corner brackets (the cast ones with a
@@ -193,7 +187,7 @@ corner (`post_bracket_hole`), so the screw is 9.5 mm from the sheet's
 edge. Glue an M5 nut onto the back of each free leg, so the screw comes
 out from the front. The brackets keep clear of the corner brackets of
 the post's own joints (on its left side too), of each other, of the
-switch panel's back and of the yoke's clamps, and in stage 2 of the NAV
+switch panel's back and of the Saitek yoke's clamps, and of the NAV
 indicators' cases (4 mm), all checked. The M5 screws are at least 8 mm
 from a sheet's edge (`sheet_screw_edge`, wood). The build checks every
 sheet is held on three sides: at least two screws on each, spread over
@@ -204,8 +198,8 @@ pulled stand on bars of their own).
 |---|---|---|---|---|
 | switches | primer, ignition, switch row | 560.5 x 160 | left end upright, bottom bar, the post's brackets | top |
 | throttle | throttle box, flaps | 338.5 x 160 | post, bottom bar, right end upright | top |
-| radio | radio panel (DIY stack) | 338.5 x 330 | post, right top bar, right end upright | bottom |
-| yoke | yoke column hole (stage 2: the instruments) | 560.5 x 100 (stage 2: x 330) | left end upright, left top bar, the post's brackets | bottom |
+| radio | radio stack | 338.5 x 330 | post, top bar, right end upright | bottom |
+| yoke | yoke column hole, the instruments | 560.5 x 330 | left end upright, top bar, the post's brackets | bottom |
 
 The parking brake and the pedestal hang under the bottom bar, not on a
 sheet.
@@ -219,12 +213,10 @@ Every component has
 its own Arduino Nano and USB cable; the
 [powered USB hub](../README.md#powered-usb-hub) they plug into stands
 on the desk right of the yoke, between the post's and the right
-end crossbar (not bolted down). The Saitek yoke and radio panel plug
-into it too, with their own USB cables (a port each, a few hundred mA
-together). The crossbars are as long as the force
+end crossbar (not bolted down). The crossbars are as long as the force
 feedback yoke's housing needs.
-The [compass](../compass/README.md) stands over the panel on the right
-top bar, about over the radio stack's left edge (`n172_compass_dx`, a
+The [compass](../compass/README.md) stands over the panel on the top
+bar, about over the radio stack's left edge (`n172_compass_dx`, a
 guess for the windshield's middle): its printed stand's foot is bolted
 into the bar's top slot (two M5, T-nuts, `compass_bolts`).
 The extrusion carries the
@@ -237,37 +229,34 @@ components are cut when they arrive.
 All values are in `frame.inc.scad`; the layout (cut-outs, screw holes) is
 computed from the component sizes and the 172N positions, and the build
 prints the cut list (`echo`). With the current guesses the frame is 900 x
-410 mm, the left part 100 mm and the right part 330 mm high above the
-desk, the lower panel 160 mm below it (the sheets' sizes are in the table
-above). With the ears the
-frame takes 1043 mm of the desk width.
+410 mm, the panel 330 mm high above the desk, the lower panel 160 mm
+below it (the sheets' sizes are in the table above). With the ears the
+frame takes 1000 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 900, 3 uprights 450 (left end, post, right end), top bar left 541.5 and right 338.5 |
-| desk part | front rail left 250 and right 500, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
+| front part (cut) | bottom bar 900, 3 uprights 450 (left end, post, right end), top bar 900 |
+| desk part | front rail 1000, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
 |------|-------|
 | `frame.inc.scad` | extrusion and sheet standard, component sizes, 172N layout, layout, checks |
-| `frame.scad` | views (the complete cockpit with the components' own models, stage 1 with blocks), cut list |
+| `frame.scad` | views (the complete cockpit with the components' own models, and with blocks), cut list |
 
 **MEASURE:** `desk_skirt` if the desk has a frame or drawer under the
 top at the front edge (the desk and the knee height with the chair
 lowered, `desk` and `knee_z`, are measured), the pilot's leg room
 (`knee_w`) and the gap between the knees (`knee_gap`, for the parking
 brake), the desk clamps
-(`clamp_open`, `clamp_reach`, `clamp_w`, `clamp_pad_d`), the Saitek yoke
-(`yoke_housing`, guessed 283 mm wide like the radio panel and about 100
-mm high; spec sheet: 310 mm wide with the wheel; its shaft height and
+(`clamp_open`, `clamp_reach`, `clamp_w`, `clamp_pad_d`), the yoke
+(`yoke_housing`, a guess at the Saitek's, 283 mm wide; spec sheet: 310 mm
+wide with the wheel; its shaft height and
 diameter `yoke_shaft_z`, `yoke_shaft_d`, the wheel's reach `yoke_reach`,
-`yoke_wheel_t`, and its clamps `yoke_clamp_*`: where they are and how far
+`yoke_wheel_t`, and the Saitek's clamps `yoke_clamp_*`: where they are and how far
 below the desk they reach set how low the switch row goes), the force
 feedback yoke's height and set back (`ffb_h`, `ffb_back`), how deep the switch panel reaches
-behind the sheet (`switch_depth`), the radio panel body that goes through
-the sheet (`radio_body`, from Logitech's "Construction dimensions for
-Flight Panels" drawing) and the panel heights the monitor allows
-(`sheet_h_max`, `sheet_h_r_max`).
+behind the sheet (`switch_depth`) and the panel height the monitor allows
+(`sheet_h_max`).
 
 The ignition and the switch row each have their own hole, 1 mm larger
 than their back all round, with 20 mm of sheet between them. Drill the M3
@@ -283,11 +272,11 @@ with the box in place.
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 15 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar left and right; desk part: front rail left and right, rear rail, 3 crossbars, 3 braces (cut square) |
+| 13 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, 3 braces (cut square) |
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
-| 53 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 4 in the post's brackets with a nut instead of a T-nut |
-| 4 | 2020 corner bracket, cast (stage 2: 6) | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
+| 55 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 6 in the post's brackets with a nut instead of a T-nut |
+| 6 | 2020 corner bracket, cast | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
 | 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
 | 3 | felt pad | on the uprights' backs, against the desk edge |

@@ -2,27 +2,25 @@
 //
 // Two parts of 2020 extrusion: the front part (vertical, in front of the
 // desk edge: a bottom bar under the lower panel, which hangs below the
-// desk top, three uprights on it (left end, the post, right end) and two
-// top bars, the left one low over the yoke column, the right one over the
-// radios) and the desk part (a ladder on the desk, cut at the yoke, which
-// stands on the desk with its own clamps), bolted together and braced at
-// 45 degrees; four 3 mm plywood or HDF sheets over the front, one per
-// group of components (switches, throttle, yoke, radio), each held on
-// three sides (the sheets right of the post on it, the ones left of it
-// on corner brackets on its left side), with a cut-out for every component, laid out like
-// the X-Plane 172N panel. The parking brake and the pedestal hang under
-// the bottom bar. Values, layout and checks are in frame.inc.scad; this file
-// has the views and the cut list (echo). It has no printed parts. The
-// main, front, back and behind views are the complete cockpit (stage 2),
-// with every component's own model (use, the cockpit_* modules); the
-// others show stage 1 with the components as blocks.
+// desk top, three uprights on it (left end, the post, right end) and a top
+// bar on them, both bars over the whole width) and the desk part (a ladder
+// on the desk, the force feedback yoke's housing behind its front rail),
+// bolted together and braced at 45 degrees; four 3 mm plywood or HDF
+// sheets over the front, one per group of components (switches, throttle,
+// yoke, radio), each held on three sides (the sheets right of the post on
+// it, the ones left of it on corner brackets on its left side), with a
+// cut-out for every component, laid out like the X-Plane 172N panel. The
+// parking brake and the pedestal hang under the bottom bar. Values, layout
+// and checks are in frame.inc.scad; this file has the views and the cut
+// list (echo). It has no printed parts. The main, front, back and behind
+// views are the complete cockpit, with every component's own model (use,
+// the cockpit_* modules); the others show the components as blocks.
 //
 // Bought parts (lengths: see the echo of the build, or the README):
 // - 2020 extrusion, front part (cut to length): bottom bar, 3 uprights
-//   (left end, post, right end, all as high as the right part), top bar
-//   left and right
-// - 2020 extrusion, desk part (stock lengths): front rail left and right,
-//   rear rail, 3 crossbars, 3 braces (cut square)
+//   (left end, post, right end), top bar
+// - 2020 extrusion, desk part (stock lengths): front rail, rear rail,
+//   3 crossbars, 3 braces (cut square)
 // - 6 45 degree connectors for 2020, one at each brace end
 // - corner brackets, M5 screws and T-nuts (6 mm slot); corner brackets
 //   on the post for the left sheets (post_brackets), an M5 nut glued on
@@ -33,27 +31,25 @@
 // - felt pads on the uprights' backs, against the desk edge
 //
 // Assembly:
-// 1. Front part, flat on the floor: the three uprights on the bottom bar,
-//    the left top bar between the left end upright and the post, the
-//    right top bar on the post and the right end upright, all with corner
-//    brackets.
-// 2. Cut the sheets (sheet_* and cuts, col_cut (round), sheet_screws in
-//    the echo, the "sheet" view), drill their screw holes, and screw them
-//    onto the front slots with T-nuts (drop-in T-nuts, so every sheet
-//    comes off on its own). The left sheets' edges at the post go onto
-//    corner brackets on the post's left side slot (post_brackets), their
-//    free legs flush with the post's front, an M5 nut glued onto each
-//    leg's back so the screw comes out from the front.
-// 3. Desk part: the front rail halves, the rear rail and the crossbars.
+// 1. Front part, flat on the floor: the three uprights between the bottom
+//    bar and the top bar, with corner brackets.
+// 2. Cut the sheets (sheet_* and cuts, col_cut and the instruments' holes
+//    (round, inst_c), sheet_screws in the echo, the "sheet" view), drill
+//    their screw holes, and screw them onto the front slots with T-nuts
+//    (drop-in T-nuts, so every sheet comes off on its own). The left
+//    sheets' edges at the post go onto corner brackets on the post's left
+//    side slot (post_brackets), their free legs flush with the post's
+//    front, an M5 nut glued onto each leg's back so the screw comes out
+//    from the front.
+// 3. Desk part: the front rail, the rear rail and the crossbars.
 // 4. Put the desk part on the desk, stand the front part in front of the
 //    desk edge, the uprights' backs against the edge (felt pads), the lower
 //    panel hanging below the desk top, and bolt it on: a corner bracket
 //    from each upright's back to the front rail, the braces from them to
 //    the crossbars with a 45 degree connector on each end, in the obtuse
 //    angle. Clamp each rail end (ear) onto the desk with a screw clamp.
-// 5. Put the yoke on the desk between the front rail halves, its front on
-//    the desk edge and its shaft through the column hole, and clamp it on
-//    the desk edge with its own clamps (behind the sheet).
+// 5. Put the force feedback yoke on the desk behind the front rail
+//    (ffb_front_y), its shaft through the column hole.
 // 6. Push the throttle box through its cut-out onto the bottom bar until
 //    its face is on the sheet, bolt its floor into the bar
 //    (throttle_bolts), drill the sheet through its flange holes and screw
@@ -61,16 +57,12 @@
 //    through its cut-out right of it onto the bar, its plate screwed onto
 //    the sheet; the pedestal and the parking brake hang under the bottom
 //    bar (two M5 each up into its bottom slot, pedestal_bolts).
-// 7. Bolt the compass stand into T-nuts in the right top bar's top slot
+// 7. Bolt the compass stand into T-nuts in the top bar's top slot
 //    (compass_bolts).
-//
-// Stage 2 (physical instruments): the left top bar moved up to the right
-// one's height, a full height yoke sheet with the instrument holes
-// (inst_c, outlined in the "sheet" view); see the README.
 
 include <frame.inc.scad>
 
-// The components' own models, for the complete cockpit (stage 2); each
+// The components' own models, for the complete cockpit; each
 // has a cockpit_* module (or the instruments' *_parts) in its own
 // coordinates, placed here. The paths are from target/, where the views are
 // rendered; the Makefile puts lib/ on OPENSCADPATH for their includes.
@@ -102,25 +94,21 @@ c_alu = "#c3c9d0";
 c_sheet = "#4a4f57";
 c_desk = "#c8a77a";
 c_device = "#2b2e33";
-c_display = "#c0392b";
 c_box = "#5b6f8a";
 c_switch = "#3a3d42";
 
-echo(frame = [frame_w, frame_d], left_top = sheet_h, right_top = sheet_h_r, bottom = sheet_bottom);
-echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]],
-                            ["top bar left", x_p - ext], ["top bar right", frame_w - x_p]]);
-echo(desk_part_2020 = [["front rail left", rails[0][1] - rails[0][0]], ["front rail right", rails[1][1] - rails[1][0]],
-                       ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
+echo(frame = [frame_w, frame_d], top = sheet_h, bottom = sheet_bottom);
+echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]], ["top bar", frame_w]]);
+echo(desk_part_2020 = [["front rail", rail_len], ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
                        [str(len(brace_xs), " braces, cut square"), brace_len]]);
 echo(sheets = [for (i = [0 : len(sheets) - 1]) [sheet_names[i], sheets[i], len(screws_on(sheet_screws, sheets[i])), sides_held(sheet_screws, sheets[i])]],
      screws = len(sheet_screws), post = x_p, seam = x_seam);
-echo(post_brackets = post_brackets, stage2 = post_brackets2);
+echo(post_brackets = post_brackets);
 echo(switch_z = switch_z, switch_ign_rise = switch_ign_rise, throttle_z = throttle_z, col = [col_x, col_z]);
 echo(ign_cut = ign_cut, switch_cut = switch_cut, primer_cut = primer_cut, park_face = park_face,
      col_cut_round = [col_x, col_z, yoke_hole_d], throttle_cut = throttle_cut, flaps_cut = flaps_cut,
-     radio_cut = radio_cut, stack_cut_reserved = stack_cut);
-echo(stage2_instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]], inst_cut_d = inst_cut_d,
-     stage2_yoke_sheet = sheet_yoke2);
+     stack_cut = stack_cut);
+echo(instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]], inst_cut_d = inst_cut_d);
 echo(sheet_screws = sheet_screws, throttle_bolts = throttle_bolts, flaps_bolts = flaps_bolts);
 echo(pedestal_face = pedestal_face, pedestal_bolts = pedestal_bolts);
 echo(compass_bolts = compass_bolts);
@@ -151,12 +139,12 @@ module brace(x) {
          }
 }
 
-module front_part(stage2 = false) {
-   for (b = stage2 ? front_bars2 : front_bars)
+module front_part() {
+   for (b = front_bars)
       bar([b[0], 0, b[2]], [b[1] - b[0], ext, ext]);
    for (u = uprights)
       bar([u[0], 0, u[1]], [ext, ext, u[2] - u[1]]);
-   for (p = stage2 ? post_brackets2 : post_brackets)
+   for (p = post_brackets)
       post_bracket_part(p.y);
 }
 
@@ -173,8 +161,7 @@ module post_bracket_part(z) {
 }
 
 module desk_frame_part() {
-   for (r = rails)
-      bar([r[0], ext, 0], [r[1] - r[0], ext, ext]);
+   bar([rail[0], ext, 0], [rail[1] - rail[0], ext, ext]);
    bar([0, rear_y, 0], [frame_w, ext, ext]);
    for (x = crossbar_xs)
       bar([x, 2 * ext, 0], [ext, crossbar_len, ext]);
@@ -182,8 +169,8 @@ module desk_frame_part() {
       brace(x);
 }
 
-module frame_part(stage2 = false) {
-   front_part(stage2);
+module frame_part() {
+   front_part();
    desk_frame_part();
 }
 
@@ -224,26 +211,25 @@ module rect(r) {
 
 // the switches, throttle, yoke and radio sheets (seam_gap apart at the
 // post, a hairline at the desk top in the views)
-// (stage 2: the full height yoke sheet, the instruments' holes, the DIY stack's cut-out)
-module sheet_2d(stage2 = false) {
+module sheet_2d() {
    gap = 0.25;
    difference() {
       union()
-         for (r = stage2 ? sheets2 : sheets)
+         for (r = sheets)
             rect(r + [0, r[1] >= z_seam ? gap : 0, 0, 0]);
-      for (c = stage2 ? cuts2 : cuts) rect(c);
+      for (c = cuts) rect(c);
       translate([col_x, col_z]) circle(d = yoke_hole_d);
-      if (stage2) for (c = inst_c) translate(c) circle(d = inst_cut_d, $fn = 120);
-      for (p = stage2 ? sheet_screws2 : sheet_screws)
+      for (c = inst_c) translate(c) circle(d = inst_cut_d, $fn = 120);
+      for (p = sheet_screws)
          translate(p) circle(d = m5_d);
    }
 }
 
-module sheet_part(stage2 = false) {
+module sheet_part() {
    color(c_sheet)
       rotate([90, 0, 0])
          linear_extrude(sheet_t)
-            sheet_2d(stage2);
+            sheet_2d();
 }
 
 // --- Components, view only ---
@@ -254,14 +240,17 @@ module desk_part() {
          cube([frame_w + 200, desk.y, desk.z]);
 }
 
-// Yoke on its stand, the shaft in, through the column hole
+// The force feedback yoke: its housing behind the front rail, the shaft
+// through the column hole, the wheel (a block); and the Saitek yoke's
+// clamps' place under the desk edge (outline, the lower panel keeps clear
+// of them)
 module yoke_part() {
    wy = yoke_front_y - yoke_reach + yoke_wheel_t / 2;   // wheel middle
    color(c_device) {
-      translate([yoke_x[0], yoke_front_y, 0])
-         cube(yoke_housing);
-      translate([col_x, yoke_front_y + 1, col_z])
-         rotate([90, 0, 0]) cylinder(d = yoke_shaft_d, h = yoke_front_y + 1 - wy);
+      translate([yoke_x[0], ffb_front_y, 0])
+         cube([yoke_housing.x, yoke_housing.y, ffb_h]);
+      translate([col_x, ffb_front_y + 1, col_z])
+         rotate([90, 0, 0]) cylinder(d = yoke_shaft_d, h = ffb_front_y + 1 - wy);
       translate([col_x, wy, col_z]) {
          cube([yoke_wheel_w - 80, 24, 26], center = true);
          for (s = [-1, 1])
@@ -269,31 +258,27 @@ module yoke_part() {
                rotate([0, s * 15, 0]) cylinder(d = 32, h = 110, center = true);
       }
    }
-   // its clamps on the desk edge
-   color("#444")
-      for (c = yoke_clamp_x)
-         translate([c[0], yoke_front_y - yoke_clamp_t, desk_low - yoke_clamp_low])
-            difference() {
-               cube([c[1] - c[0], yoke_clamp_t + 40, yoke_clamp_low - desk_low + 5]);
-               translate([-1, yoke_clamp_t, yoke_clamp_low - 8]) cube([c[1] - c[0] + 2, 41, -desk_low + 8]);
-            }
-   // the force feedback yoke's housing (stage 2, outline)
-   %translate([yoke_x[0], ffb_front_y, 0]) cube([yoke_housing.x, yoke_housing.y, ffb_h]);
+   for (c = yoke_clamp_x)
+      %translate([c[0], yoke_front_y - yoke_clamp_t, desk_low - yoke_clamp_low])
+         cube([c[1] - c[0], yoke_clamp_t + 40, yoke_clamp_low]);
 }
 
+// The DIY radio stack's units (blocks), their faces on the sheet
 module radio_part() {
-   translate([radio_x, -sheet_t, radio_front_z0]) {
-      color(c_device) {
-         translate([-radio_front.x / 2, -radio_front_t, 0])
-            cube([radio_front.x, radio_front_t, radio_front.y]);
-         translate([-radio_body.x / 2, 0, (radio_front.y - radio_body.y) / 2])
-            cube([radio_body.x, radio_depth, radio_body.y]);
+   h = stack_units_h;
+   color(c_device)
+      for (i = [0 : len(h) - 1])
+         let(z1 = stack_top - (i == 0 ? 0 : h[0] + (i > 1 ? h[1] : 0) + (i > 2 ? h[2] : 0)))
+            translate([stack_face[0], -sheet_t - 5, z1 - h[i] + 0.5]) cube([stack_w, 5, h[i] - 1]);
+}
+
+// The instruments (blocks): the cases behind the sheet, the faces in front
+module instruments_block_part() {
+   for (c = inst_c)
+      translate([c.x, -sheet_t, c.y]) rotate([-90, 0, 0]) {
+         color(c_device) cylinder(d = inst_body_d, h = sheet_t + inst_depth);
+         color("#e8e8e8") translate([0, 0, -1]) cylinder(d = inst_cut_d - 6, h = 1);
       }
-      color(c_display)
-         for (sx = [-1, 1], z = [0.3, 0.7])
-            translate([sx * radio_front.x / 4 - 45, -radio_front_t - 0.5, z * radio_front.y - 6])
-               cube([90, 1, 12]);
-   }
 }
 
 module switch_panel_part() {
@@ -447,6 +432,7 @@ module components() {
    compass_part();
    yoke_part();
    radio_part();
+   instruments_block_part();
    switch_panel_part();
    primer_part();
    throttle_part();
@@ -456,7 +442,7 @@ module components() {
    clamps_part();
 }
 
-// --- The complete cockpit (stage 2), the components' own models ---
+// --- The complete cockpit, the components' own models ---
 
 // The DIY yoke's wheel where the Saitek's is, its tube to the force
 // feedback yoke's housing (outline)
@@ -510,8 +496,8 @@ module lower_panel_part() {
 
 module complete_view(desk = true) {
    if (desk) desk_part();
-   frame_part(stage2 = true);
-   sheet_part(stage2 = true);
+   frame_part();
+   sheet_part();
    translate([compass_x, ext / 2 - compass_stand_dy, z_tr + ext]) cockpit_compass();
    ffb_yoke_part();
    stack_part();
@@ -520,7 +506,7 @@ module complete_view(desk = true) {
    clamps_part();
 }
 
-// --- Stage 1 (now), the components as blocks ---
+// --- The components as blocks ---
 
 module cockpit_view() {
    desk_part();
@@ -529,41 +515,13 @@ module cockpit_view() {
    components();
 }
 
-// The DIY radio stack's faces, reserved on the right sheet (outline, view only)
-module stack_outline() {
-   color("#e0b030")
-      translate([0, -sheet_t - 0.5, 0]) rotate([90, 0, 0]) linear_extrude(0.5)
-         for (i = [0 : len(stack_units_h) - 1])
-            let(z1 = stack_face[3] - (i == 0 ? 0 : stack_units_h[0] + (i > 1 ? stack_units_h[1] : 0) + (i > 2 ? stack_units_h[2] : 0)))
-               difference() {
-                  translate([stack_face[0], z1 - stack_units_h[i]]) square([stack_w, stack_units_h[i]]);
-                  translate([stack_face[0] + 1.5, z1 - stack_units_h[i] + 1.5]) square([stack_w - 3, stack_units_h[i] - 3]);
-               }
-}
-
-// Stage 2: the instruments' holes and the full height yoke sheet (outlines, view only)
-module inst_outline() {
-   color("#e0b030")
-      translate([0, -sheet_t - 0.5, 0]) rotate([90, 0, 0]) linear_extrude(0.5) {
-         for (c = inst_c)
-            translate(c) difference() { circle(d = inst_cut_d); circle(d = inst_cut_d - 3); }
-         difference() {
-            rect(sheet_yoke2);
-            rect(sheet_yoke2 + [1.5, 1.5, -1.5, -1.5]);
-         }
-      }
-}
-
-// Sheet cutting view: the sheets with the frame behind them, the DIY
-// stack's and the instruments' (stage 2) places outlined
+// Sheet cutting view: the sheets with the frame behind them
 module sheet_view() {
    frame_part();
    sheet_part();
-   stack_outline();
-   inst_outline();
 }
 
-// The yoke on the desk, its clamp and the lower panel under it, cut through its right clamp (seen from the right)
+// The yoke on the desk, the Saitek's clamp's place and the lower panel under it, cut through its right clamp (seen from the right)
 module yoke_view() {
    intersection() {
       union() {
@@ -600,11 +558,11 @@ module under_view() {
 
 // Close-up of the left desk clamp, the desk and the frame around it cut off
 module clamp_view() {
-   x0 = rails[0][0] - 40;
+   x0 = rail[0] - 40;
    x1 = 60;
    color(c_desk) translate([x0, frame_overhang, -desk.z]) cube([x1 - x0, 110, desk.z]);
    color(c_alu) {
-      translate([rails[0][0], ext, 0]) cube([x1 - rails[0][0], ext, ext]);
+      translate([rail[0], ext, 0]) cube([x1 - rail[0], ext, ext]);
       translate([0, 0, -60]) cube([ext, ext, 130]);
       translate([0, 2 * ext, 0]) cube([ext, 90, ext]);
    }
@@ -629,7 +587,7 @@ module throttle_view() {
 //complete_view(); // Make view front 90,0,0
 //complete_view(); // Make view back 55,0,150
 //complete_view(desk = false); // Make view behind 95,0,145
-//cockpit_view(); // Make view stage1 62,0,-35
+//cockpit_view(); // Make view blocks 62,0,-35
 //frame_part(); // Make view frame 55,0,-35
 //sheet_view(); // Make view sheet 90,0,0
 //throttle_view(); // Make view throttle 55,0,150

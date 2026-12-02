@@ -325,11 +325,9 @@ MEASURE values in `kx155.scad` (the encoder bushing is a guess). The
 `assert`s check that the knobs, buttons and parts behind the face do not
 collide and that the knobs hold enough of their shafts.
 
-The frame (`frame/`) still has the Saitek radio panel's cut-out, but its
-right part is already as high as the stack with the audio panel on top
-needs (`stack_units_h`); when the stack replaces the Saitek panel, the
-radio sheet is cut again (the Saitek's cut-out is wider than the stack's
-faces).
+The frame (`frame/`) cuts the stack's one cut-out in the middle of its
+radio sheet, as high as the stack with the audio panel on top
+(`stack_units_h`).
 
 ### Hardware
 
