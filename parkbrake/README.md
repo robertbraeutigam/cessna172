@@ -53,7 +53,7 @@ still 42 mm out (`set_out`). To release it, pull it out of the notch (the
 The [frame](../frame/README.md) places it (`park_*` in
 `frame/frame.inc.scad` repeats its sizes) and checks it against the
 knees: the body reaches to their height, and set, the handle hangs 100 mm
-down from the axis, about 85 mm under `knee_z`; stowed, it reaches 100
+down from the axis, about 65 mm under `knee_z`; stowed, it reaches 100
 mm left of the column. So all of it must stay in the gap between the
 knees (`knee_gap`, MEASURE). Like in the airplane, it is only set while
 parked.

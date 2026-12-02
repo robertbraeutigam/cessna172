@@ -12,7 +12,7 @@
 // bar with their own faces, on no sheet.
 //
 // A sheet is held on three sides, the fourth is loose: the four sheets
-// meet at the desk top (no bar there: the yoke's clamps are there), and at
+// meet at the desk top (no bar there), and at
 // the post, the one middle upright. The sheets right of it cover the post
 // and are screwed onto it; the edges of the sheets left of it are screwed
 // onto corner brackets on the post's left side slot, their free legs in
@@ -26,8 +26,8 @@
 // The layout follows the X-Plane 172N panel (the n172_* values), with
 // the yoke on the desk and its column as the reference: the lower panel
 // (switch row, primer, throttle, flaps) hangs below the desk top, as far
-// below the column as in the 172N (or lower where the desk or the yoke's
-// clamps are in the way); the pilot lowers the chair for it.
+// below the column as in the 172N (or lower where the desk is in the
+// way); the pilot lowers the chair for it.
 //
 //   yoke sheet                                 radio sheet
 //   six-pack | NAV 1/2                         radio stack
@@ -39,8 +39,7 @@
 //
 // The frame is planned for the physical instruments, the DIY radio stack
 // and the force feedback yoke only (the Saitek yoke and radio panel are
-// bridged outside the model; the lower panel keeps clear of the Saitek
-// yoke's clamps, yoke_clamp_*, for that).
+// bridged outside the model).
 //
 // - Front part, vertical, in front of the desk edge: a bottom bar under
 //   the lower panel, three uprights standing on it (the left end one, the
@@ -114,11 +113,8 @@ desk_low = -(desk.z + desk_skirt);    // the desk's underside at its front edge
 // the Saitek yoke's) stands on the desk set back ffb_back behind the desk
 // edge, behind the front rail, so the instruments' cases fit in front of
 // it; its shaft is made as long as that needs. The column (shaft height,
-// wheel) is the Saitek yoke's, which stands at the desk edge until then
-// (spec sheet: 310 mm wide (the wheel), 380-464 mm deep with the shaft in
-// / out), its two clamps on the desk edge: their spines go down in front
-// of the edge (behind the sheet), their jaws under the desk; the lower
-// panel keeps clear of them.
+// wheel) is the Saitek yoke's (spec sheet: 310 mm wide (the wheel),
+// 380-464 mm deep with the shaft in / out).
 yoke_housing = [283, 280, 100];   // housing body: width, depth, height
 ffb_h = 130;                 // the force feedback yoke's height
 ffb_back = 36;               // its housing front behind the desk edge
@@ -129,10 +125,6 @@ yoke_play = 5;               // housing to the crossbars
 yoke_reach = 100;            // housing front to the wheel's front, shaft in (spec: 380 deep) (view only)
 yoke_wheel_t = 45;           // the wheel with its grips, front to back
 yoke_wheel_w = 310;          // view only
-yoke_clamp_dx = 100;         // the Saitek's clamps from the housing's middle
-yoke_clamp_w = 30;           // across (x)
-yoke_clamp_t = 10;           // spine, in front of the desk edge
-yoke_clamp_low = 20;         // below the desk underside (jaw and screw pad)
 
 // --- DIY radio stack, from radio/ ---
 // It hangs from where the 172N's starts (n172_stack_dz), in the middle of
@@ -197,7 +189,7 @@ compass_bolt_dx = 25;        // foot_bolt_dx
 // higher than the switches (back 196.6), with the primer left of it. Both
 // backs are panel_h high; sheet_web of sheet between their holes. Their
 // backs reach behind the sheet, under the desk, so they stay under the
-// desk's underside (the switches' also under the yoke's clamps).
+// desk's underside.
 switch_ign_w = 77;
 switch_back = [196.6, 80];   // the switches' back; panel_h
 switch_ign_rise_max = 49;    // the ignition over the switches at most (the 172N has it level)
@@ -334,9 +326,8 @@ flaps_x = x_rc + throttle_face_w / 2 + flaps_gap + flaps_plate.x / 2;
 // instruments: six-pack, NAV 1 and 2 right of it, RPM under its right column
 six_x = col_x + n172_six_dx;
 nav_x = six_x + six_step + n172_nav_dx;
-// yoke: housing, the Saitek's clamps, the crossbars beside the housing
+// yoke: housing, the crossbars beside the housing
 yoke_x = [col_x - yoke_housing.x / 2, col_x + yoke_housing.x / 2];
-yoke_clamp_x = [for (s = [-1, 1]) [col_x + s * yoke_clamp_dx - yoke_clamp_w / 2, col_x + s * yoke_clamp_dx + yoke_clamp_w / 2]];
 x_bay0 = yoke_x[0] - yoke_play;
 x_bay1 = yoke_x[1] + yoke_play;
 // the post: the seam on its middle, right of the NAV indicators
@@ -349,16 +340,14 @@ compass_bolts = [for (s = [-1, 1]) [compass_x + s * compass_bolt_dx, ext / 2]]; 
 
 // --- Layout, z ---
 // Lower panel: the backs reach behind the sheet under the desk, so they
-// stay under the desk's underside and, where the yoke's clamps are, under
-// those.
+// stay under the desk's underside.
 function overlaps(a, b) = a[0] < b[1] && b[0] < a[1];
-function back_top_max(xs) =
-   (len([for (c = yoke_clamp_x) if (overlaps(xs, c)) 1]) > 0 ? desk_low - yoke_clamp_low : desk_low) - desk_clear;
+back_top = desk_low - desk_clear;            // the backs' top at most
 col_z = yoke_shaft_z;
 switch_z = min(col_z - n172_switch_dz,
-               back_top_max([x_s0, x_sw1 - switch_flange]) - switch_flange - switch_back.y);   // the switches' face bottom
+               back_top - switch_flange - switch_back.y);   // the switches' face bottom
 switch_ign_rise = min(switch_ign_rise_max,
-                      back_top_max([x_sw0 + switch_flange, x_ign1]) - switch_flange - switch_back.y - switch_z);
+                      back_top - switch_flange - switch_back.y - switch_z);
 ign_z = switch_z + switch_ign_rise;          // the ignition's face bottom
 ign_cut = [x_sw0 + switch_flange - switch_cut_clear, ign_z + switch_flange - switch_cut_clear,
            x_ign1 + switch_cut_clear, ign_z + switch_flange + switch_back.y + switch_cut_clear];
@@ -542,24 +531,22 @@ assert(switch_cut[0] - ign_cut[2] >= sheet_web - 0.01, "Ignition and switch pane
 assert(x_seam - switch_cut[2] >= sheet_edge && x_s0 + switch_back.x + 3 <= x_br, "Switch panel too close to the post or its brackets");
 assert(primer_face_r[2] + 1 <= x_sw0, "Primer face runs into the ignition face");
 assert(primer_face_r[0] >= 3 && primer_face_r[1] >= sheet_bottom + 3, "Primer face off the switches sheet");
-assert(primer_cut[3] <= back_top_max([primer_cut[0], primer_cut[2]]), "Primer's back runs into the desk");
+assert(primer_cut[3] <= back_top, "Primer's back runs into the desk");
 assert(primer_x - primer_back / 2 >= ext + 3, "Primer runs into the left upright behind the sheet");
 // its bracket goes behind the ignition's back (on the tube's end: panel_t + tube behind the sheet's back)
 assert(primer_x - 11 + primer_bracket.x <= x_sw0 + switch_flange || -sheet_t + primer_tube >= switch_back_y + 2,
        "Primer's bracket runs into the ignition's back");
 assert(park_x + park_face_x[0] - 10 >= 0 && park_face[2] + 10 <= x_p, "Parking brake not under the left part's bottom bar");
 assert(min([for (c = low_cuts) c[1]]) - sheet_bottom >= sheet_web, "Lower panel cut-outs too close to the sheet's bottom");
-// the backs behind the sheet: under the desk, under the yoke's clamps
-assert(switch_cut[3] <= back_top_max([x_s0, x_sw1 - switch_flange]) + switch_cut_clear,
-       "Switch panel's back runs into the desk or the yoke's clamps");
-assert(ign_cut[3] <= back_top_max([x_sw0 + switch_flange, x_ign1]) + switch_cut_clear, "Ignition's back runs into the desk or the yoke's clamps");
-assert(throttle_cut[3] <= back_top_max([throttle_x0, throttle_x0 + throttle_size.x]) + throttle_play, "Throttle box runs into the desk");
-assert(flaps_cut[3] <= back_top_max([flaps_cut[0], flaps_cut[2]]), "Flaps body runs into the desk");
+// the backs behind the sheet: under the desk
+assert(switch_cut[3] <= back_top + switch_cut_clear,
+       "Switch panel's back runs into the desk");
+assert(ign_cut[3] <= back_top + switch_cut_clear, "Ignition's back runs into the desk");
+assert(throttle_cut[3] <= back_top + throttle_play, "Throttle box runs into the desk");
+assert(flaps_cut[3] <= back_top, "Flaps body runs into the desk");
 // every sheet held on three sides at least, two screws on each
 for (i = [0 : len(sheets) - 1])
    assert(sides_held(sheet_screws, sheets[i]) >= 3, str("The ", sheet_names[i], " sheet is held on fewer than three sides"));
-for (c = yoke_clamp_x)
-   assert(c[1] + 3 <= x_br && c[0] >= ext + 3, "The Saitek yoke's clamps run into the post's brackets or the left upright");
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
 assert(yoke_hole_d >= yoke_shaft_d + 4, "Yoke column hole too tight");
 assert(x_bay0 >= ext + 3 && x_bay1 + 3 <= x_p, "Yoke runs into the left upright's or the post's crossbar");

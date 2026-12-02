@@ -19,9 +19,9 @@ hole in the cockpit sheet ([frame](../frame/README.md)); a 10 mm face flange
 screws, nuts behind the sheet; the face is 3 mm in front of the sheet.
 
 The whole switch panel hangs below the desk top, in the frame's lower
-panel (see [Cockpit frame](../frame/README.md)). The ignition sits 20 mm
-higher than the switch row (the frame's `switch_ign_rise`, as much as its
-back clears the desk's underside), with the [primer](#primer) left of
+panel (see [Cockpit frame](../frame/README.md)). The ignition is level
+with the switch row (the frame's `switch_ign_rise`, as high as its back
+clears the desk's underside, which sets the switch row too), with the [primer](#primer) left of
 it at its key's height: a third, small panel of its own (`primer.scad`)
 with its own hole in the sheet. The X-Plane 172N has the primer under
 the key, but there it was the lowest hole and set the lower panel's

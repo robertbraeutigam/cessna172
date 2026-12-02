@@ -241,9 +241,7 @@ module desk_part() {
 }
 
 // The force feedback yoke: its housing behind the front rail, the shaft
-// through the column hole, the wheel (a block); and the Saitek yoke's
-// clamps' place under the desk edge (outline, the lower panel keeps clear
-// of them)
+// through the column hole, the wheel (a block)
 module yoke_part() {
    wy = yoke_front_y - yoke_reach + yoke_wheel_t / 2;   // wheel middle
    color(c_device) {
@@ -258,9 +256,6 @@ module yoke_part() {
                rotate([0, s * 15, 0]) cylinder(d = 32, h = 110, center = true);
       }
    }
-   for (c = yoke_clamp_x)
-      %translate([c[0], yoke_front_y - yoke_clamp_t, desk_low - yoke_clamp_low])
-         cube([c[1] - c[0], yoke_clamp_t + 40, yoke_clamp_low]);
 }
 
 // The DIY radio stack's units (blocks), their faces on the sheet
@@ -521,7 +516,7 @@ module sheet_view() {
    sheet_part();
 }
 
-// The yoke on the desk, the Saitek's clamp's place and the lower panel under it, cut through its right clamp (seen from the right)
+// The yoke on the desk and the lower panel under it, cut through the yoke column (seen from the right)
 module yoke_view() {
    intersection() {
       union() {
@@ -532,7 +527,7 @@ module yoke_view() {
          switch_panel_part();
          park_part();
       }
-      translate([(yoke_clamp_x[1][0] + yoke_clamp_x[1][1]) / 2 - 300, -200, park_face[1] - 10]) cube([300, 600, 400]);
+      translate([col_x - 300, -200, park_face[1] - 10]) cube([300, 600, 400]);
    }
 }
 

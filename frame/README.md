@@ -19,9 +19,9 @@ and the others show the components as blocks.
 The frame is planned for the finished cockpit only: the physical
 instruments, the DIY radio stack and the force feedback yoke. Until they
 are built, the Saitek yoke and radio panel are bridged outside the model
-(for example the yoke raised onto the front rail); the lower panel still
-keeps clear of the Saitek yoke's clamps under the desk edge
-(`yoke_clamp_*`).
+(for example the yoke raised onto the front rail). Nothing in the model
+keeps room for the Saitek yoke's clamps under the desk edge: the lower
+panel's backs are there.
 
 The panel is laid out like the X-Plane 172N's (the `n172_*` values,
 measured off its panel and scaled by its 3 1/8" instruments), with the
@@ -29,8 +29,8 @@ yoke on the desk and its column as the reference: the six-pack above the
 column with the two NAV indicators right of it and the RPM indicator
 beside the column, the radio stack right of those, and the lower panel
 (primer, ignition, switch row, throttle, flaps) below the desk top, as
-far below the column as in the 172N or lower where the desk or the
-yoke's clamps are in the way, with the parking brake and the pedestal
+far below the column as in the 172N or lower where the desk is in the
+way, with the parking brake and the pedestal
 hanging under it.
 Lower the chair for it: the knees go under the lower panel. The monitor
 behind the panel shows the view over it (the panel is 330 mm high above
@@ -76,17 +76,17 @@ now lies, so until the force feedback yoke exists it has to be bridged,
 for example raised onto the rail.
 
 **Lower panel**, below the desk top. The panels' backs reach behind the
-sheet under the desk, so they stay under its underside (30 mm, `desk`)
-and, where the yoke's clamps are, under those (`yoke_clamp_low`, 20 mm
-more): the switch row's face starts 143 mm below the desk top (in the
-172N it is 159 mm under the column, here 208 mm, because of the clamps),
-the ignition 20 mm higher (as high as the desk allows, `switch_ign_rise`),
+sheet under the desk, so they stay under its underside (30 mm, `desk`):
+the switch row's face starts 123 mm below the desk top (in the
+172N it is 159 mm under the column, here 188 mm, because of the desk),
+the ignition level with it (`switch_ign_rise`, as high as the desk
+allows, 0 mm),
 the primer left of it at the key's height, 20 mm of sheet between their
 holes (the 172N has it under the key, but there it was the lowest hole
 and set the panel's bottom over the knees; its bracket reaches behind
 the ignition's back), the
 throttle box, its body under the desk standing on the bottom bar, so
-its rods are 41 mm over the switch row's bottom (102 mm below the desk
+its rods are 41 mm over the switch row's bottom (82 mm below the desk
 top; in the 172N 56 mm, `n172_throttle_dz`, which the build checks they
 stay under), and 116 mm further right than in the 172N
 (`throttle_shift`), so it is over the pedestal's trim wheel and 25 mm of
@@ -95,7 +95,7 @@ housing) 40 mm (`flaps_gap`; 70 mm in the 172N, less so that the frame
 stays 900 mm wide) right of the throttle box face, its foot
 on the bottom bar too, two M5 into its top slot (`flaps_bolts`). The
 bottom bar is just under the switches sheet's lowest hole (the switch row's), so the lower
-panel ends 160 mm below the desk top (550 mm over the floor), which the
+panel ends 140 mm below the desk top (570 mm over the floor), which the
 build checks against `knee_z` (the top of the knees with the chair
 lowered: 190 mm below the desk top, 520 mm over the floor; with the
 chair up, 590 mm, they do not fit). The [**parking
@@ -176,7 +176,7 @@ per group of components, each cut, fitted with its components, wired,
 mounted and taken off on its own (drop-in T-nuts in the slots, so no
 bar has to come off). Each is held on three sides, the fourth is loose:
 they meet at the desk top (the seam, `z_seam`) with no bar behind them
-(the Saitek yoke's clamps are there), and at the post's left side (`x_seam`),
+(the yoke column is there), and at the post's left side (`x_seam`),
 1 mm apart (`seam_gap`). The throttle and radio sheets cover the post
 and are screwed into its front slot. The switches and yoke sheets'
 edges there are screwed onto 2020 corner brackets (the cast ones with a
@@ -187,7 +187,7 @@ corner (`post_bracket_hole`), so the screw is 9.5 mm from the sheet's
 edge. Glue an M5 nut onto the back of each free leg, so the screw comes
 out from the front. The brackets keep clear of the corner brackets of
 the post's own joints (on its left side too), of each other, of the
-switch panel's back and of the Saitek yoke's clamps, and of the NAV
+switch panel's back and of the NAV
 indicators' cases (4 mm), all checked. The M5 screws are at least 8 mm
 from a sheet's edge (`sheet_screw_edge`, wood). The build checks every
 sheet is held on three sides: at least two screws on each, spread over
@@ -196,8 +196,8 @@ pulled stand on bars of their own).
 
 | Sheet (`sheet_*`) | Carries | Size (mm) | Screwed onto | Loose edge |
 |---|---|---|---|---|
-| switches | primer, ignition, switch row | 560.5 x 160 | left end upright, bottom bar, the post's brackets | top |
-| throttle | throttle box, flaps | 338.5 x 160 | post, bottom bar, right end upright | top |
+| switches | primer, ignition, switch row | 560.5 x 140 | left end upright, bottom bar, the post's brackets | top |
+| throttle | throttle box, flaps | 338.5 x 140 | post, bottom bar, right end upright | top |
 | radio | radio stack | 338.5 x 330 | post, top bar, right end upright | bottom |
 | yoke | yoke column hole, the instruments | 560.5 x 330 | left end upright, top bar, the post's brackets | bottom |
 
@@ -229,13 +229,13 @@ components are cut when they arrive.
 All values are in `frame.inc.scad`; the layout (cut-outs, screw holes) is
 computed from the component sizes and the 172N positions, and the build
 prints the cut list (`echo`). With the current guesses the frame is 900 x
-410 mm, the panel 330 mm high above the desk, the lower panel 160 mm
+410 mm, the panel 330 mm high above the desk, the lower panel 140 mm
 below it (the sheets' sizes are in the table above). With the ears the
 frame takes 1000 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
-| front part (cut) | bottom bar 900, 3 uprights 450 (left end, post, right end), top bar 900 |
+| front part (cut) | bottom bar 900, 3 uprights 430 (left end, post, right end), top bar 900 |
 | desk part | front rail 1000, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
 
 | File | Parts |
@@ -252,8 +252,7 @@ brake), the desk clamps
 (`yoke_housing`, a guess at the Saitek's, 283 mm wide; spec sheet: 310 mm
 wide with the wheel; its shaft height and
 diameter `yoke_shaft_z`, `yoke_shaft_d`, the wheel's reach `yoke_reach`,
-`yoke_wheel_t`, and the Saitek's clamps `yoke_clamp_*`: where they are and how far
-below the desk they reach set how low the switch row goes), the force
+`yoke_wheel_t`), the force
 feedback yoke's height and set back (`ffb_h`, `ffb_back`), how deep the switch panel reaches
 behind the sheet (`switch_depth`) and the panel height the monitor allows
 (`sheet_h_max`).
@@ -276,7 +275,7 @@ with the box in place.
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
-| 55 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 6 in the post's brackets with a nut instead of a T-nut |
+| 53 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 6 in the post's brackets with a nut instead of a T-nut |
 | 6 | 2020 corner bracket, cast | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
 | 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
 | 3 | felt pad | on the uprights' backs, against the desk edge |

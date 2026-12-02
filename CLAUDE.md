@@ -82,8 +82,8 @@ its own top-level directory; new components should follow the same layout.
   Similar in function to the Saitek Switch Panel, but it should look as close to the real 172N panel as possible, and every
   switch position is a raw output wire for MobiFlight (active low, like a switch
   to GND). It is two panels printed separately and mounted side by side,
-  ignition (`ignition/`) on the left, a little raised (the frame's
-  `switch_ign_rise`, computed) with the primer left of it; each has its own hole
+  ignition (`ignition/`) on the left, level with the switches (the frame's
+  `switch_ign_rise`, computed, now 0) with the primer left of it; each has its own hole
   in the sheet and a flange all round. All of it hangs below the desk top
   in the frame's lower panel.
   - `panel.inc.scad` — included by both (`ignition/` has an identical
@@ -512,8 +512,7 @@ its own top-level directory; new components should follow the same layout.
   NAV 1 and 2 right of it, RPM beside the column), right of them the radio
   stack (`stack_cut`, in the middle of the radio sheet); below the desk top the lower panel (primer, ignition,
   switch row, throttle box and flaps (`flaps/`) on the bottom bar),
-  its backs under the desk's underside and the Saitek yoke's clamps
-  (`yoke_clamp_*`, kept for the bridge), its bottom
+  its backs under the desk's underside, its bottom
   over the pilot's knees (`knee_z`, the chair lowered), the parking brake
   (`parkbrake/`) hanging under it between the knees (`knee_gap`). The DIY
   force feedback yoke's housing stands set back (`ffb_back`), behind the
@@ -529,7 +528,7 @@ its own top-level directory; new components should follow the same layout.
   (primer, ignition, switch row), throttle (throttle, flaps), yoke (the
   column, the instruments), radio; each held on three sides
   (`sides_held`, checked): they meet at the desk top (`z_seam`, loose, no
-  bar where the yoke's clamps are) and at the post's left side
+  bar at the yoke column) and at the post's left side
   (`x_seam`): the right sheets cover the post and are screwed onto it,
   the left ones onto corner brackets on its left side slot
   (`post_bracket`, `post_brackets`), their free legs flush with its
