@@ -77,13 +77,14 @@ mux_ctl_dx = 4;
 // across its clips, 38 mm from the shaft's tip to the pins' ends, the
 // shaft 5.9 mm (knurled) 11 mm out of the bushing; a stop washer under
 // the nut sets the positions, a peg on the body's front locates it in a
-// pocket in the plate's back (rot_peg_pocket)
+// pocket in the plate's back (rot_peg_pocket); the peg's place fitted to the received switch
 rot_bush = [9.5, 9];         // threaded bushing: diameter, length from the mounting face
 rot_nut = [14, 2.4];         // its nut: across flats, thickness
 rot_body = [28.5, 38 - 11 - rot_bush[1]];   // body: diameter, depth behind the mounting face (with the pins)
 rot_shaft = [6, rot_bush[1] + 11];          // diameter, length from the mounting face
 rot_peg = [2.5, 2];          // locating peg: diameter, height over the body's front
-rot_peg_r = [10.5, 13];      // its distance from the axis, somewhere in here: the pocket is a slot over it
+rot_peg_r = [8.5, 11];       // its distance from the axis, somewhere in here: the pocket is a slot over it (fitted: the
+                             // peg sat about 1 mm inside the first slot's 10.5..13, the slot is moved in 2 mm)
 rot_peg_a = 90;              // the pocket's direction, degrees clockwise from up (the units keep their lettering out of its way)
 rot_step = 30;               // degrees per position
 

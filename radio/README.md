@@ -474,8 +474,8 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   like the KX155s with two M3 screws in each end flange.
 
 The rotary switch (`rot_*`) and LED sizes are MEASURE values (the rotary
-switch's body and shaft are the bought one's, its bushing, nut and peg
-guesses). Its 28.5 mm body is nearly as high as the inside, so the top
+switch's body and shaft are the bought one's, its peg's place fitted to
+it, its bushing and nut guesses). Its 28.5 mm body is nearly as high as the inside, so the top
 wall gives way to it (`rot_clearance`, at least 1 mm left). The `assert`s check that the
 buttons, the display, the board screws, the rotary switch and the knob
 labels do not collide.
