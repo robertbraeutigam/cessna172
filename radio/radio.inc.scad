@@ -194,7 +194,7 @@ assert(rot_peg_depth <= plate_t + face_t - 0.6, "Rotary switch peg pocket leaves
 assert(rot_peg_r[1] + rot_peg[0] / 2 <= rot_body[0] / 2, "Rotary switch peg off its body");
 
 // --- 16 mm pots (the KX155's and KMA 26's volume pots), from the
-// WH148 type's drawing; the tab's height MEASURE ---
+// WH148 type's drawing ---
 // Seen from the front with the pins down, the anti-rotation tab is at 9
 // o'clock: a lug bent forward out of the pot's front plate, in a pocket
 // through the plate's back and a little into the face's back

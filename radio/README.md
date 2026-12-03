@@ -119,8 +119,8 @@ The toggle, pot, rectangular LED and Nano sizes (`tg_*`, `vol_*`,
 `bar_led`, `nano_*`) are MEASURE values (guesses until bought), the rotary
 switch is the KT 76C's (`rot_*` in `radio.inc.scad`). The pot is the
 16 mm WH148 type (`pot_*` in `radio.inc.scad`, from its drawing): its
-anti-rotation tab (9 o'clock from the front, pins down; its height
-MEASURE) sits in a pocket through the plate and a little into the face's
+anti-rotation tab (9 o'clock from the front, pins down, 2 mm out of
+its front) sits in a pocket through the plate and a little into the face's
 back, its pins are bent 90 degrees backwards at their shoulders. The `assert`s check
 that the lettering stays off the buttons, knobs, nuts and screws, and that
 the buttons, lamp cells, boards, switches and knobs do not collide.
