@@ -22,6 +22,13 @@
 // The pilot leaning on the wheel loads the bearings, blocks and bars; the
 // bars take it into the desk and the frame (README).
 //
+// Cooling: two 60 mm 12 V fans on the controller's FAN1 and FAN2 (JST XH
+// 2 pin; the Rhino's fans start at 50 C motor temperature), both in the
+// back hood: one under its top over the pitch motor, blowing down onto
+// it, one on its back wall behind the roll motor, blowing forward along
+// it; the air leaves through the back wall's cable opening and slots in
+// the front hood's sides. Fan values MEASURE.
+//
 // Everything stays under the instruments: the case (two printed hoods,
 // open at the bottom) is case_h high, the tube at the frame's column height
 // (shaft_z). Stops: the idler block and the pitch motor mount on the left
@@ -47,6 +54,7 @@
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - M5 x 50 + nut (cross bolt), M5 x 16 (stop pin), M3, M4 and M5 screws
 //   (README), 3 mm rubber pads
+// - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 8x M3 x 25 + nut
 
 $fn = 64;
 
@@ -207,6 +215,21 @@ tongue_z = pb_low + pld + 0.5;   // its bottom
 clamp_bolt_x = arm_x + 4.5;
 // case
 case_split = case_front + case_d / 2;
+// fans, MEASURE: 60 mm, 12 V, at most fan_i each (the controller's FAN
+// outputs' rating is not published)
+fan = [60, 15];              // size, thickness
+fan_holes = 50;              // its screw holes, square
+fan_i = 0.1;                 // A at 12 V, each
+fan_screw = 25;              // M3 through the wall and the fan, nut inside
+fan_grille = 56;             // the grille's diameter
+fan_gap = 5;                 // air between a fan and its motor, at least
+pf = [pm_face + mot_len / 2, pm_y];             // pitch fan's middle (x, y), under the top
+pf_z = case_h - wall - fan.y;                   // its underside
+rf = [rm_x, rm_z];                              // roll fan's middle (x, z), on the back wall
+rf_y = case_back - wall - fan.y;                // its front
+vent = [3, 6];               // side slots: width, pitch
+vent_z = [60, 115];
+vent_y = [case_front + wall + 30, case_split - 20];   // clear of the seam tabs
 
 // --- Derived numbers, echoed (README) ---
 r_rm = pd(z_roll[0]) / 2;
@@ -250,6 +273,7 @@ echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MP
              str("bearing ", brg_load, " N"), str("rear block up ", blk_up, " N, front block down ", blk_down, " N"),
              str("bar up ", bar_defl, " mm"), str("bridge ", bridge_sigma, " MPa")]);
 echo(stops = [str("roll lug ", lug_force, " N"), str("cross bolt ", bolt_force, " N")]);
+echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(tube_len = tube_len, car_y = [car_y0, car_y1], rails = [stop_f, stop_r], pm_y = pm_y, roll_motor = [rm_x, rm_z]);
 
 // --- Checks ---
@@ -295,6 +319,19 @@ assert(case_x[1] - wall - tab.x >= bar_dx + bar.x / 2 + 1, "Right seam tab runs 
 assert(shaft_z + rp_flange_r + 2 <= case_h - wall - 10, "Roll pulley hits the case's top seam tabs");
 assert(pm_y + mot_sq / 2 + 2 <= case_back - wall, "Pitch motor runs into the case's back");
 assert(case_back + 12 <= bar_len, "Case's back tabs off the bars");
+// fans: the pitch fan over its motor, in the back hood, clear of the roll
+// motor; the roll fan behind the roll motor (tube all in), in the case,
+// clear of the pitch motor and the pitch fan
+assert(pf_z - fan_gap >= pb_z + mot_sq / 2, "Pitch fan sits on its motor");
+assert(pf.y - fan.x / 2 >= case_split && pf.y + fan.x / 2 <= case_back - wall, "Pitch fan off the back hood's top");
+assert(pf.x + fan.x / 2 + 2 <= rm_x - mot_sq / 2, "Pitch fan runs into the roll motor");
+assert(pf.y - fan.x / 2 >= car_y1 + car_l + 2, "Pitch fan runs into the carriage");
+assert(rf_y - fan_gap >= car_y1 + rm_face + mot_len, "Roll motor runs into its fan");
+assert(rf.y + fan.x / 2 <= case_h - wall && rf.x + fan.x / 2 <= case_x[1] - wall, "Roll fan off the back wall");
+assert(rf.x - fan.x / 2 >= pm_face + mot_len + 2 && rf.x - fan.x / 2 >= pf.x + fan.x / 2 + 2, "Roll fan runs into the pitch motor or fan");
+assert(rf.y - fan.x / 2 >= 36 + 3, "Roll fan over the cable opening");
+assert(fan_screw >= wall + fan.y + 3, "Fan screws too short");
+assert(vent_y[0] < vent_y[1] && vent_z[1] <= case_h - wall - 10, "Side vents do not fit");
 // tube and wheel
 assert(shaft_z + rp_hub_d / 2 < br_top, "Hub over the bridge");
 assert(car_y0 - (case_front + wall) >= 30, "Front blocks do not fit");
@@ -549,6 +586,20 @@ module clamp() {
 
 // ===== Case: two hoods, front and back, open at the bottom =====
 
+// a fan's grille and screw holes (2D, its middle at the origin): slots
+// along the local y
+module fan_grille_2d() {
+   intersection() {
+      circle(d = fan_grille);
+      for (x = [-fan_grille / 2 : 5 : fan_grille / 2]) translate([x - 1.5, -fan_grille / 2]) square([3, fan_grille]);
+   }
+   for (i = [-1, 1], j = [-1, 1]) translate([i, j] * fan_holes / 2) circle(d = m3);
+}
+// the side slots (2D in y, z)
+module vents_2d() {
+   for (y = [vent_y[0] : vent.y : vent_y[1]]) translate([y, vent_z[0]]) square([vent.x, vent_z[1] - vent_z[0]]);
+}
+
 case_tabs_side = [[case_x[0] + wall, [95, 120]], [case_x[0] + wall, [10, 30]], [case_x[1] - wall, [10, 40]]];
 case_tabs_top = [-90, -10];
 tab = [8, 8];                // seam tabs: out of the wall, along y
@@ -594,6 +645,9 @@ module case_front_hood() {
       }
       case_notches(case_front, case_front + wall);
       along_y(tube_od + 9, case_front - 1, case_front + wall + 1);
+      // air out of the sides (slots along z: printed upright)
+      for (x = [case_x[0] - 1, case_x[1] - wall - 1]) translate([x, 0, 0]) rotate([90, 0, 90])
+         linear_extrude(wall + 2) vents_2d();
       case_seam_holes();
    }
 }
@@ -609,6 +663,10 @@ module case_back_hood() {
       case_notches(case_back - wall, case_back);
       // cables: the motors', the yoke's USB, to the controller behind
       translate([-60, case_back - wall - 1, -1]) cube([120, wall + 2, 36]);
+      // the fans' grilles: the pitch fan's in the top, the roll fan's in
+      // the back wall (slots along z)
+      translate([pf.x, pf.y, case_h - wall - 1]) linear_extrude(wall + 2) fan_grille_2d();
+      translate([rf.x, case_back + 1, rf.y]) rotate([90, 0, 0]) linear_extrude(wall + 2) fan_grille_2d();
       case_seam_holes();
    }
 }
@@ -730,7 +788,22 @@ module pitch_belt_part() {
       belt_loop_2d([idl_y, pb_z], r_pp, [pm_y, pb_z], r_pp);
 }
 
+// a 60 mm fan, its middle at the origin, the air along +z
+module fan_part() {
+   color("#303338") difference() {
+      translate([-fan.x / 2, -fan.x / 2, 0]) cube([fan.x, fan.x, fan.y]);
+      translate([0, 0, -1]) cylinder(d = fan.x - 4, h = fan.y + 2);
+      for (i = [-1, 1], j = [-1, 1]) translate([i * fan_holes / 2, j * fan_holes / 2, -1]) cylinder(d = 4.3, h = fan.y + 2);
+   }
+   color("#505358") cylinder(d = 24, h = fan.y);
+}
+module fans_part() {
+   translate([pf.x, pf.y, pf_z]) fan_part();
+   translate([rf.x, rf_y, rf.y]) rotate([-90, 0, 0]) fan_part();
+}
+
 module case_part() {
+   fans_part();
    color(c_case) { case_front_hood(); case_back_hood(); }
 }
 

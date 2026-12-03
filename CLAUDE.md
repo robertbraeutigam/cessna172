@@ -196,7 +196,9 @@ its own top-level directory; new components should follow the same layout.
   the front, the carriage clamped into the lower strand (direct). Stops:
   idler block, pitch motor mount, `stop` blocks (rubber, `bump`). A case
   of two printed hoods (`case_*`, open at the bottom, tabs onto the
-  bars). The forces, currents and strength (300 N leaning, `f_lean`)
+  bars); two 60 mm fans (`fan_*`, MEASURE) in the back hood, `pf` under
+  its top over the pitch motor, `rf` on its back wall behind the roll
+  motor, vents in the front hood's sides. The forces, currents and strength (300 N leaning, `f_lean`)
   are computed, echoed, asserted and in the README; motor, pulley, belt,
   rail, bearing and tube values MEASURE. Coordinates: x from the tube's
   axis, y from the front rail's back face, z from the desk.

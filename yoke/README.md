@@ -197,6 +197,18 @@ two 2040 bars of the frame's desk part (see
   (motors, the controller's) leave at the back, where the controller sits
   on the desk behind the case. VPforce publishes no board size, so the
   controller stays out of the case.
+- **Cooling:** two 60 mm 12 V fans on the controller's FAN1 and FAN2
+  outputs (JST XH, 2 pin), both in the back hood. One hangs under its
+  top over the pitch motor and blows down onto it. The other is on the
+  back wall's inside behind the roll motor and blows forward along it
+  (the motor's back end stays 25 mm from it with the tube all in). The
+  air comes in through grilles in the top and the back wall and leaves
+  through the cable opening in the back wall and slots in the front
+  hood's sides. VPforce's Rhino base switches its two fans on at 50 °C
+  motor temperature by itself (the Configurator's Debug tab has a *Fan
+  Test*). VPforce does not say whether the DIY board does the same, or
+  how much current its fan outputs give: take fans of about 0.1 A
+  (`fan_i`).
 - **Homing:** both motors turn more than once over the travel (roll 2.1
   turns, pitch 2.1 turns). The controller only knows the position from
   where it starts. Centre the wheel (roll level, pitch in the middle)
@@ -304,7 +316,8 @@ particles while printing (not for a room without ventilation, unless the
 printer is enclosed and filtered or vented outside) and warp on an open
 printer.
 
-PETG softens from about 75-80 °C. The motor mounts touch the motors'
+PETG softens from about 75-80 °C (the fans start at 50 °C, see
+*Cooling*). The motor mounts touch the motors'
 flanges, and the roll motor's mount takes the belt's pretension all the
 time, so a hot motor could let it creep and the belt go slack. Hold
 50 N of pitch for 5-10 minutes and feel the motors: up to about
@@ -317,7 +330,8 @@ between motor and mount, or make the two mount plates of aluminium.
   (see [Connections](../README.md#connections)). It is a USB HID device
   that powers its logic from its own 24 V supply, so it takes little
   current from the hub. The wheel's Nano is the yoke's second port.
-- **Power:** a 24 V PSU for the controller (VPforce: 15 A for two axes),
+- **Power:** a 24 V PSU for the controller (VPforce: 15 A for two axes;
+  the controller also feeds the two 12 V fans, about 0.2 A together),
   on its own fused branch of the
   [cockpit's 24 V supply](../README.md#power-later), with a cut-off switch
   (an emergency stop) on the motor power within the pilot's reach, on the
@@ -342,6 +356,8 @@ under the bearing housing).
 | 2 | VPforce 57BLF03 motor, with the VPforce controller (DIY kit) | roll and pitch, [docs.vpforce.eu](https://docs.vpforce.eu/products/diy-kits/) |
 | 1 | 24 V PSU, 15 A (360 W) | the controller |
 | 1 | emergency stop switch, rated for the motor current | motor power |
+| 2 | 60 mm fan, 12 V, about 0.1 A, 15 mm thick, JST XH 2 pin plug | cooling, on the controller's FAN1 and FAN2 |
+| 8 | M3 x 25 screw, nut | fans into the back hood |
 | 2 | MGN12 rail, 300 mm, with 2 MGN12C blocks each | the carriage's rails |
 | 2 | 2040 extrusion, 450 mm (frame's cut list) | the yoke bars |
 | 1 | steel round tube 25 x 2 mm, E235, 421 mm | control tube |
@@ -368,7 +384,8 @@ currents), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
 hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
 rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
-`tube_yield`).
+`tube_yield`), the fans (`fan`, `fan_holes`, `fan_i`; a 25 mm thick fan
+needs longer screws, `fan_screw`, and must pass the fan checks).
 
 ### Assembly
 
@@ -399,4 +416,7 @@ the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
    the emergency stop) and USB. Centre the wheel, power on, set it up in
    the VPforce configurator (axis directions, the roll range +-90
    degrees, forces).
-9. Screw the case hoods on.
+9. Screw the fans into the back hood (M3 x 25 from outside, nuts inside;
+   the pitch fan's air down, the roll fan's forward), plug them into FAN1
+   and FAN2, and press *Fan Test* in the Configurator's Debug tab.
+10. Screw the case hoods on.
