@@ -182,7 +182,8 @@ v_front_part = [10, 20];
 v_front = 1.5;               // in front of the shaft's tip
 m_back_part = [20, 5.5, 36];
 m_front_part = [13, 24];
-m_front = 1.5;
+m_pointer = [1.2, 4];        // the pointer line, width and length
+m_front = pointer_depth + 1; // in front of the shaft's tip, under the pointer
 
 // --- Lettering ---
 lbl_big = 2.8;
@@ -346,6 +347,7 @@ assert(mic_r >= m_back_part[0] / 2 + 1.5, "Mic labels under the knob");
 assert(m_back_part[0] / 2 - m_nut_recess[0] / 2 >= 1, "Mic knob too thin around the nut");
 assert(m_bush_recess[1] <= m_back_part[1] || m_front_part[0] / 2 - m_bush_recess[0] / 2 >= 1.2, "Mic knob front too thin around the bushing");
 assert(m_bore - m_bush_recess[1] >= 5, "Mic knob holds too little of its shaft");
+assert(m_pointer[0] * m_pointer[1] * pointer_depth >= inlay_min_volume + 2, "Mic knob's pointer so small slicers take it for inches");
 assert(rot_bush[1] - plate_t - face_t >= rot_nut[1] + 1, "Rotary switch bushing too short for the face and its nut");
 assert(len(mics) * rot_step <= 360 && len(mics) <= 12, "Too many mic positions for the rotary switch");
 // Logic board
@@ -579,8 +581,8 @@ module knob_mic() {
 
 // The mic knob's pointer line, white, flush with its front
 module mic_pointer(over = 0) {
-   translate([-0.6, m_front_part[0] / 2 - 1.2 - 4, m_len - label_depth])
-      cube([1.2, 4, label_depth + over]);
+   translate([-m_pointer[0] / 2, m_front_part[0] / 2 - 1.2 - m_pointer[1], m_len - pointer_depth])
+      cube([m_pointer[0], m_pointer[1], pointer_depth + over]);
 }
 
 // --- View-only parts ---

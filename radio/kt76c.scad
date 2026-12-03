@@ -194,6 +194,7 @@ board_size = [board_x[2] - board_x[0], board_z[2] - board_z[0]];
 // Knob, distances in front of the plate (s = -y)
 m_d = 21;
 m_ribs = 30;
+m_pointer = [1.2, 5];        // the pointer line, width and length
 m_front = 1.5;
 m_back = face_t + 0.5;
 m_tip = rot_shaft[1] - plate_t;
@@ -361,6 +362,9 @@ assert(knob_x + m_d / 2 <= unit_w - flange_w, "Knob runs onto the flange");
 assert(knob_z - m_d / 2 >= btn_z + btn.y / 2 + 1.5, "Knob too close to VFR");
 assert(m_bore - m_bush_recess[1] >= 5, "Knob holds too little of its shaft");
 assert(m_d / 2 - m_nut_recess[0] / 2 >= 1, "Knob too thin around the nut");
+assert(m_pointer[0] * m_pointer[1] * pointer_depth >= inlay_min_volume + 2, "Knob's pointer so small slicers take it for inches");
+assert(pointer_depth + 1 <= m_front || m_d / 2 - 1.5 - m_pointer[1] >= (rot_shaft[0] + crush[0]) / 2 + 0.8, "Knob's pointer breaks into the shaft's bore");
+assert(m_len - pointer_depth >= m_bush_recess[1] + 1, "Knob's pointer breaks into the bushing's recess");
 assert(rot_bush[1] - plate_t - face_t >= rot_nut[1] + 1, "Rotary switch bushing too short for the face and its nut");
 assert(mode_r >= m_d / 2 + 1.5, "Selector labels under the knob");
 for (i = [0 : len(modes) - 1]) {
@@ -559,8 +563,8 @@ module knob_mode() {
 
 // The knob's pointer line, white, flush with its front
 module knob_pointer(over = 0) {
-   translate([-0.6, m_d / 2 - 1.5 - 5, m_len - label_depth])
-      cube([1.2, 5, label_depth + over]);
+   translate([-m_pointer[0] / 2, m_d / 2 - 1.5 - m_pointer[1], m_len - pointer_depth])
+      cube([m_pointer[0], m_pointer[1], pointer_depth + over]);
 }
 
 // --- View-only parts ---

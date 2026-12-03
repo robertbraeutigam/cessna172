@@ -110,6 +110,11 @@ crush = [0.3, 0.45];         // round bores: oversize, crush ribs reaching this 
 // btn_text_min high: the KMA 26's, the smallest that print there)
 label_raise = 0.6;           // white filament: thick enough not to look grey
 label_depth = 0.6;
+// A knob's pointer line is a print of its own too, deeper than the
+// letters: slicers take an STL under inlay_min_volume (mm^3) for inches
+// and offer to scale it up 25.4 times
+pointer_depth = 2.5;
+inlay_min_volume = 9;
 btn_text_min = 2.6;
 font = "Liberation Sans:style=Bold";
 label_size = 2.4;

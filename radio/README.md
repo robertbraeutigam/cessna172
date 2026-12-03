@@ -154,7 +154,9 @@ front. The button caps are a three colour print: `kma26_buttons` gray,
 (the lenses' natural filament); the mic knob is a two colour print with
 `kma26_knob_mic_white` (the pointer line). The STLs of a part are in the
 same place; load them into the slicer as one object and give each part
-its filament.
+its filament. The pointer lines are 2.5 mm deep (`pointer_depth`) so
+their STLs are not so small that the slicer takes them for inches: if it
+still offers to scale one up, say no.
 
 ### Assembly
 
