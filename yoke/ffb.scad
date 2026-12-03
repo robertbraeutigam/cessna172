@@ -109,7 +109,7 @@ bar_dx = 85;                 // the bars' middles from the axis
 bar_len = 450;               // the frame's crossbar_len
 bar_i = 46000;               // 2040's moment of inertia on edge, mm^4
 alu_e = 70000;
-print_allow = 15;            // MPa, printed PETG / ASA (4 walls, 40 %) in bending, short loads
+print_allow = 15;            // MPa, printed PETG (4 walls, 40 %) in bending, short loads
 
 // --- Tube (the wheel's control tube, yoke.scad), bearings, MEASURE ---
 tube_od = 25;

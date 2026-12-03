@@ -298,8 +298,18 @@ at most `print_allow`, 15 MPa).
 
 A 25 x 2 aluminium tube (6060 T66, about 150 MPa) would have a safety
 factor under 1.2 and bend three times as far, so the tube is steel.
-Printed parts: PETG or ASA, 4 walls, 40 % infill (the carriage, the 60T
-and the motor mounts).
+Printed parts: PETG, 4 walls, 40 % infill (the carriage, the 60T and
+the motor mounts). Not ASA or ABS: they give off styrene and many fine
+particles while printing (not for a room without ventilation, unless the
+printer is enclosed and filtered or vented outside) and warp on an open
+printer.
+
+PETG softens from about 75-80 °C. The motor mounts touch the motors'
+flanges, and the roll motor's mount takes the belt's pretension all the
+time, so a hot motor could let it creep and the belt go slack. Hold
+50 N of pitch for 5-10 minutes and feel the motors: up to about
+50-60 °C on the case, PETG is fine. Hotter, put a cork or rubber pad
+between motor and mount, or make the two mount plates of aluminium.
 
 ### USB and power
 
