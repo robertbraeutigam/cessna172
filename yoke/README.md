@@ -225,7 +225,7 @@ that moves touches a cable:
   pitch belt (3 mm over it), in front of the pitch motor mount. Nothing
   moves above the belt there: the carriage's left side stays under it,
   the roll pulley and the bridges stay right of it. The board sits on
-  four 5 mm standoffs (M3), its screw terminal block (MOT1, MOT2, PWR)
+  four 4 mm standoffs (M2.5), its screw terminal block (MOT1, MOT2, PWR)
   towards the middle with 13 mm for the wires, the fan headers at the
   back. With the back hood off, everything on it is reached from above.
   The shelf hangs on the riser (two M3) and on a tab screwed (M3) into
@@ -273,10 +273,14 @@ that moves touches a cable:
   must reach about 15 cm (pitch fan) and 26 cm (roll fan); **unplug the
   fans from the board before lifting the back hood**.
 
-VPforce publishes no drawing of the board: its size here (52 x 74 mm,
-M3 holes 4 mm from the edges, parts up to 20 mm high) is read off the
-kit's wiring diagram by its connectors' pitches. Measure it; the checks
-say whether it fits (the shelf has room for a bigger one).
+VPforce publishes no drawing of the board. Its holes here (four M2.5 on
+34 x 54 mm) are those of the PCB holder in the DIY Rhino base (Printables,
+"VPforce Rhino DIY", `Electrics/pcb-holder.stl`); its outline (42 x 62 mm)
+is a guess, the holes 4 mm in. Its parts are on the top only; the highest
+are the screw terminal block and the JST plugs (12 mm with the plugs in),
+whose wires leave upwards, so the case keeps 15 mm over them for the wires
+to bend away (27 mm over the board). Measure it; the checks say whether it
+fits (the shelf has room for a bigger one).
 
 ### Platform: why rails on 2040
 
@@ -444,7 +448,8 @@ under the bearing housing).
 | 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
 | 1 | plastic drag chain, 7 x 7 mm inside, R18, openable links, 17 links and two end links (M3 holes) | the moving cables |
 | 2 | M5 x 12 screw, M5 T-nut | the bay onto the left bar |
-| 12 | M3 x 10 screw | carrier (3, self tapping into the bridge), shelf (3), board (4), spare |
+| 8 | M3 x 10 screw | carrier (3, self tapping into the bridge), shelf (3), spare |
+| 4 | M2.5 x 8 screw | the board onto the shelf (self tapping into the standoffs) |
 | 4 | M3 x 8 screw, nut | the chain's end links |
 | ~10 | cable tie, 3.6 mm | strain relief, carrier, riser |
 | 4 | JST VH 2 pin and PH 2 pin housings and crimps, 60 cm wire each | the roll motor's longer power and data cables |
@@ -458,7 +463,7 @@ rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
 `tube_yield`), the fans (`fan`, `fan_holes`, `fan_i`; a 25 mm thick fan
 needs longer screws, `fan_screw`, and must pass the fan checks), the
-board (`board`, `board_hole_in`, `board_up`: no published drawing), the
+board (`board`, `board_hole_pitch`, `board_plug_h`, `board_plug_wire`: no published drawing), the
 drag chain (`chain_out`, `chain_r`, `chain_pitch`, `chain_end_l`,
 `chain_end_holes`), the kit's USB-B socket (`usbb`), the PSU's cable
 (`psu_d`), the room for a motor's plugs behind it (`mot_plug`).
@@ -490,7 +495,7 @@ drag chain (`chain_out`, `chain_r`, `chain_pitch`, `chain_end_l`,
    with the motor's slots.
 8. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
-   the board onto the shelf (four M3); screw the shelf onto the riser and
+   the board onto the shelf (four M2.5); screw the shelf onto the riser and
    the pitch motor plate (three M3).
 9. Push the wheel's USB cable through the tube (the hub's end first),
    lay it over the carrier's saddle and tie it, and screw the carrier

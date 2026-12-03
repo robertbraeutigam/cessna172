@@ -73,7 +73,7 @@
 //   (README), 3 mm rubber pads
 // - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 8x M3 x 25 + nut
 // - drag chain 7 x 7 mm inside (chain_*), chain_links links with its end
-//   links; M3 screws (carrier, shelf, board, chain ends), cable ties
+//   links; M3 screws (carrier, shelf, chain ends), M2.5 (board), cable ties
 
 include <usb.inc.scad>
 
@@ -158,15 +158,21 @@ m4 = 4.4; m4_nut = [7, 3.2]; m4_head = [7, 4];
 m5 = 5.3; m5_pilot = 4.2; m5_head = [9.5, 5]; m5_nut = [8, 4];
 
 // --- Electronics and cables, MEASURE ---
-// The VPforce FFB mainboard: VPforce publishes no drawing; its size here
-// is read off the kit's wiring diagram (vpforce.eu/downloads/ffb-diagram.pdf)
-// by its connectors' pitches, so MEASURE it. Its own axes as in that
-// diagram: x across (the screw terminal block, MOT1, MOT2, PWR from the
+// The VPforce FFB mainboard: VPforce publishes no drawing; its holes are
+// those of the DIY Rhino base's PCB holder (Printables,
+// "VPforce Rhino DIY", Electrics/pcb-holder.stl: four M2.5 on 34 x 54),
+// its outline a guess (the holes 4 mm in), so MEASURE it. Parts on its
+// top only (the solder under it); the highest are the screw terminal
+// block and the JST plugs, standing up, their wires leaving upwards. Its
+// own axes: x across (the screw terminal block, MOT1, MOT2, PWR from the
 // top, on the +x edge, the wires in from +x), y up (FAN1, FAN2 on the +y
 // edge; USB, a JST PH 4 pin, on the -x edge's lower half).
-board = [52, 74, 1.6];       // width, length, thickness
-board_hole_in = 4;           // its four M3 holes from the edges
-board_up = 20;               // parts and plugs over it
+board = [42, 62, 1.6];       // width, length, thickness
+board_hole_pitch = [34, 54]; // its four M2.5 holes, centred on it
+m25 = 2.7; m25_pilot = 2.2;  // their clearance, the standoffs' pilot
+board_plug_h = 12;           // the terminal block and the plugged JST plugs over it
+board_plug_wire = 15;        // room over the plugs for their wires to bend away
+board_up = board_plug_h + board_plug_wire;   // parts, plugs and wires over it
 board_under = 3;             // solder under it
 board_wire = 13;             // room for the wires in front of the terminals
 // the drag chain: plastic, 7 x 7 mm inside, lying on its side
@@ -320,7 +326,7 @@ shelf_x = [case_x[0] + wall + 2, -55];
 shelf_y = [268, stop_r - 1];
 shelf_tab = [pm_plate[0] + 0.5, pm_face - 0.5];   // its tab up the pitch motor plate's front (x)
 shelf_screw_z = shelf_z + shelf_t + 5;
-standoff = 5;
+standoff = 4;
 board_at = [shelf_x[1] - shelf_wall[0] - board_wire - board.x, shelf_y[1] - 3 - board.y];   // its corner (x, y)
 board_z = shelf_z + shelf_t + standoff;      // its underside
 
@@ -856,7 +862,7 @@ module shelf() {
          // standoffs
          for (p = board_holes()) translate([p.x, p.y, z1 - 0.01]) cylinder(d = 7, h = standoff + 0.01);
       }
-      for (p = board_holes()) translate([p.x, p.y, z1 + 1]) cylinder(d = m3_pilot, h = standoff);
+      for (p = board_holes()) translate([p.x, p.y, z1 + 1]) cylinder(d = m25_pilot, h = standoff);
       // the cables up out of the riser
       translate([riser[0][0] + riser_t, riser[1][0] + 3, shelf_z - 1]) cube([riser[0][1] - riser[0][0] - 2 * riser_t, 20, shelf_t + 2]);
       for (x = [riser[0][0], riser[0][1] - riser_t]) translate([x + riser_t / 2, (riser[1][0] + 3 + riser[1][1]) / 2, shelf_z - 1]) cylinder(d = m3, h = shelf_t + 2);
@@ -869,8 +875,8 @@ module shelf() {
    }
 }
 // the board's holes on the shelf (x, y)
-function board_holes() = [for (i = [0, 1], j = [0, 1])
-   [board_at.x + board_hole_in + i * (board.x - 2 * board_hole_in), board_at.y + board_hole_in + j * (board.y - 2 * board_hole_in)]];
+function board_holes() = [for (i = [-1, 1], j = [-1, 1])
+   [board_at.x + (board.x + i * board_hole_pitch.x) / 2, board_at.y + (board.y + j * board_hole_pitch.y) / 2]];
 
 // ===== Case: two hoods, front and back, open at the bottom =====
 
@@ -1029,11 +1035,11 @@ module board_part() {
    translate([board_at.x, board_at.y, board_z]) {
       color("#2f4a2c") difference() {
          cube(board);
-         for (p = board_holes()) translate([p.x - board_at.x, p.y - board_at.y, -1]) cylinder(d = 3.2, h = 5);
+         for (p = board_holes()) translate([p.x - board_at.x, p.y - board_at.y, -1]) cylinder(d = m25, h = 5);
       }
-      color("#1f6b3a") translate([board.x - 10, 10, board.z]) cube([9, board.y - 20, 12]);
-      color("#eeeeee") for (x = [14, 26]) translate([x, board.y - 7, board.z]) cube([8, 6, 7]);
-      color("#eeeeee") translate([1, 12, board.z]) cube([6, 9, 6]);
+      color("#1f6b3a") translate([board.x - 10, 10, board.z]) cube([9, board.y - 20, board_plug_h]);
+      color("#eeeeee") for (x = [14, 26]) translate([x, board.y - 7, board.z]) cube([8, 6, board_plug_h - 2]);
+      color("#eeeeee") translate([1, 12, board.z]) cube([6, 9, board_plug_h - 2]);
       color("#222") translate([board.x / 2 - 4, board.y - 22, board.z]) cylinder(d = 12, h = 9);
    }
 }
