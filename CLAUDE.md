@@ -185,11 +185,12 @@ its own top-level directory; new components should follow the same layout.
   in `lib/`'s holder (on a 0.3 mm pad on the back center piece) in the
   hub (D2..D5), its jack up, the plug's end just under the tube's hole.
   `ffb.scad`: the force feedback base the tube goes into (VPforce
-  controller, two 57BLF03, HTD 5M 15 mm belts). A printed carriage on
+  controller, two 57BLF03, HTD 5M 15 mm belts). A printed carriage (its
+  bridges deep under the beams, `z_web`, joined by keels) on
   four MGN12C blocks on two 300 mm MGN12 rails on two 2040 bars on edge
   (bars of the frame's desk part, front rail to rear rail) holds the
   25 x 2 steel tube in two 6805 bearings. Roll: the motor rides on the
-  carriage, 12T to a printed 60T on the tube (5:1, M5 cross bolt,
+  carriage, 14T to a printed 60T on the tube (4.3:1, M5 cross bolt,
   spacers to the bearings; stop screw against two lugs, +-95). Pitch:
   the motor fixed at the left bar's back, its 15T over a 15T idler at
   the front, the carriage clamped into the lower strand (direct). Stops:

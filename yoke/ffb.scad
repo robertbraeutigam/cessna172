@@ -4,8 +4,9 @@
 // the tube (roll, +-90 degrees) and slides it (pitch, 160 mm), each with a
 // VPforce 57BLF03 brushless motor on the VPforce controller, through HTD 5M
 // timing belts, 15 mm wide:
-// - Roll: the motor rides on the carriage, a 12T pulley on it drives a
-//   printed 60T pulley on the tube (5:1, the FFB_Yoke's ratio).
+// - Roll: the motor rides on the carriage, a 14T pulley on it drives a
+//   printed 60T pulley on the tube (4.3:1; a 12T would give 5:1 with only
+//   3.9 teeth in mesh, a 70T does not fit over the desk).
 // - Pitch: the motor is fixed at the back, its 15T pulley drives a belt
 //   loop over a 15T idler at the front; the carriage is clamped into the
 //   loop's lower strand (direct drive, effective radius pd(15) / 2).
@@ -42,7 +43,7 @@
 // - steel round tube 25 x 2 (tube_len; E235, the wheel's control tube)
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 65 mm,
 //   8 mm shaft collar
-// - HTD 5M pulleys for 15 mm belts, bore 8: 1x 12T, 2x 15T; a closed
+// - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - M5 x 50 + nut (cross bolt), M5 x 16 (stop pin), M3, M4 and M5 screws
 //   (README), 3 mm rubber pads
@@ -84,13 +85,14 @@ belt_t = 3.6;                // over the teeth
 function pd(z) = z * htd / PI;
 function od(z) = pd(z) - 2 * pld;
 pul_w = 21;                  // bought pulley: flange to flange
-pul_flange_d = [24, 28];     // its flanges: 12T, 15T
+pul_flange_d = [26, 28];     // its flanges: 14T, 15T
 pul_hub = [16, 8];           // its hub: diameter, length
-z_roll = [12, 60];           // roll: motor, tube
+z_roll = [14, 60];           // roll: motor, tube
 z_pitch = 15;                // pitch: motor and idler
 roll_belt = 345;             // closed belt (69 teeth), sets the motor's place
 belt_ta = 400;               // allowable working tension, MEASURE (supplier's table)
 belt_t0 = 100;               // pretension per strand
+tim_min = 4.5;               // teeth in mesh on the motor pulley, at least (6 for the belt's full rating)
 // centre distance of two pulleys (pitch diameters a, b) on a closed belt l long
 function centre(l, a, b) = let(k = l - PI * (a + b) / 2) (k + sqrt(k * k - 2 * (a - b) * (a - b))) / 4;
 
@@ -107,6 +109,7 @@ bar_dx = 85;                 // the bars' middles from the axis
 bar_len = 450;               // the frame's crossbar_len
 bar_i = 46000;               // 2040's moment of inertia on edge, mm^4
 alu_e = 70000;
+print_allow = 15;            // MPa, printed PETG / ASA (4 walls, 40 %) in bending, short loads
 
 // --- Tube (the wheel's control tube, yoke.scad), bearings, MEASURE ---
 tube_od = 25;
@@ -147,6 +150,12 @@ car_l = rail_len - travel - 2 * bump;   // 134: the rails just cover the travel
 br_t = 16;                   // bridges, along y
 br_wall = 5;                 // round the bearing
 br_top = 90;
+// under the beams the bridges go down to z_web and out to x_web (clear of
+// the blocks); side walls (keels, kw thick) join them and the beams, so the
+// bearings' load reaches the blocks through a deep section
+z_web = 25;
+x_web = bar_dx - blk.x / 2 - 1.5;
+kw = 6;
 blk_ys = [blk_front, car_l - blk_front - blk.y];   // the blocks' fronts
 // the stops: the front blocks on the bars, the rails, the rear stops
 stop_f = case_front + wall + 1 + 30;    // front stop faces (the rails' fronts)
@@ -209,8 +218,8 @@ i_roll_hold = roll_hold / (eta * roll_ratio * kt);
 i_pitch_hold = pitch_hold * r_pp / 1000 / (eta * kt);
 roll_belt_peak = t_peak / (r_rm / 1000) + belt_t0;
 pitch_belt_peak = pitch_peak + belt_t0;
-wrap_12 = 180 - 2 * asin((pd(z_roll[1]) - pd(z_roll[0])) / 2 / rm_c);
-teeth_12 = z_roll[0] * wrap_12 / 360;
+wrap_m = 180 - 2 * asin((pd(z_roll[1]) - pd(z_roll[0])) / 2 / rm_c);
+teeth_m = z_roll[0] * wrap_m / 360;
 // the pilot leaning on the wheel, the tube all out
 lean_l = car_y0 + brg_a - (wheel_y - travel);     // wheel to bearing A
 tube_w = PI * (pow(tube_od, 4) - pow(tube_od - 2 * tube_wall, 4)) / (32 * tube_od);
@@ -224,6 +233,9 @@ blk_s = blk_ys[1] - blk_ys[0];
 blk_up = f_lean * blk_l / blk_s / 2;              // per rear block, pulled off
 blk_down = f_lean * (blk_l + blk_s) / blk_s / 2;  // per front block
 bar_defl = blk_up * pow(bar_len, 3) / (48 * alu_e * bar_i);
+// a bridge where its web ends (x_web), a block's load at bar_dx (the keels
+// and beams not counted)
+bridge_sigma = 6 * max(blk_down, blk_up) * (bar_dx - x_web) / (br_t * pow(z_beam - z_web, 2));
 lug_force = t_stop / (stop_pin_r / 1000);
 bolt_force = t_stop / (tube_od / 2000);           // cross bolt, double shear
 tube_len = car_y1 + tube_end - (wheel_y + yoke_hub);
@@ -231,12 +243,12 @@ pitch_belt_len = 2 * (pm_y - idl_y) + PI * pd(z_pitch) - (cl[1] - cl[0]) + 2 * c
 
 echo(roll = [str("ratio ", roll_ratio, ":1"), str("peak ", roll_peak, " N.m"), str(roll_peak / grip_r * 1000, " N at the grips"),
              str("hold ", roll_hold, " N.m: ", i_roll_hold, " A"), str("motor turns ", 2 * 90 * roll_ratio / 360),
-             str("belt centres ", rm_c), str("12T wrap ", wrap_12, " deg, ", teeth_12, " teeth"), str("belt peak ", roll_belt_peak, " N")]);
+             str("belt centres ", rm_c), str(z_roll[0], "T wrap ", wrap_m, " deg, ", teeth_m, " teeth"), str("belt peak ", roll_belt_peak, " N")]);
 echo(pitch = [str("radius ", r_pp, " mm"), str("peak ", pitch_peak, " N"), str("hold ", pitch_hold, " N: ", i_pitch_hold, " A"),
               str("motor turns ", travel / (z_pitch * htd)), str("belt peak ", pitch_belt_peak, " N"), str("belt ", pitch_belt_len, " mm")]);
 echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MPa, SF ", tube_yield / tube_sigma, ", deflection ", tube_defl),
              str("bearing ", brg_load, " N"), str("rear block up ", blk_up, " N, front block down ", blk_down, " N"),
-             str("bar up ", bar_defl, " mm")]);
+             str("bar up ", bar_defl, " mm"), str("bridge ", bridge_sigma, " MPa")]);
 echo(stops = [str("roll lug ", lug_force, " N"), str("cross bolt ", bolt_force, " N")]);
 echo(tube_len = tube_len, car_y = [car_y0, car_y1], rails = [stop_f, stop_r], pm_y = pm_y, roll_motor = [rm_x, rm_z]);
 
@@ -244,10 +256,14 @@ echo(tube_len = tube_len, car_y = [car_y0, car_y1], rails = [stop_f, stop_r], pm
 assert(roll_peak >= roll_target, "Roll too weak");
 assert(pitch_peak >= pitch_target, "Pitch too weak");
 assert(roll_belt_peak <= belt_ta && pitch_belt_peak <= belt_ta, "Belt overloaded");
+assert(teeth_m >= tim_min, "Too few teeth in mesh on the roll motor's pulley");
 assert(belt_t0 >= pitch_peak / 2, "Pitch belt's slack strand goes slack: more pretension");
 assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the wheel");
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
+assert(bridge_sigma <= print_allow, "Carriage bridges too weak where they reach the blocks");
+assert(z_web >= 10, "Bridge webs too close to the desk");
+assert(x_web - kw >= rp_flange_r + 3, "Keels run into the roll pulley");
 assert(stop_r - stop_f == rail_len, "Rails do not match the travel and the carriage");
 assert(blk_ys[0] + blk.y < cl[0] && cl[1] < blk_ys[1], "Clamp arm runs into the blocks over the rail");
 // the 60T pulley between the bars and over the desk
@@ -339,6 +355,8 @@ module bridge_2d(front) {
       translate([-45, z_blk]) square([front ? 90 : 75, br_top - z_blk]);
    }
    translate([-(bar_dx + blk.x / 2), z_blk]) square([2 * (bar_dx + blk.x / 2), beam_h]);
+   // the web under the beams
+   translate([-x_web, z_web]) square([2 * x_web, z_blk - z_web + 0.01]);
 }
 
 module carriage() {
@@ -350,6 +368,11 @@ module carriage() {
          // bridges
          rotate([90, 0, 0]) translate([0, 0, -br_t]) linear_extrude(br_t) bridge_2d(true);
          translate([0, car_l, 0]) rotate([90, 0, 0]) linear_extrude(br_t) bridge_2d(false);
+         // keels between the bridges inside the blocks, joined to the beams
+         for (m = [0, 1]) mirror([m, 0, 0]) {
+            translate([x_web - kw, 0, z_web]) cube([kw, car_l, z_blk - z_web + 0.01]);
+            translate([x_web - kw, 0, z_blk]) cube([bar_dx - blk.x / 2 + 0.5 - (x_web - kw), car_l, beam_h]);
+         }
          // roll stop lugs on the front bridge's back, either side
          for (s = [-1, 1]) along_y(lug[0], br_t - 1, br_t + lug[1], s * stop_pin_r * sin(lug_a), shaft_z - stop_pin_r * cos(lug_a));
          // clamp arm on the left, under the beam to the rail

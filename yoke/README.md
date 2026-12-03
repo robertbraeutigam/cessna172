@@ -165,8 +165,8 @@ two 2040 bars of the frame's desk part (see
 ### How it works
 
 - **Roll:** the roll motor rides on the carriage, right of the tube. A
-  bought 12T pulley on its shaft drives a printed 60T pulley on the tube
-  (5:1) over a closed 345 mm belt (69 teeth). The 60T pulley is held on
+  bought 14T pulley on its shaft drives a printed 60T pulley on the tube
+  (4.3:1) over a closed 345 mm belt (69 teeth). The 60T pulley is held on
   the tube by an M5 cross bolt. Printed spacers sit on the tube between
   its hub and the bearings' inner rings. So the bolt also holds the tube
   along its axis: pitch forces go from the tube through the bearings
@@ -179,7 +179,10 @@ two 2040 bars of the frame's desk part (see
 - **Platform:** a printed carriage on four MGN12C blocks on two 300 mm
   MGN12 rails. The rails are screwed onto the 2040 bars (M3 T-nuts). The
   carriage holds the tube in two 6805-2RS bearings (25 x 37 x 7, the
-  tube's own size) in its two bridges, 109 mm apart. It also holds the
+  tube's own size) in its two bridges, 109 mm apart. Under the beams the
+  bridges go down to 25 mm over the desk (`z_web`), and two side walls
+  (keels) inside the blocks join them, so the bearings' load reaches the
+  blocks through a deep section (see [Strength](#strength)). It also holds the
   roll motor on a printed mount, its holes slotted to tension the belt.
 - **Stops:** the rails are exactly as long as the travel plus the
   carriage. The idler block and the pitch motor mount on the left bar,
@@ -194,7 +197,7 @@ two 2040 bars of the frame's desk part (see
   (motors, the controller's) leave at the back, where the controller sits
   on the desk behind the case. VPforce publishes no board size, so the
   controller stays out of the case.
-- **Homing:** both motors turn more than once over the travel (roll 2.5
+- **Homing:** both motors turn more than once over the travel (roll 2.1
   turns, pitch 2.1 turns). The controller only knows the position from
   where it starts. Centre the wheel (roll level, pitch in the middle)
   before powering on, or set the centre in the VPforce configurator.
@@ -225,20 +228,24 @@ peak. The motor: 57BLF03, `kt` 0.066 N·m/A, the controller's 30 A limit,
 echoes all of these (`ffb.scad`), and `assert`s fail it if one no longer
 holds.
 
-**Roll**, 12T to 60T, 5:1:
+**Roll**, 14T to 60T, 4.3:1:
 
 | | |
 |-|-|
-| peak at the wheel | 0.9 x 5 x 1.98 = **8.9 N·m**, 59 N on each grip (150 mm from the axis) |
-| holding 2 N·m (out of trim) | 6.7 A |
-| motor turns over +-90 degrees | 2.5 |
-| belt centres (345 mm belt) | 72.4 mm |
-| wrap on the 12T | 116 degrees, 3.9 teeth in mesh |
-| belt peak | 1.98 N·m / 9.55 mm + 100 N pretension = 307 N (an HTD 5M 15 mm belt: about 400 N working, MEASURE) |
+| peak at the wheel | 0.9 x 4.29 x 1.98 = **7.6 N·m**, 51 N on each grip (150 mm from the axis) |
+| holding 2 N·m (out of trim) | 7.9 A |
+| motor turns over +-90 degrees | 2.1 |
+| belt centres (345 mm belt) | 70.5 mm |
+| wrap on the 14T | 117 degrees, 4.6 teeth in mesh |
+| belt peak | 1.98 N·m / 11.14 mm + 100 N pretension = 278 N (an HTD 5M 15 mm belt: about 400 N working, MEASURE) |
 
-The 12T has few teeth in mesh, which is the weak point of 5:1 in one
-stage. That is why the belt is pretensioned firmly; if the belt skips,
-use a 14T and a 70T (same ratio, more wrap).
+The small pulley's teeth in mesh are the weak point of one belt stage
+(belt makers rate a pulley fully from 6 teeth in mesh; the build checks at
+least 4.5, `tim_min`). A 12T would give 5:1 and 8.9 N·m, but only 3.9
+teeth in mesh. 5:1 with more teeth (14T to 70T) does not fit: the 70T
+would come within 7 mm of the desk. If the belt still skips, a 16T (3.75:1,
+6.7 N·m, 5.3 teeth, the same belt; it passes the checks) still beats the
+6 N·m target.
 
 **Pitch**, direct from a 15T (pitch radius 11.94 mm):
 
@@ -251,19 +258,32 @@ use a 14T and a 70T (same ratio, more wrap).
 | open belt | 756 mm (1 m roll) |
 
 Pretension at least half the peak pull (checked), so the slack strand
-never goes slack. Holding both large forces at once (16.7 A) is more
-than the 15 A the controller's supply gives for both axes. Large forces
-in a Cessna are short (trim takes them away), and VPforce throttles the
-current when the motors get warm.
+never goes slack.
+
+The currents above are motor (phase) currents, not what the PSU
+delivers: VPforce states that its 30 A phase limit "is not the current you
+need from your power supply". Holding a force with the wheel standing
+still, the PSU only delivers the motor's copper losses (a few amps at
+24 V), so the supply is not the limit. The motor's heat is. VPforce
+publishes no continuous current for the 57BLF03 (MEASURE: rated current,
+winding resistance). Motors of its size are typically rated around
+6-7 A, so holding 50 N of pitch (10 A) for long may make it hot. Large
+forces in a Cessna are short (trim takes them away), and VPforce
+throttles the current when the motors get warm. If the pitch motor still
+gets hot, lower the configured holding forces.
 
 ### Strength
 
 The case for the design: the pilot leaning on the wheel with **300 N**
 (30 kg), the tube all out, and **20 N·m** by hand against the roll stops,
-**300 N** against the pitch stops. Nothing is printed in the main load
-path that a constant load could creep: the tube, bearings, blocks, rails
-and bars are metal; the printed carriage only takes them in compression
-round the bearings and blocks.
+**300 N** against the pitch stops. The tube, bearings, blocks, rails
+and bars are metal. The printed carriage is in the load path between them:
+each bridge carries its bearing's load out to the blocks, 85 mm either
+side, in bending. A bridge only as high as the beams (13 mm) would be
+loaded to about 60 MPa there, more than printed PETG takes. So the
+bridges go down under the beams (`z_web`) and two keels join them, and
+the build checks the bridge's stress where its web ends (`bridge_sigma`,
+at most `print_allow`, 15 MPa).
 
 | | load | rating | |
 |-|------|--------|-|
@@ -271,6 +291,7 @@ round the bearings and blocks.
 | front bearing (6805) | 1189 N | static 3250 N | |
 | front blocks pressed / rear blocks lifted (each) | 669 N / 519 N | static 3920 N | |
 | 2040 bar on edge, 450 mm | 0.3 mm deflection | | |
+| carriage bridge where its web ends (669 N, 15 mm out, 41 mm deep) | 2.2 MPa | printed: 15 MPa allowed | keels and beams not counted |
 | roll stop lug | 526 N | | M5 screw against a 10 mm lug |
 | the 60T's M5 cross bolt (20 N·m on the tube) | 1600 N | double shear | |
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
@@ -300,7 +321,9 @@ and the motor mounts).
 
 All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 200 mm. The carriage
-prints standing on its front bridge.
+prints standing on its front bridge, 134 mm high; the keels and beams
+carry the rear bridge, which spans between them (a 128 mm bridge,
+under the bearing housing).
 
 ### Hardware
 
@@ -315,7 +338,7 @@ prints standing on its front bridge.
 | 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
 | 1 | 8 mm steel rod, 65 mm, and an 8 mm shaft collar | idler axle |
-| 1 | HTD 5M pulley, 12T, 15 mm belt, 8 mm bore | roll motor |
+| 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |
 | 1 | HTD 5M open belt, 15 mm, 1 m | pitch (756 mm) |
@@ -330,7 +353,8 @@ prints standing on its front bridge.
 | - | 3 mm rubber pad | stop faces |
 
 **MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
-length), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
+length; its continuous current and winding resistance, for the holding
+currents), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
 hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
 rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
@@ -352,7 +376,7 @@ the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
    Push it in until its end is 4 mm inside the carriage's back (`tube_end`), drill
    it through the 60T's cross bolt hole and bolt it. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
-5. Screw the roll motor onto its mount with the 12T, put the belt on,
+5. Screw the roll motor onto its mount with the 14T, put the belt on,
    tension it in the slots and bolt the mount onto the right beam.
 6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount (with the motor and its 15T) onto

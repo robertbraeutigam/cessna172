@@ -18,7 +18,7 @@ wiring and the assembly:
 | [`ignition/`](ignition/README.md) | the ignition key switch, the left end of the switch panel |
 | [`parkbrake/`](parkbrake/README.md) | the parking brake handle, hanging under the lower panel at the yoke column: pull, turn down, it stays set; a hall sensor on the switch panel's Nano |
 | [`frame/`](frame/README.md) | the aluminium frame and panel sheet that everything mounts on |
-| [`yoke/`](yoke/README.md) | the hollow control wheel: PTT, trim rocker, a Nano inside; the force feedback base it goes into (VPforce, two brushless motors on timing belts, roll on a 5:1 belt, pitch direct, MGN12 rails on the frame's bars) |
+| [`yoke/`](yoke/README.md) | the hollow control wheel: PTT, trim rocker, a Nano inside; the force feedback base it goes into (VPforce, two brushless motors on timing belts, roll on a 4.3:1 belt, pitch direct, MGN12 rails on the frame's bars) |
 | [`compass/`](compass/README.md) | the magnetic compass over the panel: a printed drum card on a 28BYJ-48 stepper, on its own Nano |
 | [`instruments/`](instruments/README.md) | the analogue instruments: the RPM, airspeed, vertical speed, attitude and heading indicators, the altimeter, the turn coordinator and the NAV indicators (CDI), 28BYJ-48 steppers behind colour printed faces |
 | [`radio/`](radio/README.md) | the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs and the KT 76C transponder, each on its own Nano |
@@ -261,7 +261,7 @@ switch panel's Nano (one switch needs no Nano of its own).
 
 The hollow Cessna control wheel with PTT buttons, an electric trim rocker
 and a Nano inside, and the force feedback base its tube goes into: two
-VPforce 57BLF03 motors, roll +-90 degrees through a 5:1 belt (8.9 N·m),
+VPforce 57BLF03 motors, roll +-90 degrees through a 4.3:1 belt (7.6 N·m),
 pitch 160 mm direct from a 15T pulley (149 N), the carriage on MGN12
 rails on two 2040 bars of the frame.
 
