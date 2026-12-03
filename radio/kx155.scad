@@ -62,7 +62,8 @@
 //
 // Assembly: filters into their frames on the plate back, digit boards
 // onto their bosses (digits against the filters), flip caps in from the
-// back, their switch boards onto the bosses. The encoders and pots
+// back, their switch boards onto the bosses. The pots' pins bent 90
+// degrees backwards at their shoulders. The encoders and pots
 // through the plate from the back, the face onto the plate, nuts on the
 // front (they clamp the face). Driver boards into their rails from the
 // back, the Nano into its holder, its keeper screwed on, wiring, the USB
@@ -90,6 +91,7 @@ pot_bush = [7, 7];
 pot_nut = [10, 2];
 pot_body = [17, 16];         // diameter, depth behind the mounting face (with the switch)
 pot_shaft = [6, 15];         // diameter, length from the mounting face
+pin_recess = 1;              // the floor under the pots' bent pins (pot_pins in radio.inc.scad), thinner by this
 
 // --- MAX7219 kit boards (radio.inc.scad) ---
 drv_n = 4;
@@ -279,7 +281,10 @@ assert(row_z + enc_body.z / 2 <= board_z0 - 0.5, "Encoders hit the digit boards"
 assert(row_z + pot_body[0] / 2 <= board_z0 - 0.5, "Pots hit the digit boards");
 assert(flip_z + flip_board.y / 2 <= board_z0 - 0.5, "Flip switch boards hit the digit boards");
 assert(row_z - pot_body[0] / 2 >= wall + 0.5, "Pots hit the floor");
-assert(pot_tab[0] + pot_tab[1] / 2 <= pot_body[0] / 2, "Pot tab pocket outside the pot's body");
+assert(row_z - pot_low >= wall - pin_recess + 0.5, "The pots' bent pins hit the floor");
+assert(wall - pin_recess >= 0.8, "Floor too thin under the pots' pins");
+// the recess under a pot's pins [x0, y0, x1, y1]
+function pin_recess_box(x) = [x - pot_block / 2 - 0.5, plate_t, x + pot_block / 2 + 0.5, plate_t + pot_pins[2] + pot_pins[3] + 1];
 assert(row_x(k_vol, 0) - pot_body[0] / 2 >= x_in0 + 0.5, "COM volume pot hits the left wall");
 assert(row_x(k_freq, 1) + enc_body.x / 2 <= x_in1 - 0.5, "NAV encoder hits the right wall");
 assert(row_x(k_freq, 1) + o_skirt[0] / 2 <= unit_w - flange_w, "NAV knob runs onto the flange");
@@ -318,6 +323,8 @@ assert(unit_nano_top <= row_z - enc_body.z / 2 - 0.5 || nano_box[2] <= row_x(k_f
 assert(nano_box[0] >= row_x(k_vol, 1) + pot_body[0] / 2 + 0.5
        || nano_box[1] >= plate_t + pot_body[1] + 0.5 || unit_nano_top <= row_z - pot_body[0] / 2 - 0.5, "Nano's holder runs into the NAV pot");
 assert(unit_nano_top <= unit_h - wall - 0.5, "Nano's holder hits the top");
+for (h = [0, 1]) let (b = pin_recess_box(row_x(k_vol, h)))
+   assert(b[0] >= x_in0 && (b[2] + 0.5 <= nano_box[0] || nano_box[1] >= b[3] + 0.5), "The pins' floor recess runs into the wall or the Nano's holder");
 assert(len(nano_pins) == 19, "A pin per line: 17 digital, 2 analog");
 
 // --- 2D shapes in x/z ---
@@ -402,7 +409,12 @@ module unit_body() {
       board_slots(drv_rails, unit_d);
       for (p = back_screws)
          back_boss_hole(p, unit_d);
-      for (h = [0, 1]) pot_tab_pocket(row_x(k_vol, h), row_z);
+      for (h = [0, 1]) {
+         pot_tab_pocket(row_x(k_vol, h), row_z);
+         // room for the bent pins in the floor
+         let (b = pin_recess_box(row_x(k_vol, h)))
+            translate([b[0], b[1] - 0.01, wall - pin_recess]) cube([b[2] - b[0], b[3] - b[1] + 0.01, pin_recess + 0.01]);
+      }
       // Version on the back of the right flange
       gitrev_cut(unit_w - flange_w / 2, unit_h / 2);
    }
@@ -411,14 +423,17 @@ module unit_body() {
 // The face, in front of the plate (y from -face_t to 0), a print of its
 // own, front side up; face_labels stand out of its front
 module face() {
-   ext_y(-face_t, face_t)
-      difference() {
-         unit_face_2d(unit_w);
-         windows_2d();
-         bush_holes_2d(0.4);
-         flip_slots_2d(flip_play);
-         mount_holes_2d(unit_w);
-      }
+   difference() {
+      ext_y(-face_t, face_t)
+         difference() {
+            unit_face_2d(unit_w);
+            windows_2d();
+            bush_holes_2d(0.4);
+            flip_slots_2d(flip_play);
+            mount_holes_2d(unit_w);
+         }
+      for (h = [0, 1]) pot_tab_pocket(row_x(k_vol, h), row_z);
+   }
 }
 
 // The lettering, white, standing out of the face's front

@@ -82,7 +82,8 @@
 //
 // Assembly: button caps and the MUTE cap in from the back. Build the
 // boards as drawn (the LEDs standing on the board, their leads bent to
-// the drawn holes), screw the front boards onto their bosses. Toggles, pot and rotary
+// the drawn holes), screw the front boards onto their bosses. The pot's
+// pins bent 90 degrees backwards at their shoulders. Toggles, pot and rotary
 // switch through the plate from the back, the face onto the plate, nuts
 // on the front (they clamp the face). Logic board into its rails,
 // wiring, the USB cable's mini plug through the back panel's slot and
@@ -299,6 +300,7 @@ for (i = [0 : len(labels) - 1]) {
    for (c = face_rounds)
       assert(apart_c(label_boxes[i], c), str(labels[i][0], " runs into a knob, nut, hole or screw"));
    assert(apart(label_boxes[i], rot_peg_box(mic_x, mic_z)), str(labels[i][0], " is over the rotary switch's peg pocket"));
+   assert(apart(label_boxes[i], pot_tab_box(vol_x, vol_z)), str(labels[i][0], " is over the pot's tab pocket"));
    for (j = [0 : len(labels) - 1])
       if (j > i)
          assert(apart(label_boxes[i], label_boxes[j]), str(labels[i][0], " and ", labels[j][0], " overlap"));
@@ -320,7 +322,8 @@ assert(tg_x + tg_body.x / 2 + 1 <= vol_x - vol_body[0] / 2, "Toggles hit the pot
 // Pot and its knob
 assert(vol_z - vol_body[0] / 2 >= wall + 0.5 && vol_z + vol_body[0] / 2 <= ap_h - wall - 0.5, "Pot does not fit in the height");
 assert(vol_x + vol_body[0] / 2 + 0.5 <= bt_board_x[0], "Pot hits the button board");
-assert(pot_tab[0] + pot_tab[1] / 2 <= vol_body[0] / 2, "Pot tab pocket outside the pot's body");
+assert(vol_z - pot_low >= wall + 0.2, "The pot's bent pins hit the floor");
+assert(vol_x - pot_block / 2 >= tg_x + tg_body.x / 2 + 1, "The pot's pin block hits the toggles");
 assert(vol_bush[1] - plate_t - face_t >= vol_nut[1] + 1, "Pot bushing too short for the face and its nut");
 assert(v_back_part[0] / 2 - v_nut_recess[0] / 2 >= 0.8, "Volume knob too thin around the nut");
 assert(v_bush_recess[1] <= v_back_part[1] || v_front_part[0] / 2 - v_bush_recess[0] / 2 >= 1, "Volume knob front too thin around the bushing");
@@ -460,6 +463,7 @@ module face() {
             translate(hole_pos) circle(d = hole_d, $fn = 24);
          }
       rot_peg_pocket(mic_x, mic_z);
+      pot_tab_pocket(vol_x, vol_z);
       // Divider lines
       ext_y(-face_t - 1, groove[1] + 1)
          for (x = groove_xs)

@@ -117,9 +117,11 @@ maker's logo.
 
 The toggle, pot, rectangular LED and Nano sizes (`tg_*`, `vol_*`,
 `bar_led`, `nano_*`) are MEASURE values (guesses until bought), the rotary
-switch is the KT 76C's (`rot_*` in `radio.inc.scad`); the pot's
-anti-rotation tab (`pot_tab`, `pot_tab_a` in `radio.inc.scad`, MEASURE)
-sits in a blind pocket in the plate's back, above the shaft. The `assert`s check
+switch is the KT 76C's (`rot_*` in `radio.inc.scad`). The pot is the
+16 mm WH148 type (`pot_*` in `radio.inc.scad`, from its drawing): its
+anti-rotation tab (9 o'clock from the front, pins down; its height
+MEASURE) sits in a pocket through the plate and a little into the face's
+back, its pins are bent 90 degrees backwards at their shoulders. The `assert`s check
 that the lettering stays off the buttons, knobs, nuts and screws, and that
 the buttons, lamp cells, boards, switches and knobs do not collide.
 
@@ -163,7 +165,8 @@ its filament.
 Button caps and the MUTE cap in from the back. Build the boards
 as drawn (see [Boards](#boards)), the LEDs standing on the board; drill
 out the front boards' screw holes (the grid holes marked M2) to 2.4 mm
-and screw them onto their bosses. Toggles, pot and rotary switch
+and screw them onto their bosses. Bend the pot's pins 90 degrees
+backwards at their shoulders. Toggles, pot and rotary switch
 through the plate from the back, the face onto the plate's front, nuts
 on the front (they clamp the face). Logic board into
 its rails, wiring, the USB cable's mini plug through the back panel's
@@ -324,8 +327,9 @@ switches that radio off (a pot with a switch).
 
 The encoder, pot, tactile switch, digit and driver board sizes are
 MEASURE values in `kx155.scad` (the encoder bushing is a guess); the
-pots' anti-rotation tabs (`pot_tab`, `pot_tab_a` in `radio.inc.scad`,
-MEASURE) sit in blind pockets in the plate's back, above the shafts. The
+pots are the KMA 26's (`pot_*` in `radio.inc.scad`): their tabs in
+pockets in the plate, their pins bent 90 degrees backwards at their
+shoulders, over a 1 mm recess in the floor (`pin_recess`). The
 `assert`s check that the knobs, buttons and parts behind the face do not
 collide and that the knobs hold enough of their shafts.
 

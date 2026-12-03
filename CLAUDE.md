@@ -212,8 +212,9 @@ its own top-level directory; new components should follow the same layout.
     and plate, flanges on the left and right ends only with two M3 mount
     holes each, the 7 segment digit sizes (`dig_*`, MEASURE), and the
     parts and shapes the units share (tactile switch, MAX7219 board,
-    rotary switch `rot_*`, the 16 mm pots' anti-rotation
-    tab `pot_tab` (a blind pocket in the plate's back, `pot_tab_pocket`), 3 mm LED `led`, bosses, knob body, crush bore, 7 segment drawing,
+    rotary switch `rot_*`, the 16 mm volume pot's tab and bent
+    pins `pot_*` (the tab in a pocket through the plate, `pot_tab_pocket`,
+    the lettering off it, `pot_tab_box`), 3 mm LED `led`, bosses, knob body, crush bore, 7 segment drawing,
     the 7 segment module's pins `dig_rows`, `dig_pinout`, MEASURE), and the
     perfboard machinery every unit's boards use (`pb_*`, see Perfboards:
     grids, parts on holes with nets (`tact_on`, `led_on`, `dig_on`,

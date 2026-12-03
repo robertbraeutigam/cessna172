@@ -193,25 +193,46 @@ function rot_peg_box(x, z) =
 assert(rot_peg_depth <= plate_t + face_t - 0.6, "Rotary switch peg pocket leaves the face too thin");
 assert(rot_peg_r[1] + rot_peg[0] / 2 <= rot_body[0] / 2, "Rotary switch peg off its body");
 
-// --- 16 mm pots' anti-rotation tab, MEASURE (the KX155's and KMA 26's
-// volume pots, the flaps pot's values) ---
-// A lug bent forward out of the pot's front plate; it sits in a pocket
-// in the plate's back (pot_tab_pocket), blind, the face untouched. If the
-// received pot's tab is elsewhere, turn the pot (or change pot_tab_a).
-pot_tab = [7.8, 1.2, 3, 1.2];   // from the axis, thick (radial), wide, out of the mounting face
-pot_tab_a = 0;                  // its direction, degrees clockwise from up (the lugs down)
+// --- 16 mm pots (the KX155's and KMA 26's volume pots), from the
+// WH148 type's drawing; the tab's height MEASURE ---
+// Seen from the front with the pins down, the anti-rotation tab is at 9
+// o'clock: a lug bent forward out of the pot's front plate, in a pocket
+// through the plate's back and a little into the face's back
+// (pot_tab_pocket; the lettering stays off it, pot_tab_box). The three
+// pins come down out of a block under the body; they are bent 90 degrees
+// backwards at their shoulders and the jumper wires soldered on there.
+pot_tab = [7.8, 1.2, 2.8, 2];   // inner edge from the axis, thick (radial), wide, out of the mounting face
+pot_tab_a = 270;                // its direction, degrees clockwise from up, seen from the front
+pot_tab_rc = pot_tab[0] + pot_tab[1] / 2;     // its middle from the axis
+pot_pins = [12.5, 5, 3.8, 4, 0.8];   // shoulders below the axis, pitch, behind the mounting face, length, thick
+pot_block = 14.5;               // the pins' block under the body: width
 pot_tab_depth = pot_tab[3] + 0.3;
+module pot_tab_pocket_2d(x, z) {
+   translate([x, z]) rotate(-pot_tab_a) translate([0, pot_tab_rc])
+      square([pot_tab[2] + 2 * fit, pot_tab[1] + 2 * fit], center = true);
+}
 module pot_tab_pocket(x, z) {
-   ext_y(plate_t - pot_tab_depth, pot_tab_depth + 0.01)
-      translate([x, z]) rotate(-pot_tab_a) translate([0, pot_tab[0]])
-         square([pot_tab[2] + 2 * fit, pot_tab[1] + 2 * fit], center = true);
+   ext_y(plate_t - pot_tab_depth, pot_tab_depth + 0.01) pot_tab_pocket_2d(x, z);
 }
-// The tab in the views, the axis at [x, z]
+// Its box on the face [x0, z0, x1, z1]
+function pot_tab_box(x, z) =
+   let (c = [x + pot_tab_rc * sin(pot_tab_a), z + pot_tab_rc * cos(pot_tab_a)],
+        h = [abs(cos(pot_tab_a)) * pot_tab[2] + abs(sin(pot_tab_a)) * pot_tab[1],
+             abs(sin(pot_tab_a)) * pot_tab[2] + abs(cos(pot_tab_a)) * pot_tab[1]] / 2 + [fit, fit])
+      [c.x - h.x, c.y - h.y, c.x + h.x, c.y + h.y];
+// Its lowest point, the pins bent back under the block, below the axis
+pot_low = pot_pins[0] + pot_pins[4];
+// The tab and the block with the bent pins in the views, the axis at [x, z]
 module pot_tab_part(x, z) {
-   translate([x, plate_t, z]) rotate([0, pot_tab_a, 0]) translate([0, 0, pot_tab[0]])
-      translate([-pot_tab[2] / 2, -pot_tab[3], -pot_tab[1] / 2]) cube([pot_tab[2], pot_tab[3] + 0.01, pot_tab[1]]);
+   translate([x, plate_t, z]) {
+      rotate([0, pot_tab_a, 0]) translate([0, 0, pot_tab_rc])
+         translate([-pot_tab[2] / 2, -pot_tab[3], -pot_tab[1] / 2]) cube([pot_tab[2], pot_tab[3] + 0.01, pot_tab[1]]);
+      translate([-pot_block / 2, 0, -pot_pins[0]]) cube([pot_block, pot_pins[2] + 1.5, pot_pins[0]]);
+      for (i = [-1 : 1])
+         translate([i * pot_pins[1] - 0.4, pot_pins[2] - pot_pins[4] / 2, -pot_low]) cube([0.8, pot_pins[3], pot_pins[4]]);
+   }
 }
-assert(pot_tab_depth <= plate_t - 0.5, "Pot tab pocket goes too far into the plate");
+assert(pot_tab_depth <= plate_t + face_t - 0.6, "Pot tab pocket leaves the face too thin");
 
 // Room for the rotary switch's body behind the plate, the axis at [x, z]:
 // cut from the unit's back, the walls give way where it comes near them
