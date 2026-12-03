@@ -9,8 +9,8 @@ the panel sheet over it.
 
 The `main`, `front`, `back` and `behind` views show the complete cockpit,
 every component's own model in its place: the
-instruments, the DIY radio stack, the compass, the DIY yoke's wheel in
-front of the force feedback yoke's housing (a box), the lower panel and
+instruments, the DIY radio stack, the compass, the DIY yoke's wheel on the force
+feedback base ([`yoke/ffb.scad`](../yoke/README.md#force-feedback-base)), the lower panel and
 the pedestal. `frame.scad` takes them with `use` from the components'
 files (each has a `cockpit_*` module, the instruments their `*_parts`),
 so they are rendered again when one of them changes. The `blocks` view
@@ -36,7 +36,8 @@ Lower the chair for it: the knees go under the lower panel. The monitor
 behind the panel shows the view over it (the panel is 330 mm high above
 the desk, checked against `sheet_h_max`).
 
-The frame is all 2020 extrusion (one profile, M5 T-nuts everywhere) in two
+The frame is 2020 extrusion (one profile, M5 T-nuts everywhere; only the
+force feedback base's two bars are 2040) in two
 parts, each built on its own and then bolted together:
 
 - **Front part**, vertical, in front of the desk edge, from below the
@@ -55,20 +56,25 @@ parts, each built on its own and then bolted together:
   group of components, screwed onto its front slots.
 - **Desk part**, flat on the desk behind it: a ladder of a front rail, a
   rear rail and three crossbars (under the three uprights), stock lengths,
-  both rails continuous (the force feedback yoke's housing stands behind
-  the front rail). The front part is bolted to the front rail with corner
+  both rails continuous, and two 2040 yoke bars on edge between the rails
+  for the force feedback base (behind the front rail). The front part is bolted to the front rail with corner
   brackets, and a 45 degree brace from each upright down to a crossbar stops it from rocking. The braces are 200 mm
   stock bars cut square, held by a bought 45 degree connector for 2020 at
   each end, in the obtuse angle (at the top the upright needs 30 mm above
   the brace for it).
 
-**Yoke**: the force feedback yoke (DIY; its housing a stand-in box,
-`yoke_housing`, 130 mm high, `ffb_h`) stands on the desk 36 mm behind
-the desk edge (`ffb_back`), behind the front rail (checked), so the
-instruments' cases fit in front of it. Its shaft comes through a round
-hole in the yoke sheet (`yoke_hole_d`, 28 mm), 65 mm above the desk
-(`yoke_shaft_z`) and 315 mm from the left edge, made as long as that
-needs. With the shaft in, the wheel is about 30 mm in front of the sheet
+**Yoke**: the [force feedback base](../yoke/README.md#force-feedback-base)
+(`yoke/ffb.scad`; its case `yoke_housing`, 243 x 400 mm, 130 mm high,
+`ffb_h`) stands on the desk 36 mm behind the desk edge (`ffb_back`),
+behind the front rail (checked), so the instruments' cases fit in front
+of it. It is built on two 2040 bars of the desk part standing on edge
+(`ffb_bar`, 85 mm either side of the column, `ffb_bar_dx`), from the
+front rail to the rear rail and as long as the crossbars (450 mm,
+checked), two corner brackets on each end: the pilot's pull and push
+and leaning on the wheel go through them into both rails. Its control
+tube (25 mm, `yoke_shaft_d`) comes through a round hole in the yoke sheet
+(`yoke_hole_d`, 32 mm), 65 mm above the desk (`yoke_shaft_z`) and 315 mm
+from the left edge. With the shaft in, the wheel is about 30 mm in front of the sheet
 (`yoke_reach`, checked). The column's height and the wheel are the
 Saitek yoke's. The Saitek itself stands at the desk edge with its clamps
 on the edge (their spines go down behind the sheet), where the front rail
@@ -214,7 +220,7 @@ its own Arduino Nano and USB cable; the
 [powered USB hub](../README.md#powered-usb-hub) they plug into stands
 on the desk right of the yoke, between the post's and the right
 end crossbar (not bolted down). The crossbars are as long as the force
-feedback yoke's housing needs.
+feedback base's case needs.
 The [compass](../compass/README.md) stands over the panel on the top
 bar, about over the radio stack's left edge (`n172_compass_dx`, a
 guess for the windshield's middle): its printed stand's foot is bolted
@@ -229,14 +235,14 @@ components are cut when they arrive.
 All values are in `frame.inc.scad`; the layout (cut-outs, screw holes) is
 computed from the component sizes and the 172N positions, and the build
 prints the cut list (`echo`). With the current guesses the frame is 900 x
-410 mm, the panel 330 mm high above the desk, the lower panel 140 mm
+510 mm, the panel 330 mm high above the desk, the lower panel 140 mm
 below it (the sheets' sizes are in the table above). With the ears the
 frame takes 1000 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
 | front part (cut) | bottom bar 900, 3 uprights 430 (left end, post, right end), top bar 900 |
-| desk part | front rail 1000, rear rail 900, 3 crossbars 350, 3 braces 200 (cut square) |
+| desk part | front rail 1000, rear rail 900, 3 crossbars 450, 3 braces 200 (cut square); 2040: 2 yoke bars 450 |
 
 | File | Parts |
 |------|-------|
@@ -249,11 +255,10 @@ lowered, `desk` and `knee_z`, are measured), the pilot's leg room
 (`knee_w`) and the gap between the knees (`knee_gap`, for the parking
 brake), the desk clamps
 (`clamp_open`, `clamp_reach`, `clamp_w`, `clamp_pad_d`), the yoke
-(`yoke_housing`, a guess at the Saitek's, 283 mm wide; spec sheet: 310 mm
-wide with the wheel; its shaft height and
-diameter `yoke_shaft_z`, `yoke_shaft_d`, the wheel's reach `yoke_reach`,
-`yoke_wheel_t`), the force
-feedback yoke's height and set back (`ffb_h`, `ffb_back`), how deep the switch panel reaches
+(the wheel's reach `yoke_reach`, `yoke_wheel_t`; the force feedback
+base's sizes `yoke_housing`, `ffb_x0`, `ffb_bar*`, `yoke_shaft_*` are
+copies of `yoke/ffb.scad`'s), the force feedback base's set back
+(`ffb_back`), how deep the switch panel reaches
 behind the sheet (`switch_depth`) and the panel height the monitor allows
 (`sheet_h_max`).
 
@@ -272,6 +277,7 @@ with the box in place.
 | Qty | Part | Use |
 |-----|------|-----|
 | 13 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, 3 braces (cut square) |
+| 2 | 2040 extrusion, 6 mm slot, 450 mm | desk part: the yoke bars, under the [force feedback base](../yoke/README.md#force-feedback-base) |
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |

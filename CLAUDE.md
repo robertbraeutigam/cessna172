@@ -180,11 +180,28 @@ its own top-level directory; new components should follow the same layout.
   separate thumb rest (only on the head's side: a shelf tilted 30 degrees
   towards the pilot, concave round top, angled underside) is screwed onto
   each head's inner side. A printed collar bolted
-  onto the hub front holds the bought aluminium control tube (cross
+  onto the hub front holds the bought steel control tube (cross
   bolts); the USB cable runs through the tube. Inside: an Arduino Nano
   in `lib/`'s holder (on a 0.3 mm pad on the back center piece) in the
-  hub (D2..D5), its jack up, the plug's end just under the tube's hole. Only
-  the wheel and the tube end, not the base the tube goes into.
+  hub (D2..D5), its jack up, the plug's end just under the tube's hole.
+  `ffb.scad`: the force feedback base the tube goes into (VPforce
+  controller, two 57BLF03, HTD 5M 15 mm belts). A printed carriage on
+  four MGN12C blocks on two 300 mm MGN12 rails on two 2040 bars on edge
+  (bars of the frame's desk part, front rail to rear rail) holds the
+  25 x 2 steel tube in two 6805 bearings. Roll: the motor rides on the
+  carriage, 12T to a printed 60T on the tube (5:1, M5 cross bolt,
+  spacers to the bearings; stop screw against two lugs, +-95). Pitch:
+  the motor fixed at the left bar's back, its 15T over a 15T idler at
+  the front, the carriage clamped into the lower strand (direct). Stops:
+  idler block, pitch motor mount, `stop` blocks (rubber, `bump`). A case
+  of two printed hoods (`case_*`, open at the bottom, tabs onto the
+  bars). The forces, currents and strength (300 N leaning, `f_lean`)
+  are computed, echoed, asserted and in the README; motor, pulley, belt,
+  rail, bearing and tube values MEASURE. Coordinates: x from the tube's
+  axis, y from the front rail's back face, z from the desk.
+  `cockpit_ffb` (without the bars) is the frame's; `frame/frame.inc.scad`
+  repeats the case's and bars' sizes (`yoke_housing`, `ffb_x0`,
+  `ffb_bar*`, `yoke_shaft_*`).
 
 - `radio/` — the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs
   and the KT 76C transponder (top to bottom) stacked without gaps in one
@@ -492,13 +509,14 @@ its own top-level directory; new components should follow the same layout.
     length).
 
 - `frame/` — the aluminium extrusion frame on the desk and the 3 mm
-  plywood or HDF panel sheets over it, all 2020 profile, planned for the
+  plywood or HDF panel sheets over it, all 2020 profile (but the yoke's
+  two 2040 bars), planned for the
   finished cockpit only (physical instruments, DIY radio stack, force
   feedback yoke; the Saitek yoke and radio panel are bridged outside the
   model). `frame.inc.scad` holds the
   extrusion/sheet standard, the
   sizes of the components it carries (copies of the other components'
-  values and MEASURE values for the yoke, keep them in sync), the layout
+  values and the yoke's reach, keep them in sync), the layout
   and its checks; `frame.scad` has the
   views and the cut list (echo), no printed parts. Its `main`, `front`,
   `back` and `behind` views are the complete cockpit: it `use`s
@@ -516,9 +534,11 @@ its own top-level directory; new components should follow the same layout.
   switch row, throttle box and flaps (`flaps/`) on the bottom bar),
   its backs under the desk's underside, its bottom
   over the pilot's knees (`knee_z`, the chair lowered), the parking brake
-  (`parkbrake/`) hanging under it between the knees (`knee_gap`). The DIY
-  force feedback yoke's housing stands set back (`ffb_back`), behind the
-  front rail, so the instruments' deep cases fit in front of it. The
+  (`parkbrake/`) hanging under it between the knees (`knee_gap`). The
+  force feedback base's case (`yoke/ffb.scad`) stands set back
+  (`ffb_back`), behind the front rail, so the instruments' deep cases fit
+  in front of it, on two 2040 yoke bars of the desk part (`ffb_bar*`,
+  as long as the crossbars, checked). The
   width is computed (`frame_w`). The frame
   is two parts bolted together: the vertical front part in front of the
   desk edge (a bottom bar, three uprights on it: left end, the post
@@ -541,7 +561,8 @@ its own top-level directory; new components should follow the same layout.
   ends (`ear_len`), where two bought screw clamps clamp it onto the desk
   (no printed parts in the load path: they creep under constant load).
   The powered USB hub stands on the desk right of the yoke (not bolted
-  down); the crossbars are as long as the yoke needs.
+  down); the crossbars are as long as the force feedback base's case
+  needs.
 
 ## Documentation
 

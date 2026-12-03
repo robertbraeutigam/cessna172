@@ -18,7 +18,7 @@ wiring and the assembly:
 | [`ignition/`](ignition/README.md) | the ignition key switch, the left end of the switch panel |
 | [`parkbrake/`](parkbrake/README.md) | the parking brake handle, hanging under the lower panel at the yoke column: pull, turn down, it stays set; a hall sensor on the switch panel's Nano |
 | [`frame/`](frame/README.md) | the aluminium frame and panel sheet that everything mounts on |
-| [`yoke/`](yoke/README.md) | the hollow control wheel: PTT, trim rocker, a Nano inside |
+| [`yoke/`](yoke/README.md) | the hollow control wheel: PTT, trim rocker, a Nano inside; the force feedback base it goes into (VPforce, two brushless motors on timing belts, roll on a 5:1 belt, pitch direct, MGN12 rails on the frame's bars) |
 | [`compass/`](compass/README.md) | the magnetic compass over the panel: a printed drum card on a 28BYJ-48 stepper, on its own Nano |
 | [`instruments/`](instruments/README.md) | the analogue instruments: the RPM, airspeed, vertical speed, attitude and heading indicators, the altimeter, the turn coordinator and the NAV indicators (CDI), 28BYJ-48 steppers behind colour printed faces |
 | [`radio/`](radio/README.md) | the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs and the KT 76C transponder, each on its own Nano |
@@ -159,7 +159,8 @@ It stands on the desk right of the yoke (see
 [Cockpit frame](frame/README.md)). Every component's README says how many
 ports it takes and how much current (its *USB* paragraph). With the whole
 six-pack, the NAV indicators, the RPM, the four radio units, the pedestal,
-the flaps and the Saitek devices that is about 22 ports: a 16
+the flaps, the force feedback yoke's VPforce controller and the Saitek
+devices that is about 23 ports: a 16
 port hub, or two hubs, one into the other (USB takes up to 127 devices),
 and one cable from the first to the PC.
 
@@ -187,9 +188,12 @@ the Nano's diode (the 5V pin is behind it).
 
 ### Power (later)
 
-USB only for now. With lighting or the FFB yoke comes one 24 V PSU with
-fused branches, a DC-DC converter to a 5 V bus, a separate cut-off switch
-on the FFB motor power and one star ground at the PSU. Bigger loads
+USB only for now. With lighting or the force feedback yoke comes one
+24 V PSU with fused branches, a DC-DC converter to a 5 V bus, and one
+star ground at the PSU. The force feedback yoke's VPforce controller gets
+its own 15 A branch (two 57BLF03 motors), with a cut-off switch (an
+emergency stop) on the motor power within the pilot's reach (see
+[Force feedback base](yoke/README.md#force-feedback-base)). Bigger loads
 (backlighting, several servos in one component) then get their current
 from the 5 V bus with a 2 pin plug per component (e.g. JST-VH or a
 5.08 mm screw terminal), their GND joined to the Nano's GND there, not
@@ -256,7 +260,10 @@ switch panel's Nano (one switch needs no Nano of its own).
 ### [Yoke](yoke/README.md)
 
 The hollow Cessna control wheel with PTT buttons, an electric trim rocker
-and a Nano inside.
+and a Nano inside, and the force feedback base its tube goes into: two
+VPforce 57BLF03 motors, roll +-90 degrees through a 5:1 belt (8.9 N·m),
+pitch 160 mm direct from a 15T pulley (149 N), the carriage on MGN12
+rails on two 2040 bars of the frame.
 
 [![Yoke](https://robertbraeutigam.github.io/cessna172/yoke/yoke_montage.png)](https://robertbraeutigam.github.io/cessna172/yoke/yoke_montage.png)
 

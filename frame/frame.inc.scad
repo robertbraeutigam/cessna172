@@ -108,19 +108,26 @@ edge_play = 2;               // front part back to the desk edge: a felt pad, th
 frame_overhang = ext + edge_play;     // frame front in front of the desk edge
 desk_low = -(desk.z + desk_skirt);    // the desk's underside at its front edge
 
-// --- Yoke, MEASURE ---
-// The force feedback yoke (DIY): its housing (a guess, as wide and deep as
-// the Saitek yoke's) stands on the desk set back ffb_back behind the desk
-// edge, behind the front rail, so the instruments' cases fit in front of
-// it; its shaft is made as long as that needs. The column (shaft height,
-// wheel) is the Saitek yoke's (spec sheet: 310 mm wide (the wheel),
-// 380-464 mm deep with the shaft in / out).
-yoke_housing = [283, 280, 100];   // housing body: width, depth, height
-ffb_h = 130;                 // the force feedback yoke's height
-ffb_back = 36;               // its housing front behind the desk edge
+// --- Yoke ---
+// The force feedback yoke (yoke/ffb.scad, VPforce): its case stands on the
+// desk set back ffb_back behind the desk edge, behind the front rail, so
+// the instruments' cases fit in front of it; its tube is made as long as
+// that needs. Its two 2040 bars (on edge, under the case, the rails on
+// them) are bars of the desk part: from the front rail to the rear rail,
+// as long as the crossbars, bolted to both. The column (shaft height,
+// wheel's reach) is the Saitek yoke's (spec sheet: 310 mm wide (the
+// wheel), 380-464 mm deep with the shaft in / out). Copies of ffb.scad's
+// values (case_x, case_d, case_h, shaft_z, tube_od, bar, bar_dx, bar_len).
+yoke_housing = [243, 400, 130];   // the case: width, depth, height
+ffb_x0 = -136;               // the case's left side from the tube's axis
+ffb_h = yoke_housing.z;      // the force feedback yoke's height
+ffb_back = 36;               // its case front behind the desk edge
 yoke_shaft_z = 65;           // shaft center above the desk (the yoke column)
-yoke_shaft_d = 22;           // the shaft through the sheet
-yoke_hole_d = 28;            // its round hole in the sheet
+yoke_shaft_d = 25;           // the control tube through the sheet
+yoke_hole_d = 32;            // its round hole in the sheet
+ffb_bar = [20, 40];          // the yoke bars, 2040 on edge
+ffb_bar_dx = 85;             // their middles from the tube's axis
+ffb_bar_len = 450;           // from the front rail to the rear rail
 yoke_play = 5;               // housing to the crossbars
 yoke_reach = 100;            // housing front to the wheel's front, shaft in (spec: 380 deep) (view only)
 yoke_wheel_t = 45;           // the wheel with its grips, front to back
@@ -326,8 +333,8 @@ flaps_x = x_rc + throttle_face_w / 2 + flaps_gap + flaps_plate.x / 2;
 // instruments: six-pack, NAV 1 and 2 right of it, RPM under its right column
 six_x = col_x + n172_six_dx;
 nav_x = six_x + six_step + n172_nav_dx;
-// yoke: housing, the crossbars beside the housing
-yoke_x = [col_x - yoke_housing.x / 2, col_x + yoke_housing.x / 2];
+// yoke: the case, the crossbars beside it
+yoke_x = [col_x + ffb_x0, col_x + ffb_x0 + yoke_housing.x];
 x_bay0 = yoke_x[0] - yoke_play;
 x_bay1 = yoke_x[1] + yoke_play;
 // the post: the seam on its middle, right of the NAV indicators
@@ -549,6 +556,8 @@ for (i = [0 : len(sheets) - 1])
    assert(sides_held(sheet_screws, sheets[i]) >= 3, str("The ", sheet_names[i], " sheet is held on fewer than three sides"));
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
 assert(yoke_hole_d >= yoke_shaft_d + 4, "Yoke column hole too tight");
+assert(crossbar_len == ffb_bar_len, "Yoke bars not as long as the crossbars (ffb.scad bar_len)");
+assert(col_x - ffb_bar_dx - ffb_bar.x / 2 >= x_bay0 && col_x + ffb_bar_dx + ffb_bar.x / 2 <= x_bay1, "Yoke bars outside the case");
 assert(x_bay0 >= ext + 3 && x_bay1 + 3 <= x_p, "Yoke runs into the left upright's or the post's crossbar");
 assert(ffb_front_y >= 2 * ext + 3, "Force feedback yoke's housing runs into the front rail");
 // instruments

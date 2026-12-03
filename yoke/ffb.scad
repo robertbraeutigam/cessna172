@@ -1,0 +1,765 @@
+// Force feedback yoke base (VPforce, two 57BLF03)
+//
+// The base the control tube of the wheel (yoke.scad) goes into: it turns
+// the tube (roll, +-90 degrees) and slides it (pitch, 160 mm), each with a
+// VPforce 57BLF03 brushless motor on the VPforce controller, through HTD 5M
+// timing belts, 15 mm wide:
+// - Roll: the motor rides on the carriage, a 12T pulley on it drives a
+//   printed 60T pulley on the tube (5:1, the FFB_Yoke's ratio).
+// - Pitch: the motor is fixed at the back, its 15T pulley drives a belt
+//   loop over a 15T idler at the front; the carriage is clamped into the
+//   loop's lower strand (direct drive, effective radius pd(15) / 2).
+// The numbers (forces, currents, loads, checks) are echoed and in the
+// README.
+//
+// The moving platform: a printed carriage on four MGN12C blocks on two
+// 300 mm MGN12 rails, the rails screwed onto two 2040 bars standing on
+// edge, which are bars of the frame's desk part (yoke bars: from the
+// front rail to the rear rail, bolted to both with corner brackets, lying
+// on the desk). The carriage holds the tube in two 6805 bearings (the
+// tube's own size, 25 x 37 x 7) and the roll motor on a printed mount.
+// The pilot leaning on the wheel loads the bearings, blocks and bars; the
+// bars take it into the desk and the frame (README).
+//
+// Everything stays under the instruments: the case (two printed hoods,
+// open at the bottom) is case_h high, the tube at the frame's column height
+// (shaft_z). Stops: the idler block and the pitch motor mount on the left
+// bar, two stop blocks on the right one (rubber pads, bump), the roll stops
+// a screw in the 60T pulley against two lugs on the carriage (+-95
+// degrees; VPforce's software range +-90).
+//
+// Coordinates: x to the pilot's right (0 the tube's axis, the frame's
+// col_x), y away from the pilot (along the tube, towards the panel; 0 the
+// front rail's back face, where the bars begin: the frame's y = 2 * ext),
+// z up from the desk top. Carriage parts are drawn at the carriage's front
+// at y = 0 (car_y places it).
+//
+// Parts to buy (see README for links and the reasons):
+// - 2x VPforce 57BLF03 motor, the VPforce controller, 24 V PSU (15 A)
+// - 2x MGN12 rail 300 mm with 2x MGN12C block each (4 blocks)
+// - 2x 2040 extrusion (bar_len, the frame's crossbar length), 4 corner
+//   brackets 2020, M5 screws and T-nuts; M3 T-nuts for the rails
+// - steel round tube 25 x 2 (tube_len; E235, the wheel's control tube)
+// - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 65 mm,
+//   8 mm shaft collar
+// - HTD 5M pulleys for 15 mm belts, bore 8: 1x 12T, 2x 15T; a closed
+//   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
+// - M5 x 50 + nut (cross bolt), M5 x 16 (stop pin), M3, M4 and M5 screws
+//   (README), 3 mm rubber pads
+
+$fn = 64;
+
+bed = [255, 255];
+
+// --- Motor (VPforce 57BLF03, docs.vpforce.eu DIY kits), MEASURE ---
+kt = 0.066;                  // torque constant, N.m/A
+i_max = 30;                  // the controller's phase current limit, A
+t_peak = kt * i_max;         // peak torque, 1.98 N.m
+mot_sq = 57;                 // NEMA23 frame
+mot_len = 101;               // body behind the face
+mot_holes = 47.14;           // flange holes, square
+mot_boss = [38.1, 1.6];      // centring boss: diameter, height
+mot_shaft = [8, 21];         // diameter, length out of the face
+eta = 0.9;                   // a belt stage's efficiency (estimate)
+
+// --- Targets (README: the market's yokes, the 172) ---
+roll_target = 6;             // N.m peak at the wheel (Brunner CLS-E Mk II)
+pitch_target = 110;          // N peak (Brunner CLS-E Mk II)
+roll_hold = 2;               // N.m held long (out of trim), for the current
+pitch_hold = 50;             // N held long
+grip_r = 150;                // the wheel's grips from the axis (yoke.scad's heads)
+travel = 160;                // pitch travel
+roll_max = 95;               // mechanical roll stops, +- degrees (software +-90)
+// abuse loads it takes without damage
+f_lean = 300;                // N down on the wheel, the tube all out
+t_stop = 20;                 // N.m by hand against the roll stops
+f_stop = 300;                // N by hand against the pitch stops
+
+// --- HTD 5M belts and pulleys, 15 mm belts, MEASURE the bought pulleys ---
+htd = 5;                     // pitch
+pld = 0.5715;                // pitch line to the tooth roots (OD = PD - 2 pld)
+tooth_h = 2.06;
+belt_w = 15;
+belt_t = 3.6;                // over the teeth
+function pd(z) = z * htd / PI;
+function od(z) = pd(z) - 2 * pld;
+pul_w = 21;                  // bought pulley: flange to flange
+pul_flange_d = [24, 28];     // its flanges: 12T, 15T
+pul_hub = [16, 8];           // its hub: diameter, length
+z_roll = [12, 60];           // roll: motor, tube
+z_pitch = 15;                // pitch: motor and idler
+roll_belt = 345;             // closed belt (69 teeth), sets the motor's place
+belt_ta = 400;               // allowable working tension, MEASURE (supplier's table)
+belt_t0 = 100;               // pretension per strand
+// centre distance of two pulleys (pitch diameters a, b) on a closed belt l long
+function centre(l, a, b) = let(k = l - PI * (a + b) / 2) (k + sqrt(k * k - 2 * (a - b) * (a - b))) / 4;
+
+// --- MGN12 rails and MGN12C blocks, 2040 bars, MEASURE ---
+rail = [12, 8];              // width, height
+rail_len = 300;
+rail_pitch = 25;             // its M3 holes
+rail_e = 10;                 // first hole from the end
+blk = [27, 34.7, 13];        // block: width, length, top over the rail's bottom
+blk_holes = [20, 15];        // M3: across, along
+blk_c0 = 3920;               // static load rating, N
+bar = [20, 40];              // 2040 on edge: width, height
+bar_dx = 85;                 // the bars' middles from the axis
+bar_len = 450;               // the frame's crossbar_len
+bar_i = 46000;               // 2040's moment of inertia on edge, mm^4
+alu_e = 70000;
+
+// --- Tube (the wheel's control tube, yoke.scad), bearings, MEASURE ---
+tube_od = 25;
+tube_wall = 2;
+tube_yield = 235;            // steel E235, MPa
+tube_e = 210000;
+brg = [25, 37, 7];           // 6805-2RS
+brg_c0 = 3250;               // its static load rating, N
+brg_ring = 29;               // inner ring's shoulder diameter (the hub and spacer press on it)
+b608 = [8, 22, 7];           // 608-2RS
+rod_d = 8;
+collar = [16, 8];            // 8 mm shaft collar: diameter, width
+
+// --- Screws ---
+m3 = 3.3; m3_pilot = 2.8; m3_head = [5.5, 3];
+m4 = 4.4; m4_nut = [7, 3.2]; m4_head = [7, 4];
+m5 = 5.3; m5_pilot = 4.2; m5_head = [9.5, 5]; m5_nut = [8, 4];
+
+// --- Layout (the frame's sizes: frame/frame.inc.scad repeats these) ---
+shaft_z = 65;                // the frame's yoke_shaft_z: the column height
+case_front = 18;             // the frame's ffb_front_y - 2 * ext
+wall = 3;
+case_x = [-136, 107];        // the case's sides
+case_h = 130;                // the frame's ffb_h
+case_d = 400;                // front to back
+case_back = case_front + case_d;
+wheel_y = -95.5;             // the wheel's middle, the tube all in (frame: yoke_reach)
+yoke_hub = 20;               // the wheel's hub front from its middle (yoke.scad yoke_d / 2)
+bump = 3;                    // rubber pads on the stops
+// bars and rails
+z_rail = bar.y;
+z_blk = bar.y + blk.z;       // the blocks' tops: the carriage's bottom
+blk_front = 2;               // the blocks' fronts behind the carriage's front
+// carriage
+beam_h = 13;
+z_beam = z_blk + beam_h;     // the beams' tops
+car_l = rail_len - travel - 2 * bump;   // 134: the rails just cover the travel
+br_t = 16;                   // bridges, along y
+br_wall = 5;                 // round the bearing
+br_top = 90;
+blk_ys = [blk_front, car_l - blk_front - blk.y];   // the blocks' fronts
+// the stops: the front blocks on the bars, the rails, the rear stops
+stop_f = case_front + wall + 1 + 30;    // front stop faces (the rails' fronts)
+car_y0 = stop_f + bump;                 // the carriage's front, the tube all out
+car_y1 = car_y0 + travel;               // the tube all in
+stop_r = car_y1 + car_l + bump;         // rear stop faces (the rails' ends)
+function car_y(pos) = car_y1 - pos * travel;   // pos 0 in, 1 out
+// roll pulley (printed 60T) and its parts, along the carriage
+rp_y = br_t + 5 + 10;        // its middle: behind the stop lugs
+rp_teeth = 16;
+rp_flange = [2, 2.8];        // thickness, over the OD
+rp_hub_d = 45;
+rp_hub = [rp_y - rp_teeth / 2 - rp_flange[0], rp_y + 19];   // hub's front (the front flange's face) and back
+rp_bolt_y = rp_y + 14.5;     // the M5 cross bolt
+rp_flange_r = od(z_roll[1]) / 2 + rp_flange[1];
+stop_pin_r = 38;             // the stop screw's radius
+lug = [10, 4];               // stop lugs: diameter, standing out of the bridge
+lug_a = roll_max + asin(m5_head[0] / 2 / stop_pin_r) + asin(lug[0] / 2 / stop_pin_r);   // from the bottom
+brg_a = br_t - brg.z / 2;    // bearing A's middle
+brg_b = car_l - br_t + brg.z / 2;
+tube_end = car_l - 4;        // the tube's back end
+// roll motor: on the right, its pulley in the 60T's plane
+rm_c = centre(roll_belt, pd(z_roll[1]), pd(z_roll[0]));
+rm_z = 96;
+rm_x = sqrt(rm_c * rm_c - (rm_z - shaft_z) * (rm_z - shaft_z));
+rm_plate = [rp_y + pul_w / 2 + pul_hub.y + 1, 8];   // the mount's plate: front, thickness
+rm_face = rm_plate[0] + rm_plate[1];
+slot = 3;                    // the motors' holes slotted +- this (belt tension)
+// pitch belt: its plane outside the left bar, the carriage clamped into
+// the lower strand
+pb_x = -111;
+pb_z = 70;                   // motor and idler axes
+pb_low = pb_z - pd(z_pitch) / 2;          // lower strand's pitch line
+pb_back = pb_low + pld - (belt_t - tooth_h);   // its back face (teeth up)
+pm_plate = [pb_x + pul_w / 2 + pul_hub.y + 1, 8];   // the motor mount's plate: inner... its x, thickness
+pm_face = pm_plate[0] + pm_plate[1];
+pm_y = stop_r + 3 + mot_sq / 2;          // the pitch motor's axis
+idl_y = case_front + wall + 1 + 15;      // the idler's axis
+// clamp arm on the carriage's left
+arm_x = -127;                // its outer side
+arm_z = z_rail + 1;          // its bottom, just over the bar
+arm_in = -bar_dx - rail.x / 2 - 1;   // its full depth outside the rail
+arm_over = z_rail + rail.y + 1;      // its bottom over the rail
+cl = [40, 92];               // along the carriage: the clamps' front and back
+clamp_l = 20;
+clamp_t = 6;
+tongue = [2.5, 2.8];         // the clamp's inner edge into the beam: depth, height
+tongue_z = pb_low + pld + 0.5;   // its bottom
+clamp_bolt_x = arm_x + 4.5;
+// case
+case_split = case_front + case_d / 2;
+
+// --- Derived numbers, echoed (README) ---
+r_rm = pd(z_roll[0]) / 2;
+r_pp = pd(z_pitch) / 2;
+roll_ratio = z_roll[1] / z_roll[0];
+roll_peak = eta * roll_ratio * t_peak;            // N.m at the wheel
+pitch_peak = eta * t_peak / (r_pp / 1000);        // N
+i_roll_hold = roll_hold / (eta * roll_ratio * kt);
+i_pitch_hold = pitch_hold * r_pp / 1000 / (eta * kt);
+roll_belt_peak = t_peak / (r_rm / 1000) + belt_t0;
+pitch_belt_peak = pitch_peak + belt_t0;
+wrap_12 = 180 - 2 * asin((pd(z_roll[1]) - pd(z_roll[0])) / 2 / rm_c);
+teeth_12 = z_roll[0] * wrap_12 / 360;
+// the pilot leaning on the wheel, the tube all out
+lean_l = car_y0 + brg_a - (wheel_y - travel);     // wheel to bearing A
+tube_w = PI * (pow(tube_od, 4) - pow(tube_od - 2 * tube_wall, 4)) / (32 * tube_od);
+tube_i = tube_w * tube_od / 2;
+tube_sigma = f_lean * lean_l / tube_w;
+tube_defl = f_lean * pow(lean_l, 3) / (3 * tube_e * tube_i);
+brg_s = brg_b - brg_a;
+brg_load = f_lean * (lean_l + brg_s) / brg_s;     // bearing A, the larger
+blk_l = car_y0 + blk_ys[0] + blk.y / 2 - (wheel_y - travel);
+blk_s = blk_ys[1] - blk_ys[0];
+blk_up = f_lean * blk_l / blk_s / 2;              // per rear block, pulled off
+blk_down = f_lean * (blk_l + blk_s) / blk_s / 2;  // per front block
+bar_defl = blk_up * pow(bar_len, 3) / (48 * alu_e * bar_i);
+lug_force = t_stop / (stop_pin_r / 1000);
+bolt_force = t_stop / (tube_od / 2000);           // cross bolt, double shear
+tube_len = car_y1 + tube_end - (wheel_y + yoke_hub);
+pitch_belt_len = 2 * (pm_y - idl_y) + PI * pd(z_pitch) - (cl[1] - cl[0]) + 2 * clamp_l;
+
+echo(roll = [str("ratio ", roll_ratio, ":1"), str("peak ", roll_peak, " N.m"), str(roll_peak / grip_r * 1000, " N at the grips"),
+             str("hold ", roll_hold, " N.m: ", i_roll_hold, " A"), str("motor turns ", 2 * 90 * roll_ratio / 360),
+             str("belt centres ", rm_c), str("12T wrap ", wrap_12, " deg, ", teeth_12, " teeth"), str("belt peak ", roll_belt_peak, " N")]);
+echo(pitch = [str("radius ", r_pp, " mm"), str("peak ", pitch_peak, " N"), str("hold ", pitch_hold, " N: ", i_pitch_hold, " A"),
+              str("motor turns ", travel / (z_pitch * htd)), str("belt peak ", pitch_belt_peak, " N"), str("belt ", pitch_belt_len, " mm")]);
+echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MPa, SF ", tube_yield / tube_sigma, ", deflection ", tube_defl),
+             str("bearing ", brg_load, " N"), str("rear block up ", blk_up, " N, front block down ", blk_down, " N"),
+             str("bar up ", bar_defl, " mm")]);
+echo(stops = [str("roll lug ", lug_force, " N"), str("cross bolt ", bolt_force, " N")]);
+echo(tube_len = tube_len, car_y = [car_y0, car_y1], rails = [stop_f, stop_r], pm_y = pm_y, roll_motor = [rm_x, rm_z]);
+
+// --- Checks ---
+assert(roll_peak >= roll_target, "Roll too weak");
+assert(pitch_peak >= pitch_target, "Pitch too weak");
+assert(roll_belt_peak <= belt_ta && pitch_belt_peak <= belt_ta, "Belt overloaded");
+assert(belt_t0 >= pitch_peak / 2, "Pitch belt's slack strand goes slack: more pretension");
+assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the wheel");
+assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
+assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
+assert(stop_r - stop_f == rail_len, "Rails do not match the travel and the carriage");
+assert(blk_ys[0] + blk.y < cl[0] && cl[1] < blk_ys[1], "Clamp arm runs into the blocks over the rail");
+// the 60T pulley between the bars and over the desk
+assert(shaft_z - rp_flange_r >= 10, "Roll pulley too close to the desk");
+assert(rp_flange_r + 3 <= bar_dx - blk.x / 2, "Roll pulley runs into the beams");
+// the roll motor: over the right beam, clear of the bridge's bearing
+// housing, the pitch motor and the case
+assert(rm_z - mot_sq / 2 >= z_beam + 1, "Roll motor sits on the right beam");
+assert(rm_x - mot_sq / 2 >= brg.y / 2 + br_wall + 3, "Roll motor runs into the rear bridge");
+assert(rm_x + mot_sq / 2 + 3 <= case_x[1] - wall, "Roll motor runs into the case");
+assert(rm_z + mot_sq / 2 + 2 <= case_h - wall, "Roll motor runs into the case's top");
+assert(pm_face + mot_len + 3 <= rm_x - mot_sq / 2, "The motors meet at the back");
+// the roll belt's lower strand passes over the right beam
+let(th = atan2(rm_z - shaft_z, rm_x), b = asin((pd(z_roll[1]) - pd(z_roll[0])) / 2 / rm_c), ph = th - (90 - b),
+    p1 = [pd(z_roll[1]) / 2 * cos(ph), shaft_z + pd(z_roll[1]) / 2 * sin(ph)],
+    p2 = [rm_x + r_rm * cos(ph), rm_z + r_rm * sin(ph)], x = bar_dx - blk.x / 2)
+   assert(p1.y + (x - p1.x) / (p2.x - p1.x) * (p2.y - p1.y) - belt_t >= z_beam + 3, "Roll belt rubs on the right beam");
+// pitch belt: outside the left beam, the clamp between idler and motor
+assert(pb_x + belt_w / 2 + 1 <= -(bar_dx + blk.x / 2), "Pitch belt rubs on the left beam");
+assert(car_y0 + cl[0] >= idl_y + pul_flange_d[1] / 2 + 3, "Clamp runs into the idler");
+assert(car_y1 + cl[1] <= pm_y - pul_flange_d[1] / 2 - 3, "Clamp runs into the pitch motor's pulley");
+assert(car_y1 + car_l <= pm_y - mot_sq / 2 - 2, "Carriage runs into the pitch motor");
+assert(pm_plate[0] >= -bar_dx - bar.x / 2 && pm_face <= -bar_dx + bar.x / 2, "Pitch motor plate off the left bar");
+assert(pb_x - pul_w / 2 - pul_hub.y - 3 >= case_x[0] + wall, "Idler runs into the case");
+assert(case_tabs_side[1][1][1] + tab.x < arm_z, "Left seam tab hits the clamp arm");
+assert(pb_back - arm_over >= 6, "Clamp arm too thin over the rail");
+assert(clamp_bolt_x + m4 / 2 + 1 <= pb_x - belt_w / 2 && clamp_bolt_x - m4_head[0] / 2 >= arm_x, "Clamp bolts hit the belt");
+assert(case_x[1] - wall - tab.x >= bar_dx + bar.x / 2 + 1, "Right seam tab runs into the bar");
+assert(shaft_z + rp_flange_r + 2 <= case_h - wall - 10, "Roll pulley hits the case's top seam tabs");
+assert(pm_y + mot_sq / 2 + 2 <= case_back - wall, "Pitch motor runs into the case's back");
+assert(case_back + 12 <= bar_len, "Case's back tabs off the bars");
+// tube and wheel
+assert(shaft_z + rp_hub_d / 2 < br_top, "Hub over the bridge");
+assert(car_y0 - (case_front + wall) >= 30, "Front blocks do not fit");
+// bed
+assert(case_x[1] - case_x[0] <= bed.x && case_d / 2 <= bed.y && case_h <= 255, "Case piece too big for the bed");
+assert(bar_dx + blk.x / 2 - arm_x <= bed.x && car_l <= bed.y, "Carriage too big for the bed");
+
+// --- Colours (views) ---
+c_print = "#e07b39";
+c_print2 = "#4f7cac";
+c_case = [0.75, 0.77, 0.8, 0.35];
+c_steel = "#b9c0c8";
+c_alu = "#c3c9d0";
+c_motor = "#2b2e33";
+c_belt = "#1a1a1a";
+c_rubber = "#222";
+
+// ===== Helpers =====
+
+// HTD 5M teeth of a pulley (2D): the grooves cut out of a disc
+module htd_pulley_2d(z) {
+   r = od(z) / 2;
+   rg = 1.53;                // the groove's round bottom
+   difference() {
+      circle(r = r, $fn = 4 * z);
+      for (i = [0 : z - 1]) rotate(i * 360 / z) {
+         translate([r - tooth_h + rg, 0]) circle(r = rg, $fn = 16);
+         translate([r - tooth_h + rg, -rg]) square([tooth_h, 2 * rg]);
+      }
+   }
+}
+
+// a cylinder along y from y0 to y1, its axis at x, z
+module along_y(d, y0, y1, x = 0, z = shaft_z, fn = $fn) {
+   translate([x, y0, z]) rotate([-90, 0, 0]) cylinder(d = d, h = y1 - y0, $fn = fn);
+}
+module along_x(d, x0, x1, y, z, fn = $fn) {
+   translate([x0, y, z]) rotate([0, 90, 0]) cylinder(d = d, h = x1 - x0, $fn = fn);
+}
+// a hole along y with a hexagon nut trap at its far end
+module nut_trap_z(af, h) { cylinder(d = af / cos(30), h = h, $fn = 6); }
+
+// NEMA23 face holes, slotted along dir (2D, around the axis)
+module nema_holes_2d(dir) {
+   for (sx = [-1, 1], sz = [-1, 1])
+      hull() for (s = [-slot, slot]) translate([sx, sz] * mot_holes / 2 + s * dir) circle(d = m5);
+}
+module nema_boss_2d(dir) {
+   hull() for (s = [-slot, slot]) translate(s * dir) circle(d = mot_boss[0] + 1);
+}
+
+// ===== Carriage =====
+
+// a bridge's profile (x, z): round the bearing, arms over the beams
+module bridge_2d(front) {
+   hull() {
+      translate([0, shaft_z]) circle(d = brg.y + 2 * br_wall);
+      translate([-45, z_blk]) square([front ? 90 : 75, br_top - z_blk]);
+   }
+   translate([-(bar_dx + blk.x / 2), z_blk]) square([2 * (bar_dx + blk.x / 2), beam_h]);
+}
+
+module carriage() {
+   bx = bar_dx + blk.x / 2;
+   difference() {
+      union() {
+         // beams over the blocks
+         for (s = [-1, 1]) translate([s * bar_dx - blk.x / 2, 0, z_blk]) cube([blk.x, car_l, beam_h]);
+         // bridges
+         rotate([90, 0, 0]) translate([0, 0, -br_t]) linear_extrude(br_t) bridge_2d(true);
+         translate([0, car_l, 0]) rotate([90, 0, 0]) linear_extrude(br_t) bridge_2d(false);
+         // roll stop lugs on the front bridge's back, either side
+         for (s = [-1, 1]) along_y(lug[0], br_t - 1, br_t + lug[1], s * stop_pin_r * sin(lug_a), shaft_z - stop_pin_r * cos(lug_a));
+         // clamp arm on the left, under the beam to the rail
+         // (between the blocks; over the rail it stays clear of it)
+         translate([arm_x, cl[0], arm_z]) cube([arm_in - arm_x, cl[1] - cl[0], pb_back - arm_z]);
+         translate([arm_x, cl[0], arm_over]) cube([-bar_dx + blk.x / 2 - arm_x, cl[1] - cl[0], pb_back - arm_over]);
+         // the rear clamp's lug for the bolt heads is the arm itself
+      }
+      // tube and bearings
+      along_y(brg.y - 6, -1, car_l + 1);
+      along_y(brg.y + 0.1, br_t - brg.z, br_t + 1);
+      along_y(brg.y + 0.1, car_l - br_t - 1, car_l - br_t + brg.z);
+      // blocks' screws (M3 into the blocks), heads on the beams
+      for (s = [-1, 1], y = blk_ys, i = [-1, 1], j = [-1, 1])
+         translate([s * bar_dx + i * blk_holes.x / 2, y + blk.y / 2 + j * blk_holes.y / 2, z_blk - 1]) {
+            cylinder(d = m3, h = 30);
+            translate([0, 0, beam_h + 1 - 0.01]) cylinder(d = m3_head[0] + 1, h = 30);
+         }
+      // the clamps' tongues: a slot in the left beam's side
+      translate([-bx - 0.3, cl[0] - 1, tongue_z - 0.3]) cube([tongue[0] + 0.6, cl[1] - cl[0] + 2, tongue[1] + 0.6]);
+      // clamp bolts: M4, nut traps from below
+      for (y = [cl[0] + 4, cl[0] + clamp_l - 4, cl[1] - clamp_l + 4, cl[1] - 4])
+         translate([clamp_bolt_x, y, arm_z - 1]) {
+            cylinder(d = m4, h = 30);
+            nut_trap_z(m4_nut[0], m4_nut[1] + 1);
+         }
+      // roll motor mount: 2 M4 through the right beam, nut traps from below
+      for (x = rm_foot_bolts) translate([x, rm_plate[0] - 6, z_blk - 1]) {
+         cylinder(d = m4, h = 30);
+         nut_trap_z(m4_nut[0], m4_nut[1] + 1);
+      }
+   }
+}
+rm_foot_bolts = [bar_dx - 7, bar_dx + 7];
+
+// ===== Roll pulley: printed 60T on the tube =====
+
+module roll_pulley() {
+   difference() {
+      union() {
+         along_y(rp_flange_r * 2, rp_y - rp_teeth / 2 - rp_flange[0], rp_y - rp_teeth / 2, fn = 120);
+         translate([0, rp_y + rp_teeth / 2, shaft_z]) rotate([-90, 0, 0])
+            cylinder(r1 = od(z_roll[1]) / 2 - tooth_h, r2 = rp_flange_r, h = rp_flange[0], $fn = 120);
+         translate([0, rp_y - rp_teeth / 2, shaft_z]) rotate([-90, 0, 0]) linear_extrude(rp_teeth) htd_pulley_2d(z_roll[1]);
+         along_y(rp_hub_d, rp_hub[0], rp_hub[1]);
+      }
+      along_y(tube_od + 0.3, rp_hub[0] - 1, rp_hub[1] + 1);
+      // cross bolt M5 x 50 along x, head and nut sunk
+      along_x(m5, -30, 30, rp_bolt_y, shaft_z);
+      along_x(m5_head[0] + 0.5, rp_hub_d / 2 - 4, 30, rp_bolt_y, shaft_z);
+      translate([-rp_hub_d / 2 + 4, rp_bolt_y, shaft_z]) rotate([0, -90, 0]) rotate(30) nut_trap_z(m5_nut[0] + 0.3, 10);
+      // stop pin: M5 x 16 into the front flange, at the bottom
+      along_y(m5_pilot, rp_y - rp_teeth / 2 - rp_flange[0] - 1, rp_y + 4, 0, shaft_z - stop_pin_r);
+      // lightening
+      for (a = [45 : 90 : 359]) translate([0, 0, shaft_z]) rotate([0, a, 0])
+         along_y(12, rp_y - 20, rp_y + 20, 33, 0);
+   }
+}
+
+// between the 60T's hub and the bearings' inner rings: the tube's axial
+// load both ways
+spacers = [[br_t, rp_hub[0]], [rp_hub[1], car_l - br_t]];
+module spacer(s) {
+   difference() {
+      along_y(brg_ring, s[0], s[1]);
+      along_y(tube_od + 0.4, s[0] - 1, s[1] + 1);
+   }
+}
+
+// ===== Roll motor mount, on the right beam =====
+
+rm_dir = [rm_x, rm_z - shaft_z] / rm_c;       // the motor's slots: towards the tube's axis
+
+module roll_motor_mount() {
+   x0 = rm_x - mot_sq / 2 - 3;
+   x1 = bar_dx + blk.x / 2;
+   foot = [rm_plate[0] - 12, rm_plate[0]];
+   difference() {
+      union() {
+         // plate, the motor's face on its back
+         translate([x0, rm_plate[0], z_beam]) cube([x1 - x0, rm_plate[1], rm_z + mot_sq / 2 - z_beam]);
+         // foot on the beam in front of it, gussets
+         translate([bar_dx - blk.x / 2, foot[0], z_beam]) cube([blk.x, foot[1] - foot[0], 9]);
+         for (x = [bar_dx - blk.x / 2, x1 - 4]) translate([x, rm_plate[0], z_beam])
+            rotate([90, 0, 90]) linear_extrude(4) polygon([[0, 0], [-12, 0], [0, 26]]);
+         // the motor side: gusset right of the body
+         translate([x1 - 4, rm_plate[0] + rm_plate[1], z_beam]) rotate([90, 0, 90]) linear_extrude(4)
+            polygon([[0, 0], [30, 0], [0, 40]]);
+      }
+      translate([rm_x, rm_plate[0] - 1, rm_z]) rotate([-90, 0, 0]) linear_extrude(rm_plate[1] + 2) mirror([0, 1]) nema_holes_2d(rm_dir);
+      translate([rm_x, rm_plate[0] - 1, rm_z]) rotate([-90, 0, 0]) linear_extrude(rm_plate[1] + 2) mirror([0, 1]) {
+         hull() for (s = [-slot, slot]) translate(s * rm_dir) circle(d = 24);   // the shaft and the pulley's hub
+      }
+      translate([rm_x, rm_face - mot_boss[1] - 0.4, rm_z]) rotate([-90, 0, 0]) linear_extrude(5) mirror([0, 1]) nema_boss_2d(rm_dir);
+      for (x = rm_foot_bolts) translate([x, rm_plate[0] - 6, z_beam - 1]) cylinder(d = m4, h = 30);
+   }
+}
+
+// ===== Fixed parts on the bars =====
+
+// Pitch motor mount on the left bar's back end: a plate standing on the
+// bar, an outer flange down the bar's side (4 M5 into its side slots);
+// its front is the left rear stop
+module pitch_motor_mount() {
+   bx = -bar_dx - bar.x / 2;              // the bar's outer side
+   y0 = stop_r;
+   y1 = case_back - wall - 1;
+   difference() {
+      union() {
+         translate([pm_plate[0], y0, z_rail]) cube([pm_plate[1], y1 - y0, pb_z + mot_sq / 2 + 3 - z_rail]);
+         translate([bx - 6, y0, 5]) cube([6, y1 - y0, z_rail + 6 - 5]);
+         translate([bx - 6, y0, z_rail]) cube([pm_plate[0] - bx + 6, y1 - y0, 6]);
+         // gussets outside, clear of the pulley
+         for (y = [y0, y1 - 6]) translate([bx - 6, y, z_rail + 6])
+            rotate([90, 0, 0]) translate([0, 0, -6]) linear_extrude(6)
+               polygon([[0, 0], [pm_plate[0] - bx + 6, 0], [pm_plate[0] - bx + 6, 45]]);
+         // rubber pad's seat: the stop face is the plate's front
+      }
+      translate([pm_plate[0] - 1, pm_y, pb_z]) rotate([0, 90, 0]) linear_extrude(pm_plate[1] + 2) rotate(-90) {
+         nema_holes_2d([1, 0]);
+         hull() for (s = [-slot, slot]) translate([s, 0]) circle(d = 24);
+      }
+      translate([pm_face - mot_boss[1] - 0.4, pm_y, pb_z]) rotate([0, 90, 0]) linear_extrude(5) rotate(-90) nema_boss_2d([1, 0]);
+      for (y = [y0 + 12, y1 - 12], z = [10, 30])
+         translate([bx - 7, y, z]) rotate([0, 90, 0]) cylinder(d = m5, h = 10);
+   }
+}
+
+// Idler block on the left bar's front end: two 608s, the 8 mm rod out to
+// the idler pulley; flanges down both sides of the bar (M5 into the side
+// slots); its back is the left front stop
+module idler_block() {
+   bx = -bar_dx;
+   y0 = case_front + wall + 1;
+   difference() {
+      union() {
+         translate([bx - bar.x / 2, y0, z_rail]) cube([bar.x, stop_f - y0, pb_z + b608[1] / 2 + 5 - z_rail]);
+         for (s = [-1, 1]) translate([bx + s * (bar.x / 2 + 3) - 3, y0, 5]) cube([6, stop_f - y0, z_rail + 10 - 5]);
+      }
+      along_x(rod_d + 0.5, bx - 20, bx + 20, idl_y, pb_z);
+      for (s = [-1, 1]) along_x(b608[1] + 0.1, bx + s * bar.x / 2 - (s > 0 ? b608[2] : 0) - (s > 0 ? 0 : 1),
+                                bx + s * bar.x / 2 + (s > 0 ? 1 : b608[2]), idl_y, pb_z);
+      for (s = [-1, 1], y = [y0 + 7, stop_f - 7])
+         translate([bx + s * (bar.x / 2 + 3), y, 10]) rotate([0, 90, 0]) cylinder(d = m5, h = 12, center = true);
+   }
+}
+
+// Stop block on the right bar (front and back): flanges down both sides
+module stop_block() {
+   difference() {
+      union() {
+         translate([-bar.x / 2, 0, z_rail]) cube([bar.x, 20, z_beam - z_rail]);
+         for (s = [-1, 1]) translate([s * (bar.x / 2 + 3) - 3, 0, 5]) cube([6, 20, z_beam - 5]);
+      }
+      for (s = [-1, 1]) translate([s * (bar.x / 2 + 3), 10, 20]) rotate([0, 90, 0]) cylinder(d = m5, h = 12, center = true);
+   }
+}
+
+// Belt clamp plate: on the lower strand, teeth into the belt's teeth,
+// two M4 on the outside, its tongue into the left beam's slot
+module clamp() {
+   bx = -bar_dx - blk.x / 2;
+   z0 = pb_low + pld;                      // on the belt's tooth roots
+   difference() {
+      union() {
+         translate([arm_x, 0, z0]) cube([bx - arm_x, clamp_l, clamp_t]);
+         translate([bx - 0.01, 0, tongue_z]) cube([tongue[0], clamp_l, tongue[1]]);
+      }
+      // grooves for the belt's teeth
+      for (i = [0 : 2]) translate([pb_x - belt_w / 2 - 0.5, 2.5 + i * htd + 2.5 - 1.6, z0 - 1]) cube([belt_w + 1, 3.2, tooth_h + 1.2]);
+      for (y = [4, clamp_l - 4]) translate([clamp_bolt_x, y, z0 - 1]) cylinder(d = m4, h = 30);
+   }
+}
+
+// ===== Case: two hoods, front and back, open at the bottom =====
+
+case_tabs_side = [[case_x[0] + wall, [95, 120]], [case_x[0] + wall, [10, 30]], [case_x[1] - wall, [10, 40]]];
+case_tabs_top = [-90, -10];
+tab = [8, 8];                // seam tabs: out of the wall, along y
+module case_box(y0, y1) {
+   difference() {
+      translate([case_x[0], y0, 0]) cube([case_x[1] - case_x[0], y1 - y0, case_h]);
+      translate([case_x[0] + wall, y0 - 1, -1]) cube([case_x[1] - case_x[0] - 2 * wall, y1 - y0 + 2, case_h - wall + 1]);
+   }
+}
+// the tabs at the seam (M3 through both), d along y: -1 front hood, 1 back
+module case_seam_tabs(d) {
+   y = d < 0 ? case_split - tab.y : case_split;
+   for (t = case_tabs_side) let(s = t[0] < 0 ? 1 : -1) hull() {
+      translate([t[0] + (s > 0 ? 0 : -tab.x), y, t[1][0]]) cube([tab.x, tab.y, t[1][1] - t[1][0]]);
+      translate([t[0] + (s > 0 ? 0 : -0.01), y, t[1][1]]) cube([0.01, tab.y, tab.x]);      // chamfer, printed top down
+   }
+   for (x = case_tabs_top) translate([x - 6, y, case_h - wall - 10]) cube([12, tab.y, 10]);
+}
+module case_seam_holes() {
+   for (t = case_tabs_side) let(s = t[0] < 0 ? 1 : -1)
+      translate([t[0] + s * tab.x / 2, case_split - 10, (t[1][0] + t[1][1]) / 2]) rotate([-90, 0, 0]) cylinder(d = m3, h = 20);
+   for (x = case_tabs_top) translate([x, case_split - 10, case_h - wall - 5]) rotate([-90, 0, 0]) cylinder(d = m3, h = 20);
+}
+// a wall's notches over the bars, and outside tabs onto the bars' tops
+module case_bar_tabs(yw, d) {
+   for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2 - 2, d < 0 ? yw - 12 : yw, z_rail])
+      difference() {
+         cube([bar.x + 4, 12, 6]);
+         translate([bar.x / 2 + 2, 6, -1]) cylinder(d = m5, h = 10);
+      }
+}
+module case_notches(y0, y1) {
+   for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2 - 0.5, y0 - 1, -1]) cube([bar.x + 1, y1 - y0 + 2, z_rail + 1.5]);
+}
+
+module case_front_hood() {
+   difference() {
+      union() {
+         case_box(case_front, case_split);
+         translate([case_x[0], case_front, 0]) cube([case_x[1] - case_x[0], wall, case_h]);
+         case_seam_tabs(-1);
+         case_bar_tabs(case_front, -1);
+      }
+      case_notches(case_front, case_front + wall);
+      along_y(tube_od + 9, case_front - 1, case_front + wall + 1);
+      case_seam_holes();
+   }
+}
+
+module case_back_hood() {
+   difference() {
+      union() {
+         case_box(case_split, case_back);
+         translate([case_x[0], case_back - wall, 0]) cube([case_x[1] - case_x[0], wall, case_h]);
+         case_seam_tabs(1);
+         case_bar_tabs(case_back, 1);
+      }
+      case_notches(case_back - wall, case_back);
+      // cables: the motors', the yoke's USB, to the controller behind
+      translate([-60, case_back - wall - 1, -1]) cube([120, wall + 2, 36]);
+      case_seam_holes();
+   }
+}
+
+// ===== Bought parts, view only =====
+
+module motor_part(len = mot_len) {
+   // face at the origin, the shaft along -z, the body along +z
+   color(c_motor) {
+      translate([-mot_sq / 2, -mot_sq / 2, 0]) cube([mot_sq, mot_sq, len]);
+   }
+   color(c_steel) {
+      translate([0, 0, -mot_boss[1]]) cylinder(d = mot_boss[0], h = mot_boss[1]);
+      translate([0, 0, -mot_shaft[1]]) cylinder(d = mot_shaft[0], h = mot_shaft[1]);
+   }
+}
+// a bought pulley, its middle at the origin, axis along z, the hub towards +z (hub = 1) or -z
+module pulley_part(z, fd, hub = 1) {
+   color(c_alu) {
+      translate([0, 0, -pul_w / 2 + 1]) linear_extrude(pul_w - 2) htd_pulley_2d(z);
+      for (s = [-1, 1]) translate([0, 0, s * (pul_w / 2 - 0.5) - 0.5]) cylinder(d = fd, h = 1);
+      translate([0, 0, hub > 0 ? pul_w / 2 : -pul_w / 2 - pul_hub.y]) cylinder(d = pul_hub.x, h = pul_hub.y);
+   }
+}
+// a closed belt round two circles (2D), pitch radii, t thick outside
+module belt_loop_2d(c1, r1, c2, r2) {
+   difference() {
+      hull() { translate(c1) circle(r = r1 + 1.2); translate(c2) circle(r = r2 + 1.2); }
+      hull() { translate(c1) circle(r = r1 - 2); translate(c2) circle(r = r2 - 2); }
+   }
+}
+
+module bars_part() {
+   for (s = [-1, 1]) color(c_alu) translate([s * bar_dx - bar.x / 2, 0, 0]) difference() {
+      cube([bar.x, bar_len, bar.y]);
+      for (z = [10, 30], x = [-1, bar.x - 1]) translate([x, -1, z - 3]) cube([2, bar_len + 2, 6]);
+      translate([bar.x / 2 - 3, -1, bar.y - 1]) cube([6, bar_len + 2, 2]);
+   }
+}
+module rails_part() {
+   for (s = [-1, 1]) color(c_steel) translate([s * bar_dx - rail.x / 2, stop_f, z_rail]) cube([rail.x, rail_len, rail.y]);
+}
+module blocks_part(cy) {
+   for (s = [-1, 1], y = blk_ys) color("#8a9099")
+      translate([s * bar_dx - blk.x / 2, cy + y, z_rail + 3]) cube([blk.x, blk.y, blk.z - 3]);
+}
+module bearings_part(cy) {
+   color(c_steel) for (y = [br_t - brg.z, car_l - br_t]) difference() {
+      along_y(brg.y, cy + y, cy + y + brg.z);
+      along_y(brg.x, cy + y - 1, cy + y + brg.z + 1);
+   }
+}
+// the tube and a stand-in for the wheel (the frame shows yoke.scad's)
+module tube_part(cy) {
+   color(c_steel) difference() {
+      along_y(tube_od, cy + tube_end - tube_len, cy + tube_end);
+      along_y(tube_od - 2 * tube_wall, cy + tube_end - tube_len - 1, cy + tube_end + 1);
+   }
+}
+module wheel_standin(cy) {
+   wy = cy - car_y1 + wheel_y;
+   color("#3a3d42") translate([0, wy, shaft_z]) {
+      cube([240, 30, 26], center = true);
+      for (s = [-1, 1]) translate([s * 150, 0, 40]) rotate([0, -s * 25, 0]) cube([34, 40, 110], center = true);
+      translate([0, 0, -15]) cube([90, 40, 60], center = true);
+   }
+}
+
+// ===== Assemblies =====
+
+// the carriage and what rides on it, at its front cy, rolled a degrees
+module moving_part(cy, a = 0) {
+   translate([0, cy, 0]) {
+      color(c_print) carriage();
+      color(c_print2) roll_motor_mount();
+      color(c_print2) for (y = [cl[0], cl[1] - clamp_l]) translate([0, y, 0]) clamp();
+      // roll motor and its pulley
+      translate([rm_x, rm_face, rm_z]) rotate([-90, 0, 0]) motor_part();
+      translate([rm_x, rp_y, rm_z]) rotate([-90, 0, 0]) pulley_part(z_roll[0], pul_flange_d[0], 1);
+      color(c_belt) translate([0, rp_y - belt_w / 2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(belt_w)
+         belt_loop_2d([0, shaft_z], pd(z_roll[1]) / 2, [rm_x, rm_z], r_rm);
+      // what turns with the tube
+      translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) {
+         color(c_print2) roll_pulley();
+         color(c_print2) for (s = spacers) spacer(s);
+         color(c_steel) along_y(m5_head[0], rp_hub[0] - 4, rp_hub[0], 0, shaft_z - stop_pin_r);
+      }
+      bearings_part(0);
+   }
+   blocks_part(cy);
+   translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) tube_part(cy);
+}
+
+module fixed_part(bars = true) {
+   if (bars) bars_part();
+   rails_part();
+   color(c_print2) {
+      pitch_motor_mount();
+      idler_block();
+      for (y = [stop_f - 20, stop_r]) translate([bar_dx, y, 0]) stop_block();
+   }
+   color(c_rubber) {
+      for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2, stop_f, z_blk]) cube([bar.x, bump, beam_h]);
+      for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2, stop_r - bump, z_blk]) cube([bar.x, bump, beam_h]);
+   }
+   // pitch motor, its pulley, the idler pulley on its rod
+   translate([pm_face, pm_y, pb_z]) rotate([0, 90, 0]) motor_part();
+   translate([pb_x, pm_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], 1);
+   translate([pb_x, idl_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], -1);
+   color(c_steel) {
+      along_x(rod_d, pb_x - pul_w / 2 - pul_hub.y, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
+      along_x(collar.x, -bar_dx + bar.x / 2, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
+   }
+}
+
+// the pitch belt round idler and motor pulley (its clamp gap not drawn)
+module pitch_belt_part() {
+   color(c_belt) translate([pb_x - belt_w / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(belt_w)
+      belt_loop_2d([idl_y, pb_z], r_pp, [pm_y, pb_z], r_pp);
+}
+
+module case_part() {
+   color(c_case) { case_front_hood(); case_back_hood(); }
+}
+
+// pos: 0 the tube all in, 1 all out; a: roll, degrees
+module assembled_view(pos = 0.5, a = 0, case = false, wheel = true) {
+   cy = car_y(pos);
+   fixed_part();
+   moving_part(cy, a);
+   pitch_belt_part();
+   if (wheel) translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) wheel_standin(cy);
+   if (case) case_part();
+}
+
+// The frame's cockpit view (frame/frame.scad) takes the base from here, in
+// these coordinates (the frame places it at col_x, 2 * ext, the desk top),
+// the tube all in, without the bars (the frame draws them) and the wheel
+module cockpit_ffb() {
+   cy = car_y(0);
+   fixed_part(bars = false);
+   moving_part(cy);
+   pitch_belt_part();
+   case_part();
+}
+
+// the carriage with what rides on it, from behind
+module carriage_view() {
+   moving_part(0, 0);
+}
+
+module exploded_view(e = 40) {
+   fixed_part();
+   translate([0, 0, 2 * e]) moving_part(car_y(0.5));
+   translate([0, 0, 5 * e]) case_part();
+}
+
+// --- Printed parts, on the bed ---
+rotate([90, 0, 0]) carriage(); // Make module carriage
+translate([0, 0, -rp_hub[0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) roll_pulley(); // Make module roll_pulley
+translate([0, 0, -spacers[0][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[0]); // Make module spacer_front
+translate([0, 0, -spacers[1][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[1]); // Make module spacer_back
+translate([0, 0, -z_beam]) roll_motor_mount(); // Make module roll_motor_mount
+translate([0, 0, -stop_r]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
+translate([0, 0, -(case_front + wall + 1)]) rotate([90, 0, 0]) idler_block(); // Make module idler_block
+rotate([90, 0, 0]) stop_block(); // Make module stop
+translate([0, 0, pb_low + pld + clamp_t]) mirror([0, 0, 1]) clamp(); // Make module clamp
+translate([0, 0, case_h]) mirror([0, 0, 1]) case_front_hood(); // Make module case_front
+translate([0, 0, case_h]) mirror([0, 0, 1]) case_back_hood(); // Make module case_back
+
+//assembled_view(0.5, 0); // Make view main 62,0,-35
+//assembled_view(0.5, 0, case = true); // Make view case 62,0,-35
+//assembled_view(1, 60); // Make view out 70,0,-60
+//assembled_view(0, 0, wheel = false); // Make view top 0,0,0
+//assembled_view(0.5, 0, wheel = false); // Make view side 90,0,90
+//carriage_view(); // Make view carriage 60,0,150
+//exploded_view(); // Make view exploded 55,0,-35

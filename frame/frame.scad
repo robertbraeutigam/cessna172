@@ -20,7 +20,8 @@
 // - 2020 extrusion, front part (cut to length): bottom bar, 3 uprights
 //   (left end, post, right end), top bar
 // - 2020 extrusion, desk part (stock lengths): front rail, rear rail,
-//   3 crossbars, 3 braces (cut square)
+//   3 crossbars, 3 braces (cut square); 2040: the 2 yoke bars, as long
+//   as the crossbars (the force feedback yoke's, yoke/ffb.scad)
 // - 6 45 degree connectors for 2020, one at each brace end
 // - corner brackets, M5 screws and T-nuts (6 mm slot); corner brackets
 //   on the post for the left sheets (post_brackets), an M5 nut glued on
@@ -41,15 +42,18 @@
 //    side slot (post_brackets), their free legs flush with the post's
 //    front, an M5 nut glued onto each leg's back so the screw comes out
 //    from the front.
-// 3. Desk part: the front rail, the rear rail and the crossbars.
+// 3. Desk part: the front rail, the rear rail, the crossbars and the
+//    yoke bars (2040 on edge, ffb_bar_dx either side of the column,
+//    two corner brackets on each end).
 // 4. Put the desk part on the desk, stand the front part in front of the
 //    desk edge, the uprights' backs against the edge (felt pads), the lower
 //    panel hanging below the desk top, and bolt it on: a corner bracket
 //    from each upright's back to the front rail, the braces from them to
 //    the crossbars with a 45 degree connector on each end, in the obtuse
 //    angle. Clamp each rail end (ear) onto the desk with a screw clamp.
-// 5. Put the force feedback yoke on the desk behind the front rail
-//    (ffb_front_y), its shaft through the column hole.
+// 5. Build the force feedback base on the yoke bars (yoke/README.md),
+//    its case front at ffb_front_y; the wheel's tube through the column
+//    hole.
 // 6. Push the throttle box through its cut-out onto the bottom bar until
 //    its face is on the sheet, bolt its floor into the bar
 //    (throttle_bolts), drill the sheet through its flange holes and screw
@@ -74,6 +78,7 @@ use <../../switchpanel/primer.scad>
 use <../../parkbrake/parkbrake.scad>
 use <../../ignition/ignition.scad>
 use <../../yoke/yoke.scad>
+use <../../yoke/ffb.scad>
 use <../../compass/compass.scad>
 use <../../radio/kma26.scad>
 use <../../radio/kx155.scad>
@@ -100,7 +105,8 @@ c_switch = "#3a3d42";
 echo(frame = [frame_w, frame_d], top = sheet_h, bottom = sheet_bottom);
 echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]], ["top bar", frame_w]]);
 echo(desk_part_2020 = [["front rail", rail_len], ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
-                       [str(len(brace_xs), " braces, cut square"), brace_len]]);
+                       [str(len(brace_xs), " braces, cut square"), brace_len]],
+     desk_part_2040 = [["2 yoke bars", ffb_bar_len]]);
 echo(sheets = [for (i = [0 : len(sheets) - 1]) [sheet_names[i], sheets[i], len(screws_on(sheet_screws, sheets[i])), sides_held(sheet_screws, sheets[i])]],
      screws = len(sheet_screws), post = x_p, seam = x_seam);
 echo(post_brackets = post_brackets);
@@ -165,6 +171,8 @@ module desk_frame_part() {
    bar([0, rear_y, 0], [frame_w, ext, ext]);
    for (x = crossbar_xs)
       bar([x, 2 * ext, 0], [ext, crossbar_len, ext]);
+   for (s = [-1, 1])
+      bar([col_x + s * ffb_bar_dx - ffb_bar.x / 2, 2 * ext, 0], [ffb_bar.x, ffb_bar_len, ffb_bar.y]);
    for (x = brace_xs)
       brace(x);
 }
@@ -439,13 +447,13 @@ module components() {
 
 // --- The complete cockpit, the components' own models ---
 
-// The DIY yoke's wheel where the Saitek's is, its tube to the force
-// feedback yoke's housing (outline)
+// The DIY yoke's wheel where the Saitek's is, its tube all in, the force
+// feedback base (yoke/ffb.scad) behind the front rail (its bars are the
+// desk part's, desk_frame_part)
 module ffb_yoke_part() {
    wy = yoke_front_y - yoke_reach + yoke_wheel_t / 2;   // wheel middle
    translate([col_x, wy, col_z]) cockpit_yoke();
-   color("#b9c0c8") translate([col_x, wy, col_z]) rotate([-90, 0, 0]) cylinder(d = 25, h = ffb_front_y - wy);
-   color(c_device) translate([yoke_x[0], ffb_front_y, 0]) cube([yoke_housing.x, yoke_housing.y, ffb_h]);
+   translate([col_x, 2 * ext, 0]) cockpit_ffb();
 }
 
 // The DIY radio stack, top to bottom; a unit's plate on the sheet

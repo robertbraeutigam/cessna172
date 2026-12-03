@@ -4,7 +4,9 @@
 
 The Cessna control wheel, hollow, with a PTT button on
 each horn, an electric trim rocker on the left one, an Arduino Nano inside
-and its USB cable out through the control tube.
+and its USB cable out through the control tube, and the force feedback
+base the tube goes into: two VPforce brushless motors on timing belts,
+roll +-90 degrees and 160 mm of pitch.
 
 [![Yoke](https://robertbraeutigam.github.io/cessna172/yoke/yoke_montage.png)](https://robertbraeutigam.github.io/cessna172/yoke/yoke_montage.png)
 
@@ -21,9 +23,9 @@ top faces the pilot, its top curving smoothly out of the side into the
 shelf, its underside angled back into the side, so the thumb lies on it. It is 378 mm wide,
 212 mm high (with the heads) and
 40 mm deep, 54 mm at the heads,
-with flat front and back faces and 8 mm rounded edges. The yoke ends at
-the control tube: the base the tube goes into (the future force feedback
-yoke, or any bearing that takes the tube) is not part of it.
+with flat front and back faces and 8 mm rounded edges. The tube goes
+into the [force feedback base](#force-feedback-base) (`ffb.scad`), which
+turns and slides it with two VPforce motors.
 
 `yoke.scad` holds everything. The outline is a list of points at the top
 (`bar_*`, `hub_top`, `arm_end`, `arm_outer`, `arm_inner`), rounded with
@@ -62,8 +64,9 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   lower (`thumb_angle`, `thumb_pos`). Two M3 x 8 socket head screws in
   counterbores in the underside go into pads inside the head wall (glue as
   well if you like).
-- **Control tube:** a 25 x 2 mm aluminium round tube (about the real 1",
-  `tube_od`), 110 mm above the bar's bottom (`z_shaft`). Its end stands on
+- **Control tube:** a 25 x 2 mm round tube (about the real 1",
+  `tube_od`; steel, E235: aluminium would bend when the pilot leans on
+  the wheel, see [Strength](#strength)), 110 mm above the bar's bottom (`z_shaft`). Its end stands on
   the hub's front; a printed collar holds it, bolted onto the hub's front
   with 4 M4 (nuts inside, on a thickened wall) and through the tube with
   two M4 cross bolts at right angles (nut traps in the collar). The hub
@@ -105,7 +108,7 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | aluminium round tube, 25 x 2 mm | control tube, the length the base needs |
+| 1 | steel round tube, 25 x 2 mm (E235), 421 mm | control tube (`ffb.scad`'s `tube_len`) |
 | 2 | 12 mm momentary push button | PTT, left and right |
 | 1 | momentary (ON)-OFF-(ON) mini rocker, 13 x 19 mm cut-out | electric trim |
 | 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the yoke |
@@ -145,3 +148,221 @@ plug zone); the Nano's and its holder's values are in
    on.
 7. In the MobiFlight Connector (the Nano flashed and named *Yoke*), D2
    and D5 are buttons for the PTT, D3 and D4 for the trim.
+
+## Force feedback base
+
+[![Force feedback base](https://robertbraeutigam.github.io/cessna172/yoke/ffb_montage.png)](https://robertbraeutigam.github.io/cessna172/yoke/ffb_montage.png)
+
+`ffb.scad`: the base the control tube goes into. It turns the tube for
+roll (+-90 degrees) and slides it for pitch (160 mm), each with a
+[VPforce](https://docs.vpforce.eu/products/diy-kits/) 57BLF03 brushless
+motor on the VPforce controller, through HTD 5M timing belts, 15 mm wide.
+It stands on the desk behind the frame's front rail, 243 x 400 mm and
+130 mm high (it stays under the instruments, which the frame checks), on
+two 2040 bars of the frame's desk part (see
+[Cockpit frame](../frame/README.md)).
+
+### How it works
+
+- **Roll:** the roll motor rides on the carriage, right of the tube. A
+  bought 12T pulley on its shaft drives a printed 60T pulley on the tube
+  (5:1) over a closed 345 mm belt (69 teeth). The 60T pulley is held on
+  the tube by an M5 cross bolt. Printed spacers sit on the tube between
+  its hub and the bearings' inner rings. So the bolt also holds the tube
+  along its axis: pitch forces go from the tube through the bearings
+  into the carriage.
+- **Pitch:** the pitch motor is fixed at the back of the left bar. Its
+  15T pulley drives an open belt over a 15T idler at the front (on two
+  608 bearings, an 8 mm steel rod). The two belt ends are clamped onto
+  the carriage's arm by two printed clamps, their grooves on the belt's
+  teeth. This is direct drive: one motor turn is 75 mm of travel.
+- **Platform:** a printed carriage on four MGN12C blocks on two 300 mm
+  MGN12 rails. The rails are screwed onto the 2040 bars (M3 T-nuts). The
+  carriage holds the tube in two 6805-2RS bearings (25 x 37 x 7, the
+  tube's own size) in its two bridges, 109 mm apart. It also holds the
+  roll motor on a printed mount, its holes slotted to tension the belt.
+- **Stops:** the rails are exactly as long as the travel plus the
+  carriage. The idler block and the pitch motor mount on the left bar,
+  and two stop blocks on the right bar, are the end stops in front of
+  and behind them, with 3 mm rubber pads. Roll stops at +-95 degrees: an
+  M5 screw in the 60T's front flange runs against two lugs on the front
+  bridge. VPforce's software limits roll to +-90 degrees, so the
+  mechanical stops are only for a crash or power off.
+- **Case:** two printed hoods, front and back, open at the bottom. They
+  are screwed together at the seam (M3) and onto the bars' top slots
+  with tabs (M5). The tube comes out of a hole in the front. The cables
+  (motors, the controller's) leave at the back, where the controller sits
+  on the desk behind the case. VPforce publishes no board size, so the
+  controller stays out of the case.
+- **Homing:** both motors turn more than once over the travel (roll 2.5
+  turns, pitch 2.1 turns). The controller only knows the position from
+  where it starts. Centre the wheel (roll level, pitch in the middle)
+  before powering on, or set the centre in the VPforce configurator.
+
+### Platform: why rails on 2040
+
+Three ways to carry the moving platform were compared:
+
+| Mechanism | For | Against |
+|-----------|-----|---------|
+| **MGN12 rails on 2040 bars** (chosen) | Preloaded, no play in any direction; one block's static rating 3.9 kN, four take the leaning pilot many times over; rails stiff on the bars; cheap (about 15-25 EUR a rail with blocks) | Rails need T-nuts and care to set parallel (a straight edge) |
+| 3D printer gantry: V-slot wheels on 2040 | Very cheap, simple | Eccentric nuts lose their preload, the POM wheels flat-spot under a constant load and creep; play shows in a force feedback yoke as a dead band and a knock on reversals |
+| Round rails: SBR16 / 16 mm rods with LM16 bushings | Self-supporting rods, forgiving alignment | Ball bushings have play across their axis unless preloaded; SBR rails are bulkier (the case gets taller), and the rods bend more between their ends |
+
+MGN12 rails: no play under the reversing forces of force feedback, and
+the load ratings are far beyond what the pilot can put on them. The 2040
+bars stand on edge, so 40 mm takes the bending. They are bars of the
+frame, so the base needs no plate of its own, and the forces go straight
+into the frame's front and rear rails.
+
+### Calculations
+
+The targets: the peaks of the good market yokes (Brunner CLS-E Mk II
+class: about 6 N·m roll and 110 N pitch). The 172's real forces are much
+smaller (a few kg on the wheel), so the motors mostly run far below their
+peak. The motor: 57BLF03, `kt` 0.066 N·m/A, the controller's 30 A limit,
+1.98 N·m peak. Each belt stage is taken at 90 % efficiency. The build
+echoes all of these (`ffb.scad`), and `assert`s fail it if one no longer
+holds.
+
+**Roll**, 12T to 60T, 5:1:
+
+| | |
+|-|-|
+| peak at the wheel | 0.9 x 5 x 1.98 = **8.9 N·m**, 59 N on each grip (150 mm from the axis) |
+| holding 2 N·m (out of trim) | 6.7 A |
+| motor turns over +-90 degrees | 2.5 |
+| belt centres (345 mm belt) | 72.4 mm |
+| wrap on the 12T | 116 degrees, 3.9 teeth in mesh |
+| belt peak | 1.98 N·m / 9.55 mm + 100 N pretension = 307 N (an HTD 5M 15 mm belt: about 400 N working, MEASURE) |
+
+The 12T has few teeth in mesh, which is the weak point of 5:1 in one
+stage. That is why the belt is pretensioned firmly; if the belt skips,
+use a 14T and a 70T (same ratio, more wrap).
+
+**Pitch**, direct from a 15T (pitch radius 11.94 mm):
+
+| | |
+|-|-|
+| peak at the wheel | 0.9 x 1.98 / 0.01194 = **149 N** |
+| holding 50 N | 10.0 A |
+| motor turns over 160 mm | 2.1 |
+| belt peak | 149 N + 100 N pretension = 249 N |
+| open belt | 756 mm (1 m roll) |
+
+Pretension at least half the peak pull (checked), so the slack strand
+never goes slack. Holding both large forces at once (16.7 A) is more
+than the 15 A the controller's supply gives for both axes. Large forces
+in a Cessna are short (trim takes them away), and VPforce throttles the
+current when the motors get warm.
+
+### Strength
+
+The case for the design: the pilot leaning on the wheel with **300 N**
+(30 kg), the tube all out, and **20 N·m** by hand against the roll stops,
+**300 N** against the pitch stops. Nothing is printed in the main load
+path that a constant load could creep: the tube, bearings, blocks, rails
+and bars are metal; the printed carriage only takes them in compression
+round the bearings and blocks.
+
+| | load | rating | |
+|-|------|--------|-|
+| tube, 25 x 2 steel, 300 N at 323 mm from the front bearing | 126 MPa | E235: 235 MPa | safety factor 1.9, 1.7 mm deflection at the wheel |
+| front bearing (6805) | 1189 N | static 3250 N | |
+| front blocks pressed / rear blocks lifted (each) | 669 N / 519 N | static 3920 N | |
+| 2040 bar on edge, 450 mm | 0.3 mm deflection | | |
+| roll stop lug | 526 N | | M5 screw against a 10 mm lug |
+| the 60T's M5 cross bolt (20 N·m on the tube) | 1600 N | double shear | |
+| pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
+
+A 25 x 2 aluminium tube (6060 T66, about 150 MPa) would have a safety
+factor under 1.2 and bend three times as far, so the tube is steel.
+Printed parts: PETG or ASA, 4 walls, 40 % infill (the carriage, the 60T
+and the motor mounts).
+
+### USB and power
+
+- **USB:** the VPforce controller is one more port on the powered USB hub
+  (see [Connections](../README.md#connections)). It is a USB HID device
+  that powers its logic from its own 24 V supply, so it takes little
+  current from the hub. The wheel's Nano is the yoke's second port.
+- **Power:** a 24 V PSU for the controller (VPforce: 15 A for two axes),
+  on its own fused branch of the
+  [cockpit's 24 V supply](../README.md#power-later), with a cut-off switch
+  (an emergency stop) on the motor power within the pilot's reach, on the
+  desk or the panel, not on the case.
+
+### Parts
+
+| File | Parts |
+|------|-------|
+| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back` |
+
+All print without supports in the orientations of their STLs. The
+carriage is 226 x 134 mm, the case hoods 243 x 200 mm. The carriage
+prints standing on its front bridge.
+
+### Hardware
+
+| Qty | Part | Use |
+|-----|------|-----|
+| 2 | VPforce 57BLF03 motor, with the VPforce controller (DIY kit) | roll and pitch, [docs.vpforce.eu](https://docs.vpforce.eu/products/diy-kits/) |
+| 1 | 24 V PSU, 15 A (360 W) | the controller |
+| 1 | emergency stop switch, rated for the motor current | motor power |
+| 2 | MGN12 rail, 300 mm, with 2 MGN12C blocks each | the carriage's rails |
+| 2 | 2040 extrusion, 450 mm (frame's cut list) | the yoke bars |
+| 1 | steel round tube 25 x 2 mm, E235, 421 mm | control tube |
+| 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
+| 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
+| 1 | 8 mm steel rod, 65 mm, and an 8 mm shaft collar | idler axle |
+| 1 | HTD 5M pulley, 12T, 15 mm belt, 8 mm bore | roll motor |
+| 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
+| 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |
+| 1 | HTD 5M open belt, 15 mm, 1 m | pitch (756 mm) |
+| 1 | M5 x 50 screw, nut | 60T's cross bolt through the tube |
+| 1 | M5 x 16 screw | roll stop pin |
+| 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
+| 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
+| 10 | M4 x 25 screw, nut | motor mounts, clamps |
+| 8 | M4 x 10 screw | motor flanges |
+| ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
+| 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
+| - | 3 mm rubber pad | stop faces |
+
+**MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
+length), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
+hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
+rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
+the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
+`tube_yield`).
+
+### Assembly
+
+1. Bolt the two 2040 bars into the frame's desk part, between the front
+   and the rear rail (two corner brackets on each end, 85 mm either side
+   of the column: `ffb_bar_dx` in the frame).
+2. Screw the rails onto the bars' top slots (M3 T-nuts), from the stop
+   position (`rails` in the echo) back; set them parallel with a straight
+   edge between the blocks, and tighten them with the carriage pushed
+   from end to end.
+3. Press the bearings into the carriage's bridges and screw the carriage
+   onto the four blocks (M3).
+4. Push the tube through the front bearing, the front spacer, the 60T
+   pulley (stop pin in its flange), the back spacer and the back bearing.
+   Push it in until its end is 4 mm inside the carriage's back (`tube_end`), drill
+   it through the 60T's cross bolt hole and bolt it. Set the wheel on the
+   tube level first, so the stop pin hangs at the bottom.
+5. Screw the roll motor onto its mount with the 12T, put the belt on,
+   tension it in the slots and bolt the mount onto the right beam.
+6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
+   bar's front and the pitch motor mount (with the motor and its 15T) onto
+   its back; the stop blocks onto the right bar. Rubber pads on the stop
+   faces.
+7. Lay the pitch belt over both pulleys, its ends under the carriage's
+   arm, and clamp each end with a clamp (teeth in the grooves). Tension it
+   with the motor's slots.
+8. Wire the motors to the controller, the controller to the 24 V (through
+   the emergency stop) and USB. Centre the wheel, power on, set it up in
+   the VPforce configurator (axis directions, the roll range +-90
+   degrees, forces).
+9. Screw the case hoods on.
