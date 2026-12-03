@@ -193,6 +193,26 @@ function rot_peg_box(x, z) =
 assert(rot_peg_depth <= plate_t + face_t - 0.6, "Rotary switch peg pocket leaves the face too thin");
 assert(rot_peg_r[1] + rot_peg[0] / 2 <= rot_body[0] / 2, "Rotary switch peg off its body");
 
+// --- 16 mm pots' anti-rotation tab, MEASURE (the KX155's and KMA 26's
+// volume pots, the flaps pot's values) ---
+// A lug bent forward out of the pot's front plate; it sits in a pocket
+// in the plate's back (pot_tab_pocket), blind, the face untouched. If the
+// received pot's tab is elsewhere, turn the pot (or change pot_tab_a).
+pot_tab = [7.8, 1.2, 3, 1.2];   // from the axis, thick (radial), wide, out of the mounting face
+pot_tab_a = 0;                  // its direction, degrees clockwise from up (the lugs down)
+pot_tab_depth = pot_tab[3] + 0.3;
+module pot_tab_pocket(x, z) {
+   ext_y(plate_t - pot_tab_depth, pot_tab_depth + 0.01)
+      translate([x, z]) rotate(-pot_tab_a) translate([0, pot_tab[0]])
+         square([pot_tab[2] + 2 * fit, pot_tab[1] + 2 * fit], center = true);
+}
+// The tab in the views, the axis at [x, z]
+module pot_tab_part(x, z) {
+   translate([x, plate_t, z]) rotate([0, pot_tab_a, 0]) translate([0, 0, pot_tab[0]])
+      translate([-pot_tab[2] / 2, -pot_tab[3], -pot_tab[1] / 2]) cube([pot_tab[2], pot_tab[3] + 0.01, pot_tab[1]]);
+}
+assert(pot_tab_depth <= plate_t - 0.5, "Pot tab pocket goes too far into the plate");
+
 // Room for the rotary switch's body behind the plate, the axis at [x, z]:
 // cut from the unit's back, the walls give way where it comes near them
 rot_gap = 0.3;

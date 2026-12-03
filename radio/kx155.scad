@@ -279,6 +279,7 @@ assert(row_z + enc_body.z / 2 <= board_z0 - 0.5, "Encoders hit the digit boards"
 assert(row_z + pot_body[0] / 2 <= board_z0 - 0.5, "Pots hit the digit boards");
 assert(flip_z + flip_board.y / 2 <= board_z0 - 0.5, "Flip switch boards hit the digit boards");
 assert(row_z - pot_body[0] / 2 >= wall + 0.5, "Pots hit the floor");
+assert(pot_tab[0] + pot_tab[1] / 2 <= pot_body[0] / 2, "Pot tab pocket outside the pot's body");
 assert(row_x(k_vol, 0) - pot_body[0] / 2 >= x_in0 + 0.5, "COM volume pot hits the left wall");
 assert(row_x(k_freq, 1) + enc_body.x / 2 <= x_in1 - 0.5, "NAV encoder hits the right wall");
 assert(row_x(k_freq, 1) + o_skirt[0] / 2 <= unit_w - flange_w, "NAV knob runs onto the flange");
@@ -401,6 +402,7 @@ module unit_body() {
       board_slots(drv_rails, unit_d);
       for (p = back_screws)
          back_boss_hole(p, unit_d);
+      for (h = [0, 1]) pot_tab_pocket(row_x(k_vol, h), row_z);
       // Version on the back of the right flange
       gitrev_cut(unit_w - flange_w / 2, unit_h / 2);
    }
@@ -571,6 +573,7 @@ module pot_part(x) {
       }
       color("#d0d0d0") translate([0, -face_t, 0]) rotate([90, 0, 0]) cylinder(d = corners(pot_nut[0]), h = pot_nut[1], $fn = 6);
    }
+   color(c_steel) pot_tab_part(x, row_z);
 }
 
 // A knob in place: along -y, its back s in front of the plate

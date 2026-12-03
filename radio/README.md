@@ -117,7 +117,9 @@ maker's logo.
 
 The toggle, pot, rectangular LED and Nano sizes (`tg_*`, `vol_*`,
 `bar_led`, `nano_*`) are MEASURE values (guesses until bought), the rotary
-switch is the KT 76C's (`rot_*` in `radio.inc.scad`). The `assert`s check
+switch is the KT 76C's (`rot_*` in `radio.inc.scad`); the pot's
+anti-rotation tab (`pot_tab`, `pot_tab_a` in `radio.inc.scad`, MEASURE)
+sits in a blind pocket in the plate's back, above the shaft. The `assert`s check
 that the lettering stays off the buttons, knobs, nuts and screws, and that
 the buttons, lamp cells, boards, switches and knobs do not collide.
 
@@ -321,7 +323,9 @@ switches that radio off (a pot with a switch).
   colour flush with the front).
 
 The encoder, pot, tactile switch, digit and driver board sizes are
-MEASURE values in `kx155.scad` (the encoder bushing is a guess). The
+MEASURE values in `kx155.scad` (the encoder bushing is a guess); the
+pots' anti-rotation tabs (`pot_tab`, `pot_tab_a` in `radio.inc.scad`,
+MEASURE) sit in blind pockets in the plate's back, above the shafts. The
 `assert`s check that the knobs, buttons and parts behind the face do not
 collide and that the knobs hold enough of their shafts.
 

@@ -320,6 +320,7 @@ assert(tg_x + tg_body.x / 2 + 1 <= vol_x - vol_body[0] / 2, "Toggles hit the pot
 // Pot and its knob
 assert(vol_z - vol_body[0] / 2 >= wall + 0.5 && vol_z + vol_body[0] / 2 <= ap_h - wall - 0.5, "Pot does not fit in the height");
 assert(vol_x + vol_body[0] / 2 + 0.5 <= bt_board_x[0], "Pot hits the button board");
+assert(pot_tab[0] + pot_tab[1] / 2 <= vol_body[0] / 2, "Pot tab pocket outside the pot's body");
 assert(vol_bush[1] - plate_t - face_t >= vol_nut[1] + 1, "Pot bushing too short for the face and its nut");
 assert(v_back_part[0] / 2 - v_nut_recess[0] / 2 >= 0.8, "Volume knob too thin around the nut");
 assert(v_bush_recess[1] <= v_back_part[1] || v_front_part[0] / 2 - v_bush_recess[0] / 2 >= 1, "Volume knob front too thin around the bushing");
@@ -437,6 +438,7 @@ module unit_body() {
       board_slots(lg_rails, unit_d);
       for (p = back_screws)
          back_boss_hole(p, unit_d);
+      pot_tab_pocket(vol_x, vol_z);
       gitrev_cut(unit_w - flange_w / 2, ap_h / 2);
    }
 }
@@ -840,6 +842,7 @@ module pot_part() {
       }
       color("#d0d0d0") translate([0, -face_t, 0]) rotate([90, 0, 0]) cylinder(d = corners(vol_nut[0]), h = vol_nut[1], $fn = 6);
    }
+   color(c_steel) pot_tab_part(vol_x, vol_z);
 }
 
 module rotary_part() {
