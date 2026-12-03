@@ -180,8 +180,9 @@ its own top-level directory; new components should follow the same layout.
   separate thumb rest (only on the head's side: a shelf tilted 30 degrees
   towards the pilot, concave round top, angled underside) is screwed onto
   each head's inner side. A printed collar bolted
-  onto the hub front holds the bought steel control tube (cross
-  bolts); the USB cable runs through the tube. Inside: an Arduino Nano
+  onto the hub front holds the bought steel control tube (short screws
+  in threads in its wall: nothing crosses the bore); the USB cable runs
+  through the tube. Inside: an Arduino Nano
   in `lib/`'s holder (on a 0.3 mm pad on the back center piece) in the
   hub (D2..D5), its jack up, the plug's end just under the tube's hole.
   `ffb.scad`: the force feedback base the tube goes into (VPforce
@@ -190,8 +191,9 @@ its own top-level directory; new components should follow the same layout.
   four MGN12C blocks on two 300 mm MGN12 rails on two 2040 bars on edge
   (bars of the frame's desk part, front rail to rear rail) holds the
   25 x 2 steel tube in two 6805 bearings. Roll: the motor rides on the
-  carriage, 14T to a printed 60T on the tube (4.3:1, M5 cross bolt,
-  spacers to the bearings; stop screw against two lugs, +-95). Pitch:
+  carriage, 14T to a printed 60T on the tube (4.3:1, two M5 in threads
+  in the tube's wall, nothing crosses the bore; spacers to the bearings;
+  stop screw against two lugs, +-95). Pitch:
   the motor fixed at the left bar's back, its 15T over a 15T idler at
   the front, the carriage clamped into the lower strand (direct). Stops:
   idler block, pitch motor mount, `stop` blocks (rubber, `bump`). A case
@@ -204,9 +206,14 @@ its own top-level directory; new components should follow the same layout.
   the back wall takes the three cables in: USB-B, PSU, the yoke's USB; a
   riser up to the shelf in front of the pitch motor, `cable_gap`), the
   moving cables (roll motor, the yoke's USB) in a drag chain on its side
-  on the desk under the carriage (`chain_*`, MEASURE), from a printed
-  `carrier` on the rear bridge (the USB cable's saddle out of the tube,
-  `usb_r`). The forces, currents and strength (300 N leaning, `f_lean`)
+  on the desk under the carriage (`chain_*`, MEASURE, its bend
+  `chain_usb_k` times the USB cable), from a printed `carrier` on the
+  rear bridge (the USB cable's saddle out of the tube, `usb_r`; a
+  `cable_bush` in the tube's end) to a `chain_end` on the right bar; the
+  fixed cables back under the carrier and across under the pitch motor,
+  the fans' leads on tie anchors under the back hood (`fan_ties`), the
+  cables' ways point lists (`*_pts`) that draw them and echo their
+  lengths. The forces, currents and strength (300 N leaning, `f_lean`)
   are computed, echoed, asserted and in the README; motor, pulley, belt,
   rail, bearing and tube values MEASURE. Coordinates: x from the tube's
   axis, y from the front rail's back face, z from the desk.

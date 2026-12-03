@@ -33,8 +33,10 @@
 //   out towards the pilot (head_bulge), which the flat shells can not.
 // - The control tube (bought steel tube, ffb.scad's) goes into a collar, a separate
 //   print that is bolted onto the front of the hub with 4 M4 (nuts inside)
-//   and holds the tube with two M4 cross bolts; the tube's end stands on
-//   the hub's front, the cable goes through a hole there.
+//   and holds the tube with four short M4 screws (two pairs at right
+//   angles), each in a thread tapped in the tube's near wall, so nothing
+//   crosses the bore (the USB cable); the tube's end stands on the hub's
+//   front, the cable goes through a hole there.
 //
 // Inside: the Nano standing in its holder (lib/nano.inc.scad: dropped in,
 // its far end clamped by a printed keeper with one screw) on the back
@@ -58,14 +60,14 @@
 //   socket head (thumb rests), 1x M3x8 button head self tapping (the Nano's
 //   keeper),
 //   4x M4x20 + nuts + washers (collar onto the hub),
-//   2x M4x40 + nuts (cross bolts through the tube)
+//   4x M4x6 (into threads in the tube's wall)
 //
 // Assembly: screw the thumb rests onto the heads,
 // put the buttons and the rocker into the heads (nuts inside),
-// solder a wire pair to each. Push the USB cable through the tube; bolt
-// the collar onto the front center piece (nuts inside), push the tube into
-// the collar up to the hub, drill it through the cross bolt holes and bolt
-// it. Lay the back pieces face down side by side, push the head wires down
+// solder a wire pair to each. Bolt the collar onto the front center
+// piece (nuts inside), push the tube into the collar up to the hub, drill
+// it through the collar's side holes (3.3 mm, through both walls), tap M4,
+// screw the four screws in; push the USB cable through the tube. Lay the back pieces face down side by side, push the head wires down
 // the arms and along the bar, solder them to the Nano, drop it into its
 // holder, screw the keeper on, plug the cable in. Put the front pieces on (lips in) and screw them
 // on, then the heads (spigots into the arms), one screw each.
@@ -159,7 +161,11 @@ collar_pad = 3;              // hub front wall thickened inside for them
 m4_clear = 4.3;
 m4_head = [7.5, 4];
 m4_nut = [7, 3.2];           // across flats, thickness
-cross_bolt_y = [16, 37];     // from the hub front: along x, along z
+cross_bolt_y = [16, 37];     // the tube's screws from the hub front: a pair along x, a pair along z
+tube_screw = [4, 6];         // M4 x 6, in a thread tapped in the tube's wall (3.3 mm drill)
+tube_screw_short = 0.3;      // its end short of the bore
+tube_screw_tip = tube_od / 2 - tube_wall + tube_screw_short;   // their ends from the axis
+tube_screw_seat = tube_screw_tip + tube_screw[1];              // their heads' seats
 
 // --- PTT, MEASURE: 12 mm momentary push button ---
 ptt = [true, true];          // left, right head
@@ -319,6 +325,8 @@ assert(collar_bolt_r - m4_head.x / 2 >= collar_od / 2 + 1.5 && collar_bolt_r + m
        "Collar bolts do not fit the flange");
 assert(min([for (b = bosses, c = collar_bolts) norm(b - c)]) >= boss_d / 2 + m4_nut.x, "Collar nuts run into the bosses");
 assert(cable_hole < tube_od - 1, "The tube does not stand on the hub front");
+assert(tube_screw_short > 0 && tube_screw_short <= tube_wall - 1.2, "Tube screws: too little thread in the tube's wall, or in the bore");
+assert(tube_screw_seat >= collar_bore / 2 + 3 && tube_screw_seat <= collar_od / 2 - 1, "Tube screws' heads do not seat in the collar");
 assert(nano_box[0] >= -(hub_hw(hub_z0) - wall - edge_r) && nano_box[1] >= bar_bottom(nano_box[2]) + wall + edge_r,
        "Nano does not fit the hub and the bar");
 assert(usb_y + usb_plug.y / 2 <= y_in_fwd - 2, "USB plug runs into the front wall");
@@ -666,15 +674,15 @@ module collar() render() {
                rotate([0, 0, a])
                   translate([collar_bolt_r, 0, -1])
                      cylinder(d = m4_clear, h = collar_flange.y + 10);
-            // cross bolts with a nut trap at one end
-            for (i = [0, 1])
+            // the tube's screws: from either side, heads sunk (the hole
+            // guides the 3.3 mm drill through both walls)
+            for (i = [0, 1], m = [0, 1])
                translate([0, 0, cross_bolt_y[i]])
-                  rotate([0, 0, i * 90])
+                  rotate([0, 0, i * 90 + m * 180])
                      rotate([0, 90, 0]) {
-                        translate([0, 0, -collar_od])
-                           cylinder(d = m4_clear, h = 2 * collar_od);
-                        translate([0, 0, collar_od / 2 - 3.5])
-                           cylinder(d = m4_nut.x / cos(30) + 0.4, h = 10, $fn = 6);
+                        cylinder(d = m4_clear, h = collar_od);
+                        translate([0, 0, tube_screw_seat])
+                           cylinder(d = m4_head.x + 0.5, h = collar_od);
                      }
             translate([0, collar_flange.x / 2 - 4, -0.01])
                mirror([1, 0, 0])
@@ -788,11 +796,13 @@ module collar_bolts_part() {
          translate([b.x, y_in_fwd - collar_pad - m4_nut.y, b.y])
             rotate([-90, 0, 0]) cylinder(d = m4_nut.x / cos(30), h = m4_nut.y, $fn = 6);
       }
-      for (i = [0, 1])
+      for (i = [0, 1], m = [0, 1])
          translate([0, y_fwd + cross_bolt_y[i], z_shaft])
-            rotate([0, i * 90, 0])
-               rotate([0, 90, 0])
-                  cylinder(d = 4, h = 40, center = true);
+            rotate([0, i * 90 + m * 180, 0])
+               rotate([0, 90, 0]) {
+                  translate([0, 0, tube_screw_tip]) cylinder(d = 4, h = tube_screw[1]);
+                  translate([0, 0, tube_screw_seat]) cylinder(d = m4_head.x, h = m4_head.y);
+               }
    }
 }
 

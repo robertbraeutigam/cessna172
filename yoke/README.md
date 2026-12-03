@@ -68,9 +68,12 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   `tube_od`; steel, E235: aluminium would bend when the pilot leans on
   the wheel, see [Strength](#strength)), 110 mm above the bar's bottom (`z_shaft`). Its end stands on
   the hub's front; a printed collar holds it, bolted onto the hub's front
-  with 4 M4 (nuts inside, on a thickened wall) and through the tube with
-  two M4 cross bolts at right angles (nut traps in the collar). The hub
-  front has a 21 mm hole inside the tube for the cable.
+  with 4 M4 (nuts inside, on a thickened wall), and holds the tube with
+  four M4 x 6 screws, two pairs at right angles, each in a thread tapped
+  in the tube's near wall, its end just short of the bore (heads sunk in
+  the collar). Nothing crosses the bore, so the plug passes through the
+  tube and the cable never rubs on a bolt. The hub front has a 21 mm hole
+  inside the tube for the cable.
 
 ## Inside
 
@@ -95,8 +98,9 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   plug, whose end is just under the tube's hole. It runs through the
   tube to the powered USB hub (see
   [Connections](../README.md#connections)); the plug fits through the
-  tube (21 mm inside). In a base that turns and slides the tube, leave
-  the cable slack behind the tube's end for the full travel.
+  tube (21 mm inside). In the force feedback base it leaves the tube's
+  end on the axis through a bushing and moves in a drag chain (see
+  [Electronics and cables](#electronics-and-cables)).
 - **USB:** one port on the powered USB hub; the Nano and the buttons take
   about 50 mA.
 
@@ -112,13 +116,13 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 | 2 | 12 mm momentary push button | PTT, left and right |
 | 1 | momentary (ON)-OFF-(ON) mini rocker, 13 x 19 mm cut-out | electric trim |
 | 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the yoke |
-| 1 | mini USB cable, long enough through the tube to the powered USB hub | to the PC |
+| 1 | mini USB cable, high-flex (fine stranded, soft TPE or silicone jacket, at most 4 mm), long enough through the tube and the base's drag chain to the powered USB hub | to the PC; it bends in the drag chain |
 | 22 | M3 x 12 socket head screw | shell pieces |
 | 2 | M3 x 10 screw | heads |
 | 4 | M3 x 8 socket head screw | thumb rests |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
-| 2 | M4 x 40 screw, nut | cross bolts through collar and tube |
+| 4 | M4 x 6 socket head screw | the collar onto the tube (threads tapped in its wall) |
 
 **MEASURE:** the tube (`tube_od`, `tube_wall`), the buttons (`ptt_*`:
 hole, body length, nut size; the head's 2.5 mm top must be within their
@@ -134,9 +138,12 @@ plug zone); the Nano's and its holder's values are in
    a long wire to each contact; GND is one wire chained over the left
    head's contacts and one from the right head.
 2. Flash the Nano with MobiFlight (step 7), so it can be tested on the bench.
-3. Push the USB cable through the tube. Bolt the collar onto the front
-   center piece (nuts inside), push the tube into the collar up to the
-   hub, drill it through the cross bolt holes and bolt it.
+3. Bolt the collar onto the front center piece (nuts inside), push the
+   tube into the collar up to the hub, drill it through the collar's side
+   holes (3.3 mm, straight through both walls), tap the holes M4 and
+   screw the four M4 x 6 in (their ends stay just short of the bore).
+   Deburr the tube's back end inside. Push the USB cable through the
+   tube.
 4. Lay the back pieces face down side by side. Push the head wires down
    the arms and along the bar, solder them to D2..D5 and GND of the Nano,
    drop it into its holder, screw the keeper on over its bottom end (one
@@ -167,10 +174,12 @@ two 2040 bars of the frame's desk part (see
 - **Roll:** the roll motor rides on the carriage, right of the tube. A
   bought 14T pulley on its shaft drives a printed 60T pulley on the tube
   (4.3:1) over a closed 345 mm belt (69 teeth). The 60T pulley is held on
-  the tube by an M5 cross bolt. Printed spacers sit on the tube between
-  its hub and the bearings' inner rings. So the bolt also holds the tube
-  along its axis: pitch forces go from the tube through the bearings
-  into the carriage.
+  the tube by two M5 x 8 screws from opposite sides, each in a thread
+  tapped in the tube's near wall, its end just short of the bore, so
+  nothing crosses the bore (the wheel's USB cable runs through it).
+  Printed spacers sit on the tube between its hub and the bearings' inner
+  rings. So the screws also hold the tube along its axis: pitch forces go
+  from the tube through the bearings into the carriage.
 - **Pitch:** the pitch motor is fixed at the back of the left bar. Its
   15T pulley drives an open belt over a 15T idler at the front (on two
   608 bearings, an 8 mm steel rod). The two belt ends are clamped onto
@@ -219,7 +228,8 @@ The VPforce board and every cable are inside the case. Three cables go
 in at the back, through a printed panel that is the back wall between
 the left bar and the middle: a USB cable into the kit's USB-B socket
 (the board's USB), the PSU's DC cable and the wheel's USB cable. Nothing
-that moves touches a cable:
+that moves touches a cable, and every cable is tied down where it could
+reach something that moves:
 
 - **Board:** on a printed shelf (`shelf`) at the back left, over the
   pitch belt (3 mm over it), in front of the pitch motor mount. Nothing
@@ -238,40 +248,67 @@ that moves touches a cable:
   two slots open at the bottom for the PSU's and the wheel's cables, each
   tied to an anchor on the floor inside (strain relief). In front of the
   pitch motor a riser (a channel open at the back, which the motor
-  closes) takes the cables from the floor up to the shelf. The bay also
-  holds the drag chain's fixed end.
-- **Moving cables:** the roll motor's power and data cables and the
-  wheel's USB cable move with the carriage. They run in a drag chain
-  (7 x 7 mm inside) lying on its side on the desk under the carriage and
-  bending in a U in the desk's plane: the moving run under the tube's
-  axis, the fixed run 36 mm left of it, the bend in front, moving half as
-  far as the carriage. It stays under the roll belt (2.7 mm), the only
-  part of the carriage that comes that low. It is 217 mm long between its
-  end links (travel + half a bend: 17 links of 13.5 mm), its end links
-  side by side when the tube is all in.
+  closes) takes the cables from the floor up to the shelf.
+- **Moving cables:** the roll motor's power and data cables (two 2 wire
+  cables) and the wheel's USB cable move with the carriage. They run in a
+  drag chain (7 x 7 mm inside, R28) lying on its side on the desk under
+  the carriage and bending in a U in the desk's plane: the moving run
+  under the tube's axis, the fixed run 56 mm right of it, the bend in
+  front, moving half as far as the carriage. It stays under the roll belt
+  (2.7 mm), the only part of the carriage that comes that low. It is
+  248 mm long between its end links (travel + half a bend: 19 links of
+  13.5 mm), its end links side by side when the tube is all in. Its bend
+  is 7 times the USB cable (4 mm), what a high-flex cable takes in a
+  chain (an ordinary one wants 10 times), and the cables fill about half
+  of it (checked).
+- **Wheel's USB cable:** the 60T and the wheel's collar hold the tube
+  with screws in its wall, so nothing crosses the bore and the tube turns
+  round the cable. A printed bushing (`cable_bush`), pressed into the
+  tube's back end (slotted, to lay the cable in), holds it on the axis
+  there, in a round hole with rounded edges; so it does not rub on the
+  tube's cut end. The carrier's saddle then bends it down (16 mm radius)
+  and into the chain (12 mm radius). The twist of +-90 degrees is spread
+  over the cable's length through the tube (415 mm).
 - **Carrier:** a printed plate (`carrier`) screwed (three M3) onto the
-  rear bridge's back holds the chain's moving end. The wheel's USB cable
-  comes out of the tube's end on its axis; the carrier's saddle bends it
-  down (16 mm radius) and into the chain (12 mm radius), so the tube turns
-  round the cable and the cable does not rub on anything that turns. The
-  twist of +-90 degrees is spread over the cable's length through the
-  tube. The roll motor's cables come out of its back, bend down and are
-  tied to the plate. The carrier stays within the 19 mm between the
-  carriage (all in) and the pitch motor (`cable_gap` from the rear stops),
-  which moved 13 mm back for it and the riser: the case is 12 mm deeper
-  than before (412 mm, as much as the frame's crossbars allow).
-- **Fixed cables:** the pitch motor's cables go over its top to the
-  shelf; the roll motor's from the chain's fixed end and the PSU's and
-  the USB-B socket's from the panel go along the bay's floor under the
-  pitch motor and up the riser. The wheel's USB cable goes from the
-  chain's fixed end straight back to its slot.
-- **Cable lengths:** the kit's motor cables (power 25 cm, data 20 cm)
-  reach the pitch motor; the roll motor's must be made longer, about
-  60 cm each (JST VH 2 pin for power, PH 2 pin for data, crimped onto
-  new wire, power 0.75 mm² or thicker). The kit's USB-B cable (30 cm)
-  reaches the board. The fans' leads (from the back hood to the board)
-  must reach about 15 cm (pitch fan) and 26 cm (roll fan); **unplug the
-  fans from the board before lifting the back hood**.
+  rear bridge's back holds the chain's moving end and the USB cable's
+  saddle (two ties round it, the upper one under the pitch motor's
+  bottom: put their heads on the sides, the saddle is 3.5 mm in front of
+  the motor with the tube all in). The roll motor's cables come out of its
+  back, bend down and are tied to the plate (three ties). Its underside
+  is 2 mm over the desk under the chain's moving end and slopes up at 45
+  degrees to the right, over the chain's fixed run and the fixed cables.
+  The carrier stays within the 19 mm between the carriage (all in) and
+  the pitch motor (`cable_gap` from the rear stops).
+- **Chain end:** a printed mount (`chain_end`) on the right bar's inner
+  side (two M5 into T-nuts in its lower slot), in front of the rear stop
+  block, holds the chain's fixed end; a tongue back under the carrier
+  has a tie anchor for the fixed cables.
+- **Fixed cables:** from the chain's fixed end the roll motor's cables and
+  the wheel's USB cable run back under the carrier, then across under the
+  pitch motor: the roll motor's to the riser and up it with the PSU's
+  and the USB-B socket's (from the panel, along the bay's floor), the
+  wheel's USB cable to its slot in the panel. The ties up the riser's
+  front lie in grooves (the carriage comes within 3 mm of it): their
+  heads inside the riser. The pitch motor's cables go over its top, held
+  by a long tie round the motor near its back end (so no loop hangs off
+  its end into the roll motor's way), to the shelf.
+- **Fans' leads:** they hang on four tie anchors under the back hood's
+  top (`fan_ties`): the roll fan's lead up its back wall, behind the
+  roll motor (clear of it and its plugs with the tube all in), right of
+  the pitch motor's back end and in front of the pitch fan to the board;
+  the pitch fan's joins it in front of its fan. The checks keep the
+  anchors clear of the roll motor, the fans and the board.
+- **Outside:** the three cables leave the back wall at the floor; the
+  frame's rear rail is 20 mm behind it, so they go up over the rail.
+- **Cable lengths** (echoed, `cable_lengths`): the kit's motor cables
+  (power 25 cm, data 20 cm) reach the pitch motor; the roll motor's must
+  be made longer, about 75 cm each (71 cm along their way: JST VH 2 pin
+  for power, PH 2 pin for data, crimped onto new wire; power 0.75 mm² or
+  thicker and fine stranded, silicone insulated, the data pair twisted:
+  they bend in the chain). The kit's USB-B cable (30 cm) reaches the
+  board. The fans' leads must reach about 20 cm (roll fan) and 7 cm
+  (pitch fan, along their ways); **unplug the fans from the board before
+  lifting the back hood**.
 
 VPforce publishes no drawing of the board. Its holes here (four M2.5 on
 34 x 54 mm) are those of the PCB holder in the DIY Rhino base (Printables,
@@ -373,7 +410,7 @@ at most `print_allow`, 15 MPa).
 | 2040 bar on edge, 450 mm | 0.3 mm deflection | | |
 | carriage bridge where its web ends (669 N, 15 mm out, 41 mm deep) | 2.2 MPa | printed: 15 MPa allowed | keels and beams not counted |
 | roll stop lug | 526 N | | M5 screw against a 10 mm lug |
-| the 60T's M5 cross bolt (20 N·m on the tube) | 1600 N | double shear | |
+| the 60T's two M5 screws (20 N·m on the tube) | 800 N each | in shear, in a thread in the tube's 2 mm wall | |
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
 
 A 25 x 2 aluminium tube (6060 T66, about 150 MPa) would have a safety
@@ -438,7 +475,7 @@ under the bearing housing).
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |
 | 1 | HTD 5M open belt, 15 mm, 1 m | pitch (782 mm) |
-| 1 | M5 x 50 screw, nut | 60T's cross bolt through the tube |
+| 2 | M5 x 8 socket head screw | the 60T onto the tube (threads tapped in its wall) |
 | 1 | M5 x 16 screw | roll stop pin |
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
@@ -446,13 +483,14 @@ under the bearing housing).
 | 8 | M4 x 10 screw | motor flanges |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
 | 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
-| 1 | plastic drag chain, 7 x 7 mm inside, R18, openable links, 17 links and two end links (M3 holes) | the moving cables |
-| 2 | M5 x 12 screw, M5 T-nut | the bay onto the left bar |
+| 1 | plastic drag chain, 7 x 7 mm inside, R28, openable links, 19 links and two end links (M3 holes) | the moving cables |
+| 4 | M5 x 12 screw, M5 T-nut | the bay onto the left bar, the chain end onto the right bar |
 | 8 | M3 x 10 screw | carrier (3, self tapping into the bridge), shelf (3), spare |
 | 4 | M2.5 x 8 screw | the board onto the shelf (self tapping into the standoffs) |
 | 4 | M3 x 8 screw, nut | the chain's end links |
-| ~10 | cable tie, 3.6 mm | strain relief, carrier, riser |
-| 4 | JST VH 2 pin and PH 2 pin housings and crimps, 60 cm wire each | the roll motor's longer power and data cables |
+| ~16 | cable tie, 3.6 mm | strain relief, carrier, riser, chain end, fans' leads |
+| 1 | cable tie, 4.8 x 300 mm | the pitch motor's cables round the motor |
+| 4 | JST VH 2 pin and PH 2 pin housings and crimps, 75 cm fine stranded silicone wire each (power 0.75 mm² or more) | the roll motor's longer power and data cables |
 | - | 3 mm rubber pad | stop faces |
 
 **MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
@@ -464,8 +502,10 @@ the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
 `tube_yield`), the fans (`fan`, `fan_holes`, `fan_i`; a 25 mm thick fan
 needs longer screws, `fan_screw`, and must pass the fan checks), the
 board (`board`, `board_hole_pitch`, `board_plug_h`, `board_plug_wire`: no published drawing), the
-drag chain (`chain_out`, `chain_r`, `chain_pitch`, `chain_end_l`,
-`chain_end_holes`), the kit's USB-B socket (`usbb`), the PSU's cable
+drag chain (`chain_in`, `chain_out`, `chain_r`, `chain_pitch`,
+`chain_end_l`, `chain_end_holes`; with R18 instead of R28 the build
+fails: the USB cable would bend too tightly), the roll motor's wires
+(`mot_wire_d`), the kit's USB-B socket (`usbb`), the PSU's cable
 (`psu_d`), the room for a motor's plugs behind it (`mot_plug`).
 
 ### Assembly
@@ -482,7 +522,10 @@ drag chain (`chain_out`, `chain_r`, `chain_pitch`, `chain_end_l`,
 4. Push the tube through the front bearing, the front spacer, the 60T
    pulley (stop pin in its flange), the back spacer and the back bearing.
    Push it in until its end is flush with the back bearing's back (`tube_end`), drill
-   it through the 60T's cross bolt hole and bolt it. Set the wheel on the
+   it through the 60T's screw holes (4.2 mm, straight through both
+   walls), tap both holes M5 through the hub's holes and screw the two
+   M5 x 8 in (their ends stay just short of the bore). Blow the chips out
+   of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
 5. Screw the roll motor onto its mount with the 14T, put the belt on,
    tension it in the slots and bolt the mount onto the right beam.
@@ -496,23 +539,33 @@ drag chain (`chain_out`, `chain_r`, `chain_pitch`, `chain_end_l`,
 8. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
    the board onto the shelf (four M2.5); screw the shelf onto the riser and
-   the pitch motor plate (three M3).
+   the pitch motor plate (three M3). Screw the chain end onto the right
+   bar (two M5, T-nuts in its lower inner slot) in front of the rear stop
+   block.
 9. Push the wheel's USB cable through the tube (the hub's end first),
-   lay it over the carrier's saddle and tie it, and screw the carrier
-   onto the rear bridge (three M3). Plug the roll motor's longer cables in
-   and tie them to the carrier. Lay the cables into the drag chain
-   (open its links), lay it on its side on the desk (the fixed run left)
-   and screw its end links onto the carrier's and the bay's tabs. Push
-   the carriage from end to end: nothing may pull or rub.
-10. From the chain's fixed end lay the wheel's cable back into its slot
-    in the panel and tie it; lead the roll motor's cables, the PSU's
-    cable (tied at its slot) and the USB-B socket's along the floor and up
-    the riser to the board; the pitch motor's over its top. Wire them to
+   lay it into the cable bushing through its slot and press the bushing
+   into the tube's back end, lay the cable over the carrier's saddle and
+   tie it (tie heads on the sides), and screw the carrier onto the rear
+   bridge (three M3). Plug the roll motor's longer cables in and tie them
+   to the carrier. Lay the cables into the drag chain (open its links),
+   lay it on its side on the desk (the fixed run right) and screw its end
+   links onto the carrier's and the chain end's tabs. Push the carriage
+   from end to end and roll the wheel from stop to stop: nothing may pull
+   or rub.
+10. From the chain's fixed end lead the cables back under the carrier
+    (tie them to the chain end's anchor) and across under the pitch
+    motor: the wheel's cable into its slot in the panel (tied); the roll
+    motor's, the PSU's (tied at its slot) and the USB-B socket's along
+    the floor and up the riser to the board (the riser's ties in their
+    grooves, heads inside); the pitch motor's over its top, a long tie
+    round the motor near its back end. Outside, lead the three cables up
+    over the frame's rear rail. Wire them to
     the board (MOT1, MOT2, PWR, the RS485 plugs, USB). Centre the wheel,
     power on, set it up in the VPforce configurator (axis directions,
     the roll range +-90 degrees, forces).
 11. Screw the fans into the back hood (M3 x 25 from outside, nuts inside;
-    the pitch fan's air down, the roll fan's forward), plug them into FAN1
-    and FAN2, and press *Fan Test* in the Configurator's Debug tab.
+    the pitch fan's air down, the roll fan's forward) and tie their leads
+    to the anchors under its top, plug them into FAN1 and FAN2, and press
+    *Fan Test* in the Configurator's Debug tab.
 12. Screw the case hoods on. To lift the back hood off again, unplug the
     fans first.
