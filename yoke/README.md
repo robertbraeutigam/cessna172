@@ -108,7 +108,7 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | steel round tube, 25 x 2 mm (E235), 421 mm | control tube (`ffb.scad`'s `tube_len`) |
+| 1 | steel round tube, 25 x 2 mm (E235), 415 mm | control tube (`ffb.scad`'s `tube_len`) |
 | 2 | 12 mm momentary push button | PTT, left and right |
 | 1 | momentary (ON)-OFF-(ON) mini rocker, 13 x 19 mm cut-out | electric trim |
 | 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the yoke |
@@ -157,7 +157,7 @@ plug zone); the Nano's and its holder's values are in
 roll (+-90 degrees) and slides it for pitch (160 mm), each with a
 [VPforce](https://docs.vpforce.eu/products/diy-kits/) 57BLF03 brushless
 motor on the VPforce controller, through HTD 5M timing belts, 15 mm wide.
-It stands on the desk behind the frame's front rail, 243 x 400 mm and
+It stands on the desk behind the frame's front rail, 243 x 412 mm and
 130 mm high (it stays under the instruments, which the frame checks), on
 two 2040 bars of the frame's desk part (see
 [Cockpit frame](../frame/README.md)).
@@ -193,18 +193,17 @@ two 2040 bars of the frame's desk part (see
   mechanical stops are only for a crash or power off.
 - **Case:** two printed hoods, front and back, open at the bottom. They
   are screwed together at the seam (M3) and onto the bars' top slots
-  with tabs (M5). The tube comes out of a hole in the front. The cables
-  (motors, the controller's) leave at the back, where the controller sits
-  on the desk behind the case. VPforce publishes no board size, so the
-  controller stays out of the case.
+  with tabs (M5). The tube comes out of a hole in the front. Everything
+  electric is inside, and three cables go in at the back (see
+  [Electronics and cables](#electronics-and-cables)).
 - **Cooling:** two 60 mm 12 V fans on the controller's FAN1 and FAN2
   outputs (JST XH, 2 pin), both in the back hood. One hangs under its
   top over the pitch motor and blows down onto it. The other is on the
   back wall's inside behind the roll motor and blows forward along it
-  (the motor's back end stays 25 mm from it with the tube all in). The
+  (the motor's back end stays 37 mm from it with the tube all in, room
+  for its plugs). The
   air comes in through grilles in the top and the back wall and leaves
-  through the cable opening in the back wall and slots in the front
-  hood's sides. VPforce's Rhino base switches its two fans on at 50 °C
+  through slots in the bay's panel and in the front hood's sides. VPforce's Rhino base switches its two fans on at 50 °C
   motor temperature by itself (the Configurator's Debug tab has a *Fan
   Test*). VPforce does not say whether the DIY board does the same, or
   how much current its fan outputs give: take fans of about 0.1 A
@@ -213,6 +212,71 @@ two 2040 bars of the frame's desk part (see
   turns, pitch 2.1 turns). The controller only knows the position from
   where it starts. Centre the wheel (roll level, pitch in the middle)
   before powering on, or set the centre in the VPforce configurator.
+
+### Electronics and cables
+
+The VPforce board and every cable are inside the case. Three cables go
+in at the back, through a printed panel that is the back wall between
+the left bar and the middle: a USB cable into the kit's USB-B socket
+(the board's USB), the PSU's DC cable and the wheel's USB cable. Nothing
+that moves touches a cable:
+
+- **Board:** on a printed shelf (`shelf`) at the back left, over the
+  pitch belt (3 mm over it), in front of the pitch motor mount. Nothing
+  moves above the belt there: the carriage's left side stays under it,
+  the roll pulley and the bridges stay right of it. The board sits on
+  four 5 mm standoffs (M3), its screw terminal block (MOT1, MOT2, PWR)
+  towards the middle with 13 mm for the wires, the fan headers at the
+  back. With the back hood off, everything on it is reached from above.
+  The shelf hangs on the riser (two M3) and on a tab screwed (M3) into
+  the pitch motor plate's front.
+- **Bay:** a printed part (`bay`) between the bars at the back, screwed
+  onto the left bar's inner side (two M5 into T-nuts in its lower slot).
+  Its panel is the case's back wall there (the back hood has a cut-out
+  open at the bottom over it, so the hood lifts off without touching it);
+  in it the kit's USB-B socket (in a cradle, a cable tie round it) and
+  two slots open at the bottom for the PSU's and the wheel's cables, each
+  tied to an anchor on the floor inside (strain relief). In front of the
+  pitch motor a riser (a channel open at the back, which the motor
+  closes) takes the cables from the floor up to the shelf. The bay also
+  holds the drag chain's fixed end.
+- **Moving cables:** the roll motor's power and data cables and the
+  wheel's USB cable move with the carriage. They run in a drag chain
+  (7 x 7 mm inside) lying on its side on the desk under the carriage and
+  bending in a U in the desk's plane: the moving run under the tube's
+  axis, the fixed run 36 mm left of it, the bend in front, moving half as
+  far as the carriage. It stays under the roll belt (2.7 mm), the only
+  part of the carriage that comes that low. It is 217 mm long between its
+  end links (travel + half a bend: 17 links of 13.5 mm), its end links
+  side by side when the tube is all in.
+- **Carrier:** a printed plate (`carrier`) screwed (three M3) onto the
+  rear bridge's back holds the chain's moving end. The wheel's USB cable
+  comes out of the tube's end on its axis; the carrier's saddle bends it
+  down (16 mm radius) and into the chain (12 mm radius), so the tube turns
+  round the cable and the cable does not rub on anything that turns. The
+  twist of +-90 degrees is spread over the cable's length through the
+  tube. The roll motor's cables come out of its back, bend down and are
+  tied to the plate. The carrier stays within the 19 mm between the
+  carriage (all in) and the pitch motor (`cable_gap` from the rear stops),
+  which moved 13 mm back for it and the riser: the case is 12 mm deeper
+  than before (412 mm, as much as the frame's crossbars allow).
+- **Fixed cables:** the pitch motor's cables go over its top to the
+  shelf; the roll motor's from the chain's fixed end and the PSU's and
+  the USB-B socket's from the panel go along the bay's floor under the
+  pitch motor and up the riser. The wheel's USB cable goes from the
+  chain's fixed end straight back to its slot.
+- **Cable lengths:** the kit's motor cables (power 25 cm, data 20 cm)
+  reach the pitch motor; the roll motor's must be made longer, about
+  60 cm each (JST VH 2 pin for power, PH 2 pin for data, crimped onto
+  new wire, power 0.75 mm² or thicker). The kit's USB-B cable (30 cm)
+  reaches the board. The fans' leads (from the back hood to the board)
+  must reach about 15 cm (pitch fan) and 26 cm (roll fan); **unplug the
+  fans from the board before lifting the back hood**.
+
+VPforce publishes no drawing of the board: its size here (52 x 74 mm,
+M3 holes 4 mm from the edges, parts up to 20 mm high) is read off the
+kit's wiring diagram by its connectors' pitches. Measure it; the checks
+say whether it fits (the shelf has room for a bigger one).
 
 ### Platform: why rails on 2040
 
@@ -327,7 +391,8 @@ between motor and mount, or make the two mount plates of aluminium.
 ### USB and power
 
 - **USB:** the VPforce controller is one more port on the powered USB hub
-  (see [Connections](../README.md#connections)). It is a USB HID device
+  (see [Connections](../README.md#connections)), a USB-B cable into the
+  socket in the case's back. It is a USB HID device
   that powers its logic from its own 24 V supply, so it takes little
   current from the hub. The wheel's Nano is the yoke's second port.
 - **Power:** a 24 V PSU for the controller (VPforce: 15 A for two axes;
@@ -335,16 +400,17 @@ between motor and mount, or make the two mount plates of aluminium.
   on its own fused branch of the
   [cockpit's 24 V supply](../README.md#power-later), with a cut-off switch
   (an emergency stop) on the motor power within the pilot's reach, on the
-  desk or the panel, not on the case.
+  desk or the panel, not on the case: in the PSU's cable, which goes into
+  the case's back to the board's PWR terminals.
 
 ### Parts
 
 | File | Parts |
 |------|-------|
-| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back` |
+| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
 
 All print without supports in the orientations of their STLs. The
-carriage is 226 x 134 mm, the case hoods 243 x 200 mm. The carriage
+carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
 prints standing on its front bridge, 134 mm high; the keels and beams
 carry the rear bridge, which spans between them (a 128 mm bridge,
 under the bearing housing).
@@ -360,14 +426,14 @@ under the bearing housing).
 | 8 | M3 x 25 screw, nut | fans into the back hood |
 | 2 | MGN12 rail, 300 mm, with 2 MGN12C blocks each | the carriage's rails |
 | 2 | 2040 extrusion, 450 mm (frame's cut list) | the yoke bars |
-| 1 | steel round tube 25 x 2 mm, E235, 421 mm | control tube |
+| 1 | steel round tube 25 x 2 mm, E235, 415 mm | control tube |
 | 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
 | 1 | 8 mm steel rod, 65 mm, and an 8 mm shaft collar | idler axle |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |
-| 1 | HTD 5M open belt, 15 mm, 1 m | pitch (756 mm) |
+| 1 | HTD 5M open belt, 15 mm, 1 m | pitch (782 mm) |
 | 1 | M5 x 50 screw, nut | 60T's cross bolt through the tube |
 | 1 | M5 x 16 screw | roll stop pin |
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
@@ -376,6 +442,12 @@ under the bearing housing).
 | 8 | M4 x 10 screw | motor flanges |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
 | 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
+| 1 | plastic drag chain, 7 x 7 mm inside, R18, openable links, 17 links and two end links (M3 holes) | the moving cables |
+| 2 | M5 x 12 screw, M5 T-nut | the bay onto the left bar |
+| 12 | M3 x 10 screw | carrier (3, self tapping into the bridge), shelf (3), board (4), spare |
+| 4 | M3 x 8 screw, nut | the chain's end links |
+| ~10 | cable tie, 3.6 mm | strain relief, carrier, riser |
+| 4 | JST VH 2 pin and PH 2 pin housings and crimps, 60 cm wire each | the roll motor's longer power and data cables |
 | - | 3 mm rubber pad | stop faces |
 
 **MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
@@ -385,7 +457,11 @@ hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
 rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
 `tube_yield`), the fans (`fan`, `fan_holes`, `fan_i`; a 25 mm thick fan
-needs longer screws, `fan_screw`, and must pass the fan checks).
+needs longer screws, `fan_screw`, and must pass the fan checks), the
+board (`board`, `board_hole_in`, `board_up`: no published drawing), the
+drag chain (`chain_out`, `chain_r`, `chain_pitch`, `chain_end_l`,
+`chain_end_holes`), the kit's USB-B socket (`usbb`), the PSU's cable
+(`psu_d`), the room for a motor's plugs behind it (`mot_plug`).
 
 ### Assembly
 
@@ -400,7 +476,7 @@ needs longer screws, `fan_screw`, and must pass the fan checks).
    onto the four blocks (M3).
 4. Push the tube through the front bearing, the front spacer, the 60T
    pulley (stop pin in its flange), the back spacer and the back bearing.
-   Push it in until its end is 4 mm inside the carriage's back (`tube_end`), drill
+   Push it in until its end is flush with the back bearing's back (`tube_end`), drill
    it through the 60T's cross bolt hole and bolt it. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
 5. Screw the roll motor onto its mount with the 14T, put the belt on,
@@ -412,11 +488,26 @@ needs longer screws, `fan_screw`, and must pass the fan checks).
 7. Lay the pitch belt over both pulleys, its ends under the carriage's
    arm, and clamp each end with a clamp (teeth in the grooves). Tension it
    with the motor's slots.
-8. Wire the motors to the controller, the controller to the 24 V (through
-   the emergency stop) and USB. Centre the wheel, power on, set it up in
-   the VPforce configurator (axis directions, the roll range +-90
-   degrees, forces).
-9. Screw the fans into the back hood (M3 x 25 from outside, nuts inside;
-   the pitch fan's air down, the roll fan's forward), plug them into FAN1
-   and FAN2, and press *Fan Test* in the Configurator's Debug tab.
-10. Screw the case hoods on.
+8. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
+   inner slot), the kit's USB-B socket into its cradle (a cable tie), and
+   the board onto the shelf (four M3); screw the shelf onto the riser and
+   the pitch motor plate (three M3).
+9. Push the wheel's USB cable through the tube (the hub's end first),
+   lay it over the carrier's saddle and tie it, and screw the carrier
+   onto the rear bridge (three M3). Plug the roll motor's longer cables in
+   and tie them to the carrier. Lay the cables into the drag chain
+   (open its links), lay it on its side on the desk (the fixed run left)
+   and screw its end links onto the carrier's and the bay's tabs. Push
+   the carriage from end to end: nothing may pull or rub.
+10. From the chain's fixed end lay the wheel's cable back into its slot
+    in the panel and tie it; lead the roll motor's cables, the PSU's
+    cable (tied at its slot) and the USB-B socket's along the floor and up
+    the riser to the board; the pitch motor's over its top. Wire them to
+    the board (MOT1, MOT2, PWR, the RS485 plugs, USB). Centre the wheel,
+    power on, set it up in the VPforce configurator (axis directions,
+    the roll range +-90 degrees, forces).
+11. Screw the fans into the back hood (M3 x 25 from outside, nuts inside;
+    the pitch fan's air down, the roll fan's forward), plug them into FAN1
+    and FAN2, and press *Fan Test* in the Configurator's Debug tab.
+12. Screw the case hoods on. To lift the back hood off again, unplug the
+    fans first.

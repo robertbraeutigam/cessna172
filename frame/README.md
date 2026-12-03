@@ -64,7 +64,7 @@ parts, each built on its own and then bolted together:
   the brace for it).
 
 **Yoke**: the [force feedback base](../yoke/README.md#force-feedback-base)
-(`yoke/ffb.scad`; its case `yoke_housing`, 243 x 400 mm, 130 mm high,
+(`yoke/ffb.scad`; its case `yoke_housing`, 243 x 412 mm, 130 mm high,
 `ffb_h`) stands on the desk 36 mm behind the desk edge (`ffb_back`),
 behind the front rail (checked), so the instruments' cases fit in front
 of it. It is built on two 2040 bars of the desk part standing on edge

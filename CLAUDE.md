@@ -198,7 +198,15 @@ its own top-level directory; new components should follow the same layout.
   of two printed hoods (`case_*`, open at the bottom, tabs onto the
   bars); two 60 mm fans (`fan_*`, MEASURE) in the back hood, `pf` under
   its top over the pitch motor, `rf` on its back wall behind the roll
-  motor, vents in the front hood's sides. The forces, currents and strength (300 N leaning, `f_lean`)
+  motor, vents in the front hood's sides. Electronics inside the case:
+  the VPforce board on a printed `shelf` over the pitch belt (`board`,
+  MEASURE), a printed `bay` between the bars at the back (its panel in
+  the back wall takes the three cables in: USB-B, PSU, the yoke's USB; a
+  riser up to the shelf in front of the pitch motor, `cable_gap`), the
+  moving cables (roll motor, the yoke's USB) in a drag chain on its side
+  on the desk under the carriage (`chain_*`, MEASURE), from a printed
+  `carrier` on the rear bridge (the USB cable's saddle out of the tube,
+  `usb_r`). The forces, currents and strength (300 N leaning, `f_lean`)
   are computed, echoed, asserted and in the README; motor, pulley, belt,
   rail, bearing and tube values MEASURE. Coordinates: x from the tube's
   axis, y from the front rail's back face, z from the desk.
