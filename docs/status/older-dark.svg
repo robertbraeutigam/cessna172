@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="20" viewBox="0 0 148 20" role="img" aria-label="Status: Built (older version)">
+<title>Status: Built (older version)</title>
+<rect x="0.5" y="0.5" width="147" height="19" rx="9.5" fill="#0d1117" stroke="#d29922"></rect>
+<circle cx="11" cy="10" r="3.5" fill="#d29922"></circle>
+<text x="20" y="14" font-family="DejaVu Sans, Verdana, Segoe UI, sans-serif" font-size="12" fill="#d29922">Built (older version)</text>
+</svg>

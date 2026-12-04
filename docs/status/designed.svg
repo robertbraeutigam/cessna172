@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="85" height="20" viewBox="0 0 85 20" role="img" aria-label="Status: Designed">
+<title>Status: Designed</title>
+<rect x="0.5" y="0.5" width="84" height="19" rx="9.5" fill="#ffffff" stroke="#59636e"></rect>
+<circle cx="11" cy="10" r="3.5" fill="#59636e"></circle>
+<text x="20" y="14" font-family="DejaVu Sans, Verdana, Segoe UI, sans-serif" font-size="12" fill="#59636e">Designed</text>
+</svg>

@@ -592,6 +592,13 @@ its own top-level directory; new components should follow the same layout.
 
 ## Documentation
 
+The look of the documentation (the Markdown pages, the rendered images and
+the 3D viewer) follows the design system "Cessna 172 home cockpit"
+(https://claude.ai/artifact/7FBo2gwqgWy6nVszukZM5a): its Pages, Renders
+and 3D viewer sections are the rules, the repo keeps no copy of them.
+Check every change to the pages, renders and viewer against it. The status
+badges it draws are `docs/status/<status>.svg` and `<status>-dark.svg`.
+
 Every component has one `README.md` in its directory: it describes that
 component (working principle, hardware with shop links, wiring, assembly)
 and embeds its montage images. The top-level `README.md` is the overview:
