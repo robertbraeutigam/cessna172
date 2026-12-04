@@ -45,10 +45,12 @@ two 2040 bars of the frame's desk part (see
   blocks through a deep section (see [Strength](#strength)). It also holds the
   roll motor on a printed mount, its holes slotted to tension the belt.
 - **Belt tension:** each motor slides in its mount's slots, and an M5
-  self-tapped into a lug on the mount pushes it away from the belt, its
-  end against the motor's flange, locked by a nut against the lug. So the
-  belt's pull rests on the screw, not on the motor screws' grip on PETG,
-  which loosens as it creeps. The pitch motor's lug is on the bar in front
+  through a lug on the mount pushes it away from the belt, its end
+  against the motor's flange. It turns in a nut sitting in a pocket on
+  the lug's motor side, so the belt's pull presses the nut on the
+  pocket's floor, and a jam nut against the lug's other side locks it. So
+  the belt's pull rests on the screw, not on the motor screws' grip on
+  PETG, which loosens as it creeps. The pitch motor's lug is on the bar in front
   of the motor; the roll motor's is behind its plate, on the tube's side,
   and pushes it sideways (the slots take the rest).
 - **Stops:** the rails are exactly as long as the travel plus the
@@ -281,6 +283,7 @@ wall behind the outer seat in shear (`idl_tear`, at most a third of
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
 | idler, the pilot pulling (2 x 100 N pretension + 149 N) | 349 N | | the outer 608 502 N, the inner 153 N (static 1370 N) |
 | idler block, the wall behind the outer 608 (4 mm) | 3.5 MPa in shear | printed: 5 MPa allowed | along the layers |
+| tensioning nuts on their pockets' floors (pitch 349 N, roll 420 N) | 10.5 / 12.7 MPa | printed: 15 MPa allowed | in compression |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
@@ -345,7 +348,7 @@ The control tube, which the base shares with the wheel, is on the
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
 | 10 | M4 x 25 screw, nut | motor mounts, clamps |
 | 8 | M4 x 10 screw | motor flanges |
-| 2 | M5 x 25 screw, fully threaded, M5 nut | belt tensioning screws |
+| 2 | M5 x 25 screw, fully threaded, 2 M5 nuts | belt tensioning screws (a nut in the lug's pocket, a jam nut) |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
 | 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
 | 1 | plastic drag chain, 7 x 7 mm inside, R28, openable links, 19 links and two end links (M3 holes) | the moving cables |
@@ -393,10 +396,11 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
 5. Screw the roll motor onto its mount with the 14T, put the belt on,
-   and bolt the mount onto the right beam. Tension the belt: the motor's
-   screws loose, turn the tensioning screw (its nut on first) until the
-   belt is tight, tighten the motor's screws, then the nut against the
-   lug.
+   and bolt the mount onto the right beam. Tension the belt: a nut into
+   the lug's pocket (from the motor's side, before the motor), the
+   tensioning screw with its jam nut through the lug into it; the motor's
+   screws loose, turn the screw until the belt is tight, tighten the
+   motor's screws, then the jam nut against the lug.
 6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount (with the motor and its 15T) onto
    its back; the stop blocks onto the right bar. Rubber pads on the stop
