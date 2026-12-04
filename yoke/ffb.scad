@@ -10,6 +10,16 @@
 // - Pitch: the motor is fixed at the back, its 15T pulley drives a belt
 //   loop over a 15T idler at the front; the carriage is clamped into the
 //   loop's lower strand (direct drive, effective radius pd(15) / 2).
+// - Outboard bearings: each motor pulley's free end runs in a 688 (ob_*),
+//   so the motor's own bearings carry only a share of the belt's pull
+//   (at most mot_rad, checked): an 8 mm stub, glued into the free front
+//   half of the pulley's bore, against the motor's shaft end, in a 688 in
+//   a printed flange (ob_ring). The flange is screwed (3 M3) onto a wall
+//   in front of the pulley through slots: the carriage's front bridge
+//   (roll, screws from the front), an outer wall of the pitch motor mount
+//   (pitch, screws from outside, heads sunk). Tightened with the bearing
+//   on the stub, it sits where the shaft is and follows the motors'
+//   tension slots.
 // The numbers (forces, currents, loads, checks) are echoed and in the
 // ffb.md.
 //
@@ -76,7 +86,8 @@
 // - aluminium round tube 25 x 5 (tube_len; any 6060/6063, the wheel's
 //   control tube)
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 65 mm,
-//   8 mm shaft collar
+//   8 mm shaft collar; 2x 688-2RS, 2x 8 mm steel rod ob_stub (outboard
+//   bearings), retaining compound
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
@@ -131,7 +142,7 @@ z_roll = [14, 60];           // roll: motor, tube
 z_pitch = 15;                // pitch: motor and idler
 roll_belt = 345;             // closed belt (69 teeth), sets the motor's place
 belt_ta = 400;               // allowable working tension, MEASURE (supplier's table)
-belt_t0 = 100;               // pretension per strand
+belt_t0 = 90;                // pretension per strand
 tim_min = 4.5;               // teeth in mesh on the motor pulley, at least (6 for the belt's full rating)
 // centre distance of two pulleys (pitch diameters a, b) on a closed belt l long
 function centre(l, a, b) = let(k = l - PI * (a + b) / 2) (k + sqrt(k * k - 2 * (a - b) * (a - b))) / 4;
@@ -285,6 +296,30 @@ pm_plate = [pb_x + pul_w / 2 + pul_hub.y + 1, 8];   // the motor mount's plate: 
 pm_face = pm_plate[0] + pm_plate[1];
 pm_y = stop_r + cable_gap + mot_sq / 2;  // the pitch motor's axis
 idl_y = case_front + wall + 1 + 15;      // the idler's axis
+// outboard bearings (ob_*): see the header; the motor's values MEASURE
+b688 = [8, 16, 5];           // 688-2RS
+b688_c0 = 590;               // its static load rating, N, MEASURE (supplier)
+mot_rad = 75;                // the motor's allowed radial load, N, MEASURE (datasheet), checked at its front bearing
+mot_brg = [6, 80];           // the motor's front bearing's middle behind its face, the span to the rear one, MEASURE
+ob_gap = 1;                  // pulley flange to the flange (the bearing flush in it)
+ob_fl = b688[2] + 0.5;       // the flange: the bearing, a lip on the wall's side
+ob_lip = 12;                 // the lip's hole: the bearing's inner ring free
+ob_r = 18;                   // its three M3 from the axis
+ob_a = [0, 120, -120];       // their angles from the slots' direction (u)
+ob_adj = slot + 0.5;         // the walls' slots: along u (the motor's slots), +- this
+ob_play = 1;                 // and across, +- this
+ob_head = [5.7, 1.65];       // M3 button head (pitch: sunk in the wall)
+ob_face = pul_w / 2 + ob_gap;              // the flange's pulley side from the pulley's middle
+ob_wall = ob_face + ob_fl;                 // the wall's face
+ob_mid = ob_face + b688[2] / 2;            // the bearing's middle
+ob_mot = rm_face - rp_y;                   // the motor's face (the same for pitch, checked)
+ob_tip = ob_mot - mot_shaft[1];            // the motor shaft's end (towards the motor)
+ob_stub = ob_tip + ob_face + b688[2];      // the stub: from the shaft's end to the bearing's far face
+ob_rw = ob_r + ob_adj + m3 / 2 + 2.5;      // the walls round the axis
+ob_hole = b688[0] / 2 + ob_play + 1;       // the walls' hole round the stub
+ob_recess = br_t - (rp_y - ob_wall);       // roll: the flange sunk into the bridge's back
+pw = [case_x[0] + wall + 0.5, pb_x - ob_wall];   // pitch: the outer wall (x), up to the case's side
+ob_sink = 2;                 // the heads sunk into it
 // clamp arm on the carriage's left
 arm_x = -127;                // its outer side
 arm_z = z_rail + 1;          // its bottom, just over the bar
@@ -417,6 +452,23 @@ lug_force = t_stop / (stop_pin_r / 1000);
 screw_force = t_stop / (tube_od / 2000) / 2;     // each of the 60T's two screws, in shear
 tube_len = car_y1 + tube_end - (wheel_y + yoke_hub);
 pitch_belt_len = 2 * (pm_y - idl_y) + PI * pd(z_pitch) - (cl[1] - cl[0]) + 2 * clamp_l;
+// the outboard bearings: a motor pulley's shaft load at the motor's peak
+// (the two strands, pretension +- half the pull, the slack one at least 0),
+// shared by the shaft's three bearings (outboard at 0, the motor's front at
+// l1, its rear at l1 + l2, the load at a: three-moment equation)
+roll_f = t_peak / (r_rm / 1000);                 // the belt's pull at the motor
+pitch_f = t_peak / (r_pp / 1000);
+function shaft_load(f, wrap) = let(t2 = max(0, belt_t0 - f / 2), t1 = t2 + f)
+   sqrt(t1 * t1 + t2 * t2 + 2 * t1 * t2 * cos(180 - wrap));
+function brg_shares(a, l1, l2) = let(m = a * (l1 * l1 - a * a) / (2 * l1 * (l1 + l2)))
+   [(l1 - a) / l1 - m / l1, a / l1 + m / l1 + m / l2, -m / l2];   // outboard, motor front, motor rear
+ob_l1 = ob_mid + ob_mot + mot_brg[0];
+ob_shares = brg_shares(ob_mid, ob_l1, mot_brg[1]);
+roll_shaft = shaft_load(roll_f, wrap_m);
+pitch_shaft = shaft_load(pitch_f, 180);
+ob_motor = max(roll_shaft, pitch_shaft) * ob_shares[1];   // the motor's front bearing
+ob_load = max(roll_shaft, pitch_shaft) * ob_shares[0];    // the 688
+ob_without = max(roll_shaft, pitch_shaft) * (1 + (ob_mot + mot_brg[0]) / mot_brg[1]);   // the motor's front bearing without it
 
 echo(roll = [str("ratio ", roll_ratio, ":1"), str("peak ", roll_peak, " N.m"), str(roll_peak / grip_r * 1000, " N at the grips"),
              str("hold ", roll_hold, " N.m: ", i_roll_hold, " A"), str("motor turns ", 2 * 90 * roll_ratio / 360),
@@ -427,6 +479,10 @@ echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MP
              str("bearing ", brg_load, " N"), str("rear block up ", blk_up, " N, front block down ", blk_down, " N"),
              str("bar up ", bar_defl, " mm"), str("bridge ", bridge_sigma, " MPa")]);
 echo(stops = [str("roll lug ", lug_force, " N"), str("60T screws ", screw_force, " N each")]);
+echo(outboard = [str("shaft load at peak: roll ", roll_shaft, " N, pitch ", pitch_shaft, " N"),
+                 str("shares: 688 ", ob_shares[0], ", motor front ", ob_shares[1], ", rear ", ob_shares[2]),
+                 str("motor front bearing ", ob_motor, " N (without the 688: ", ob_without, " N)"), str("688 ", ob_load, " N"),
+                 str("stub ", ob_stub, " mm, ", ob_tip + pul_w / 2, " in the pulley")]);
 echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(cables = [str("drag chain ", chain_links, " links (", chain_len, " mm) and two end links"),
                str("bend centre ", chain_yc(1), " to ", chain_yc(0)), str("riser ", riser), str("board ", board_at, " z ", board_z)]);
@@ -439,7 +495,21 @@ assert(roll_peak >= roll_target, "Roll too weak");
 assert(pitch_peak >= pitch_target, "Pitch too weak");
 assert(roll_belt_peak <= belt_ta && pitch_belt_peak <= belt_ta, "Belt overloaded");
 assert(teeth_m >= tim_min, "Too few teeth in mesh on the roll motor's pulley");
-assert(belt_t0 >= pitch_peak / 2, "Pitch belt's slack strand goes slack: more pretension");
+assert(belt_t0 >= max(roll_f, pitch_f) / 2, "A belt's slack strand goes slack: more pretension");
+// outboard bearings
+assert(ob_motor <= mot_rad, "Motor's radial load too high: less pretension or the 688 nearer");
+assert(ob_load <= b688_c0 / 2, "Outboard bearing overloaded");
+assert(pm_face - pb_x == ob_mot, "The motors sit differently behind their pulleys: the stubs differ");
+assert(ob_tip + pul_w / 2 >= 12 && ob_tip >= 3, "Stub too short in the pulley's bore");
+assert(ob_recess >= 0 && br_t - ob_recess >= 12, "Roll's outboard flange: the bridge too thin");
+assert(rm_z + ob_rw <= case_h - wall - 2, "Roll's outboard wall hits the case's top");
+assert(pw[1] - pw[0] - ob_sink >= 2.5, "Pitch's outboard wall too thin under the screw heads");
+assert(pm_y + ob_rw <= case_back - wall - 1, "Pitch's outboard wall hits the case's back");
+assert(z_rail + 6 <= pb_z - pul_flange_d[1] / 2 - 3, "Pitch mount's base under the pulley too high");
+// the roll flange's lower screw clear of the front right block's inner screw (its key's hole)
+assert(let(a = atan2(rm_dir.y, rm_dir.x) - 120, p = [rm_x + ob_r * cos(a), rm_z + ob_r * sin(a)])
+       abs(p.x - (bar_dx - blk_holes.x / 2)) >= m3_head[0] / 2 + 0.5 + ob_adj + (m3 + 2 * ob_play) / 2 + 1.5 || p.y >= z_beam + 30 + 3,
+       "Roll flange's screw runs into the block screw's key hole");
 assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the wheel");
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
@@ -616,6 +686,12 @@ module bridge_2d(front) {
       translate([-45, z_blk]) square([front ? 90 : 75, br_top - z_blk]);
    }
    translate([-(bar_dx + blk.x / 2), z_blk]) square([2 * (bar_dx + blk.x / 2), beam_h]);
+   // the front one reaches out to the roll motor's axis: the outboard bearing's wall
+   if (front) hull() {
+      translate([rm_x, rm_z]) circle(r = ob_rw);
+      translate([bar_dx - blk.x / 2, z_blk]) square([blk.x, beam_h]);
+      translate([35, z_blk]) square([10, br_top - z_blk]);
+   }
    // the web under the beams
    translate([-x_web, z_web]) square([2 * x_web, z_blk - z_web + 0.01]);
 }
@@ -665,6 +741,8 @@ module carriage() {
          cylinder(d = m4, h = 30);
          nut_trap_z(m4_nut[0], m4_nut[1] + 1);
       }
+      // the roll outboard bearing's flange: its seat in the bridge's back, slots, the stub's hole
+      ob_roll() ob_wall_cuts(rp_y - ob_wall, ob_recess);
       // the cable carrier: M3 into the rear bridge's back
       for (h = carrier_holes) translate([h.x, car_l - 12, h.y]) rotate([-90, 0, 0]) cylinder(d = m3_pilot, h = 13);
    }
@@ -753,6 +831,45 @@ module roll_motor_mount() {
    }
 }
 
+// ===== Outboard bearings =====
+
+// the flange's frame: o its pulley side on the axis, u along the slots, n
+// away from the pulley (local x, z)
+module ob_frame(o, u, n) {
+   v = cross(n, u);
+   multmatrix([[u.x, v.x, n.x, o.x], [u.y, v.y, n.y, o.y], [u.z, v.z, n.z, o.z], [0, 0, 0, 1]]) children();
+}
+// roll: on the carriage, in front of the 14T; pitch: outside the pitch motor's 15T
+module ob_roll() { ob_frame([rm_x, rp_y - ob_face, rm_z], [rm_dir.x, 0, rm_dir.y], [0, -1, 0]) children(); }
+module ob_pitch() { ob_frame([pb_x - ob_face, pm_y, pb_z], [0, -1, 0], [-1, 0, 0]) children(); }
+
+function ob_screw(a) = ob_r * [cos(a), sin(a)];
+module ob_ring_2d() {
+   hull() {
+      circle(d = b688[1] + 6);
+      for (a = ob_a) translate(ob_screw(a)) circle(r = m3_pilot / 2 + 2.6);
+   }
+}
+// the flange: the 688 pressed in from the pulley's side (on the bed), M3
+// self tapping from the wall's side
+module ob_ring() {
+   difference() {
+      linear_extrude(ob_fl) ob_ring_2d();
+      translate([0, 0, -1]) cylinder(d = b688[1] + 0.1, h = b688[2] + 1);
+      translate([0, 0, -1]) cylinder(d = ob_lip, h = ob_fl + 2);
+      for (a = ob_a) translate([each ob_screw(a), -1]) cylinder(d = m3_pilot, h = ob_fl + 2);
+   }
+}
+// a wall's cuts, t thick from its face (the flange's seat, sunk by recess),
+// slots along u; sink: the heads sunk into its far side
+module ob_wall_cuts(t, recess = 0, sink = 0) {
+   module stretch() hull() for (s = [-ob_adj, ob_adj]) translate([s, 0]) children();
+   translate([0, 0, ob_fl - 1]) linear_extrude(t + 2) stretch() circle(r = ob_hole);
+   for (a = ob_a) translate([each ob_screw(a), ob_fl - 1]) linear_extrude(t + 2) stretch() circle(d = m3 + 2 * ob_play);
+   if (recess > 0) translate([0, 0, ob_fl - recess - 1]) linear_extrude(recess + 1) stretch() offset(r = ob_play + 0.5) ob_ring_2d();
+   if (sink > 0) for (a = ob_a) translate([each ob_screw(a), ob_fl + t - sink]) linear_extrude(sink + 1) stretch() circle(d = ob_head[0] + 0.8 + 2 * ob_play);
+}
+
 // ===== Fixed parts on the bars =====
 
 // Pitch motor mount on the left bar's back end: a plate standing on the
@@ -772,7 +889,14 @@ module pitch_motor_mount() {
             rotate([90, 0, 0]) translate([0, 0, -6]) linear_extrude(6)
                polygon([[0, 0], [pm_plate[0] - bx + 6, 0], [pm_plate[0] - bx + 6, 45]]);
          // rubber pad's seat: the stop face is the plate's front
+         // the outboard bearing's wall outside the pulley, on the base reaching out under it
+         translate([pw[0], pm_y - ob_rw, z_rail]) cube([bx - 6 - pw[0] + 0.01, y1 - (pm_y - ob_rw), 6]);
+         translate([pw[0], 0, 0]) rotate([90, 0, 90]) linear_extrude(pw[1] - pw[0]) hull() {
+            translate([pm_y, pb_z]) circle(r = ob_rw);
+            translate([pm_y - ob_rw, z_rail]) square([2 * ob_rw, 6]);
+         }
       }
+      ob_pitch() ob_wall_cuts(pw[1] - pw[0], 0, ob_sink);
       translate([pm_plate[0] - 1, pm_y, pb_z]) rotate([0, 90, 0]) linear_extrude(pm_plate[1] + 2) rotate(-90) {
          nema_holes_2d([1, 0]);
          hull() for (s = [-slot, slot]) translate([s, 0]) circle(d = 24);
@@ -1260,6 +1384,7 @@ module moving_part(cy, a = 0) {
    roll_motor_mount_part(cy);
    clamps_part(cy);
    roll_motor_part(cy);
+   ob_roll_part(cy);
    roll_belt_part(cy);
    roll_pulley_part(cy, a);
    spacers_part(cy, a);
@@ -1281,6 +1406,19 @@ module roll_motor_part(cy) {
       translate([rm_x, rp_y, rm_z]) rotate([-90, 0, 0]) pulley_part(z_roll[0], pul_flange_d[0], 1);
    }
 }
+// an outboard bearing: the flange, the 688, the stub (from the bearing's far face into the pulley)
+module ob_part() {
+   color(c_print2) ob_ring();
+   color(c_steel) {
+      difference() {
+         cylinder(d = b688[1], h = b688[2]);
+         translate([0, 0, -1]) cylinder(d = b688[0], h = b688[2] + 2);
+      }
+      translate([0, 0, b688[2] - ob_stub]) cylinder(d = b688[0], h = ob_stub);
+   }
+}
+module ob_roll_part(cy) { translate([0, cy, 0]) ob_roll() ob_part(); }
+module ob_pitch_part() { ob_pitch() ob_part(); }
 module roll_belt_part(cy) {
    translate([0, cy, 0])
       color(c_belt) translate([0, rp_y - belt_w / 2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(belt_w)
@@ -1306,6 +1444,7 @@ module fixed_part(bars = true) {
    idler_block_part();
    stops_part();
    pitch_motor_part();
+   ob_pitch_part();
    idler_part();
    // electronics
    bay_part();
@@ -1414,6 +1553,7 @@ translate([0, 0, -z_beam]) roll_motor_mount(); // Make module roll_motor_mount
 translate([0, 0, -stop_r]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
 translate([0, 0, -(case_front + wall + 1)]) rotate([90, 0, 0]) idler_block(); // Make module idler_block
 rotate([90, 0, 0]) stop_block(); // Make module stop
+ob_ring(); // Make module ob_ring
 translate([0, 0, pb_low + pld + clamp_t]) mirror([0, 0, 1]) clamp(); // Make module clamp
 translate([0, 0, case_h]) mirror([0, 0, 1]) case_front_hood(); // Make module case_front
 translate([0, 0, case_h]) mirror([0, 0, 1]) case_back_hood(); // Make module case_back
@@ -1432,6 +1572,7 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 //stops_part(); // Make part stops 0,0,0
 //pitch_motor_mount_part(); // Make part pitch_motor_mount 0,0,0
 //pitch_motor_part(); // Make part pitch_motor -60,0,0
+//ob_pitch_part(); // Make part pitch_outboard -100,0,0
 //idler_block_part(); // Make part idler_block 0,0,0
 //idler_part(); // Make part idler -60,0,0
 //pitch_belt_part(); // Make part pitch_belt -30,0,0
@@ -1447,6 +1588,7 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 //roll_motor_mount_part(car_y(0.5)); // Make part roll_motor_mount 0,0,110
 //roll_motor_part(car_y(0.5)); // Make part roll_motor 40,0,140
 //roll_belt_part(car_y(0.5)); // Make part roll_belt 0,0,130
+//ob_roll_part(car_y(0.5)); // Make part roll_outboard 0,-40,110
 //translate([0, car_y(0.5), 0]) bearings_part(0); // Make part bearings 0,0,80
 //tube_part(car_y(0.5)); // Make part tube 0,-80,80
 //roll_pulley_part(car_y(0.5)); // Make part roll_pulley 0,0,110
