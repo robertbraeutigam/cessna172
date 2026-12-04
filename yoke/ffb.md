@@ -40,9 +40,13 @@ two 2040 bars of the frame's desk part (see
   the force it passes on (about 180 N at the motors' peak), more than a
   motor's bearings are rated for (`mot_rad`, 75 N, MEASURE). So each
   motor pulley's free end runs in a 688 bearing (8 x 16 x 5): an 8 mm
-  stub is glued into the front half of the pulley's bore (which the
+  stub slides into the front half of the pulley's bore (which the
   motor's shaft leaves free) against the shaft's end, in a 688 pressed
-  into a printed disc (`ob_ring`). The disc is not screwed down: it
+  into a printed disc (`ob_ring`). No glue: the stub carries only the
+  belt's pull across, no torque, so a snug fit is enough, and it cannot
+  walk out: the disc is closed on its far side, with a small nub on the
+  axis 0.3 mm off the stub's end. If the stub touches it, it touches on
+  the axis, where it does not brake. The disc is not screwed down: it
   floats in a housing, 3.5 mm either way along the motor's tension slots
   and 1 mm across, and a spring pushes its rim along the slots, away
   from the other pulley, with a set force. So it finds the shaft wherever
@@ -53,10 +57,12 @@ two 2040 bars of the frame's desk part (see
   face, so the spring presses the nut onto the pocket's floor; the bolt's
   tip pushes the pusher, on an M3 washer in its back, and sets the
   force. A thin jam nut outside the block locks it. For roll the housing is a seat (`ob_seat`) screwed onto the
-  carriage's front bridge, which reaches out to the roll motor's axis;
-  the stub goes through the bridge to the 14T behind it. For pitch it is
-  on the inside of an outer wall of the pitch motor mount, on its base
-  reaching out under the pulley (0.5 mm from the case's side). The
+  carriage's front bridge, which reaches out to the roll motor's axis,
+  under a cover (`ob_cover`) that keeps the disc in, the same three
+  screws through both; the stub goes through the bridge to the 14T
+  behind it. For pitch it is on the inside of an outer wall of the pitch
+  motor mount (the wall keeps the disc in), on its base reaching out
+  under the pulley (0.5 mm from the case's side). The
   motor's bearings then take what the spring leaves (see
   [Calculations](#calculations)).
 - **Platform:** a printed carriage on four MGN12C blocks on two 300 mm
@@ -385,7 +391,7 @@ between motor and mount, or make the two mount plates of aluminium.
 
 | File | Parts |
 |------|-------|
-| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `ob_ring` (2x), `ob_slider` (2x), `ob_pusher` (2x), `ob_seat`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
+| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `ob_ring` (2x), `ob_slider` (2x), `ob_pusher` (2x), `ob_seat`, `ob_cover`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
 
 All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
@@ -412,11 +418,10 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
 | 1 | 8 mm steel rod, 85 mm, and an 8 mm shaft collar | idler axle |
 | 2 | 688-2RS bearing, 8 x 16 x 5 | outboard bearings |
-| 2 | 8 mm steel rod, h6, ends chamfered: 47 mm (roll), 23 mm (pitch) | outboard stubs |
+| 2 | 8 mm steel rod, h6, ends chamfered: 46.5 mm (roll), 22.5 mm (pitch) | outboard stubs |
 | 2 | compression spring, music wire, 8 mm outside, 16 mm long, 1.6 mm wire (about 50 N/mm) | outboard bearings' force |
 | 2 | M4 hex bolt (DIN 933): 20 mm (roll), 25 mm (pitch); M4 nut, M4 thin nut (DIN 439, 2.2 mm), M3 washer (DIN 125, 7 x 0.5) each | outboard bearings' adjusters (the nut in the block, the thin nut to lock it, the washer in the pusher) |
-| 1 | retaining compound, removable (Loctite 641 or similar) | the stubs into the pulleys |
-| 3 | M3 x 12 screw | roll's outboard seat onto the front bridge (self tapping into it) |
+| 3 | M3 x 25 screw | roll's outboard cover and seat onto the front bridge (self tapping into it) |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |
@@ -476,7 +481,9 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    M5 x 10 in (their ends stay just short of the bore). Blow the chips out
    of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
-5. Press the 688s into the outboard discs (from the flat side). Screw
+5. Press the 688s into the outboard discs (from the open side, onto
+   the shoulder) and slide each stub into its 688 from the same side,
+   its end towards the nub. Screw
    the roll motor onto its mount with the 14T, put the belt on,
    and bolt the mount onto the right beam. Tension the belt: a washer and
    a nut into the lug's pocket (from the motor's side, before the motor), the
@@ -490,23 +497,22 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    bar's front and the pitch motor mount (with the motor and its 15T) onto
    its back; the stop blocks onto the right bar. Rubber pads on the stop
    faces.
-   The pitch disc goes into its housing on the outer wall's inside
-   before the 15T: slip the 15T in between, then push the motor's shaft
-   into it. The pitch spring's channel is open towards the belt: fill
+   The pitch disc (with its stub) goes into its housing on the outer
+   wall's inside before the 15T: slip the 15T in between onto the stub,
+   then push the motor's shaft into it, up to the stub. The pitch spring's channel is open towards the belt: fill
    it now, before the belt (see step 8: nut, pusher, spring, plate, and
    the bolt with its jam nut a few turns into the nut, its tip short of
    the pusher).
 7. Lay the pitch belt over both pulleys, its ends under the carriage's
    arm, and clamp each end with a clamp (teeth in the grooves). Tension it
    with the pitch motor's tensioning screw, the same way.
-8. The stubs: the pulleys' grub screws tight first. Wet the front half
-   of the pulley's bore with retaining compound (a cotton bud or a pipe
-   cleaner; for roll through the bridge's hole, along the axis), then
-   push the stub through the 688 into the bore, against the motor's
-   shaft (roll: the disc in the seat, the stub through the seat and the
-   bridge, then screw the seat onto the bridge's front, three M3 x 12).
-   Compound on the stub's end would mostly be wiped off in the 688. Let
-   the compound cure.
+8. The stubs: the pulleys' grub screws tight first. A stub should slide
+   into the pulley's bore by hand and not rattle in it (if it does, the
+   bore is oversize: try another pulley).
+   Roll's outboard bearing goes on as one unit: the disc with its stub
+   in the seat, the channel filled (as below), the cover on; then the
+   stub through the bridge's hole into the 14T, up to the motor's shaft,
+   and three M3 x 25 through the cover and the seat into the bridge.
    The springs: measure one's rate first: stand it on a kitchen scale
    and push it down 2 mm (the grams the scale shows / 204 is its rate in
    N/mm; set `spr_k` to it and the build's echo, `outboard`, gives the
