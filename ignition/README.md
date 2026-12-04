@@ -161,7 +161,7 @@ dataref `cessna172/ignition/start` and holds `sim/starters/engage_starter_1`
 while it is 1. Copy it to `X-Plane/Resources/plugins/FlyWithLua/Scripts/`.
 
 In the MobiFlight Connector (pins A0..A4 of the switch panel's Nano, see
-[Inputs](../switchpanel/switches.md#inputs)):
+[Inputs](../switchpanel/README.md#inputs)):
 
 | Input | On press | On release |
 |-------|----------|------------|
