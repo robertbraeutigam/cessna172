@@ -7,6 +7,9 @@ and the trim indicator, on a panel of their own.
 
 [![Pedestal](https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_montage.png)](https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 Like in the 172 (and the X-Plane 172N), the rim of the trim wheel stands
 12 mm out of a tall slot in the face, NOSE DOWN at its top and NOSE UP at
 its bottom: rolling it up trims nose down. Left of it the trim indicator,

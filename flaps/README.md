@@ -7,6 +7,9 @@ throttle like in the 172N.
 
 [![Flaps panel](https://robertbraeutigam.github.io/cessna172/flaps/flaps_montage.png)](https://robertbraeutigam.github.io/cessna172/flaps/flaps_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 It looks like the 172N's placard: WING FLAPS down the left side, a
 letter under the other, the scale 0°, 10°, 20°, 30°, 40° (0 to 10 is
 twice as long as each step after it, like the real one), the indicator's

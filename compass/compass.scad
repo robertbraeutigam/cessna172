@@ -714,30 +714,47 @@ module lubber_part() {
    color(c_lubber) lubber();
 }
 
+// The pieces, each a part of the 3D view (in the compass's coordinates)
+module base_part() { color(c_body) base(); }
+module keeper_part() { color(c_body) keeper(); }
+module shell_part() { color(c_body) shell(); }
+module stand_part() { color(c_stand) stand(); }
+
+// the drum with its marks and the magnet
+module drum_part(H = view_heading) {
+   rotate([0, 0, H]) color(c_body) render() drum();
+   magnet_part(H);
+   card_part(H);
+}
+
+module bezel_part() {
+   color(c_body) bezel();
+   labels_part();
+}
+
+module bezel_back_part() {
+   color(c_body) bezel_back();
+   lubber_part();
+}
+
 module compass_parts(H, e = 0, with_shell = true) {
    translate([0, 0, -e]) {
-      color(c_body) base();
+      base_part();
       motor_part();
       compass_nano_part();
-      translate([0, 0, e / 3]) color(c_body) keeper();
+      translate([0, 0, e / 3]) keeper_part();
       compass_uln_part();
       sensor_part();
    }
-   translate([0, 0, e]) {
-      rotate([0, 0, H]) color(c_body) render() drum();
-      magnet_part(H);
-      card_part(H);
-   }
+   translate([0, 0, e]) drum_part(H);
    if (with_shell) {
-      translate([0, 0, 3.5 * e]) color(c_body) shell();
+      translate([0, 0, 3.5 * e]) shell_part();
       translate([0, -2 * e, 0]) {
-         color(c_body) bezel();
+         bezel_part();
          translate([0, e / 2, 0]) {
-            color(c_body) bezel_back();
-            lubber_part();
+            bezel_back_part();
             glass_part();
          }
-         labels_part();
       }
    }
 }
@@ -745,7 +762,7 @@ module compass_parts(H, e = 0, with_shell = true) {
 module on_stand(e = 0) {
    translate([0, 0, rise - z_bot]) children();
    translate([0, stand_dy, -e]) {
-      color(c_stand) stand();
+      stand_part();
       top_bar_part();
    }
 }
@@ -754,7 +771,7 @@ module on_stand(e = 0) {
 // on its stand (on_stand's coordinates, without the bar)
 module cockpit_compass(H = view_heading) {
    translate([0, 0, rise - z_bot]) compass_parts(H);
-   translate([0, stand_dy, 0]) color(c_stand) stand();
+   translate([0, stand_dy, 0]) stand_part();
 }
 
 module assembled_view(H = view_heading) {
@@ -783,6 +800,21 @@ translate([0, 0, y_bz]) rotate([-90, 0, 0]) lubber(); // Make module bezel_back_
 translate([0, 0, z_top]) rotate([180, 0, 0]) drum(); // Make module drum
 translate([0, 0, z_top]) rotate([180, 0, 0]) drum_marks(); // Make module drum_white
 stand(); // Make module stand
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//translate([0, 0, rise - z_bot]) base_part(); // Make part base 0,0,-30
+//translate([0, 0, rise - z_bot]) motor_part(); // Make part motor 0,0,-30
+//translate([0, 0, rise - z_bot]) compass_uln_part(); // Make part uln2003 0,0,-30
+//translate([0, 0, rise - z_bot]) sensor_part(); // Make part hall_sensor 0,0,-30
+//translate([0, 0, rise - z_bot]) compass_nano_part(); // Make part nano 0,0,-30
+//translate([0, 0, rise - z_bot]) keeper_part(); // Make part nano_keeper 0,0,-20
+//translate([0, 0, rise - z_bot]) drum_part(); // Make part drum 0,0,30
+//translate([0, 0, rise - z_bot]) shell_part(); // Make part shell 0,0,105
+//translate([0, 0, rise - z_bot]) bezel_part(); // Make part bezel 0,-60,0
+//translate([0, 0, rise - z_bot]) bezel_back_part(); // Make part bezel_back 0,-45,0
+//translate([0, 0, rise - z_bot]) glass_part(); // Make part glass 0,-45,0
+//translate([0, stand_dy, 0]) stand_part(); // Make part stand 0,0,-30
 
 //assembled_view(); // Make view main 70,0,-35
 //assembled_view(); // Make view front 90,0,0

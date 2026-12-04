@@ -523,7 +523,14 @@ module rod_part() {
    color(c_steel) translate([rod_x[0], y_ax, z_ax]) rotate([0, 90, 0]) cylinder(d = rod_d, h = rod_len);
 }
 module nano_view() {
+   pedestal_nano_part();
+   usb_cable_part();
+}
+module pedestal_nano_part() {
    on_nano() nano_part();
+   on_nano() color(c_body) nano_holder_keeper();
+}
+module usb_cable_part() {
    color("#333") {
       translate([nano_c.x - usb_plug.x / 2, usb_y - usb_plug.y / 2, nano_jack_z]) cube([usb_plug.x, usb_plug.y, usb_plug.z]);
       // up, then back under the top plate, out of the open back
@@ -532,7 +539,6 @@ module nano_view() {
       translate([nano_c.x, usb_y, cz]) sphere(d = cable_d);
       translate([nano_c.x, usb_y, cz]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = body.y - usb_y + 40);
    }
-   on_nano() color(c_body) nano_holder_keeper();
 }
 module bolts_part() {
    color(c_steel) for (b = top_bolts) translate([b.x, b.y, top_in - m5_head[1]]) cylinder(d = m5_head[0], h = m5_head[1]);
@@ -543,16 +549,30 @@ module frame_part() {
    color("#9aa4ad", 0.5) translate([-body.x / 2 - 40, 0, body.z]) cube([body.x + 80, sheet_t, 60]);
 }
 
-module assembled(t = view_trim, sheet = true) {
-   color(c_body) body();
+// The pieces, each a part of the 3D view
+module body_part() { color(c_body) body(); }
+module face_part() {
    color(c_body) face();
    color(c_label) labels_in_place();
-   color(c_wheel) wheel_in_place();
-   color(c_print) coupler_in_place();
-   color(c_print) keepers_in_place();
-   color("#eeeeee") rack_in_place(t);
-   color(c_print) pinion_in_place(t);
-   color("#555") bracket_in_place();
+}
+module wheel_part() { color(c_wheel) wheel_in_place(); }
+module coupler_part() { color(c_print) coupler_in_place(); }
+module keeper_left_part() { color(c_print) keeper_in_place((ch_l[0] + ch_l[1]) / 2, rod_hole, rod_d / 2); }
+module keeper_right_part() { color(c_print) keeper_in_place((ch_r[0] + ch_r[1]) / 2, coupler_hole, coupler_d / 2); }
+module rack_part(t = view_trim) { color("#eeeeee") rack_in_place(t); }
+module pinion_part(t = view_trim) { color(c_print) pinion_in_place(t); }
+module bracket_part() { color("#555") bracket_in_place(); }
+
+module assembled(t = view_trim, sheet = true) {
+   body_part();
+   face_part();
+   wheel_part();
+   coupler_part();
+   keeper_left_part();
+   keeper_right_part();
+   rack_part(t);
+   pinion_part(t);
+   bracket_part();
    rod_part();
    servo_part();
    enc_part();
@@ -618,6 +638,24 @@ translate([0, 0, rack_xr]) rotate([0, 90, 0]) rack(); // Make module rack
 rotate([90, 0, 0]) bracket(); // Make module bracket
 pinion(); // Make module pinion
 nano_holder_keeper(print = true); // Make module nano_keeper
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//body_part(); // Make part body 0,0,0
+//bolts_part(); // Make part top_bolts 0,0,0
+//face_part(); // Make part face 0,-40,0
+//wheel_part(); // Make part wheel 0,80,0
+//rod_part(); // Make part rod 0,80,0
+//coupler_part(); // Make part coupler 0,80,0
+//enc_part(); // Make part encoder 0,80,0
+//keeper_left_part(); // Make part keeper_left 0,120,0
+//keeper_right_part(); // Make part keeper_right 0,120,0
+//rack_part(); // Make part rack 0,48,0
+//pinion_part(); // Make part pinion 0,88,0
+//bracket_part(); // Make part bracket 0,88,0
+//servo_part(); // Make part servo 0,88,0
+//pedestal_nano_part(); // Make part nano 0,60,0
+//usb_cable_part(); // Make part usb_cable 0,60,0
 
 //assembled(); // Make view main 70,0,-35
 //assembled(); // Make view front 90,0,0

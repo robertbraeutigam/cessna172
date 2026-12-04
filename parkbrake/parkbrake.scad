@@ -387,13 +387,34 @@ module sensor_part() {
 // Pulled out by p, turned by t (0 .. turn)
 module moving_parts(p, t) {
    a = a_lug + t;
+   handle_part(p, t);
+   rod_part(p);
+   collar_part(p, a);
+   lug_part(p, a);
+   spring_part(p);
+}
+
+// The pieces, each a part of the 3D view
+module body_part() { color(c_body) body(); }
+
+module face_part() {
+   color(c_body) face();
+   color(c_white) face_labels();
+}
+
+module handle_part(p = 0, t = 0) {
    color(c_handle) handle_in_place(p, a_stow + t) handle();
+}
+
+module rod_part(p = 0) {
    color(c_steel) ax() translate([0, 0, y_hub - p - rod_in_hub]) cylinder(d = rod_d, h = rod_len);
+}
+
+// the collar with its magnet
+module collar_part(p = 0, a = a_lug) {
    color(c_collar) collar_in_place(p, a) collar();
    color(c_magnet) collar_in_place(p, a) translate([0, 0, col_len / 2]) rotate([0, -90, 0])
       translate([0, 0, col_d / 2 - magnet[1]]) cylinder(d = magnet[0], h = magnet[1]);
-   lug_part(p, a);
-   spring_part(p);
 }
 
 module assembled(p = view_pull, t = view_turn, bar = true) {
@@ -462,6 +483,17 @@ rotate([-90, 0, 0]) face(); // Make module face
 rotate([-90, 0, 0]) face_labels(); // Make module face_white
 handle(); // Make module handle
 collar(); // Make module collar
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//body_part(); // Make part body 0,0,0
+//face_part(); // Make part face 0,-20,0
+//sensor_part(); // Make part hall_sensor 0,0,0
+//handle_part(); // Make part handle 0,-70,0
+//rod_part(); // Make part rod 0,-20,0
+//spring_part(0); // Make part spring 0,30,0
+//collar_part(); // Make part collar 0,60,0
+//lug_part(0, a_lug); // Make part lug_screw 0,60,20
 
 //assembled(); // Make view main 70,0,-35
 //states_view(); // Make view states 90,0,0

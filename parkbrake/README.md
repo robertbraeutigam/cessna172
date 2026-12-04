@@ -8,6 +8,9 @@ between the knees.
 
 [![Parking brake](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 It works like the real one. Stowed, the handle lies horizontal, pointing
 left, almost flush with the panel. To set the brake, pull it out 50 mm
 against a spring (`pull`), turn it 90 degrees down to vertical and let

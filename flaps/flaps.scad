@@ -548,18 +548,30 @@ module pot_part() {
    }
 }
 module rod_part(d = view_deg) {
+   rod_only_part();
+   lever_spring_part(d);
+}
+module rod_only_part() {
    color(c_steel) translate([rod_x[0], y_p, z_p]) rotate([0, 90, 0]) cylinder(d = rod_d, h = rod_x[1] - rod_x[0]);
+}
+module lever_spring_part(d = view_deg) {
    x1 = lever_x(d) + hub_x[1];
    color(c_steel) translate([x1, y_p, z_p]) rotate([0, 90, 0])
       difference() { cylinder(d = lev_spring[0], h = rw[0] - x1); translate([0, 0, -1]) cylinder(d = lev_spring[0] - 1.6, h = rw[0] - x1 + 2); }
 }
 module nano_view() {
+   flaps_nano_part();
+   usb_cable_part();
+}
+module flaps_nano_part() {
    translate([nano_c.x, nano_c.y, foot_t]) nano_part();
+   translate([nano_c.x, nano_c.y, foot_t]) color(c_body) nano_holder_keeper();
+}
+module usb_cable_part() {
    color("#333") {
       translate([nano_c.x - usb_plug.x / 2, nano_jack_y, usb_z - usb_plug.y / 2]) cube([usb_plug.x, usb_plug.z, usb_plug.y]);
       translate([nano_c.x, nano_jack_y + usb_plug.z, usb_z]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = body.y - nano_jack_y - usb_plug.z + 30);
    }
-   translate([nano_c.x, nano_c.y, foot_t]) color(c_body) nano_holder_keeper();
 }
 module bolts_part() {
    color(c_steel) for (x = foot_bolt_xs) translate([x, bolt_y, foot_t]) cylinder(d = m5_head_d, h = 3);
@@ -571,27 +583,40 @@ module sheet_part() {
    }
 }
 
+// The pieces, each a part of the 3D view
+module body_part() { color(c_body) body(); }
+module face_part() {
+   color(c_body) face();
+   color(c_label) labels_in_place();
+}
+module lever_part(d = view_deg) { color(c_mech) at_lever(d) lever(); }
+module paddle_part(d = view_deg) { color("#f0f0f0") at_lever(d) paddle(); }
+module pinion_part(d = view_deg) { color(c_print) pinion_in_place(d); }
+module carrier_part(d = view_deg) { color("#eeeeee") carrier_in_place(d); }
+module yoke_part(d = view_deg) { color(c_print) yoke_in_place(d); }
+module arm_part(d = view_deg) { color(c_print) arm_in_place(d); }
+module strip_part() { color(c_print) strip(); }
+
 module lever_parts(d = view_deg) {
-   color(c_mech) at_lever(d) lever();
-   color("#f0f0f0") at_lever(d) paddle();
-   color(c_print) pinion_in_place(d);
+   lever_part(d);
+   paddle_part(d);
+   pinion_part(d);
    rod_part(d);
    pot_part();
 }
 module indicator_parts(d = view_deg) {
-   color("#eeeeee") carrier_in_place(d);
-   color(c_print) yoke_in_place(d);
-   color(c_print) arm_in_place(d);
+   carrier_part(d);
+   yoke_part(d);
+   arm_part(d);
    pin_part(d);
    servo_part();
 }
 
 module assembled(d = view_deg, sheet = true) {
-   color(c_body) body();
-   color(c_body) face();
-   color(c_label) labels_in_place();
+   body_part();
+   face_part();
    lever_parts(d);
-   color(c_print) strip();
+   strip_part();
    indicator_parts(d);
    nano_view();
    bolts_part();
@@ -646,6 +671,26 @@ translate([0, 0, yk_y[1]]) rotate([-90, 0, 0]) yoke(); // Make module yoke
 translate([0, 0, strip_y[1]]) rotate([-90, 0, 0]) strip(); // Make module strip
 arm(); // Make module arm
 nano_holder_keeper(print = true); // Make module nano_keeper
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//body_part(); // Make part body 0,0,0
+//bolts_part(); // Make part foot_bolts 0,0,0
+//face_part(); // Make part face 0,-30,0
+//paddle_part(); // Make part paddle 0,-60,0
+//lever_part(); // Make part lever 0,0,30
+//rod_only_part(); // Make part rod 30,0,30
+//lever_spring_part(); // Make part lever_spring 30,0,30
+//pinion_part(); // Make part pinion 30,0,0
+//pot_part(); // Make part pot -30,0,0
+//carrier_part(); // Make part indicator_carrier 0,0,90
+//strip_part(); // Make part strip 0,45,0
+//yoke_part(); // Make part yoke 0,60,0
+//arm_part(); // Make part servo_arm 0,75,0
+//pin_part(); // Make part arm_pin 0,75,0
+//servo_part(); // Make part servo 0,90,0
+//flaps_nano_part(); // Make part nano -30,30,0
+//usb_cable_part(); // Make part usb_cable -30,30,0
 
 //assembled(); // Make view main 70,0,-35
 //assembled(); // Make view front 90,0,0

@@ -4,6 +4,9 @@
 
 [![Compass](https://robertbraeutigam.github.io/cessna172/compass/compass_montage.png)](https://robertbraeutigam.github.io/cessna172/compass/compass_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 The 172's magnetic ("wet") compass, sized like the Airpath C2300 in the
 172N (2.57" square front, about 4" deep). The card is a drum turned by a
 28BYJ-48 geared stepper. MobiFlight on an Arduino Nano of its own drives
