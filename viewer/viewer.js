@@ -2,7 +2,11 @@
 // loads ../<component>/<file>_parts.json and its parts (made by the "Make
 // part" markers, see the Makefile: OpenSCAD's 3MF, made a gzipped glTF by
 // glb.py), in OpenSCAD's coordinates (z up, millimetres) and colours.
-// Turn, zoom, explode, click a part to select it.
+// Turn, zoom, explode, click a part to select it. The page follows the
+// design system "Cessna 172 home cockpit" (its 3D viewer section).
+// Address: ?m=<component>/<file>, &v=<view> (that view's camera; exploded
+// also explodes), &p=<part> (selected), &theme=light|dark (else the
+// system's prefers-color-scheme). It keeps the address current.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,8 +15,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const REPO = 'https://github.com/robertbraeutigam/cessna172';
+const PAGES = `${REPO}/blob/master/`;
 const CREASE = THREE.MathUtils.degToRad(30); // smooth across, sharp edges over this
-const ACCENT = new THREE.Color('#3d7bd9');
+const ACCENT = new THREE.Color();
+// The family pages (a directory with several models, <dir>/README.md):
+// the breadcrumb's middle step for their models' pages (<dir>/<file>.md)
+const FAMILIES = { yoke: 'Yoke', instruments: 'Instruments', radio: 'Radio stack', switchpanel: 'Switch panel' };
+const MAX_VIEW_BUTTONS = 6;
 
 // The direction to the eye, in the model's coordinates, of OpenSCAD's
 // camera rotated [rx, ry, rz] (a view marker's; ry is 0 in every view)
@@ -23,6 +32,7 @@ function openscadEye([rx, , rz]) {
 let eye = openscadEye([55, 0, -35]);   // the file's main view, from its parts list
 
 const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
 
 const label = (name) => {
   const s = name.replace(/_/g, ' ');
@@ -42,7 +52,7 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 $('stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#f8f8f8');
+scene.background = new THREE.Color();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.7;
@@ -64,6 +74,22 @@ scene.add(root);
 let needsRender = true;
 const requestRender = () => { needsRender = true; };
 controls.addEventListener('change', requestRender);
+
+// ---- Theme -------------------------------------------------------------
+
+// The stage is the theme's tile (the renders' ground), the highlight its
+// accent; lights and materials do not change
+const dark = window.matchMedia('(prefers-color-scheme: dark)');
+const forced = ['light', 'dark'].includes(params.get('theme')) ? params.get('theme') : null;
+function applyTheme() {
+  document.documentElement.dataset.theme = forced ?? (dark.matches ? 'dark' : 'light');
+  const css = getComputedStyle(document.documentElement);
+  scene.background.set(css.getPropertyValue('--tile').trim());
+  ACCENT.set(css.getPropertyValue('--accent').trim());
+  if (typeof updateHighlights === 'function' && parts.length) updateHighlights();
+  requestRender();
+}
+dark.addEventListener('change', applyTheme);
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -111,6 +137,19 @@ const parts = [];      // { name, group, meshes, explode: Vector3, item, color }
 let selected = null;
 let hovered = null;
 let explodeT = 0;
+applyTheme();
+
+// The address follows the view and the selected part, so it can be copied
+// as a link
+let currentView = null;
+function updateAddress() {
+  const q = new URLSearchParams();
+  q.set('m', params.get('m') ?? 'throttle/throttle_box');
+  if (currentView) q.set('v', currentView);
+  if (selected) q.set('p', selected.name);
+  if (forced) q.set('theme', forced);
+  history.replaceState(null, '', `?${q.toString().replace(/%2F/g, '/')}`);
+}
 
 function setEmissive(part, color, k) {
   for (const m of part.meshes) m.material.emissive.copy(color).multiplyScalar(k);
@@ -165,39 +204,44 @@ function select(part) {
     card.hidden = true;
   }
   updateHighlights();
+  updateAddress();
 }
 
 // A part made from another component's file (the frame's cockpit): links
-// to that component's README and, if it has one, its own 3D view
-const views = new Map();   // "<component>/<file>" -> Promise<has a 3D view>
+// to that model's page and, if it has one, its own 3D view; its name and
+// page come from its own parts list
+const sources = new Map();   // "<component>/<file>" -> Promise<{ name, page } or null>
 
-function hasView(source) {
-  if (!views.has(source)) {
+function sourceInfo(source) {
+  if (!sources.has(source)) {
     const [component, file] = source.split('/');
-    views.set(source, fetch(`../${component}/${file}_parts.json`, { method: 'HEAD' })
-      .then((r) => r.ok, () => false));
+    sources.set(source, fetch(`../${component}/${file}_parts.json`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((j) => j && { name: j.name ?? j.title, page: j.page ?? `${component}/README.md` }, () => null));
   }
-  return views.get(source);
+  return sources.get(source);
 }
 
 function showLinks(part) {
   const box = $('card-links');
   box.replaceChildren();
-  box.hidden = !part.source;
+  box.hidden = true;
   if (!part.source) return;
-  const [component] = part.source.split('/');
   const link = (text, href, primary) => {
     const a = document.createElement('a');
     a.textContent = text;
     a.href = href;
-    if (primary) a.className = 'primary';
+    a.className = primary ? 'btn primary' : 'btn';
     box.append(a);
     return a;
   };
-  link(`README (${component}/)`, `${REPO}/blob/master/${component}/README.md`).target = '_blank';
-  hasView(part.source).then((ok) => {
-    if (ok && selected === part)
-      box.prepend(link('Open in 3D', `?m=${part.source}`, true));
+  sourceInfo(part.source).then((info) => {
+    if (selected !== part) return;
+    box.replaceChildren();
+    if (info) link('Open in 3D', `?m=${part.source}${forced ? `&theme=${forced}` : ''}`, true);
+    const [component] = part.source.split('/');
+    link(`${info?.name ?? component} page`, PAGES + (info?.page ?? `${component}/README.md`));
+    box.hidden = false;
   });
 }
 
@@ -266,11 +310,75 @@ function visiblePoints(only) {
 const viewDir = () => eye.clone().applyEuler(root.rotation);
 
 // One part, two thirds of the picture
-const focus = (part) => frame(visiblePoints(part), null, 600, 0.65);
+const focus = (part) => { frame(visiblePoints(part), null, 600, 0.65); setCurrentView(null); };
 
 function resetView(ms = 600) {
   frame(visiblePoints(), viewDir(), ms);
+  setCurrentView(viewNames.includes('main') ? 'main' : null);
 }
+
+// The named views (the file's "Make view" cameras): a button each for up
+// to MAX_VIEW_BUTTONS, else a View menu. Moving the camera by hand clears
+// the current one.
+let viewCameras = {}, viewNames = [];
+
+function setCurrentView(name) {
+  currentView = name;
+  for (const b of $('views').querySelectorAll('button')) b.classList.toggle('on', b.dataset.view === name);
+  const sel = $('views').querySelector('select');
+  if (sel) sel.value = name ?? '';
+  updateAddress();
+}
+
+function showView(name, ms = 600) {
+  const cam = viewCameras[name];
+  if (!cam) return;
+  // Framed where the parts will be: the exploded view explodes them
+  const was = explodeT, to = name === 'exploded' ? 1 : explodeT;
+  setExplode(to);
+  const points = visiblePoints();
+  setExplode(was);
+  if (to !== was) { if (ms) animateExplode(to); else setExplode(to); }
+  frame(points, openscadEye(cam).applyEuler(root.rotation), ms);
+  setCurrentView(name);
+}
+
+function buildViews() {
+  const box = $('views');
+  box.replaceChildren();
+  if (!viewNames.length) return;
+  if (viewNames.length <= MAX_VIEW_BUTTONS) {
+    for (const v of viewNames) {
+      const b = document.createElement('button');
+      b.textContent = v.replace(/_/g, ' ');
+      b.dataset.view = v;
+      b.addEventListener('click', () => showView(v));
+      box.append(b);
+    }
+  } else {
+    const label = document.createElement('label');
+    label.textContent = 'View';
+    const sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'View');
+    const none = document.createElement('option');
+    none.value = '';
+    none.textContent = '–';
+    none.hidden = true;
+    sel.append(none);
+    for (const v of viewNames) {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = v.replace(/_/g, ' ');
+      sel.append(o);
+    }
+    sel.addEventListener('change', () => sel.value && showView(sel.value));
+    label.append(sel);
+    box.append(label);
+  }
+  box.hidden = false;
+  document.querySelector('#controls .sep').hidden = false;
+}
+controls.addEventListener('start', () => setCurrentView(null));
 
 // The edges' colour: a darker shade of the face's
 function edgeColour(color) {
@@ -439,7 +547,6 @@ window.addEventListener('keydown', (e) => {
 // ---- Loading -----------------------------------------------------------
 
 async function main() {
-  const params = new URLSearchParams(location.search);
   const m = params.get('m') ?? 'throttle/throttle_box';
   if (!/^[a-z0-9_]+\/[a-z0-9_]+$/.test(m)) {
     message('Give the model as <code>?m=&lt;component&gt;/&lt;file&gt;</code>.');
@@ -454,12 +561,38 @@ async function main() {
     return;
   }
   const manifest = await res.json();
-  document.title = `${manifest.title} · 3D`;
-  $('title').textContent = manifest.title;
+  const name = manifest.name ?? manifest.title;
+  const page = manifest.page ?? `${manifest.component}/README.md`;
+  document.title = `${name} · 3D`;
+  $('title').textContent = name;
   $('sub').textContent = `${manifest.component}/${manifest.file} · ${manifest.gitrev}`;
-  $('readme').href = `${REPO}/blob/master/${manifest.component}/README.md`;
+  $('page').href = PAGES + page;
   if (Array.isArray(manifest.view)) eye = openscadEye(manifest.view);
-  $('cockpit').hidden = m === 'frame/frame';
+  const isFrame = m === 'frame/frame';
+  $('cockpit').hidden = isFrame;
+  if (forced) $('cockpit').href += `&theme=${forced}`;
+
+  // The breadcrumb: the page's steps, but its own Name; none on the frame
+  // (it is the cockpit)
+  if (!isFrame) {
+    const crumbs = $('crumbs');
+    const step = (text, href) => {
+      const a = document.createElement('a');
+      a.textContent = text;
+      a.href = href;
+      crumbs.append(a, ' › ');
+    };
+    step('Cockpit', `${REPO}#readme`);
+    const [dir, pageFile] = page.split('/');
+    if (pageFile !== 'README.md' && FAMILIES[dir]) step(FAMILIES[dir], `${PAGES}${dir}/README.md`);
+    crumbs.hidden = false;
+  }
+
+  if (manifest.views && typeof manifest.views === 'object') {
+    viewCameras = manifest.views;
+    viewNames = Object.keys(viewCameras).filter((v) => Array.isArray(viewCameras[v]));
+  }
+  buildViews();
 
   const loader = new GLTFLoader();
   // A part: gzipped binary glTF, unpacked by the browser (unless the
@@ -497,16 +630,19 @@ async function main() {
     parts.push(part);
   });
 
-  // ?exploded opens it exploded, ?part=<name> selects that part
+  // &v=<view> opens it at that view's camera (exploded also explodes),
+  // &p=<part> selects that part (the old ?exploded and ?part= too)
+  const v = params.get('v');
   if (params.has('exploded')) setExplode(1);
   resetView(0);
+  if (v && viewCameras[v]) showView(v, 0);
   controls.update();
   updateHighlights();
   requestAnimationFrame(loop);
 
-  const want = params.get('part');
+  const want = params.get('p') ?? params.get('part');
   const part = parts.find((p) => p.name === want);
-  if (part) { select(part); focus(part); }
+  if (part) { select(part); if (!v) focus(part); }
 }
 
 main().catch((e) => {

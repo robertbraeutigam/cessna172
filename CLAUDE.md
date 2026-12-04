@@ -753,18 +753,23 @@ the browser parses a 3MF's XML far too slowly for the cockpit's million
 triangles). `target/<file>_parts.json` lists the file's parts in their
 order, each with its offset (mm, the file's coordinates) when the view is
 exploded (required) and the file it comes from, if given (the frame's
-parts: the viewer links that component's README and, if it has parts,
-its own 3D view), and the camera of the file's `main` view (or its first
-view's), which the viewer starts from. They make the interactive 3D view
-in the browser (`viewer/`, deployed with the renders:
-`viewer/?m=<component>/<file>`; `&part=<name>` selects a part,
-`&exploded` opens it exploded): it turns, zooms, explodes, picks parts
-out, and lists them by name (`_` as spaces). Parts are view-only like the
+parts: the viewer links that model's page and, if it has parts, its own
+3D view), the model's `name` (the first line of the `.scad`, up to its
+colon), its `page` (`<dir>/README.md` in a directory with one model with
+parts, else `<dir>/<file>.md`), the camera of every named view (`views`)
+and of the file's `main` view (or its first view's), which the viewer
+starts from. They make the interactive 3D view in the browser
+(`viewer/`, deployed with the renders: `viewer/?m=<component>/<file>`;
+`&v=<view>` opens it at a view's camera, `exploded` exploded, `&p=<name>`
+selects a part, `&theme=light|dark` forces a theme, else it follows the
+system's): it turns, zooms, explodes, picks parts out, lists them by name
+(`_` as spaces), has a button per view (a menu over six) and links the
+model's page. Parts are view-only like the
 views (the `*_part` modules), the whole of the assembled design, each
 piece someone would want to pick out (a pot, a rod with its knob) a part
 of its own; the offsets usually follow the file's exploded view. Part
 lines are commented out in the source like the view lines. Every
-component's file has parts (a new one gets them too), its README links
+component's file has parts (a new one gets them too), its page links
 its view; `frame.scad`'s are the complete cockpit, a part per component
 (`*_at()` modules placing each like `complete_view()`), which the
 top-level README links.
