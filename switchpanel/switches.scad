@@ -269,6 +269,10 @@ function unit_pocket(u) = is_rocker(u) ? rk_pocket : tg_pocket;
 function unit_front_w(u) = is_rocker(u) ? rk_bezel.x : 2 * tg_front_r;
 tg_xs = [for (u = units) if (!is_rocker(u)) u[0]];
 rocker_units = [for (u = units) if (is_rocker(u)) u];
+// The 3D view's parts name the units in this order
+assert(len(units) == 8 && is_rocker(units[0]) && is_rocker(units[7]) && units[1][2][0] == ["PITOT", "HEAT"]
+       && [for (k = [2 : 6]) units[k][2][0][0]] == ["BCN", "LAND", "TAXI", "NAV", "STRB"],
+       "units changed: update the 3D view's part lines");
 
 // Rocker paddles and caps, in a unit's coordinates with the paddle half
 // way (y along the paddle, z out of the panel)
@@ -720,6 +724,13 @@ function rocker_tab_points() = [for (x = [-rk_dx, rk_dx], y = [-1, 0, 1]) [x, y 
 // in cap_c ("" none), cap_lift
 // in front of the paddles (exploded)
 module rocker2_part(c, on, cap_c = "", cut = false, cap_lift = 0) {
+   rocker2_switch_part(c, on, cut);
+   if (cap_c != "")
+      rocker2_caps_part(on, cap_c, cut, cap_lift);
+}
+
+// The bought double rocker without its caps: bezel, paddles, body, tabs
+module rocker2_switch_part(c, on, cut = false) {
    color(c_bezel)
       cut_if(cut)
          difference() {
@@ -731,20 +742,12 @@ module rocker2_part(c, on, cap_c = "", cut = false, cap_lift = 0) {
                      square(rk_window, center = true);
          }
    // Up is ON: the top half pressed in, the bottom half sticks out
-   for (i = [0, 1]) {
-      a = on[i] ? -rk_rocker_tilt : rk_rocker_tilt;
+   for (i = [0, 1])
       color(rocker_color(c))
          cut_if(cut)
-            rk_turned(a)
+            rk_turned(rk_angle(on[i]))
                translate([i == 0 ? -rk_dx : rk_dx, 0, 0])
                   rk_paddle_part();
-      if (cap_c != "")
-         color(rocker_color(cap_c))
-            cut_if(cut)
-               translate([0, 0, cap_lift])
-                  rk_turned(a)
-                     rk_cap(i == 0 ? -1 : 1);
-   }
    color(c_body)
       cut_if(cut) {
          translate([0, 0, -rk_body_depth])
@@ -760,6 +763,19 @@ module rocker2_part(c, on, cap_c = "", cut = false, cap_lift = 0) {
       }
    tabs(rocker_tab_points(), rk_tab, -rk_body_depth);
 }
+
+// The double rocker's two printed caps, in cap_c, cap_lift in front of
+// the paddles (exploded)
+module rocker2_caps_part(on, cap_c, cut = false, cap_lift = 0) {
+   for (i = [0, 1])
+      color(rocker_color(cap_c))
+         cut_if(cut)
+            translate([0, 0, cap_lift])
+               rk_turned(rk_angle(on[i]))
+                  rk_cap(i == 0 ? -1 : 1);
+}
+
+function rk_angle(on) = on ? -rk_rocker_tilt : rk_rocker_tilt;
 
 function toggle_tab_points() = [for (x = [-1, 1], y = [-1, 0, 1]) [x * tg_pin_pitch.x / 2, y * tg_pin_pitch.y]];
 
@@ -845,9 +861,13 @@ module carrier_screws() {
 }
 
 module carrier_part() {
+   carrier_plate_part();
+   switch_nano_part();
+}
+
+module carrier_plate_part() {
    color(c_panel)
       carrier_placed();
-   switch_nano_part();
 }
 
 module unit_part(u, cut = false, nuts = true) {
@@ -866,6 +886,29 @@ module switches_part() {
       unit_part(u);
 }
 
+// Unit u's switch in place, without the rocker's caps or the toggle's nut
+module unit_switch_part(u) {
+   translate([u[0], unit_y(u), 0])
+      if (is_rocker(u))
+         rocker2_switch_part(u[3], [is_on(u[4]), is_on(u[4] + 1)]);
+      else
+         toggle_part(is_on(u[4]));
+}
+
+// Rocker unit u's caps in place
+module unit_caps_part(u) {
+   translate([u[0], unit_y(u), 0])
+      rocker2_caps_part([is_on(u[4]), is_on(u[4] + 1)], u[5]);
+}
+
+// All the toggles' nuts in place
+module toggle_nuts_part() {
+   for (u = units)
+      if (!is_rocker(u))
+         translate([u[0], unit_y(u), 0])
+            toggle_nut_part();
+}
+
 // Breakers in their pockets: steel nut, black button, white rating
 module breakers_part() {
    for (i = [0 : len(breakers) - 1])
@@ -878,15 +921,27 @@ module breakers_part() {
 
 // Panel and face
 module panel_part() {
+   panel_only_part();
+   face_part();
+}
+
+module panel_only_part() {
    color(c_panel)
       panel();
-   face_part();
 }
 
 // Face with its white labels
 module face_part() {
+   face_only_part();
+   face_labels_part();
+}
+
+module face_only_part() {
    color(c_panel)
       face();
+}
+
+module face_labels_part() {
    color(c_label)
       face_labels();
 }
@@ -920,9 +975,14 @@ function wire_tabs() = [for (u = units)
 nano_joint_z = nano_top_z - 0.3;   // solder joints on the Nano's component side
 
 // GND daisy chained over the switches to the Nano's GND, a signal wire
-// from every switch to its pin, and the USB cable (cable_part). The
-// ignition's and the primer's wires are not shown.
+// from every switch to its pin (switch_wires_part), and the USB cable
+// (cable_part). The ignition's and the primer's wires are not shown.
 module wires_part() {
+   switch_wires_part();
+   cable_part();
+}
+
+module switch_wires_part() {
    t = wire_tabs();
    z = min([for (w = t) w[0].z]) - 2;
    zb = nano_joint_z;
@@ -939,7 +999,6 @@ module wires_part() {
       wire([s + [0, 0, 0.5], [s.x + 1.5, s.y, zs], [s.x + 1.5, p.y + 1.5, zs], [p.x, p.y + 1.5, zs], [p.x, p.y, zb]],
            wire_colors[i % len(wire_colors)]);
    }
-   cable_part();
 }
 
 // The USB cable: plugged into the Nano, over the right carrier screw, then
@@ -1078,6 +1137,30 @@ nano_holder_keeper(print = true); // Make module nano_keeper
 rocker_cap(); // Make module cap
 
 //switches_part(); // Ignore module
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view(); with the back view's wiring
+//panel_only_part(); // Make part panel 0,0,0
+//face_only_part(); // Make part face 0,0,15
+//face_labels_part(); // Make part face_lettering 0,0,15
+//breakers_part(); // Make part breakers 0,0,30
+//unit_switch_part(units[0]); // Make part master_switch 0,0,30
+//unit_caps_part(units[0]); // Make part master_caps 0,0,45
+//unit_switch_part(units[1]); // Make part pitot_heat_switch 0,0,-30
+//unit_switch_part(units[2]); // Make part beacon_switch 0,0,-30
+//unit_switch_part(units[3]); // Make part landing_light_switch 0,0,-30
+//unit_switch_part(units[4]); // Make part taxi_light_switch 0,0,-30
+//unit_switch_part(units[5]); // Make part nav_light_switch 0,0,-30
+//unit_switch_part(units[6]); // Make part strobe_switch 0,0,-30
+//toggle_nuts_part(); // Make part toggle_nuts 0,0,30
+//unit_switch_part(units[7]); // Make part avionics_switch 0,0,30
+//unit_caps_part(units[7]); // Make part avionics_caps 0,0,45
+//carrier_plate_part(); // Make part nano_carrier 0,0,-30
+//switch_nano_part(); // Make part nano 0,0,-30
+//carrier_screws(); // Make part carrier_screws 0,0,-48
+//switch_wires_part(); // Make part wiring 0,0,-30
+//cable_part(); // Make part usb_cable 0,0,-30
+//mount_screws(); // Make part mount_screws 0,0,48
 
 //assembled_view(); // Make view main -30,0,-12
 //front_view(); // Make view front 0,0,0

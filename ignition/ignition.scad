@@ -1131,6 +1131,35 @@ translate([0, 0, 2.5 * explode]) cable_clamp(); // Make module cable_clamp
 
 //bought_parts(pos_angle(view_pos), explode); // Ignore module
 
+// The interactive 3D view's parts (viewer/), as assembled_view() draws them
+// (the key at BOTH), each moved by its offset when exploded, like
+// exploded_view() (e = 16)
+//key_part(pos_angle(3)); // Make part key 0,0,-67.2
+//lock_part(pos_angle(3)); // Make part lock 0,0,-48
+//panel_screws(); // Make part panel_screws 0,0,-32
+//mount_screws(); // Make part mount_screws 0,0,-32
+//color(c_panel) face(); // Make part face 0,0,-25.6
+//color(c_label) face_labels(); // Make part face_lettering 0,0,-25.6
+//color(c_panel) panel(); // Make part panel 0,0,-19.2
+//color(c_housing) housing(); // Make part housing 0,0,0
+//nut_part(); // Make part lock_nut 0,0,16
+//detent_parts(pos_angle(3)); // Make part detent 0,0,16
+//translate([0, 0, z_cam]) rotate([0, 0, pos_angle(3)]) color(c_rotor) rotor(); // Make part rotor 0,0,32
+//start_parts(pos_angle(3)); // Make part start_spring 0,0,44.8
+//magnet_part(pos_angle(3)); // Make part magnet 0,0,44.8
+//cam_screw_part(); // Make part cam_screw 0,0,52.8
+//sensor_parts(); // Make part sensors 0,0,62.4
+//cover_part(0.35); // Make part cover 0,0,73.6
+//start_pin_screw(); // Make part start_pin_screw 0,0,86.4
+//color(c_holder) holder(); // Make part holder 0,0,99.2
+//board_parts(); // Make part boards 0,0,115.2
+//wire_parts(); // Make part wiring 0,0,115.2
+//cable_part(); // Make part cable 0,0,115.2
+//color(c_holder) cable_clamp(); // Make part cable_clamp 0,0,124.8
+//color(c_cover, 0.35) cap(); // Make part cap 0,0,134.4
+//cover_screws(); // Make part cover_screws 0,0,150.4
+//clamp_screws(); // Make part clamp_screws 0,0,150.4
+
 //exploded_view(pos = 0); // Make view main 62,0,32
 //assembled_view(pos = 3); // Make view assembled 50,0,35
 //inside_view(pos = 0); // Make view inside_off 0,0,0

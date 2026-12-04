@@ -511,15 +511,28 @@ module collar_part(z) {
 }
 
 module rod_parts(u, t) {
+   rod_part(u);
+   carrier_part(u);
+   collars_part(u, t);
+   pop_spring_part(u);
+}
+
+module rod_part(u) {
    color(c_steel)
       translate([0, 0, rod_z0 + u])
          cylinder(d = rod_d, h = rod_len);
+}
+
+module carrier_part(u) {
    translate([0, 0, z_carrier + u]) color(c_carrier) carrier();
+}
+
+// The two collars either side of the carrier
+module collars_part(u, t) {
    rotate([0, 0, 90 + t]) {
       collar_part(z_carrier + u - collar_w - 0.2);
       collar_part(z_carrier + u + carrier_l + 0.2);
    }
-   pop_spring_part(u);
 }
 
 // Pop spring against the rear wall, compressed by the collar in the last pop mm
@@ -546,6 +559,10 @@ module face_part() {
 
 module bracket_parts() {
    color(c_bracket) bracket();
+   straps_part();
+}
+
+module straps_part() {
    color(c_carrier) for (i = [0, 1]) strap_in_place(i);
 }
 
@@ -553,7 +570,8 @@ module bracket_parts() {
 module assembled_view(u = 0, locked = false) {
    t = locked ? lock_turn : 0;
    panel_part();
-   color(c_knob) knob_in_place(u, t);
+   color(c_knob) knob_in_place(u, t) knob_head();
+   color(c_knob) knob_in_place(u, t) knob_stem();
    bracket_parts();
    pot_part(u);
    rod_parts(u, t);
@@ -617,6 +635,22 @@ translate([0, 0, strap_t]) rotate([0, 90, 0]) strap(); // Make module strap
 carrier(); // Make module carrier
 
 //assembled_view(u = view_in, locked = view_locked); // Ignore module
+
+// The interactive 3D view's parts (viewer/), installed like the views and
+// cockpit_primer() (the knob out), each moved by its offset when exploded,
+// like exploded_view() (its +z is the offset's y)
+//installed() color(c_panel) panel(); // Make part panel 0,0,0
+//installed() color(c_panel) face(); // Make part face 0,-50,0
+//installed() color(c_label) face_labels(); // Make part face_lettering 0,-50,0
+//installed() color(c_knob) knob_in_place(0, 0) knob_head(); // Make part knob 0,-30,0
+//installed() color(c_knob) knob_in_place(0, 0) knob_stem(); // Make part knob_stem 0,70,0
+//installed() color(c_bracket) bracket(); // Make part bracket 0,50,0
+//installed() straps_part(); // Make part pot_straps -25,50,0
+//installed() pot_part(0); // Make part pot 0,50,0
+//installed() rod_part(0); // Make part rod 0,75,0
+//installed() carrier_part(0); // Make part pot_carrier 0,75,0
+//installed() collars_part(0, 0); // Make part rod_collars 0,75,0
+//installed() pop_spring_part(0); // Make part pop_spring 0,75,0
 
 //installed() exploded_view(); // Make view main 62,0,-125
 //installed() assembled_view(u = 0); // Make view out 62,0,-125

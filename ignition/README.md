@@ -4,6 +4,9 @@
 
 [![Ignition switch](https://robertbraeutigam.github.io/cessna172/ignition/ignition_montage.png)](https://robertbraeutigam.github.io/cessna172/ignition/ignition_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 The left one of the two
 [switch panel](../switchpanel/README.md) halves. `ignition.scad`: the OFF - R - L -
 BOTH - START key switch. The key turns

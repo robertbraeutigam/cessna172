@@ -34,6 +34,9 @@ takes the height of the back as a parameter for it.
 
 [![Primer](https://robertbraeutigam.github.io/cessna172/switchpanel/primer_montage.png)](https://robertbraeutigam.github.io/cessna172/switchpanel/primer_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 `primer.scad`: the push-pull primer with its twist lock, read by a linear
 pot. It is a separate 47 x 47 mm panel left of the ignition, centered
 on its key's height, in its own cut-out in the sheet (20 mm of sheet
@@ -143,6 +146,9 @@ primer with DataRefTool while working the primer in the virtual cockpit.
 ## Switches
 
 [![Switch panel](https://robertbraeutigam.github.io/cessna172/switchpanel/switches_montage.png)](https://robertbraeutigam.github.io/cessna172/switchpanel/switches_montage.png)
+
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches)**:
+turn and zoom it, explode it, click a part to pick it out.
 
 `switches.scad`: the switch row, laid out like the panel of the X-Plane
 172N (which differs from a real one, e.g. in the split AVIONICS). The
