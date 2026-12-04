@@ -135,8 +135,12 @@ jobs:
 
       # Components and the files in them are rendered in parallel, sharing
       # one virtual display (parallel xvfb-run -a calls race for a display)
+      # The views' colour schemes, installed once where OpenSCAD looks for
+      # them (each Makefile would copy them too, but the makes run in parallel)
       - name: Render
         run: |
+          mkdir -p ~/.config/OpenSCAD/color-schemes/render
+          cp viewer/colorschemes/*.json ~/.config/OpenSCAD/color-schemes/render/
           Xvfb :99 -screen 0 1280x1024x24 &
           export DISPLAY=:99
           sleep 1

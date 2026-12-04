@@ -42,6 +42,9 @@ VIEW_OPTS=--preview --viewall --autocenter --projection=p
 # Makefile copies the themes' schemes there
 COLORSCHEME_DIR=$(HOME)/.config/OpenSCAD/color-schemes/render
 COLORSCHEMES=$(COLORSCHEME_DIR)/cockpit-light.json $(COLORSCHEME_DIR)/cockpit-dark.json
+# Not intermediate: make must not delete them when it is done (other
+# components' makes, run in parallel, use them)
+.SECONDARY: $(COLORSCHEMES)
 
 # Prints: 2D drawings exported 1:1 to a PDF page (filled black on white,
 # with OpenSCAD's scale bar to check the printer did not scale it), for
