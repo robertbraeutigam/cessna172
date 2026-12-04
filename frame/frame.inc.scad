@@ -55,7 +55,7 @@
 //   stands behind the front rail (ffb_back). The front part is bolted to the
 //   front rail, and a 45 degree brace from each upright down to a crossbar
 //   stops it from rocking: a stock length, cut square, held by a bought 45
-//   degree connector at each end. The powered USB hub (docs/electrics.md,
+//   degree connector at each end. The powered USB hub (README.md,
 //   Connections) stands on the desk between the post's and the right end
 //   crossbar.
 //

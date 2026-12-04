@@ -10,7 +10,7 @@ The six-pack's top middle instrument, modelled on the 172's RC Allen attitude in
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A while moving | roll dial face (colour) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A all the time | roll dial face (colour) |
 
 ## How it works
 
@@ -174,19 +174,20 @@ The slip ring's hole circle (`sr_holes`, 18 mm) is a guess: measure it.
 | roll hall sensor OUT | D6 | roll's home input |
 | pitch ULN2003 IN1..IN4 | D7, D8, D9, D10 | *Stepper* pitch |
 | pitch hall sensor OUT (through the slip ring) | D11 | pitch's home input |
-| both ULN2003 + and -, sensors' VCC and GND | 5 V, GND | |
+| both ULN2003 + and - | USB 5 V before the Nano's diode, GND | |
+| sensors' VCC and GND | 5 V, GND | |
 
 The pitch motor's 5 wires (its plug cut off) and the pitch sensor's
 output and GND go through the slip ring; the sensor's VCC shares the
 motor's red (5 V) wire, and the eighth wire doubles it.
 
-**USB**: one port on the powered USB hub, about 0.55 A while both motors
-move (two steppers, see [USB](README.md#wiring)).
+**USB**: one port on the powered USB hub, about 0.55 A all the time
+(two steppers, coils on, see [USB](README.md#wiring)).
 
 ## MobiFlight
 
-Two *Steppers* (pins above, 2038 steps a turn, home inputs, coils off at
-rest). The datarefs are the vacuum attitude indicator's,
+Two *Steppers* (pins above, 2038 steps a turn, home inputs, coils on
+at rest). The datarefs are the vacuum attitude indicator's,
 `sim/cockpit2/gauges/indicators/roll_vacuum_deg_pilot` and
 `pitch_vacuum_deg_pilot` (it tumbles with the vacuum, like the real one).
 

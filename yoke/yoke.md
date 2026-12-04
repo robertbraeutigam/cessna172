@@ -103,7 +103,7 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 - **Cable:** the USB cable comes out of the tube and bends down into the
   plug, whose end is just under the tube's hole. It runs through the
   tube to the powered USB hub (see
-  [Connections](../docs/electrics.md#connections)); the plug fits through the
+  [Connections](../README.md#connections)); the plug fits through the
   tube (21 mm inside). In the force feedback base it leaves the tube's
   end on the axis through a bushing and moves in a drag chain (see
   [Electronics and cables](ffb.md#electronics-and-cables)).

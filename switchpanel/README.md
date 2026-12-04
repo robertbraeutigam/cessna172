@@ -50,7 +50,7 @@ go to one Arduino Nano running MobiFlight on the back of the switch panel,
 each on a pin of its own (the Nano has enough of them: 16 inputs and the
 primer's analog pin). One
 USB cable runs from it to the powered USB hub (see
-[Connections](../docs/electrics.md#connections)), so the switch panel with
+[Connections](../README.md#connections)), so the switch panel with
 the ignition and the primer can be tested on its own with nothing but
 that cable.
 

@@ -415,14 +415,14 @@ fails: the USB cable would bend too tightly), the roll motor's wires
 ### USB and power
 
 - **USB:** the VPforce controller is one more port on the powered USB hub
-  (see [Connections](../docs/electrics.md#connections)), a USB-B cable into the
+  (see [Connections](../README.md#connections)), a USB-B cable into the
   socket in the case's back. It is a USB HID device
   that powers its logic from its own 24 V supply, so it takes little
   current from the hub. The wheel's Nano is the yoke's second port.
 - **Power:** a 24 V PSU for the controller (VPforce: 15 A for two axes;
   the controller also feeds the two 12 V fans, about 0.2 A together),
   on its own fused branch of the
-  [cockpit's 24 V supply](../docs/electrics.md#power-later), with a cut-off switch
+  [cockpit's 24 V supply](../README.md#power-later), with a cut-off switch
   (an emergency stop) on the motor power within the pilot's reach, on the
   desk or the panel, not on the case: in the PSU's cable, which goes into
   the case's back to the board's PWR terminals.

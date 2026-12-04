@@ -181,7 +181,7 @@ the servo.
 
 **USB**: one port on the powered USB hub. The Nano and the pot take
 about 25 mA, the servo 0.15-0.3 A while it moves, up to 0.7 A stalled
-(see [Connections](../docs/electrics.md#connections) for servos on a Nano).
+(see [Powered USB hub](../README.md#powered-usb-hub) for servos on a Nano).
 
 ## MobiFlight
 

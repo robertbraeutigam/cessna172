@@ -225,7 +225,7 @@ bottom bar, its face flange is screwed onto the sheet like the switch
 panel's and two M5 bolts through its floor go into the bar.
 Every component has
 its own Arduino Nano and USB cable; the
-[powered USB hub](../docs/electrics.md#powered-usb-hub) they plug into stands
+[powered USB hub](../README.md#powered-usb-hub) they plug into stands
 on the desk right of the yoke, between the post's and the right
 end crossbar (not bolted down). The crossbars are as long as the force
 feedback base's case needs.

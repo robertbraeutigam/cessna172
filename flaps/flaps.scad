@@ -46,7 +46,7 @@
 //   foot at the left (lib/nano.inc.scad), its USB jack back: it drops in
 //   from above, a keeper screwed down over its front end (one M3 x 8
 //   button head self tapping screw) holds it, so the cable plugs in and
-//   out without moving it (docs/electrics.md, Connections).
+//   out without moving it (README.md, Connections).
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; y = 0 is the face's front, z = 0 the foot's underside

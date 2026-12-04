@@ -10,7 +10,7 @@ NAV 1 and NAV 2, one print: a VOR course deviation indicator with the needle on 
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, up to 0.6 A while moving | card, face, flag (colour) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.3 A, up to 0.6 A while the flag moves | card, face, flag (colour) |
 
 ## How it works
 
@@ -182,8 +182,8 @@ Put the 470 uF capacitor across the servo's + and - at the Nano. The
 AS5600 needs no programming: its output is analog, 0 to VCC over one
 turn, by default. Tie its DIR pin, do not leave it open.
 
-**USB**: one port on the powered USB hub: about 0.3 A while the needle
-moves (one stepper with the Nano), up to 0.3 A more while the flag
+**USB**: one port on the powered USB hub: about 0.3 A all the time
+(one stepper with the Nano, coils on), up to 0.3 A more while the flag
 moves (the servo).
 
 ## MobiFlight
@@ -191,7 +191,7 @@ moves (the servo).
 For NAV 2 the same with `nav2` in the datarefs.
 
 - **Needle**: a *Stepper* (pins above, 2038 steps a turn, its home
-  input, coils off at rest) following
+  input, coils on at rest) following
   `sim/cockpit2/radios/indicators/nav1_hdef_dots_pilot`. X-Plane gives
   the deflection in its dots, 2.5 at full scale, so one of them is two of
   the face's. The needle's angle is not linear in the dots (the dots are

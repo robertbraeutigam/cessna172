@@ -22,7 +22,7 @@ stands and are held down by printed pins. A printed clamp on each rod has a
 slot that takes the pot's slider ear, so pulling the knob moves the slider.
 An Arduino Nano running MobiFlight, on the box's floor, reads them: one USB
 cable out of the back wall to the powered USB hub (see
-[Connections](../docs/electrics.md#connections)), so the box can be tested on
+[Connections](../README.md#connections)), so the box can be tested on
 its own with nothing but that cable.
 
 The box mounts in the [cockpit frame](../frame/README.md) and has no lid: it

@@ -80,7 +80,7 @@ frame's top bar, about where the windshield's middle is (see
   2 mm or more behind the card.
 - **Own board**: the stepper needs four outputs and a home input, on a
   Nano running MobiFlight, like every component (see
-  [Connections](../docs/electrics.md#connections)). The stepper takes about
+  [Connections](../README.md#connections)). The stepper takes about
   0.2 A at 5 V with its coils on, which USB supplies (the Nano's 5 V pin is
   behind a 0.5 A diode). The coils stay on, also at rest, so the motor
   and the ULN2003 board get warm.
@@ -219,7 +219,7 @@ the desk.
 **USB**: one port on the powered USB hub. With the Nano about 0.25 A,
 all the time: the coils stay on, also at rest (see
 [MobiFlight](#mobiflight)). The port must give 500 mA, as every port of
-the [powered USB hub](../docs/electrics.md#powered-usb-hub) does.
+the [powered USB hub](../README.md#powered-usb-hub) does.
 
 ## MobiFlight
 

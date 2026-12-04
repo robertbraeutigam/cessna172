@@ -76,8 +76,8 @@ into the holes of the frame's yoke sheet (see
   instrument's Nano is held like this. In the
   six-pack the next instrument is right under it: use a mini USB cable
   with an angled plug (bent back). It is a board of its own, like every
-  component's (see [Connections](../docs/electrics.md#connections)). The stepper takes about
-  0.25 A from USB while it moves, nothing at rest (see
+  component's (see [Connections](../README.md#connections)). The stepper takes about
+  0.25 A from USB all the time: its coils stay on, also at rest (see
   [MobiFlight](#mobiflight)).
 
 The motor, board, sensor and magnet values (MEASURE) are the shared ones
@@ -123,7 +123,7 @@ that white.
 instrument's page links its PDF on the project page), each two faces and
 a cut template for the glass on an A4 page (landscape), in
 colour, 1:1, with OpenSCAD's scale bar along the edges. It is made the
-same way as any print (see [Building](../docs/building.md)), but in
+same way as any print (see [Building](../README.md#building)), but in
 colour: every shape of the face is drawn with `ink(colour)`, and the
 `Make print face black,#1f9e3a,white,#e02020` marker (the RPM
 indicator's) tells the Makefile to
@@ -212,13 +212,13 @@ Nano's internal pull-up is enough on its short wire. The USB cable goes
 down to the powered USB hub on the desk.
 
 **USB**: one port on the powered USB hub per instrument (the six-pack,
-the NAV indicators and the RPM are 9). A stepper draws about 0.25 A while
-its coils are on, so an instrument with one stepper takes about 0.3 A
-with its Nano, one with two about 0.55 A: the port must give at least
-500 mA (see [Powered USB hub](../docs/electrics.md#powered-usb-hub)). With the
-coils off at rest (see [MobiFlight](#mobiflight)) that is only while the
-needle moves, and at start, when every needle homes at once for a few
-seconds. X27.168 gauge steppers would cut even that (about 20 mA, no
+the NAV indicators and the RPM are 9). A stepper draws about 0.25 A, all
+the time (its coils stay on, see [MobiFlight](#mobiflight)), so an
+instrument with one stepper takes about 0.3 A with its Nano, one with
+two about 0.55 A: more than the Nano's 0.5 A diode and a plain 500 mA
+port, so the hub's ports give 1 A and a two stepper instrument feeds its
+ULN2003 boards from the USB 5 V before the diode (see
+[Powered USB hub](../README.md#powered-usb-hub)). X27.168 gauge steppers would cut even that (about 20 mA, no
 driver board), but they have an end stop inside: only for needles that
 do not turn round, like the ASI, VSI and RPM.
 
@@ -229,14 +229,9 @@ Flash the Nano with the MobiFlight firmware in the Connector. Add a
 that follows the instrument's dataref (on its page). Check the names against
 the Connector's dialog, as they change between versions.
 
-- **Coils off at rest**: tick *Disable stepper when at target position*
-  in the stepper's settings. The firmware then switches the coils off as
-  soon as the needle is where it should be, and on again for the next
-  move; the 28BYJ-48's gearbox holds the needle without power. The motor
-  draws current only while it steps (about 2.5 ms a step at the
-  firmware's 400 steps a second), so a needle that twitches all the time
-  in flight still takes only some 10-20 mA on average, and the motor and
-  the ULN2003 board stay cool (see
+- **Coils on**: MobiFlight cannot switch a stepper's coils off at
+  rest, so they stay on and hold the needle: about 0.25 A a stepper all
+  the time, and the motor and the ULN2003 board get warm (see
   [USB](#wiring)).
 - **Twitching**: the Connector moves the needle on every whole step of
   change (0.18 degrees of the needle: about 0.12 kt on the ASI), there is

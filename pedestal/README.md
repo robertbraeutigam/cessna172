@@ -163,7 +163,7 @@ The encoder's push switch pins (if it has them) stay free. Solder the
 470 uF capacitor across the servo's red and brown wires near the servo.
 
 **USB**: one port on the powered USB hub. The Nano takes about 20 mA;
-the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Connections](../docs/electrics.md#connections) for servos on a Nano).
+the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Powered USB hub](../README.md#powered-usb-hub) for servos on a Nano).
 
 ## MobiFlight
 

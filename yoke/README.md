@@ -19,7 +19,7 @@ wheel's USB cable, which runs through it.
 The control tube is held by the wheel's collar at its front end and by
 the base's bearings and 60T pulley further back; the wheel's USB cable
 runs through it to the powered USB hub (see
-[Connections](../docs/electrics.md#connections)).
+[Connections](../README.md#connections)).
 
 | Qty | Part | Use |
 |-----|------|-----|

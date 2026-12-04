@@ -10,7 +10,7 @@ The six-pack's top right instrument: two needles (100 ft and 1000 ft) on concent
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A while moving | face and Kollsman ring (black and white) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A all the time | face and Kollsman ring (black and white) |
 
 ## How it works
 
@@ -153,15 +153,16 @@ MEASURE values: check them before printing.
 | motor B (1000 ft) ULN2003 IN1..IN4 | D7, D8, D9, D10 | *Stepper* 1000 ft |
 | sensor B OUT | D11 | its home input |
 | pot wiper (ends to 5 V and GND) | A7 | *Analog input* Kollsman |
-| both ULN2003 boards' + and -, sensors' VCC and GND | 5 V, GND | |
+| both ULN2003 boards' + and - | USB 5 V before the Nano's diode, GND | |
+| sensors' VCC and GND | 5 V, GND | |
 
-**USB**: one port on the powered USB hub, about 0.55 A while both motors
-move (two steppers, see [USB](README.md#wiring)).
+**USB**: one port on the powered USB hub, about 0.55 A all the time
+(two steppers, coils on, see [USB](README.md#wiring)).
 
 ## MobiFlight
 
-Two *Steppers* (pins above, 2038 steps a turn, home inputs, coils off at
-rest), both following `sim/cockpit2/gauges/indicators/altitude_ft_pilot`
+Two *Steppers* (pins above, 2038 steps a turn, home inputs, coils on
+at rest), both following `sim/cockpit2/gauges/indicators/altitude_ft_pilot`
 (it already has the Kollsman setting in it):
 
 - **100 ft**: tick *Compass mode*, so it turns the short way round past

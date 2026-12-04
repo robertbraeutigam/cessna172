@@ -10,7 +10,7 @@ The six-pack's bottom middle instrument, the 172N's directional gyro: the compas
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A while moving | card, bug ring, fixed ring (colour) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A all the time | card, bug ring, fixed ring (colour) |
 
 ## How it works
 
@@ -160,14 +160,15 @@ length are MEASURE values: check them before printing.
 | right encoder A, B | A2, A3 | *Encoder* bug |
 | right encoder push | A4 | *Button* bug sync |
 | encoders' C and push commons, ULN2003 boards' -, sensors' GND | GND | |
-| ULN2003 boards' +, sensors' VCC | 5 V | |
+| ULN2003 boards' + | USB 5 V before the Nano's diode | |
+| sensors' VCC | 5 V | |
 
-**USB**: one port on the powered USB hub, about 0.55 A while both motors
-move (two steppers, see [USB](README.md#wiring)).
+**USB**: one port on the powered USB hub, about 0.55 A all the time
+(two steppers, coils on, see [USB](README.md#wiring)).
 
 ## MobiFlight
 
-Two *Steppers* (pins above, coils off at rest, *Compass mode*, so they
+Two *Steppers* (pins above, coils on at rest, *Compass mode*, so they
 turn the short way round):
 
 - **Card**: 2038 steps a turn, following

@@ -43,7 +43,7 @@
 //   at the far end, a keeper screwed down over its far end with one
 //   screw) on a separate carrier plate (`nano_carrier`), its USB jack to
 //   the right, so the cable plugs in and out without moving it.
-//   One USB cable runs to the powered USB hub (docs/electrics.md,
+//   One USB cable runs to the powered USB hub (README.md,
 //   Connections). The carrier can
 //   be wired up on its own (ignition, primer) and tested before the panel
 //   is made, and is then screwed onto two bosses on the panel back, in the

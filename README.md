@@ -4,7 +4,7 @@ A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed p
 
 <a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png"><img alt="The complete cockpit: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png"></picture></a>
 
-**[Explore the cockpit in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)** · [Building](docs/building.md) · [Electrics and MobiFlight](docs/electrics.md)
+**[Explore the cockpit in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)**
 
 ## Components
 
@@ -75,3 +75,100 @@ A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed p
 <td align="center" width="25%"><a href="pedestal/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_thumb_dark.png"><img alt="Pedestal" width="180" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_thumb.png"></picture></a><br><b><a href="pedestal/README.md">Pedestal</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 </tr>
 </table>
+
+## Building
+
+Every component's page has its parts list, wiring, MobiFlight setup and
+assembly. The STLs, the paper prints (PDF) and the pictures are rendered
+from `master` and published on the
+[project page](https://robertbraeutigam.github.io/cessna172/); every
+component's page links its own and its 3D view.
+
+To render them yourself, run `make` in a component directory (`make
+models`, `make views`, `make parts`, `make target/<file>`, `make clean`).
+OpenSCAD comes from the `OPENSCAD` environment variable: a development
+snapshot (the AppImage pinned in the [Build](.github/workflows/build.yml)
+workflow) for its fast Manifold backend; views need a display
+(`OPENSCAD="xvfb-run -a openscad"` on a headless machine), the colour
+prints [qpdf](https://qpdf.sourceforge.io/). Output goes to `target/`.
+
+- **Printer**: an Anycubic Kobra 3 V2 (255 x 255 mm bed); the large
+  parts are checked against it.
+- **Measure first**: values that depend on bought parts are marked
+  MEASURE in the source, and `assert()`s check the geometry still fits,
+  so a wrong measurement fails the build instead of printing a bad part.
+  The Nano's pocket is snug (0.15 mm a side): measure your Nano
+  (`nano_board` in [`lib/nano.inc.scad`](lib/nano.inc.scad)), clones
+  differ. The stepper parts are in
+  [`lib/stepper.inc.scad`](lib/stepper.inc.scad), the USB plug in
+  [`lib/usb.inc.scad`](lib/usb.inc.scad).
+- **Lettering** is a second print in white filament, standing out of the
+  face.
+
+## Connections
+
+Every component has its own Arduino Nano running
+[MobiFlight](https://www.mobiflight.com/) (each radio unit too; the
+parking brake's one sensor is on the switch panel's), with one USB
+cable to a powered USB hub on the desk and one cable from there to the
+PC, so each component is tested on the bench with nothing but its
+cable. Switches go to GND on the Nano's internal pull-ups. The Nano sits
+in a printed holder that takes the cable's pull and push.
+
+The MobiFlight Connector (Windows only) flashes the boards (give each
+the component's name: it tells identical Nanos apart whatever their COM
+port) and talks to X-Plane 11/12 directly through datarefs and commands.
+One configuration file holds the whole cockpit. MobiFlight cannot hold a
+command while a button is pressed
+([MobiFlight-Connector#2405](https://github.com/MobiFlight/MobiFlight-Connector/issues/2405)),
+so the ignition's START is held by a FlyWithLua script (see
+[In X-Plane](ignition/README.md#in-x-plane)).
+
+## Powered USB hub
+
+It stands on the desk right of the yoke. The six-pack, the NAV
+indicators, the RPM, the compass, the four radio units, the lower panel
+(switch panel, throttle, flaps), the pedestal, the yoke (wheel and
+VPforce controller) and the Saitek devices make about 23 ports: two
+hubs, one into the other, or a 16 port hub and a second one.
+
+The current is the limit, and it flows all the time: MobiFlight cannot
+switch a stepper's coils off at rest, so every 28BYJ-48 holds its
+position at about 0.25 A, warm. Each component's page has its own
+figure in its *USB* paragraph:
+
+| | Each | Total |
+|---|---|---|
+| Compass (1 stepper) | 0.25 A | 0.25 A |
+| ASI, VSI, RPM, NAV 1, NAV 2 (1 stepper) | 0.3 A | 1.5 A |
+| AI, altimeter, HI, TC (2 steppers) | 0.55 A | 2.2 A |
+| Radio units | 0.1-0.15 A | 0.5 A |
+| Switch panel, throttle, flaps, pedestal, yoke | under 0.1 A | 0.25 A |
+| **All the time** | | **about 4.7 A** |
+| Servos moving (NAV flags, trim and flaps indicators) | 0.15-0.3 A, 0.7 A stalled | up to 1 A more |
+
+So about 25 W at 5 V, steadily, and up to 6 A. That is more than most
+"powered" hubs give (often 2-3 A shared by all ports; too little shows
+as boards resetting and needles losing their home):
+
+- Supply: 5 V / 8 A (40 W) or more, or split it: the instruments and the
+  compass (4 A) on one hub with its own 5 V / 5 A supply, the rest on
+  the other.
+- Ports: at least 1 A each (BC 1.2 charging ports, or "x A per port"):
+  a two stepper instrument takes 0.55 A continuously, more than a
+  plain 500 mA port.
+- The Nano's 5V pin is behind a 0.5 A diode: in the two stepper
+  instruments, and where a servo resets the Nano, feed the ULN2003
+  boards or the servo from the USB 5 V before the diode. Put a 470 uF
+  capacitor across a servo's supply at the servo.
+- Short cables of a decent gauge (thin ones drop voltage).
+
+## Power (later)
+
+USB only for now. With lighting or the force feedback yoke comes one
+24 V PSU with fused branches, a DC-DC converter to a 5 V bus and one
+star ground at the PSU. The VPforce controller gets its own 15 A branch
+with an emergency stop on the motor power within the pilot's reach (see
+[Force feedback base](yoke/ffb.md)). Bigger loads (backlighting, the
+steppers) can then move to the 5 V bus with a 2 pin plug per component
+(e.g. JST-VH), their GND joined to the Nano's there, not over USB.

@@ -10,7 +10,7 @@ The six-pack's bottom left instrument: the white airplane on the axle banks with
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A while moving | face and ball ring (black and white) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.55 A all the time | face and ball ring (black and white) |
 
 ## How it works
 
@@ -148,14 +148,15 @@ The axle's length is a MEASURE value: check it before printing.
 | motor B (ball) ULN2003 IN1..IN4 | D7, D8, D9, D10 | *Stepper* ball |
 | ball sensor OUT | D11 | its home input |
 | ULN2003 boards' -, sensors' GND | GND | |
-| ULN2003 boards' +, sensors' VCC | 5 V | |
+| ULN2003 boards' + | USB 5 V before the Nano's diode | |
+| sensors' VCC | 5 V | |
 
-**USB**: one port on the powered USB hub, about 0.55 A while both motors
-move (two steppers, see [USB](README.md#wiring)).
+**USB**: one port on the powered USB hub, about 0.55 A all the time
+(two steppers, coils on, see [USB](README.md#wiring)).
 
 ## MobiFlight
 
-Two *Steppers* (pins above, coils off at rest):
+Two *Steppers* (pins above, coils on at rest):
 
 - **Airplane**: 2038 steps a turn, following
   `sim/cockpit2/gauges/indicators/turn_rate_roll_deg_pilot` (the

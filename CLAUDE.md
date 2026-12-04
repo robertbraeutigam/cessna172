@@ -610,23 +610,24 @@ summary, fact table (Status, Board, USB, Prints), the sections, Views,
 the previous/next footer (the inventory's reading order). The model's
 Name is the first line of its `.scad` (`// <Name>: <description>`), and
 only there. The top-level `README.md` is the overview: two sentences,
-the cockpit's hero and the component grids by group, nothing else.
-`docs/building.md` has the building notes, `docs/electrics.md`
-(Electrics and MobiFlight) how the components connect: every
-MobiFlight component has its own Arduino Nano (each radio unit too; the
-parking brake's one sensor is on the switch panel's) with
-one USB cable to a powered USB hub on the desk right of the yoke, so each
-one stands and is tested on its own; switches go to GND on the Nano's
-internal pull-ups. It has the MobiFlight setup, the USB hub's spec (port
-count, the homing peak) and power; the pages link there
-(`../docs/electrics.md#connections`) instead of repeating it. What a
+the cockpit's hero and the component grids by group, then, for people
+who build it, short sections: Building (rendering, printer, MEASURE),
+Connections (every MobiFlight component has its own Arduino Nano, each
+radio unit too; the parking brake's one sensor is on the switch
+panel's, with one USB cable to a powered USB hub on the desk right of
+the yoke, so each one stands and is tested on its own; switches go to
+GND on the Nano's internal pull-ups; the MobiFlight Connector), Powered
+USB hub (port count, the current table: MobiFlight cannot switch a
+stepper's coils off, so every 28BYJ-48 draws about 0.25 A all the time)
+and Power (later). Keep them short; the pages link there
+(`../README.md#connections`) instead of repeating it. What a
 component takes from the hub (ports, current, its peculiarities) is in
 its own page, in a *USB* paragraph, and in short in its fact table.
 Links between pages are relative. Keep them in sync when a design, part
 list or wiring changes: the component's page (its *USB* paragraph and
 fact table too when its board or its current changes), its status badge
-(`docs/status/`) when it is built, and
-`docs/electrics.md` when the hub's totals change. (The old hub, a Mega
+(`docs/status/`) when it is built, and the top-level README's
+Powered USB hub table when the hub's totals change. (The old hub, a Mega
 with RJ45 ports and Cat5 cables, is retired; its `hub/` directory is in
 the git history.) A new model gets its own page, a place in the reading
 order (the neighbours' footers) and a cell in the top-level grid; do not
