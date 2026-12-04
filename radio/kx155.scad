@@ -510,14 +510,19 @@ module frequency_2d(i, s, p) {
          digit_2d(s[j], j == p);
 }
 
-module digits_part(freqs) {
-   for (i = [0 : 3], m = [0 : dig_mods - 1])
+// Frequency i's digits (its modules and lit segments), s its digits
+module frequency_part(i, s) {
+   for (m = [0 : dig_mods - 1])
       translate([gx[i] + m * mod_pitch, dig_y0, dig_z])
          digit_module_part();
    color(c_lit)
       ext_y(dig_y0 - 0.05, 0.06)
-         for (i = [0 : 3])
-            frequency_2d(i, freqs[i], 2);
+         frequency_2d(i, s, 2);
+}
+
+module digits_part(freqs) {
+   for (i = [0 : 3])
+      frequency_part(i, freqs[i]);
 }
 
 module filters_part() {
@@ -544,18 +549,34 @@ module flip_board_view() {
    translate([-flip_board.x / 2, flip_z - flip_board.y / 2 - 3]) pb_legend([0, 0], true, "wire soldered on here, to the Nano's pin of that name (nano_pins) and its GND");
 }
 
-module boards_part() {
-   color(c_board) {
-      for (b = board_x)
-         translate([b[0], board_y, board_z0])
-            cube([b[1] - b[0], board_t, board_z1 - board_z0]);
+// Digit board h (0 COM, 1 NAV)
+module digit_board_part(h) {
+   color(c_board)
+      translate([board_x[h][0], board_y, board_z0])
+         cube([board_x[h][1] - board_x[h][0], board_t, board_z1 - board_z0]);
+}
+
+// Digit board h with its two frequencies' digits
+module display_part(h, freqs) {
+   digit_board_part(h);
+   for (i = [2 * h, 2 * h + 1])
+      frequency_part(i, freqs[i]);
+}
+
+module flip_boards_part() {
+   color(c_board)
       for (h = [0, 1])
          translate([row_x(k_flip, h) - flip_board.x / 2, flip_board_y, flip_z - flip_board.y / 2])
             cube([flip_board.x, board_t, flip_board.y]);
-   }
    for (h = [0, 1])
       translate([row_x(k_flip, h), flip_y1, flip_z])
          tact_part();
+}
+
+module boards_part() {
+   for (h = [0, 1])
+      digit_board_part(h);
+   flip_boards_part();
 }
 
 module drivers_part() {
@@ -596,32 +617,71 @@ module place_knob(x, s) {
    translate([x, -s, row_z]) rotate([90, 0, 0]) children();
 }
 
-module knobs_part(e = 0) {
+module outer_knobs_part(e = 0) {
    color(c_knob)
-      for (h = [0, 1]) {
+      for (h = [0, 1])
          place_knob(row_x(k_freq, h), o_back + e) knob_outer();
+}
+
+module inner_knobs_part(e = 0) {
+   color(c_knob)
+      for (h = [0, 1])
          place_knob(row_x(k_freq, h), i_back + 2 * e) knob_inner();
+}
+
+module volume_knobs_part(e = 0) {
+   color(c_knob)
+      for (h = [0, 1])
          place_knob(row_x(k_vol, h), v_back + e) knob_vol();
+}
+
+module flip_caps_part(e = 0) {
+   color(c_knob)
+      for (h = [0, 1])
          translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_cap();
-      }
    color(c_label)
       for (h = [0, 1])
          translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_arrows();
 }
 
+module knobs_part(e = 0) {
+   outer_knobs_part(e);
+   inner_knobs_part(e);
+   volume_knobs_part(e);
+   flip_caps_part(e);
+}
+
 // The face with its lettering, e in front of its place
-module face_part(e = 0) {
+module face_plate_part(e = 0) {
    translate([0, -e, 0]) {
       color(c_face) face();
       color(c_label) face_labels();
    }
+}
+
+module mount_screws_part() {
    for (p = unit_holes(unit_w))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
+}
+
+module face_part(e = 0) {
+   face_plate_part(e);
+   mount_screws_part();
 }
 
 // Frequencies on the four windows: COM USE, COM STBY, NAV USE, NAV STBY
 freqs1 = ["118005", "132855", "10850", "11330"];
 freqs2 = ["121500", "119180", "11010", "10990"];
+
+module encoders_part() {
+   for (h = [0, 1])
+      encoder_part(row_x(k_freq, h));
+}
+
+module pots_part() {
+   for (h = [0, 1])
+      pot_part(row_x(k_vol, h));
+}
 
 module parts_inside(freqs) {
    digits_part(freqs);
@@ -629,10 +689,8 @@ module parts_inside(freqs) {
    boards_part();
    drivers_part();
    unit_nano_part(nano_x, nano_y1);
-   for (h = [0, 1]) {
-      encoder_part(row_x(k_freq, h));
-      pot_part(row_x(k_vol, h));
-   }
+   encoders_part();
+   pots_part();
 }
 
 // back: with the back panel on
@@ -702,6 +760,26 @@ flip_cap(); // Make module flip_cap
 flip_arrows(); // Make module flip_cap_white
 nano_holder_keeper(print = true); // Make module nano_keeper
 rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
+
+// The interactive 3D view's parts (viewer/), the first unit
+// (cockpit_kx155()), each moved by its offset when exploded, like
+// exploded_view()
+//color(c_face) unit_body(); // Make part body 0,0,0
+//color(c_face) back_part(); // Make part back_panel 0,30,0
+//face_plate_part(); // Make part face 0,-30,0
+//mount_screws_part(); // Make part mount_screws 0,0,0
+//outer_knobs_part(); // Make part mhz_knobs 0,-60,0
+//inner_knobs_part(); // Make part khz_knobs 0,-90,0
+//volume_knobs_part(); // Make part volume_knobs 0,-60,0
+//flip_caps_part(); // Make part flip_buttons 0,-90,0
+//filters_part(); // Make part filters 0,0,0
+//display_part(0, freqs1); // Make part com_digit_board 0,0,0
+//display_part(1, freqs1); // Make part nav_digit_board 0,0,0
+//flip_boards_part(); // Make part flip_boards 0,0,0
+//drivers_part(); // Make part driver_boards 0,0,0
+//unit_nano_part(nano_x, nano_y1); // Make part nano 0,0,0
+//encoders_part(); // Make part encoders 0,0,0
+//pots_part(); // Make part volume_pots 0,0,0
 
 //assembled_view(); // Ignore module
 

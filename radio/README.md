@@ -50,9 +50,18 @@ then unplugs it rather than moving the board.
 
 [![KMA 26](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kma26_montage.png)
 
+**[Explore the KMA 26 in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 [![KX155](https://robertbraeutigam.github.io/cessna172/radio/kx155_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kx155_montage.png)
 
+**[Explore the KX155 in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kx155)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 [![KT 76C](https://robertbraeutigam.github.io/cessna172/radio/kt76c_montage.png)](https://robertbraeutigam.github.io/cessna172/radio/kt76c_montage.png)
+
+**[Explore the KT 76C in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c)**:
+turn and zoom it, explode it, click a part to pick it out.
 
 | File | Parts |
 |------|-------|

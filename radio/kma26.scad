@@ -594,7 +594,8 @@ module mic_pointer(over = 0) {
 c_cap = "#55585e";
 c_bar = "#d8d4c8";           // unlit translucent bar
 
-module caps_part(e = 0) {
+// The audio select buttons' caps; lit: their bars that are on
+module audio_buttons_part(lit = [], e = 0) {
    color(c_cap)
       for (b = buttons)
          translate([b[1], btn_y1 - 2 * e, b[2]])
@@ -610,10 +611,19 @@ module caps_part(e = 0) {
          translate([b[1], btn_y1 - 2 * e, b[2]])
             rotate([90, 0, 0])
                button_bar();
+   bars_part(lit, e);
+}
+
+module mute_cap_part(e = 0) {
    color("#efe6c8")
       translate([mute_x, btn_y1 - 2 * e, mute_z])
          rotate([90, 0, 0])
             mute_cap();
+}
+
+module caps_part(e = 0) {
+   audio_buttons_part([], e);
+   mute_cap_part(e);
 }
 
 // Lit: the annunciator bars that are on, by label
@@ -635,13 +645,10 @@ module lenses_part(lit, e = 0) {
          }
 }
 
-module boards_part() {
-   color(c_board) {
-      translate([mk_board_x[0], board_y, board_z[0]])
-         cube([mk_board_x[1] - mk_board_x[0], board_t, board_z[1] - board_z[0]]);
+module button_board_part() {
+   color(c_board)
       translate([bt_board_x[0], board_y, board_z[0]])
          cube([bt_board_x[1] - bt_board_x[0], board_t, board_z[1] - board_z[0]]);
-   }
    for (b = buttons) {
       translate([b[1], board_y - tact.y - tact.z, b[2] + tact_dz])
          tact_part();
@@ -649,6 +656,12 @@ module boards_part() {
          translate([b[1] - bar_led.x / 2, board_y - bar_led.z, b[2] + bar_dz - bar_led.y / 2])
             cube([bar_led.x, bar_led.z, bar_led.y]);
    }
+}
+
+module marker_board_part() {
+   color(c_board)
+      translate([mk_board_x[0], board_y, board_z[0]])
+         cube([mk_board_x[1] - mk_board_x[0], board_t, board_z[1] - board_z[0]]);
    translate([mute_x, board_y - tact.y - tact.z, mute_z])
       tact_part();
    for (i = [0 : len(lamps) - 1])
@@ -659,6 +672,11 @@ module boards_part() {
                cylinder(d = led[0], h = led[2] - led[0] / 2, $fn = 24);
                translate([0, 0, led[2] - led[0] / 2]) sphere(d = led[0], $fn = 24);
             }
+}
+
+module boards_part() {
+   marker_board_part();
+   button_board_part();
 }
 
 // --- The boards (radio.inc.scad, Perfboards) ---
@@ -861,23 +879,39 @@ module rotary_part() {
 }
 
 // The knobs in place, the mic knob turned to position i
-module knobs_part(i, e = 0) {
-   color(c_knob) {
+module knob_vol_part(e = 0) {
+   color(c_knob)
       translate([vol_x, -k_back - e, vol_z]) rotate([90, 0, 0]) knob_vol();
+}
+
+module knob_mic_part(i, e = 0) {
+   color(c_knob)
       translate([mic_x, -k_back - e, mic_z]) rotate([90, 0, 0]) rotate([0, 0, -mic_a(i)]) knob_mic();
-   }
    color(c_label)
       translate([mic_x, -k_back - e, mic_z]) rotate([90, 0, 0]) rotate([0, 0, -mic_a(i)]) mic_pointer();
 }
 
+module knobs_part(i, e = 0) {
+   knob_vol_part(e);
+   knob_mic_part(i, e);
+}
+
 // The face with its lettering, e in front of its place
-module face_part(e = 0) {
+module face_plate_part(e = 0) {
    translate([0, -e, 0]) {
       color(c_face) face();
       color(c_label) face_labels();
    }
+}
+
+module mount_screws_part() {
    for (p = unit_holes(unit_w, ap_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
+}
+
+module face_part(e = 0) {
+   face_plate_part(e);
+   mount_screws_part();
 }
 
 module parts_inside() {
@@ -967,6 +1001,25 @@ translate([0, 0, m_len]) rotate([180, 0, 0]) mic_pointer(); // Make module knob_
 rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
 //assembled_view(); // Ignore module
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//color(c_face) unit_body(); // Make part body 0,0,0
+//color(c_face) back_part(); // Make part back_panel 0,30,0
+//face_plate_part(); // Make part face 0,-30,0
+//mount_screws_part(); // Make part mount_screws 0,0,0
+//lenses_part(["M"]); // Make part marker_lenses 0,-30,0
+//audio_buttons_part(lit_bars); // Make part audio_buttons 0,-60,0
+//mute_cap_part(); // Make part mute_button 0,-60,0
+//knob_vol_part(); // Make part intercom_knob 0,-60,0
+//knob_mic_part(1); // Make part mic_knob 0,-60,0
+//marker_board_part(); // Make part marker_board 0,0,0
+//button_board_part(); // Make part button_board 0,0,0
+//logic_part(); // Make part logic_board 0,0,0
+//toggle_part(tg_zs[0], tg_throw); // Make part sens_toggle 0,0,0
+//toggle_part(tg_zs[1], 0); // Make part intercom_toggle 0,0,0
+//pot_part(); // Make part intercom_pot 0,0,0
+//rotary_part(); // Make part mic_switch 0,0,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

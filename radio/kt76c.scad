@@ -691,19 +691,43 @@ module caps_part(e = 0) {
 }
 
 // The face with its lettering, e in front of its place
-module face_part(e = 0) {
+module face_plate_part(e = 0) {
    translate([0, -e, 0]) {
       color(c_face) face();
       color(c_label) face_labels();
    }
+}
+
+module mount_screws_part() {
    for (p = unit_holes(unit_w, xp_h))
       translate([p.x, -face_t, p.y]) mount_screw(plate_t + face_t + 8);
 }
 
-module parts_inside() {
-   digits_part("045", "7000");
-   annunciators_part(["R", "FL", "ALT"]);
+module face_part(e = 0) {
+   face_plate_part(e);
+   mount_screws_part();
+}
+
+// The front board with its parts and the digit modules on it
+module front_board_part() {
+   digits_part(shown_fl, shown_code);
+   board_part();
+}
+
+// The display mask with its annunciator words
+module mask_part() {
+   annunciators_part(shown_lit);
    color("#151515") display_mask();
+}
+
+// What the views show: flight level, code, the annunciators that are on
+shown_fl = "045";
+shown_code = "7000";
+shown_lit = ["R", "FL", "ALT"];
+
+module parts_inside() {
+   digits_part(shown_fl, shown_code);
+   mask_part();
    filter_part();
    board_part();
    driver_part();
@@ -776,6 +800,21 @@ button_caps(black = true); // Make module buttons_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mode(); // Make module knob
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob_white
 rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//color(c_face) unit_body(); // Make part body 0,0,0
+//color(c_face) back_part(); // Make part back_panel 0,30,0
+//face_plate_part(); // Make part face 0,-30,0
+//mount_screws_part(); // Make part mount_screws 0,0,0
+//caps_part(); // Make part buttons 0,-60,0
+//knob_part(4); // Make part mode_knob 0,-30,0
+//mask_part(); // Make part display_mask 0,0,0
+//filter_part(); // Make part filter 0,0,0
+//front_board_part(); // Make part front_board 0,0,0
+//driver_part(); // Make part driver_board 0,0,0
+//logic_part(); // Make part logic_board 0,0,0
+//rotary_part(); // Make part mode_switch 0,0,0
 
 //assembled_view(); // Ignore module
 
