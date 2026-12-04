@@ -20,10 +20,28 @@ base. VPforce asks for 24 V and 15 A for two axes.
 An open frame PSU (the S-360-24 type, 215 x 115 x 50 mm, a fan in its
 top cover) is cheap and strong enough, but its mains are on bare screw
 terminals, so it must not lie loose under the desk. The box is 251 x
-177 x 69 mm, a base and a lid. It stands on four rubber feet on the floor
-under the desk or on the desk, not bolted down. The DC cable goes up to
-the base's back panel (see
-[Electronics and cables](ffb.md#electronics-and-cables)).
+177 x 69 mm, a base and a lid.
+
+It lies on the desk in the frame's desk part, in the right bay between
+the post's and the right end crossbar, under the radio stack (112 mm
+over the desk) and behind the powered USB hub (see
+[Cockpit frame](../frame/README.md)). Its fan end points to the pilot.
+The inlet's end is at the back, 5 mm in front of the rear rail: the
+cord's plug passes over the rail (checked), and the mains cord and the
+DC cable both leave behind the frame. The DC cable runs along behind the
+rear rail to the force feedback base's back panel (see
+[Electronics and cables](ffb.md#electronics-and-cables)), about 1 m.
+
+- **Mounting:** the floor runs on as a 12 mm flange (5 mm thick) along
+  the side towards the right end crossbar, up to its inner face. Two
+  printed clamps (`frame_clamp`) sit on the crossbar, bolted into its
+  top slot (M5, T-nuts). Each reaches over the flange, and its toe sits
+  in a pocket in the flange's top. The clamp is made 0.5 mm high, so the
+  bolt pulls the toe down onto the flange and presses it onto the desk.
+  Held down along that edge, the box cannot lift or tip (the flange
+  would have to go into the desk), and the pockets stop it sliding along
+  the crossbar when the cord is plugged in or pulled. Everything is
+  reached from above: loosen the two bolts and the box comes out.
 
 - **PSU:** on four pads (3 mm, so air passes under it) at the threaded
   holes in its bottom, held by four M4 screws from below, their heads
@@ -79,10 +97,11 @@ supply instead (then no box is needed).
 
 | File | Parts |
 |------|-------|
-| `psu.scad` | `base`, `lid`, `dc_clamp` |
+| `psu.scad` | `base`, `lid`, `dc_clamp`, `frame_clamp` (2x) |
 
 All print without supports in the orientations of their STLs, in PETG:
-the base on its floor (251 x 177 mm, 66 mm high), the lid on its top.
+the base on its floor (251 x 189 mm with the flange, 66 mm high), the
+lid and the frame clamps on their tops.
 
 ## Hardware
 
@@ -99,7 +118,7 @@ the base on its floor (251 x 177 mm, 66 mm high), the lid on its top.
 | 2 | M3 x 12 screw, nut | the inlet |
 | 4 | M3 x 10 screw | the lid |
 | 2 | M3 x 16 screw | the DC clamp |
-| 4 | rubber foot, stick-on | under the base |
+| 2 | M5 x 10 button head screw, T-nut | the frame clamps into the crossbar's top slot |
 
 The PSU's sizes, its bottom holes (`psu_holes`), its fan (`psu_fan`)
 and the inlet's sizes are MEASURE in `psu.scad`. The build checks that
@@ -124,7 +143,11 @@ the PSU, its pads, the inlet and its nuts, and the clamp fit.
 6. Check with a meter before power: PE to the PSU's case continuous, no
    short between L, N and PE. Set the output to 24.0 V with its trimmer
    (V ADJ), no load.
-7. Screw the lid on (M3 x 10), stick the feet on.
+7. Screw the lid on (M3 x 10).
+8. Lay the box in the frame's right bay, the flange against the right
+   end crossbar, its back 5 mm in front of the rear rail. Slide two
+   T-nuts into the crossbar's top slot, put the clamps' toes into the
+   flange's pockets and bolt them down (M5 x 10).
 
 ## Wiring
 
@@ -145,6 +168,7 @@ the PSU, its pads, the inlet and its nuts, and the clamp fit.
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/psu&v=fan_end"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/psu_fan_end_dark.png"><img alt="fan_end" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/psu_fan_end.png"></picture></a><br><sub>fan_end</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/psu&v=inlet"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/psu_inlet_dark.png"><img alt="inlet" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/psu_inlet.png"></picture></a><br><sub>inlet</sub></td>
 </tr><tr></tr><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/psu&v=mounted"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/psu_mounted_dark.png"><img alt="mounted" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/psu_mounted.png"></picture></a><br><sub>mounted</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/psu&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/psu_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/psu_exploded.png"></picture></a><br><sub>exploded</sub></td>
 </tr></table>
 

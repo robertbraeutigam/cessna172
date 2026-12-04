@@ -25,6 +25,16 @@
 //   printed clamp (dc_clamp) on a saddle in the floor (strain relief).
 // - The lid: screwed (M3) into the four corner posts, a lip inside the
 //   walls.
+// - On the frame (frame/frame.inc.scad, psu_*): flat on the desk in the
+//   desk part's right bay, under the radio stack, its fan end towards the
+//   pilot, the inlet's end in front of the rear rail (the cord's plug
+//   passes over it), the side away from the bay against the right end
+//   crossbar. The floor runs on there as a flange (flange) to the
+//   crossbar's inner face; two printed clamps (frame_clamp) bolted into
+//   the crossbar's top slot (M5, T-nuts) reach over it, their toes in
+//   pockets in its top (clamp_xs), pressing it onto the desk (preload).
+//   Held down at that edge, the box cannot lift or tip (the flange would
+//   go into the desk); the pockets stop it sliding.
 //
 // Coordinates: x along the PSU (0 the box's end at the PSU's fan end, the
 // inlet's end wall at box.x), y across (0 the side away from the bay), z
@@ -35,7 +45,8 @@
 // slow-blow fuse; 4x M4 x 6 (the PSU), 2x M3 x 12 + nut (the inlet),
 // 4x M3 x 10 (the lid), 2x M3 x 16 (the clamp); 6.3 mm insulated
 // receptacles, 0.75 mm2 wire (brown, blue, green-yellow), ring or fork
-// terminals; the DC cable, 2 x 1.5 mm2; four rubber feet.
+// terminals; the DC cable, 2 x 1.5 mm2; 2x M5 x 10 and T-nut (the
+// frame clamps).
 
 $fn = 48;
 
@@ -79,6 +90,14 @@ top_gap = 10;                              // the PSU's top (the fan) to the lid
 post = 7;                                  // the lid's corner posts
 lip = [2, 4, 0.3];                         // the lid's lip: width, height, play
 block_d = 10;                              // the inlet's backing block behind the end wall
+// the frame: the flange along the y = 0 side and the clamps on the crossbar
+ext = 20;                                  // the frame's 2020 (frame.inc.scad's ext)
+m5 = 5.3; m5_head = 9.5;
+flange = [12, 5];                          // the floor's flange to the crossbar: width, thickness
+cb_play = 0.5;                             // its edge to the crossbar
+fc = [20, 6];                              // a frame clamp: width (x), its plate's thickness
+fc_pocket = [2, 1, 0.3];                   // the toe's pocket in the flange: depth, wall to the flange's edges, play
+fc_preload = 0.5;                          // the plate this far over the crossbar until the bolt pulls it down
 gusset = [20, 3, 20];                      // a rib from the block's back to the floor, at its PSU side: length, thickness, height
 nut_face = 5;                              // solid in front of the inlet's nuts (wall and block)
 vent_w = 2.5;                              // the wall slots: width (no finger, no probe), pitch
@@ -92,6 +111,11 @@ box = [in_l + 2 * t, in_w + 2 * t, wall_h + lid_t];
 psu_o = [t + gap.x, t + gap.y, floor_t + pad.y];   // the PSU's corner (fan end, away from the bay, bottom)
 bay_y = psu_o.y + psu.y;                   // the bay's side towards the PSU
 x_in = box.x - t;                          // the end wall's inner face
+clamp_xs = [12, box.x - 19];               // the frame clamps' middles along the box
+cb = [-flange.x - cb_play - ext, -flange.x - cb_play];   // the crossbar (y)
+fc_toe = [-flange.x + fc_pocket.y + fc_pocket.z, -fc_pocket.y - fc_pocket.z];   // the toe (y)
+fc_bolt = (cb[0] + cb[1]) / 2;
+fc_y0 = cb[0] + 2;                         // the plate's end over the crossbar
 
 // the inlet: its middle on the end wall (y, z)
 inlet_y = (bay_y + box.y - t) / 2;
@@ -128,7 +152,13 @@ function post_c(p) = p + [post, post] / 2;
 echo(str("PSU box: ", box.x, " x ", box.y, " x ", box.z, " mm, base ", wall_h, " high"));
 
 // --- Checks ---
-assert(box.x <= bed.x && box.y <= bed.y, "Box too big for the bed");
+assert(box.x <= bed.x && box.y + flange.x <= bed.y, "Box too big for the bed");
+// the frame: the clamps, the cord's plug over the rear rail (its body
+// reaches about 6 mm under the socket's opening)
+assert(clamp_xs[0] - fc.x / 2 >= 0 && clamp_xs[1] + fc.x / 2 <= box.x, "Frame clamp off the flange");
+assert(fc_bolt - m5_head / 2 >= fc_y0 && fc_bolt + m5_head / 2 <= cb[1], "Frame clamp's bolt head off its plate over the crossbar");
+assert(flange.y - fc_pocket.x >= 2.5, "Flange too thin under the clamp's toe");
+assert(inlet_z + 4 - 6 >= ext + 5, "The cord's plug does not pass over the rear rail");
 assert(psu_o.y >= t + post + 1 || psu_o.x >= t + post + 1, "PSU runs into the fan end's corner posts");
 assert(psu_o.x + psu.x <= box.x - t - post - 1 || psu_o.y >= t + post + 1, "PSU runs into the end wall's corner post");
 for (h = psu_holes) assert(h.x - pad.x / 2 >= 0 && h.x + pad.x / 2 <= psu.x && h.y - pad.x / 2 >= 0 && h.y + pad.x / 2 <= psu.y, "PSU's pad off its bottom");
@@ -168,6 +198,7 @@ c_brown = "#7a4a26";
 c_blue = "#2f5fb3";
 c_pe = "#3a9a3a";
 c_dc = "#333";
+c_alu = "#c3c9d0";
 
 // ===== The base =====
 
@@ -180,6 +211,8 @@ module base() {
          }
          // corner posts for the lid's screws
          for (p = posts) translate([p.x, p.y, 0]) cube([post, post, wall_h]);
+         // the flange to the frame's crossbar
+         translate([-0.01, -flange.x, 0]) cube([box.x + 0.02, flange.x + t, flange.y]);
          // the PSU's pads
          for (h = psu_holes) translate([hole_at(h).x - pad.x / 2, hole_at(h).y - pad.x / 2, 0]) cube([pad.x, pad.x, floor_t + pad.y]);
          // the inlet's backing block: floor to top, end wall to side wall
@@ -190,6 +223,9 @@ module base() {
          // the DC cable's saddle
          translate([clamp_x, dc_y - clamp_w / 2, 0]) cube([clamp_l, clamp_w, dc_z - 1]);
       }
+      // the frame clamps' toes' pockets
+      for (x = clamp_xs) translate([x - fc.x / 2 - fc_pocket.z, -flange.x + fc_pocket.y, flange.y - fc_pocket.x])
+         cube([fc.x + 2 * fc_pocket.z, flange.x - 2 * fc_pocket.y, fc_pocket.x + 1]);
       // lid screws
       for (p = posts) translate([post_c(p).x, post_c(p).y, wall_h - 14]) cylinder(d = m3_pilot, h = 15);
       // the PSU's screws, their heads sunk in the floor
@@ -248,6 +284,22 @@ module dc_clamp() {
       translate([clamp_x, dc_y - clamp_w / 2, z0]) cube([clamp_l, clamp_w, dc_d / 2 - 1 + clamp_top]);
       translate([clamp_x - 1, dc_y, dc_z]) rotate([0, 90, 0]) cylinder(d = dc_d, h = clamp_l + 2);
       for (s = [-1, 1]) translate([clamp_x + clamp_l / 2, dc_y + s * clamp_dy, z0 - 1]) cylinder(d = m3, h = 20);
+   }
+}
+
+// ===== The frame clamp (drawn at the box's x = 0, as made) =====
+
+// a plate on the crossbar's top, bolted into its slot, its toe down into
+// the flange's pocket
+module frame_clamp() {
+   z0 = flange.y - fc_pocket.x;            // the pocket's floor
+   z1 = ext + fc_preload;                  // the plate's underside
+   difference() {
+      union() {
+         translate([-fc.x / 2, fc_y0, z1]) cube([fc.x, fc_toe[1] - fc_y0, fc.y]);
+         translate([-fc.x / 2, fc_toe[0], z0]) cube([fc.x, fc_toe[1] - fc_toe[0], z1 - z0 + 0.01]);
+      }
+      translate([0, fc_bolt, z1 - 1]) cylinder(d = m5, h = fc.y + 2);
    }
 }
 
@@ -316,6 +368,9 @@ module dc_cable_part() {
 // ===== Views =====
 
 module base_part() { color(c_print) base(); }
+module frame_clamps_part() { color(c_print2) for (x = clamp_xs) translate([x, 0, 0]) frame_clamp(); }
+// a piece of the frame's crossbar beside the box (view only)
+module crossbar_part() { color(c_alu) translate([-20, cb[0], 0]) cube([box.x + 40, ext, ext]); }
 module lid_part() { color(c_print2) lid(); }
 module clamp_part() { color(c_print2) dc_clamp(); }
 
@@ -327,6 +382,21 @@ module assembled_view(lid = true) {
    dc_cable_part();
    clamp_part();
    if (lid) lid_part();
+}
+
+// The frame's cockpit view (frame/frame.scad) takes the box from here, in
+// these coordinates (the frame turns it, its fan end to the pilot, the
+// flange against the right end crossbar), with its clamps
+module cockpit_psu() {
+   assembled_view();
+   frame_clamps_part();
+}
+
+// on the frame: a piece of the crossbar, the clamps
+module mounted_view() {
+   assembled_view();
+   frame_clamps_part();
+   crossbar_part();
 }
 
 // the inlet's backing block from inside, the PSU out
@@ -350,6 +420,7 @@ module exploded_view(e = 50) {
 base(); // Make module base
 translate([0, 0, box.z]) mirror([0, 0, 1]) lid(); // Make module lid
 translate([0, 0, dc_z + clamp_gap / 2 + dc_d / 2 - 1 + clamp_top]) mirror([0, 0, 1]) dc_clamp(); // Make module dc_clamp
+translate([0, 0, ext + fc_preload + fc.y]) mirror([0, 0, 1]) frame_clamp(); // Make module frame_clamp
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
 // exploded, like exploded_view()
@@ -360,10 +431,13 @@ translate([0, 0, dc_z + clamp_gap / 2 + dc_d / 2 - 1 + clamp_top]) mirror([0, 0,
 //clamp_part(); // Make part dc_clamp 0,0,30
 //dc_cable_part(); // Make part dc_cable 30,0,30
 //lid_part(); // Make part lid 0,0,130
+//frame_clamps_part(); // Make part frame_clamps 0,-40,30
+//crossbar_part(); // Make part crossbar 0,-80,0
 
 //assembled_view(); // Make view main 62,0,125
 //assembled_view(false); // Make view open 40,0,140
 //assembled_view(false); // Make view top 0,0,0
 //assembled_view(); // Make view fan_end 70,0,300
 //inlet_view(); // Make view inlet 50,0,250
+//mounted_view(); // Make view mounted 55,0,30
 //exploded_view(); // Make view exploded 60,0,125

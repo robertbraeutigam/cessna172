@@ -63,6 +63,10 @@
 //    bar (two M5 each up into its bottom slot, pedestal_bolts).
 // 7. Bolt the compass stand into T-nuts in the top bar's top slot
 //    (compass_bolts).
+// 8. Lay the force feedback base's power supply box (yoke/psu.md) on the
+//    desk in the right bay, its flange against the right end crossbar,
+//    its inlet's end psu_rear_gap in front of the rear rail, and bolt its
+//    two clamps into T-nuts in the crossbar's top slot (psu_bolts).
 
 include <frame.inc.scad>
 
@@ -79,6 +83,7 @@ use <../../parkbrake/parkbrake.scad>
 use <../../ignition/ignition.scad>
 use <../../yoke/yoke.scad>
 use <../../yoke/ffb.scad>
+use <../../yoke/psu.scad>
 use <../../compass/compass.scad>
 use <../../radio/kma26.scad>
 use <../../radio/kx155.scad>
@@ -118,7 +123,9 @@ echo(instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]],
 echo(sheet_screws = sheet_screws, throttle_bolts = throttle_bolts, flaps_bolts = flaps_bolts);
 echo(pedestal_face = pedestal_face, pedestal_bolts = pedestal_bolts);
 echo(compass_bolts = compass_bolts);
-echo(m5 = len(sheet_screws) + 2 + 2 + 2 + 2 + len(compass_bolts), post_brackets = len(post_brackets), desk_clamps = len(clamp_xs), clamp_y = clamp_y);
+echo(psu_box = [psu_x1 - psu_box.y, psu_y0, psu_x1, psu_y0 + psu_box.x], psu_bolts = psu_bolts,
+     hub_room = [crossbar_xs[1] + ext, 2 * ext, crossbar_xs[2], psu_y0]);
+echo(m5 = len(sheet_screws) + 2 + 2 + 2 + 2 + len(compass_bolts) + len(psu_bolts), post_brackets = len(post_brackets), desk_clamps = len(clamp_xs), clamp_y = clamp_y);
 
 // --- Frame ---
 
@@ -443,6 +450,12 @@ module components() {
    flaps_part();
    park_part();
    clamps_part();
+   psu_block_part();
+}
+
+// the force feedback base's power supply on the desk, under the radio stack
+module psu_block_part() {
+   color(c_device) translate([psu_x1 - psu_box.y, psu_y0, 0]) cube([psu_box.y, psu_box.x, psu_box.z]);
 }
 
 // --- The complete cockpit, the components' own models ---
@@ -462,6 +475,11 @@ module wheel_at() {
 
 module ffb_at() {
    translate([col_x, 2 * ext, 0]) cockpit_ffb();
+}
+
+// its box turned: the fan end to the pilot, the flange to the right end crossbar
+module psu_at() {
+   translate([psu_x1, psu_y0, 0]) rotate([0, 0, 90]) cockpit_psu();
 }
 
 module compass_at() {
@@ -539,6 +557,7 @@ module complete_view(desk = true) {
    sheet_part();
    compass_at();
    ffb_yoke_part();
+   psu_at();
    stack_part();
    instruments_part();
    lower_panel_part();
@@ -636,6 +655,7 @@ module throttle_view() {
 //compass_at(); // Make part compass 0,0,200 compass/compass
 //wheel_at(); // Make part yoke 0,-350,0 yoke/yoke
 //ffb_at(); // Make part force_feedback_base 0,0,300 yoke/ffb
+//psu_at(); // Make part power_supply 0,0,150 yoke/psu
 //stack_unit_at(0); // Make part audio_panel 0,-250,0 radio/kma26
 //stack_unit_at(1); // Make part nav_com_1 0,-250,0 radio/kx155
 //stack_unit_at(2); // Make part nav_com_2 0,-250,0 radio/kx155

@@ -227,8 +227,15 @@ Every component has
 its own Arduino Nano and USB cable; the
 [powered USB hub](../README.md#powered-usb-hub) they plug into stands
 on the desk right of the yoke, between the post's and the right
-end crossbar (not bolted down). The crossbars are as long as the force
-feedback base's case needs.
+end crossbar (not bolted down), in front of the force feedback base's
+[power supply](../yoke/psu.md). That box lies on the desk behind it in
+the same bay, under the radio stack, its fan end towards the pilot and
+its mains inlet and DC cable at the back, 5 mm in front of the rear rail
+(the cord's plug passes over the rail). Its floor runs on as a flange to
+the right end crossbar, and two printed clamps bolted into the
+crossbar's top slot (two M5, T-nuts, `psu_bolts`) press it onto the
+desk. The crossbars are as long as the force feedback base's case
+needs.
 The [compass](../compass/README.md) stands over the panel on the top
 bar, about over the radio stack's left edge (`n172_compass_dx`, a
 guess for the windshield's middle): its printed stand's foot is bolted
@@ -279,7 +286,7 @@ behind the sheet (`switch_depth`) and the panel height the monitor allows
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
-| 53 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 6 in the post's brackets with a nut instead of a T-nut |
+| 55 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake, compass stand and the power supply's clamps; the 6 in the post's brackets with a nut instead of a T-nut |
 | 6 | 2020 corner bracket, cast | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
 | 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
 | 3 | felt pad | on the uprights' backs, against the desk edge |

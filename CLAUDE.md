@@ -222,8 +222,13 @@ its own top-level directory; new components should follow the same layout.
   `ffb_bar*`, `yoke_shaft_*`).
   `psu.scad`: the force feedback base's 24 V supply, an open frame
   360 W PSU (S-360-24 type, `psu_*` MEASURE, a fan in its top) in a
-  closed printed box (base and lid, PETG) standing loose under or on the
-  desk, not in the frame. The PSU on four pads (`pad`) at its bottom's
+  closed printed box (base and lid, PETG) lying on the desk in the desk
+  part's right bay under the radio stack (the frame's `psu_*`, `psu_at`),
+  fan end to the pilot, inlet end at the back in front of the rear rail;
+  its floor's `flange` to the right end crossbar, held down by two
+  printed `frame_clamp`s (M5 into the crossbar's top slot, their toes in
+  pockets in the flange, `clamp_xs`, `fc_preload`); `cockpit_psu` is the
+  frame's. The PSU on four pads (`pad`) at its bottom's
   M4 holes (`psu_holes`), L and N towards a mains bay (`bay_w`) with a
   fused IEC C14 inlet with switch (`inlet_*`, MEASURE) in the end wall,
   held by a backing block (`block_d`, the M3 nuts in it, one piece with
@@ -577,7 +582,9 @@ its own top-level directory; new components should follow the same layout.
   force feedback base's case (`yoke/ffb.scad`) stands set back
   (`ffb_back`), behind the front rail, so the instruments' deep cases fit
   in front of it, on two 2040 yoke bars of the desk part (`ffb_bar*`,
-  as long as the crossbars, checked). The
+  as long as the crossbars, checked); its power supply's box
+  (`yoke/psu.scad`) lies in the right bay, clamped to the right end
+  crossbar (`psu_*`, checked). The
   width is computed (`frame_w`). The frame
   is two parts bolted together: the vertical front part in front of the
   desk edge (a bottom bar, three uprights on it: left end, the post
