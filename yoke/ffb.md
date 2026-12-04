@@ -48,9 +48,11 @@ two 2040 bars of the frame's desk part (see
   from the other pulley, with a set force. So it finds the shaft wherever
   the shaft is; nothing has to be aligned. The spring (8 x 16 mm, music
   wire) lies in a channel between a plate on the disc's rim
-  (`ob_slider`) and a nut slider (`ob_nut_slider`); an M4 x 25 bolt
-  through the channel's end block turns in the slider's nut and sets
-  the force. For roll the housing is a seat (`ob_seat`) screwed onto the
+  (`ob_slider`) and a pusher (`ob_pusher`). An M4 hex bolt from outside
+  turns in a nut in a pocket in the channel's end block, on its inner
+  face, so the spring presses the nut onto the pocket's floor; the bolt's
+  tip pushes the pusher, on an M3 washer in its back, and sets the
+  force. A thin jam nut outside the block locks it. For roll the housing is a seat (`ob_seat`) screwed onto the
   carriage's front bridge, which reaches out to the roll motor's axis;
   the stub goes through the bridge to the 14T behind it. For pitch it is
   on the inside of an outer wall of the pitch motor mount, on its base
@@ -286,7 +288,11 @@ bearing. A spring 8 x 16 mm, wire 1.6 mm, about 50 N/mm (`spr`,
 `spr_k`, MEASURE) is set 2-3 mm short of its free length (its working
 length is checked against its solid length; 845 MPa in the wire at
 151 N, 1000 allowed). The 688 carries the spring's force (static
-rating 590 N). Less pretension would lower the load, but under 89 N the
+rating 590 N). The adjusters' blocks and pushers hold it all the time:
+the block bends where it stands on its base, the nut's pocket and the
+bolt's hole taken out of its section (`ob_blk_sigma`), and the washer
+spreads the bolt's tip on the pusher (`ob_washer_p`), both at most a
+third of `print_allow` (see [Strength](#strength)). Less pretension would lower the load, but under 89 N the
 roll belt's slack strand goes slack at the peak.
 
 The currents above are motor (phase) currents, not what the PSU
@@ -349,6 +355,8 @@ washers.
 | roll motor plate between web and foot (170 N) | 2.7 MPa | printed: 5 MPa allowed | along the layers |
 | roll motor mount's outer foot bolt (tipping) | 278 N, 5.8 MPa under its washer | printed: 15 MPa allowed | |
 | tensioning nuts' washers on their pockets' floors (pitch 329 N, roll 398 N) | 5.8 / 7.1 MPa | printed: 15 MPa allowed | in compression |
+| outboard adjuster's block, bending where it stands (roll 101 N, pitch 151 N) | 4.7 MPa | printed: 5 MPa allowed | all the time |
+| outboard adjuster's washer on the pusher (151 N) | 5.0 MPa | printed: 5 MPa allowed | in compression, all the time |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
@@ -377,7 +385,7 @@ between motor and mount, or make the two mount plates of aluminium.
 
 | File | Parts |
 |------|-------|
-| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `ob_ring` (2x), `ob_slider` (2x), `ob_nut_slider` (2x), `ob_seat`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
+| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `ob_ring` (2x), `ob_slider` (2x), `ob_pusher` (2x), `ob_seat`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
 
 All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
@@ -406,7 +414,7 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 688-2RS bearing, 8 x 16 x 5 | outboard bearings |
 | 2 | 8 mm steel rod, h6, ends chamfered: 47 mm (roll), 23 mm (pitch) | outboard stubs |
 | 2 | compression spring, music wire, 8 mm outside, 16 mm long, 1.6 mm wire (about 50 N/mm) | outboard bearings' force |
-| 2 | M4 x 25 hex bolt, M4 nut | outboard bearings' adjusters |
+| 2 | M4 hex bolt (DIN 933): 20 mm (roll), 25 mm (pitch); M4 nut, M4 thin nut (DIN 439, 2.2 mm), M3 washer (DIN 125, 7 x 0.5) each | outboard bearings' adjusters (the nut in the block, the thin nut to lock it, the washer in the pusher) |
 | 1 | retaining compound, removable (Loctite 641 or similar) | the stubs into the pulleys |
 | 3 | M3 x 12 screw | roll's outboard seat onto the front bridge (self tapping into it) |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
@@ -484,23 +492,35 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    faces.
    The pitch disc goes into its housing on the outer wall's inside
    before the 15T: slip the 15T in between, then push the motor's shaft
-   into it.
+   into it. The pitch spring's channel is open towards the belt: fill
+   it now, before the belt (see step 8: nut, pusher, spring, plate, and
+   the bolt with its jam nut a few turns into the nut, its tip short of
+   the pusher).
 7. Lay the pitch belt over both pulleys, its ends under the carriage's
    arm, and clamp each end with a clamp (teeth in the grooves). Tension it
    with the pitch motor's tensioning screw, the same way.
-8. The stubs: retaining compound on a stub's inner end, push it through
-   the 688 into the pulley's bore, against the motor's shaft (roll: the
-   disc in the seat, the stub through the seat and the bridge, then
-   screw the seat onto the bridge's front, three M3 x 12). Let the
-   compound cure.
+8. The stubs: the pulleys' grub screws tight first. Wet the front half
+   of the pulley's bore with retaining compound (a cotton bud or a pipe
+   cleaner; for roll through the bridge's hole, along the axis), then
+   push the stub through the 688 into the bore, against the motor's
+   shaft (roll: the disc in the seat, the stub through the seat and the
+   bridge, then screw the seat onto the bridge's front, three M3 x 12).
+   Compound on the stub's end would mostly be wiped off in the 688. Let
+   the compound cure.
    The springs: measure one's rate first: stand it on a kitchen scale
    and push it down 2 mm (the grams the scale shows / 204 is its rate in
    N/mm; set `spr_k` to it and the build's echo, `outboard`, gives the
-   turns). Put the plate on the disc's rim, the spring, the nut slider
-   (nut in its pocket, towards the block), and screw the bolt in through
-   the block until the spring just touches both ends; then turn it in
-   2.9 turns (roll) or 4.3 turns (pitch). The disc finds its place itself. After
-   re-tensioning a belt, set the turns again from the first touch.
+   turns). Into the channel, from its open side: the M4 nut, pushed into
+   its pocket in the block's inner face; the pusher, its washer in the
+   recess towards the block; the spring; the plate against the disc's
+   rim. Run the jam nut onto the bolt, and screw the bolt in through
+   the block and the nut until its tip just holds the spring between
+   pusher and plate (no play left, no force yet); then turn it in 2.9
+   turns (roll) or 4.3 turns (pitch) and tighten the jam nut against the
+   block, holding the bolt. Turning in pushes the spring: if the bolt
+   turns but nothing moves, the nut is not in its pocket. The disc finds
+   its place itself. After re-tensioning a belt, set the turns again
+   from the first touch.
 9. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
    the board onto the shelf (four M2.5); screw the shelf onto the riser and

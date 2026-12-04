@@ -19,10 +19,13 @@
 //   pushes its rim along the slots, away from the other pulley, with a
 //   set force (ob_s): it finds the shaft wherever the shaft is, and a
 //   tenth of a millimetre does not matter. The spring sits in a channel
-//   between a plate (ob_slider) on the disc's rim and a nut slider
-//   (ob_nut_slider), whose M4 nut an M4 bolt through the channel's end
-//   block moves: turned from the spring's first touch, it sets the force
-//   (ob_s / spr_k / m4_pitch turns). The housing: roll's is a seat
+//   between a plate (ob_slider) on the disc's rim and a pusher
+//   (ob_pusher). An M4 hex bolt turns in a nut in a pocket in the inner
+//   face of the channel's end block (the spring presses it onto the
+//   pocket's floor) and pushes the pusher with its tip, on an M3 washer
+//   in its back: turned in from the spring's first touch, it sets the
+//   force (ob_s / spr_k / m4_pitch turns); a jam nut outside the block
+//   locks it. The housing: roll's is a seat
 //   (ob_seat) screwed on the carriage's front bridge (the stub through
 //   the bridge), pitch's is on the inside of an outer wall of the pitch
 //   motor mount. The force is chosen so the motor's two bearings share
@@ -97,8 +100,9 @@
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
 //   8 mm shaft collar; retaining compound
 // - outboard bearings: 2x 688-2RS, 8 mm steel rod ob_stub long (roll,
-//   pitch), 2x compression spring spr (music wire), 2x M4 x 25 hex bolt
-//   (ob_bolt) and M4 nut, 3x M3 x 12 (roll's seat)
+//   pitch), 2x compression spring spr (music wire), M4 hex bolts
+//   (ob_bolt: 20 roll, 25 pitch), 2x M4 nut, 2x M4 thin nut (DIN 439),
+//   2x M3 washer, 3x M3 x 12 (roll's seat)
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
@@ -342,16 +346,22 @@ ob_zs = 3.75;                // the spring's axis (and the bolt's) over the flan
 ob_ch = spr[0] / 2 + 0.3;    // the spring's channel: half width
 ob_rail = 1.6;               // the channel's walls
 ob_sl = 2;                   // the plate between the spring and the flange's rim
-ob_ns = 5;                   // the nut slider: the spring's other end, an M4 nut in it
-ob_blk = 6;                  // the block the adjuster (M4 x 25 hex bolt) goes through, its head outside
+ob_ps = 3;                   // the pusher: the spring's other end, the adjuster's tip on it
+ob_washer = [7, 0.5, 3.2];   // M3 washer (DIN 125) in the pusher's back under the tip: outside, thickness, hole
+ob_np = m4_nut[1] + 0.3;     // the adjuster's nut's pocket in the block's inner face: depth
+ob_nw = (m4_nut[0] + 0.2) / cos(30);        // its width across the corners
+ob_blk = ob_np + 4.5;        // the block: the pocket, the floor behind it
+ob_bw = 16;                  // the block's width (v)
+ob_jam = 2.2;                // the jam nut outside the block (DIN 439, thin)
+ob_head = 2.8;               // the hex bolt's head
 ob_base = 4;                 // roll: the seat's plate on the bridge's front
 ob_hole = b688[0] / 2 + ob_play + 0.5;      // the holes round the stub (stretched along u)
 // along u: the flange's rim at -ob_d / 2 (the flange in the middle), the
-// plate, the spring, the nut slider; the block's inner face leaves room for
-// the spring free with the flange all back
-ob_u_bi = -ob_d / 2 - ob_adj - ob_sl - spr[1] - ob_ns - 0.5;
+// plate, the spring, the pusher; the block's inner face (the nut's) leaves
+// room for the spring free with the flange all back and the bolt's tip flush
+ob_u_bi = -ob_d / 2 - ob_adj - ob_sl - spr[1] - ob_ps - 0.5;
 ob_u_be = ob_u_bi - ob_blk;
-ob_bolt = 25;                // the bolt's length under the head
+ob_bolt = [20, 25];          // the adjusters' hex bolts (DIN 933), length under the head: roll, pitch
 ob_face = pul_w / 2 + ob_gap;               // pitch: the flange's pulley side from the pulley's middle
 ob_mot = rm_face - rp_y;                    // the motor's face from its pulley's middle (the same for pitch, checked)
 ob_tip = ob_mot - mot_shaft[1];             // the motor shaft's end (towards the motor)
@@ -540,9 +550,28 @@ ob_lw = [for (f = ob_s) spr[1] - f / spr_k];     // the springs' working lengths
 spr_c = (spr[0] - spr[2]) / spr[2];
 spr_stress = 8 * max(ob_s) * (spr[0] - spr[2]) / (PI * pow(spr[2], 3)) * ((4 * spr_c - 1) / (4 * spr_c - 4) + 0.615 / spr_c);
 ob_stub_sigma = 32 * ob_s[0] * (ob_a[0] - pul_w / 2) / (PI * pow(b688[0], 3));   // roll's stub, bending at the pulley
-// the nut slider's front (towards the flange) at the working length, the bolt's tip
-ob_ns_u = [for (l = ob_lw) -ob_d / 2 - ob_sl - l];
-ob_bolt_tip = ob_u_be + ob_bolt;
+// the adjuster: its tip on the pusher's back, d the flange off the middle
+// (+ away from the block), l the spring's length
+function ob_tip_u(d, l) = -ob_d / 2 + d - ob_sl - l - ob_ps;
+// the bolt's head's outer face (u): at the working length with the flange
+// back by the motor's slot, or at the spring's first touch with the flange
+// in the middle (setting it); its far end at the working length with the
+// flange out by the slot: the head clear of the jam nut
+ob_head_u = [for (i = [0, 1]) min(ob_tip_u(-slot, ob_lw[i]), ob_tip_u(0, spr[1])) - ob_bolt[i] - ob_head];
+ob_head_far = [for (i = [0, 1]) ob_tip_u(slot, ob_lw[i]) - ob_bolt[i]];
+ob_roll_head = norm([rm_x, rm_z - shaft_z]) + ob_head_u[0] - tube_od / 2;   // roll: the head over the tube
+// the block's floor behind the nut, pushed by the nut, bends where the
+// block stands on its base (roll: the seat's plate; pitch: the wall): the
+// block's section with the nut's pocket and the bolt's hole out (u from its
+// inner face; rectangles [width, u0, u1, +1 or -1])
+function sect_s(rs) = let(a = [for (r = rs) r[3] * r[0] * (r[2] - r[1])],
+                          c = [for (r = rs) (r[1] + r[2]) / 2],
+                          at = a * [for (r = rs) 1], ub = a * c / at,
+                          i = [for (k = [0 : len(rs) - 1]) rs[k][3] * rs[k][0] * pow(rs[k][2] - rs[k][1], 3) / 12 + a[k] * pow(c[k] - ub, 2)] * [for (r = rs) 1])
+   i / max(ub, ob_blk - ub);
+ob_blk_s = sect_s([[ob_bw, 0, ob_blk, 1], [ob_nw, 0, ob_np, -1], [m4 + 0.1, ob_np, ob_blk, -1]]);
+ob_blk_sigma = max(ob_s[0] * (ob_zs + ob_ax), ob_s[1] * (ob_fl + ob_ax - ob_zs)) / ob_blk_s;
+ob_washer_p = max(ob_s) / (PI / 4 * (pow(ob_washer[0], 2) - pow(ob_washer[2], 2)));   // the washer on the pusher
 echo(roll = [str("ratio ", roll_ratio, ":1"), str("peak ", roll_peak, " N.m"), str(roll_peak / grip_r * 1000, " N at the grips"),
              str("hold ", roll_hold, " N.m: ", i_roll_hold, " A"), str("motor turns ", 2 * 90 * roll_ratio / 360),
              str("belt centres ", rm_c), str(z_roll[0], "T wrap ", wrap_m, " deg, ", teeth_m, " teeth"), str("belt peak ", roll_belt_peak, " N")]);
@@ -560,7 +589,8 @@ echo(outboard = [str("springs ", ob_s[0], " N (roll), ", ob_s[1], " N (pitch): "
                      ob_s[0] / spr_k / m4_pitch, ", ", ob_s[1] / spr_k / m4_pitch, " turns from touching; ", spr_stress, " MPa"),
                  str("roll motor front/rear at 2 N.m, 6 N.m, the peak: ", ob_roll_mot),
                  str("pitch motor front/rear at the peak: ", ob_pitch_mot), str("without the 688: ", ob_without, " N"),
-                 str("stubs ", ob_stub, " mm, ", ob_tip + pul_w / 2, " in the pulley; roll's ", ob_stub_sigma, " MPa")]);
+                 str("stubs ", ob_stub, " mm, ", ob_tip + pul_w / 2, " in the pulley; roll's ", ob_stub_sigma, " MPa"),
+                 str("adjusters: block ", ob_blk_sigma, " MPa, washer on the pusher ", ob_washer_p, " MPa; roll's head ", ob_roll_head, " mm over the tube")]);
 echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(cables = [str("drag chain ", chain_links, " links (", chain_len, " mm) and two end links"),
                str("bend centre ", chain_yc(1), " to ", chain_yc(0)), str("riser ", riser), str("board ", board_at, " z ", board_z)]);
@@ -582,18 +612,28 @@ assert(min(ob_lw) >= spr_solid + 0.5 && spr_stress <= spr_tau, "Spring too weak:
 assert(ob_stub_sigma <= 150, "Roll's stub bends too much");
 assert(pm_face - pb_x == ob_mot, "The motors sit differently behind their pulleys");
 assert(ob_tip + pul_w / 2 >= 12 && ob_tip >= 3, "Stub too short in the pulley's bore");
-// the adjuster: the bolt through the nut with the flange all back, short of
-// the plate with it all in; the nut slider clear of the block
-assert(ob_bolt_tip >= -ob_d / 2 - ob_adj - ob_sl - max(ob_lw) - ob_ns + m4_nut[1] + 1, "Adjuster bolt too short");
-assert(ob_bolt_tip <= -ob_d / 2 - ob_adj - ob_sl - 1, "Adjuster bolt too long");
-assert(-ob_d / 2 - ob_adj - ob_sl - max(ob_lw) - ob_ns >= ob_u_bi + 1, "Nut slider runs into the block");
+// the adjuster: the spring free at the bolt's tip flush with the nut, the
+// flange all back; the bolt's head clear of the jam nut (the flange out);
+// the pusher clear of the block; the block and the pusher hold the spring
+// all the time (a third of print_allow)
+assert(ob_tip_u(-ob_adj, spr[1]) >= ob_u_bi, "Adjuster: the spring not free with the bolt out");
+assert(max(ob_head_far) <= ob_u_be - ob_jam, "Adjuster bolt too short: its head on the jam nut");
+assert(ob_tip_u(-ob_adj, max(ob_lw)) >= ob_u_bi + 1, "Pusher runs into the block");
+assert(ob_blk_sigma <= print_allow / 3, "Adjuster's block too weak");
+assert(ob_washer_p <= print_allow / 3, "Adjuster's washer presses too hard on the pusher");
+assert(ob_washer[0] <= 2 * (ob_ch - 0.3) && ob_washer[2] < 4, "Adjuster's washer: too wide, or its hole lets the bolt through");
+assert(2 * ob_ch >= ob_nw && ob_zs + m4_nut[0] / 2 + 0.1 <= ob_top, "Adjuster's nut does not go in along the channel");
 assert(pm_y + ob_u_be >= stop_r, "Pitch spring's block in front of the mount");
+// pitch: the bolt's head in front of the mount over the clamp arm, behind its clamps (the tube all in)
+assert(pb_z - m4_nut[0] / cos(30) / 2 >= pb_back + 2 && pm_y + ob_head_u[1] >= car_y1 + cl[1] + 2, "Pitch adjuster's head hits the carriage");
+assert(ob_bw <= 18, "Pitch adjuster's block wider than its wall");
 assert(pm_y + pw_r <= case_back - wall - 1, "Pitch's outboard wall hits the case's back");
 assert(pw[1] - pw[0] >= 3.5, "Pitch's outboard wall too thin");
 assert(z_rail + 6 <= pb_z - pul_flange_d[1] / 2 - 3, "Pitch mount's base under the pulley too high");
 assert(rm_z + ob_rw <= case_h - wall - 2, "Roll's bridge hits the case's top");
-// roll: the adjuster's head clear of the tube (it goes on in front of the bridge)
-assert(norm([rm_x, rm_z - shaft_z]) + ob_u_be - 3 - 4.5 >= tube_od / 2 + 2, "Roll adjuster's head hits the tube");
+// roll: the adjuster's head clear of the tube (it goes on in front of the
+// bridge); it touches it only at the first touch with the motor all slack
+assert(ob_roll_head >= 2 && norm([rm_x, rm_z - shaft_z]) + ob_tip_u(-slot, spr[1]) - ob_bolt[0] - ob_head >= tube_od / 2, "Roll adjuster's head hits the tube");
 assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the wheel");
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
@@ -1006,26 +1046,29 @@ module ob_ring() {
 module ob_slider() {
    translate([-ob_sl, -(ob_ch - 0.3), ob_sz[0]]) cube([ob_sl, 2 * (ob_ch - 0.3), ob_sz[1] - ob_sz[0]]);
 }
-// the nut slider: the spring's other end, the adjuster's M4 nut in it (its
-// pocket open towards the bolt's head)
-module ob_nut_slider() {
+// the pusher: the spring's other end; the adjuster's tip pushes it through
+// a washer in a recess in its back
+module ob_pusher() {
    difference() {
-      translate([-ob_ns, -(ob_ch - 0.3), ob_sz[0]]) cube([ob_ns, 2 * (ob_ch - 0.3), ob_sz[1] - ob_sz[0]]);
-      translate([-ob_ns - 1, 0, ob_zs]) rotate([0, 90, 0]) cylinder(d = m4, h = ob_ns + 2);
-      translate([-ob_ns - 1, 0, ob_zs]) rotate([0, 90, 0]) rotate(30) cylinder(d = (m4_nut[0] + 0.2) / cos(30), h = m4_nut[1] + 1.2, $fn = 6);
+      translate([-ob_ps, -(ob_ch - 0.3), ob_sz[0]]) cube([ob_ps, 2 * (ob_ch - 0.3), ob_sz[1] - ob_sz[0]]);
+      translate([-ob_ps - 1, 0, ob_zs]) rotate([0, 90, 0]) cylinder(d = ob_washer[0] + 0.3, h = ob_washer[1] + 1);
    }
 }
 // the housing's outline (u, v): round the flange's room, along the
-// channel out to the block
+// channel out to the block (wider)
 module ob_body_2d() {
    ob_stretch(ob_play) circle(r = ob_d / 2 + 0.5 + ob_rail);
    translate([ob_u_be, -(ob_ch + ob_rail)]) square([-ob_u_be, 2 * (ob_ch + ob_rail)]);
+   translate([ob_u_be, -ob_bw / 2]) square([ob_blk, ob_bw]);
 }
 // the housing's cuts, z0 to z1: the flange's room, the channel (up to its
-// top at most), the bolt, the stub's hole
+// top at most), the nut's pocket in the block's inner face (the nut goes in
+// along the channel; the spring presses it onto the pocket's floor), the
+// bolt, the stub's hole
 module ob_cuts(z0, z1) {
    translate([0, 0, z0]) linear_extrude(z1 - z0) ob_stretch(ob_play) circle(r = ob_d / 2 + 0.5);
    translate([ob_u_bi, -ob_ch, z0]) cube([-ob_d / 2 + ob_adj + 1 - ob_u_bi, 2 * ob_ch, max(z1, ob_top) - z0]);
+   translate([ob_u_bi - ob_np, 0, ob_zs]) rotate([0, 90, 0]) rotate(30) cylinder(d = ob_nw, h = ob_np + 0.01, $fn = 6);
    translate([ob_u_be - 1, 0, ob_zs]) rotate([0, 90, 0]) cylinder(d = m4 + 0.1, h = ob_blk + 2);
    translate([0, 0, -50]) linear_extrude(51) ob_stretch() circle(r = ob_hole);
 }
@@ -1596,14 +1639,15 @@ module roll_motor_part(cy) {
    }
 }
 // an outboard bearing (i: roll 0, pitch 1): the flange, the 688, the stub
-// (from the bearing's far face into the pulley), the spring and its sliders
-// as set, the adjuster
+// (from the bearing's far face into the pulley), the spring, the plate and
+// the pusher as set, the adjuster (bolt, nut in the block, jam nut, washer)
 module ob_part(i) {
    lw = ob_lw[i];
+   tip = ob_tip_u(0, lw);
    color(c_print2) {
       ob_ring();
       translate([-ob_d / 2, 0, 0]) ob_slider();
-      translate([-ob_d / 2 - ob_sl - lw, 0, 0]) ob_nut_slider();
+      translate([-ob_d / 2 - ob_sl - lw, 0, 0]) ob_pusher();
    }
    color(c_steel) {
       difference() {
@@ -1615,11 +1659,19 @@ module ob_part(i) {
          cylinder(d = spr[0], h = lw);
          translate([0, 0, -1]) cylinder(d = spr[0] - 2 * spr[2], h = lw + 2);
       }
-      translate([ob_u_be, 0, ob_zs]) rotate([0, 90, 0]) {
-         cylinder(d = 4, h = ob_bolt);
-         translate([0, 0, -2.8]) cylinder(d = 7 / cos(30), h = 2.8, $fn = 6);
+      translate([tip - ob_bolt[i], 0, ob_zs]) rotate([0, 90, 0]) {
+         cylinder(d = 4, h = ob_bolt[i]);
+         translate([0, 0, -ob_head]) cylinder(d = 7 / cos(30), h = ob_head, $fn = 6);
       }
-      translate([-ob_d / 2 - ob_sl - lw - ob_ns, 0, ob_zs]) rotate([0, 90, 0]) rotate(30) cylinder(d = m4_nut[0] / cos(30), h = m4_nut[1], $fn = 6);
+      translate([tip, 0, ob_zs]) rotate([0, 90, 0]) difference() {
+         cylinder(d = ob_washer[0], h = ob_washer[1]);
+         translate([0, 0, -1]) cylinder(d = ob_washer[2], h = ob_washer[1] + 2);
+      }
+      for (u = [ob_u_bi - ob_np, ob_u_be - ob_jam]) translate([u, 0, ob_zs]) rotate([0, 90, 0]) rotate(30)
+         difference() {
+            cylinder(d = m4_nut[0] / cos(30), h = u < ob_u_be ? ob_jam : m4_nut[1], $fn = 6);
+            translate([0, 0, -1]) cylinder(d = 4, h = 5);
+         }
    }
 }
 module ob_roll_part(cy) { translate([0, cy, 0]) ob_roll() { ob_part(0); color(c_print) ob_seat(); } }
@@ -1776,7 +1828,7 @@ translate([0, 0, idl_top]) mirror([0, 0, 1]) idler_block(); // Make module idler
 rotate([90, 0, 0]) stop_block(); // Make module stop
 ob_ring(); // Make module ob_ring
 rotate([0, 90, 0]) ob_slider(); // Make module ob_slider
-rotate([0, 90, 0]) ob_nut_slider(); // Make module ob_nut_slider
+rotate([0, 90, 0]) ob_pusher(); // Make module ob_pusher
 translate([0, 0, ob_ax + ob_base]) ob_seat(); // Make module ob_seat
 translate([0, 0, pb_low + pld + clamp_t]) mirror([0, 0, 1]) clamp(); // Make module clamp
 translate([0, 0, case_h]) mirror([0, 0, 1]) case_front_hood(); // Make module case_front
