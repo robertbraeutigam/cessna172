@@ -118,8 +118,8 @@ desk_low = -(desk.z + desk_skirt);    // the desk's underside at its front edge
 // wheel's reach) is the Saitek yoke's (spec sheet: 310 mm wide (the
 // wheel), 380-464 mm deep with the shaft in / out). Copies of ffb.scad's
 // values (case_x, case_d, case_h, shaft_z, tube_od, bar, bar_dx, bar_len).
-yoke_housing = [243, 412, 130];   // the case: width, depth, height
-ffb_x0 = -136;               // the case's left side from the tube's axis
+yoke_housing = [254.5, 491, 130];   // the case: width, depth, height
+ffb_x0 = -132.5;              // the case's left side from the tube's axis
 ffb_h = yoke_housing.z;      // the force feedback yoke's height
 ffb_back = 36;               // its case front behind the desk edge
 yoke_shaft_z = 65;           // shaft center above the desk (the yoke column)
@@ -127,7 +127,7 @@ yoke_shaft_d = 25;           // the control tube through the sheet
 yoke_hole_d = 32;            // its round hole in the sheet
 ffb_bar = [20, 40];          // the yoke bars, 2040 on edge
 ffb_bar_dx = 85;             // their middles from the tube's axis
-ffb_bar_len = 450;           // from the front rail to the rear rail
+ffb_bar_len = 550;           // from the front rail to the rear rail
 yoke_play = 5;               // housing to the crossbars
 yoke_reach = 100;            // housing front to the wheel's front, shaft in (spec: 380 deep) (view only)
 yoke_wheel_t = 45;           // the wheel with its grips, front to back

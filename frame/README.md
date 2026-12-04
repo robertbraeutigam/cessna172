@@ -73,12 +73,12 @@ parts, each built on its own and then bolted together:
   the brace for it).
 
 **Yoke**: the [force feedback base](../yoke/ffb.md)
-(`yoke/ffb.scad`; its case `yoke_housing`, 243 x 412 mm, 130 mm high,
+(`yoke/ffb.scad`; its case `yoke_housing`, 254.5 x 491 mm, 130 mm high,
 `ffb_h`) stands on the desk 36 mm behind the desk edge (`ffb_back`),
 behind the front rail (checked), so the instruments' cases fit in front
 of it. It is built on two 2040 bars of the desk part standing on edge
 (`ffb_bar`, 85 mm either side of the column, `ffb_bar_dx`), from the
-front rail to the rear rail and as long as the crossbars (450 mm,
+front rail to the rear rail and as long as the crossbars (550 mm,
 checked), two corner brackets on each end: the pilot's pull and push
 and leaning on the wheel go through them into both rails. Its control
 tube (25 mm, `yoke_shaft_d`) comes through a round hole in the yoke sheet
@@ -253,14 +253,14 @@ components are cut when they arrive.
 All values are in `frame.inc.scad`; the layout (cut-outs, screw holes) is
 computed from the component sizes and the 172N positions, and the build
 prints the cut list (`echo`). With the current guesses the frame is 900 x
-510 mm, the panel 330 mm high above the desk, the lower panel 140 mm
+610 mm, the panel 330 mm high above the desk, the lower panel 140 mm
 below it (the sheets' sizes are in the table above). With the ears the
 frame takes 1000 mm of the desk width.
 
 | Part | 2020 bars |
 |------|-----------|
 | front part (cut) | bottom bar 900, 3 uprights 430 (left end, post, right end), top bar 900 |
-| desk part | front rail 1000, rear rail 900, 3 crossbars 450, PSU bar 450, 3 braces 200 (cut square); 2040: 2 yoke bars 450 |
+| desk part | front rail 1000, rear rail 900, 3 crossbars 550, PSU bar 550, 3 braces 200 (cut square); 2040: 2 yoke bars 550 |
 
 | File | Parts |
 |------|-------|
@@ -285,7 +285,7 @@ behind the sheet (`switch_depth`) and the panel height the monitor allows
 | Qty | Part | Use |
 |-----|------|-----|
 | 14 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, the PSU bar, 3 braces (cut square) |
-| 2 | 2040 extrusion, 6 mm slot, 450 mm | desk part: the yoke bars, under the [force feedback base](../yoke/ffb.md) |
+| 2 | 2040 extrusion, 6 mm slot, 550 mm | desk part: the yoke bars, under the [force feedback base](../yoke/ffb.md) |
 | 6 | 45 degree connector for 2020 | brace ends |
 | - | corner brackets, M5 screws, M5 T-nuts | frame joints (the PSU bar's too), and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
