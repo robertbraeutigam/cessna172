@@ -271,6 +271,17 @@ upside down, so the bearings push along its layers. The build checks the
 wall behind the outer seat in shear (`idl_tear`, at most a third of
 `print_allow`).
 
+The roll motor's pulley runs 27.5 mm in front of the mount's plate, so
+the belt's pull also twists the motor about the vertical: its flange
+presses on the plate's right side, over the beam, and its two left
+screws pull the plate's free end back (180 N at peak). A web from the
+tensioning lug back to the rear bridge rests on the bridge's front face
+and takes that (the belt only ever pulls one way), so the plate spans
+only from the web to the foot (`rm_sigma`, at most a third of
+`print_allow`: the pretension is always there). The foot's two M4 hold
+the mount down against the belt tipping it over the keel's edge, on
+washers.
+
 | | load | rating | |
 |-|------|--------|-|
 | tube, 25 x 5 aluminium, 300 N at 323 mm from the front bearing | 73 MPa | 6060 T5: 120 MPa | safety factor 1.65, 2.9 mm deflection at the wheel |
@@ -283,6 +294,8 @@ wall behind the outer seat in shear (`idl_tear`, at most a third of
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
 | idler, the pilot pulling (2 x 100 N pretension + 149 N) | 349 N | | the outer 608 502 N, the inner 153 N (static 1370 N) |
 | idler block, the wall behind the outer 608 (4 mm) | 3.5 MPa in shear | printed: 5 MPa allowed | along the layers |
+| roll motor plate between web and foot (180 N) | 2.8 MPa | printed: 5 MPa allowed | along the layers |
+| roll motor mount's outer foot bolt (tipping) | 294 N, 6.1 MPa under its washer | printed: 15 MPa allowed | |
 | tensioning nuts' washers on their pockets' floors (pitch 349 N, roll 420 N) | 6.2 / 7.4 MPa | printed: 15 MPa allowed | in compression |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
@@ -347,6 +360,7 @@ The control tube, which the base shares with the wheel, is on the
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
 | 10 | M4 x 25 screw, nut | motor mounts, clamps |
+| 2 | M4 washer (DIN 125, 9 x 0.8) | under the roll motor mount's foot bolts |
 | 8 | M4 x 10 screw | motor flanges |
 | 2 | M5 x 25 screw, fully threaded, 2 M5 nuts, M5 washer (DIN 125, 10 x 1) | belt tensioning screws (washer and nut in the lug's pocket, a jam nut) |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
@@ -400,7 +414,10 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    a nut into the lug's pocket (from the motor's side, before the motor), the
    tensioning screw with its jam nut through the lug into it; the motor's
    screws loose, turn the screw until the belt is tight, tighten the
-   motor's screws, then the jam nut against the lug.
+   motor's screws, then the jam nut against the lug. The web behind the
+   mount's plate rests on the rear bridge's front face: if it keeps the
+   foot's holes off the beam's, sand its end. Washers under the foot's
+   two M4.
 6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount (with the motor and its 15T) onto
    its back; the stop blocks onto the right bar. Rubber pads on the stop

@@ -174,7 +174,7 @@ bush_flange = 1;             // behind its end
 
 // --- Screws ---
 m3 = 3.3; m3_pilot = 2.8; m3_head = [5.5, 3];
-m4 = 4.4; m4_nut = [7, 3.2]; m4_head = [7, 4];
+m4 = 4.4; m4_nut = [7, 3.2]; m4_head = [7, 4]; m4_washer = [9, 0.8];   // DIN 125
 m5 = 5.3; m5_pilot = 4.2; m5_head = [9.5, 5]; m5_nut = [8, 4];
 
 // --- Electronics and cables, MEASURE ---
@@ -460,6 +460,7 @@ echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MP
 echo(idler = [str(idl_load, " N on the idler"), str("608s ", idl_out, " / ", idl_in, " N"), str("wall behind the outer seat ", idl_tear, " MPa in shear")],
      idler_rod = idl_rod[1] - idl_rod[0]);
 echo(tensioning_nuts = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa"), str("roll ", ts_force[1], " N, ", ts_bear[1], " MPa")]);
+echo(roll_mount = [str("plate ", rm_pull, " N back at its free end, ", rm_sigma, " MPa"), str("foot bolt ", rm_bolt, " N, ", rm_washer_p, " MPa under its washer")]);
 echo(stops = [str("roll lug ", lug_force, " N"), str("60T screws ", screw_force, " N each")]);
 echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(cables = [str("drag chain ", chain_links, " links (", chain_len, " mm) and two end links"),
@@ -481,6 +482,9 @@ assert(bridge_sigma <= print_allow, "Carriage bridges too weak where they reach 
 assert(idl_out <= b608_c0 / 1.5, "Idler bearings overloaded");
 assert(idl_tear <= print_allow / 3, "Idler block's bearing seats too weak");   // shear, along the layers
 assert(max(ts_bear) <= print_allow, "Tensioning nuts press too hard on their pockets");   // compression
+assert(rm_sigma <= print_allow / 3, "Roll motor plate bends too much between web and foot");   // a constant part
+assert(rm_washer_p <= print_allow, "Roll motor mount's foot bolts press too hard");
+assert(rl_x[0] < 30 && rw[3] <= br_top && rw[1] == car_l - br_t, "Roll motor mount's web misses the rear bridge");
 assert(idl_xo <= -bar_dx - bar.x / 2 && idl_xi - b608[2] >= -bar_dx + bar.x / 2, "Idler block does not span the bar");
 assert(idl_xi + collar.y <= -(tube_od + 9) / 2 - 10, "Idler rod's collar near the tube");
 assert(z_web >= 10, "Bridge webs too close to the desk");
@@ -504,6 +508,8 @@ assert(rp_flange_r + 3 <= bar_dx - blk.x / 2, "Roll pulley runs into the beams")
 // the roll motor: over the right beam, clear of the bridge's bearing
 // housing, the pitch motor and the case
 assert(rm_z - mot_sq / 2 >= z_beam + 1, "Roll motor sits on the right beam");
+// over the slots' range: at their tube end (belt off) it clears the beam by a hair
+assert(rm_z - mot_sq / 2 - slot * rm_dir.y > z_beam && rm_z + mot_sq / 2 + slot * rm_dir.y + 1 <= case_h - wall, "Roll motor's slots take it onto the beam or the case's top");
 assert(rm_x - mot_sq / 2 >= brg.y / 2 + br_wall + 3, "Roll motor runs into the rear bridge");
 assert(rm_x + mot_sq / 2 + 3 <= case_x[1] - wall, "Roll motor runs into the case");
 assert(rm_z + mot_sq / 2 + 2 <= case_h - wall, "Roll motor runs into the case's top");
@@ -782,11 +788,27 @@ rm_dir = [rm_x, rm_z - shaft_z] / rm_c;       // the motor's slots: towards the 
 // left side; the slots take the cross component
 rl_x = [rm_x - mot_sq / 2 - slot * rm_dir.x - 1 - 11, rm_x - mot_sq / 2 - slot * rm_dir.x - 1];   // the lug (x)
 rl_y1 = rm_face + ts[1] + 7;                  // its back (y)
+// the web from the lug back to the rear bridge's front face: the belt's
+// pull ahead of the plate twists the motor, its flange's left screws pull
+// the plate's free end back; the web rests on the bridge and takes it
+// (always this way: the belt only pulls), so the plate spans web to foot
+rw = [rm_face, car_l - br_t, z_beam, br_top];   // its y and z ranges
 // the tensioning nuts on their pockets' floors, the pilot pulling: pitch the
 // idler's load, roll both strands over the 14T, over cos of the slots' angle
 ts_area = PI / 4 * (m5_washer[0] * m5_washer[0] - m5 * m5);   // under the washer
 ts_force = [idl_load, (2 * belt_t0 + t_peak / (r_rm / 1000)) / rm_dir.x];
 ts_bear = ts_force / ts_area;
+// the roll motor mount, the pilot pulling: the belt's pull (ts_force[1]
+// rm_dir.x along x) ahead of the motor's face twists it about z; its left
+// screws pull the plate back, which spans from the web to the foot
+rm_twist = ts_force[1] * rm_dir.x * rm_dir.x * (rm_face - rp_y);
+rm_pull = rm_twist / (mot_holes / 2 + mot_sq / 2);   // the left screws against the flange's right edge
+rm_span = [rm_x - mot_holes / 2 - (rl_x[0] + rl_x[1]) / 2, bar_dx - blk.x / 2 - (rm_x - mot_holes / 2)];
+rm_sigma = 6 * rm_pull * rm_span[0] * rm_span[1] / (rm_span[0] + rm_span[1]) / ((rm_z + mot_sq / 2 - z_beam) * rm_plate[1] * rm_plate[1]);
+// tipping over the keel's top edge (x_web - kw), held by the foot's two M4
+rm_tip = ts_force[1] * rm_dir.x * (rm_dir.x * (rm_z - z_beam) - rm_dir.y * (rm_x - (x_web - kw)));
+rm_bolt = rm_tip * (rm_foot_bolts[1] - (x_web - kw)) / (pow(rm_foot_bolts[0] - (x_web - kw), 2) + pow(rm_foot_bolts[1] - (x_web - kw), 2));
+rm_washer_p = rm_bolt / (PI / 4 * (m4_washer[0] * m4_washer[0] - m4 * m4));
 
 module roll_motor_mount() {
    x0 = rl_x[0];
@@ -803,11 +825,9 @@ module roll_motor_mount() {
          // the motor side: gusset right of the body
          translate([x1 - 4, rm_plate[0] + rm_plate[1], z_beam]) rotate([90, 0, 90]) linear_extrude(4)
             polygon([[0, 0], [30, 0], [0, 40]]);
-         // the tensioning screw's lug behind the plate, its underside 45 degrees
-         hull() {
-            translate([rl_x[0], rm_plate[0], rm_z - 9]) cube([rl_x[1] - rl_x[0], rl_y1 - rm_plate[0], 18]);
-            translate([rl_x[0], rm_plate[0], rm_z - 9 - (rl_y1 - rm_face)]) cube([rl_x[1] - rl_x[0], rm_plate[1], 1]);
-         }
+         // the tensioning screw's lug behind the plate, on the web to the rear bridge
+         translate([rl_x[0], rm_plate[0], z_beam]) cube([rl_x[1] - rl_x[0], rl_y1 - rm_plate[0], rm_z + 9 - z_beam]);
+         translate([rl_x[0], rw[0] - 0.01, rw[2]]) cube([rl_x[1] - rl_x[0], rw[1] - rw[0] + 0.01, rw[3] - rw[2]]);
       }
       along_x(m5, rl_x[0] - 1, rl_x[1] + 1, rm_face + ts[1], rm_z);
       // the nut's pocket, open to the motor, a corner up (printed upright)
@@ -818,7 +838,10 @@ module roll_motor_mount() {
          hull() for (s = [-slot, slot]) translate(s * rm_dir) circle(d = 24);   // the shaft and the pulley's hub
       }
       translate([rm_x, rm_face - mot_boss[1] - 0.4, rm_z]) rotate([-90, 0, 0]) linear_extrude(5) mirror([0, 1]) nema_boss_2d(rm_dir);
-      for (x = rm_foot_bolts) translate([x, rm_plate[0] - 6, z_beam - 1]) cylinder(d = m4, h = 30);
+      for (x = rm_foot_bolts) translate([x, rm_plate[0] - 6, z_beam - 1]) {
+         cylinder(d = m4, h = 30);
+         translate([0, 0, 10]) cylinder(d = m4_washer[0] + 1, h = 30);   // the washer and head clear of the gussets
+      }
    }
 }
 
