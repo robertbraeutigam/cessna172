@@ -282,8 +282,10 @@ slot = 3;                    // the motors' holes slotted +- this (belt tension)
 // the belt's pull rests on the screw and presses the nut on the pocket's
 // floor, not on the slots' friction (which PETG under the screw heads
 // loses as it creeps)
-ts = [25, 4];                // M5 length; its end behind the motor's face
+ts = [25, 3];                // M5 length; its end behind the motor's face
 ts_pocket = [m5_nut[0] + 0.3, m5_nut[1] + 0.3];   // the nut's pocket: across flats, depth
+m5_washer = [10, 1];         // DIN 125: outside diameter, thickness
+ts_washer = [m5_washer[0] + 0.4, m5_washer[1] + 0.1];   // its seat under the nut: diameter, depth
 // pitch belt: its plane outside the left bar, the carriage clamped into
 // the lower strand
 pb_x = -111;
@@ -486,9 +488,10 @@ assert(z_web >= 10, "Bridge webs too close to the desk");
 assert(ts[0] >= m5_nut[1] + 1 + pm_y - mot_sq / 2 + slot - stop_r, "Pitch tensioning screw too short");
 assert(ts[0] >= m5_nut[1] + 1 + rm_x - mot_sq / 2 + slot * rm_dir.x - rl_x[0], "Roll tensioning screw too short");
 assert(pm_face + pl[0] + 1 <= riser[0][0], "Pitch tensioning lug runs into the riser");
-assert(pl[1] - stop_r - ts_pocket[1] >= 6 && rl_x[1] - rl_x[0] - ts_pocket[1] >= 5, "Tensioning lugs too thin behind the nut");
-assert(pts[0] + ts_pocket[0] / 2 + 1 <= pm_face + pl[0] && pts[1] + ts_pocket[0] / cos(30) / 2 + 2 <= pts[1] + 8, "Pitch tensioning nut's pocket off its lug");
-assert(rm_face + ts[1] + ts_pocket[0] / 2 + 1.5 <= rl_y1 && ts_pocket[0] / cos(30) / 2 + 2 <= 9, "Roll tensioning nut's pocket off its lug");
+ts_pocket_r = max(ts_pocket[0] / cos(30), ts_washer[0]) / 2;   // the pocket's widest
+assert(pl[1] - stop_r - ts_pocket[1] - ts_washer[1] >= 6 && rl_x[1] - rl_x[0] - ts_pocket[1] - ts_washer[1] >= 5, "Tensioning lugs too thin behind the nut");
+assert(pts[0] + ts_pocket_r + 1 <= pm_face + pl[0] && ts_pocket_r + 2 <= 8, "Pitch tensioning nut's pocket off its lug");
+assert(rm_face + ts[1] + ts_pocket_r + 1.5 <= rl_y1 && ts_pocket_r + 2 <= 9, "Roll tensioning nut's pocket off its lug");
 assert(rm_plate[0] >= rp_hub[1] + 0.5, "Roll motor plate runs into the 60T's hub");
 assert(rm_z - m5_head[0] / 2 - shaft_z >= brg_ring / 2 + 3, "Roll tensioning screw runs into the back spacer");
 assert(rl_y1 + 3 <= car_l - br_t, "Roll tensioning lug runs into the rear bridge");
@@ -777,11 +780,11 @@ rm_dir = [rm_x, rm_z - shaft_z] / rm_c;       // the motor's slots: towards the 
 // the roll motor's tensioning screw: along x at the motor's height, in a
 // lug behind the plate (extended inwards for it), against the motor's
 // left side; the slots take the cross component
-rl_x = [rm_x - mot_sq / 2 - slot * rm_dir.x - 1 - 10, rm_x - mot_sq / 2 - slot * rm_dir.x - 1];   // the lug (x)
+rl_x = [rm_x - mot_sq / 2 - slot * rm_dir.x - 1 - 11, rm_x - mot_sq / 2 - slot * rm_dir.x - 1];   // the lug (x)
 rl_y1 = rm_face + ts[1] + 7;                  // its back (y)
 // the tensioning nuts on their pockets' floors, the pilot pulling: pitch the
 // idler's load, roll both strands over the 14T, over cos of the slots' angle
-ts_area = sqrt(3) / 2 * m5_nut[0] * m5_nut[0] - PI * m5 * m5 / 4;
+ts_area = PI / 4 * (m5_washer[0] * m5_washer[0] - m5 * m5);   // under the washer
 ts_force = [idl_load, (2 * belt_t0 + t_peak / (r_rm / 1000)) / rm_dir.x];
 ts_bear = ts_force / ts_area;
 
@@ -809,6 +812,7 @@ module roll_motor_mount() {
       along_x(m5, rl_x[0] - 1, rl_x[1] + 1, rm_face + ts[1], rm_z);
       // the nut's pocket, open to the motor, a corner up (printed upright)
       along_x(ts_pocket[0] / cos(30), rl_x[1] - ts_pocket[1], rl_x[1] + 1, rm_face + ts[1], rm_z, 6);
+      along_x(ts_washer[0], rl_x[1] - ts_pocket[1] - ts_washer[1], rl_x[1] - ts_pocket[1] + 0.01, rm_face + ts[1], rm_z);
       translate([rm_x, rm_plate[0] - 1, rm_z]) rotate([-90, 0, 0]) linear_extrude(rm_plate[1] + 2) mirror([0, 1]) nema_holes_2d(rm_dir);
       translate([rm_x, rm_plate[0] - 1, rm_z]) rotate([-90, 0, 0]) linear_extrude(rm_plate[1] + 2) mirror([0, 1]) {
          hull() for (s = [-slot, slot]) translate(s * rm_dir) circle(d = 24);   // the shaft and the pulley's hub
@@ -841,9 +845,11 @@ module pitch_motor_mount() {
          translate([pm_face - 0.01, y0, z_rail]) cube([pl[0] + 0.01, pl[1] - y0, pts[1] + 8 - z_rail]);
       }
       translate([pts[0], y0 - 1, pts[1]]) rotate([-90, 0, 0]) cylinder(d = m5, h = pl[1] - y0 + 2);
-      // the nut's pocket, open to the motor, flats to the sides
+      // the nut's pocket, open to the motor, flats to the sides, the washer's seat under it
       translate([pts[0], pl[1] - ts_pocket[1], pts[1]]) rotate([-90, 0, 0]) rotate(30)
          cylinder(d = ts_pocket[0] / cos(30), h = ts_pocket[1] + 1, $fn = 6);
+      translate([pts[0], pl[1] - ts_pocket[1] - ts_washer[1], pts[1]]) rotate([-90, 0, 0])
+         cylinder(d = ts_washer[0], h = ts_washer[1] + 0.01);
       translate([pm_plate[0] - 1, pm_y, pb_z]) rotate([0, 90, 0]) linear_extrude(pm_plate[1] + 2) rotate(-90) {
          nema_holes_2d([1, 0]);
          hull() for (s = [-slot, slot]) translate([s, 0]) circle(d = 24);
@@ -1402,10 +1408,15 @@ module stops_part() {
    }
 }
 // a tensioning screw: its end at the origin, along -z; the lug's faces
-// (motor side, other side) from it: the nut in its pocket, the jam nut
+// (motor side, other side) from it: the nut in its pocket on its washer,
+// the jam nut
 module ts_part(lug) {
    color(c_steel) {
       translate([0, 0, -ts[0]]) cylinder(d = 5, h = ts[0]);
+      translate([0, 0, -lug[0] - ts_pocket[1] - m5_washer[1]]) difference() {
+         cylinder(d = m5_washer[0], h = m5_washer[1]);
+         translate([0, 0, -1]) cylinder(d = m5, h = 3);
+      }
       translate([0, 0, -ts[0] - m5_head[1]]) cylinder(d = m5_head[0], h = m5_head[1]);
       for (z = [-lug[0] - m5_nut[1], -lug[1] - m5_nut[1]])
          translate([0, 0, z]) cylinder(d = m5_nut[0] / cos(30), h = m5_nut[1], $fn = 6);
