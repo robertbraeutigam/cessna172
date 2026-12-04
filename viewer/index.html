@@ -17,6 +17,7 @@
 </head>
 <body>
 <div id="stage"></div>
+<div id="progress" hidden><div id="progress-bar"></div></div>
 
 <header id="bar">
   <div class="titles">
@@ -24,6 +25,7 @@
     <div id="sub"></div>
   </div>
   <nav>
+    <a id="cockpit" href="?m=frame/frame" hidden>Cockpit</a>
     <a id="readme" href="#" target="_blank" rel="noopener">README</a>
   </nav>
 </header>
@@ -41,6 +43,7 @@
   <button id="card-close" title="Close (Esc)">×</button>
   <h3 id="card-title"></h3>
   <div id="card-file"></div>
+  <div id="card-links" hidden></div>
   <div class="buttons">
     <button id="card-focus">Focus</button>
     <button id="card-isolate">Isolate</button>

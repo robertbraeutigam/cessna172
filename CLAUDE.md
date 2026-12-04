@@ -528,9 +528,11 @@ its own top-level directory; new components should follow the same layout.
 
 - `viewer/` — not a component (no Makefile, no README): the interactive
   3D view, a static page (`index.html`, `viewer.js`, `viewer.css`,
-  three.js 0.187 from jsDelivr), deployed as it is. It shows a file's
-  `Make part` 3MFs (see Parts below), in OpenSCAD's coordinates turned
-  z up, from the views' `main` direction (`VIEW_DIR`).
+  three.js 0.187 from jsDelivr), deployed as it is, and `glb.py`, which
+  every Makefile runs on the parts (see Parts below). It shows a file's
+  `Make part` parts, in OpenSCAD's coordinates turned z up, from its
+  `main` view's camera; the frame's (`?m=frame/frame`) is the complete
+  cockpit, its components linked to their own views.
 
 - `frame/` — the aluminium extrusion frame on the desk and the 3 mm
   plywood or HDF panel sheets over it, all 2020 profile (but the yoke's
@@ -615,7 +617,7 @@ other docs files. The scad header comments stay as the in-source summary.
 The README images are not committed. The `Build` workflow
 (`.github/workflows/build.yml`) runs `make` in every component on each push
 and, on `master`, deploys the STLs, PNGs, PDFs and the 3D view's parts
-(3MFs, `_parts.json`) to GitHub Pages at
+(`.glb.gz`, `_parts.json`) to GitHub Pages at
 `https://robertbraeutigam.github.io/cessna172/<component>/<file>`, and
 `viewer/` (the 3D view, three.js from a CDN) beside them; the
 READMEs link there. It caches each component's `target/` together with
@@ -727,20 +729,29 @@ layouts) in `*_view` / `*_part` modules so they never end up in an STL.
 //pot_part(true, rod_x(1), ear_y(1)); // Make part throttle_pot 0,0,35
 ```
 
-`// Make part <name> <x>,<y>,<z>` renders that line alone to
-`target/<file>_<name>.3mf`, with its `color()`s (the 3MF export keeps
-them), and `target/<file>_parts.json` lists the file's parts in their
+`// Make part <name> <x>,<y>,<z> [<component>/<file>]` renders that line
+alone to `target/<file>_<name>.3mf`, with its `color()`s (the 3MF export
+keeps them), and `viewer/glb.py` (Python, standard library only) makes
+that the gzipped binary glTF the viewer loads,
+`target/<file>_<name>.glb.gz` (one mesh per colour and its feature edges;
+the browser parses a 3MF's XML far too slowly for the cockpit's million
+triangles). `target/<file>_parts.json` lists the file's parts in their
 order, each with its offset (mm, the file's coordinates) when the view is
-exploded; the offset is required. They make the interactive 3D view in
-the browser (`viewer/`, deployed with the renders:
+exploded (required) and the file it comes from, if given (the frame's
+parts: the viewer links that component's README and, if it has parts,
+its own 3D view), and the camera of the file's `main` view (or its first
+view's), which the viewer starts from. They make the interactive 3D view
+in the browser (`viewer/`, deployed with the renders:
 `viewer/?m=<component>/<file>`; `&part=<name>` selects a part,
 `&exploded` opens it exploded): it turns, zooms, explodes, picks parts
 out, and lists them by name (`_` as spaces). Parts are view-only like the
 views (the `*_part` modules), the whole of the assembled design, each
 piece someone would want to pick out (a pot, a rod with its knob) a part
 of its own; the offsets usually follow the file's exploded view. Part
-lines are commented out in the source like the view lines. So far only
-`throttle_box.scad` has parts; its README links the view.
+lines are commented out in the source like the view lines. So far
+`throttle_box.scad` and `frame.scad` (the complete cockpit, a part per
+component, `*_at()` modules placing each like `complete_view()`) have
+parts; their READMEs and the top-level one link the views.
 
 The Makefile also replaces `{{gitrev}}` in the source with the short git hash,
 so a version can be embossed into a part. Files are rendered from the copy in

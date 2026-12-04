@@ -101,7 +101,7 @@ jobs:
                   echo "$dir: a file $scad uses changed"
                   rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" \
                     target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
-                    target/"$name"_*.3mf target/"$name"_*.json
+                    target/"$name"_*.3mf target/"$name"_*.glb.gz target/"$name"_*.json
                 done
               fi
               awk '$2 ~ /\.scad$/ { print $2 }' "$sums" | while read -r scad; do
@@ -112,13 +112,19 @@ jobs:
                 echo "$dir: $scad changed or deleted"
                 rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" \
                   target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
-                  target/"$name"_*.3mf target/"$name"_*.json
+                  target/"$name"_*.3mf target/"$name"_*.glb.gz target/"$name"_*.json
                 for other in "$name"_*.scad; do
                   if [ -f "$other" ]; then
                     rm -f "target/${other%.scad}" "target/${other%.scad}.views" "target/${other%.scad}.parts"
                   fi
                 done
               done
+              # The 3D view's parts are made with viewer/glb.py: when it changed,
+              # make them again
+              if ! awk '$2 == "../viewer/glb.py"' "$sums" | sha256sum -c --status 2>/dev/null; then
+                echo "$dir: viewer/glb.py changed, making the 3D view's parts again"
+                find target -maxdepth 1 -type f -name '*.parts' -delete
+              fi
               find target -maxdepth 1 -type f ! -name '*.*' -exec touch {} +
               find target -maxdepth 1 -type f \( -name '*.views' -o -name '*.parts' \) -exec touch {} +
             )
@@ -142,7 +148,7 @@ jobs:
           [ $status = 0 ] || exit 1
           for makefile in */Makefile; do
             (cd "$(dirname "$makefile")" && {
-              sha256sum *.scad ../lib/*.inc.scad Makefile
+              sha256sum *.scad ../lib/*.inc.scad Makefile ../viewer/glb.py
               echo "$OPENSCAD_SHA256  openscad"
             } > target/.sources.sha256
             uses=$(sed -n 's|.*use <\.\./\(\.\./[^>]*\.scad\)>.*|\1|p' *.scad | sort -u)
@@ -169,7 +175,7 @@ jobs:
             component=$(dirname "$target")
             mkdir -p "_site/$component"
             find "$target" -maxdepth 1 ! -name '.*' \( -name '*.png' -o -name '*.stl' -o -name '*.pdf' \
-              -o -name '*.3mf' -o -name '*_parts.json' \) -exec cp {} "_site/$component/" \;
+              -o -name '*.glb.gz' -o -name '*_parts.json' \) -exec cp {} "_site/$component/" \;
           done
           {
             echo '<!doctype html><meta charset="utf-8">'
@@ -185,13 +191,14 @@ jobs:
               done
               for file in "$dir"*; do
                 name=$(basename "$file")
-                case "$name" in *.3mf|*_parts.json) continue ;; esac
+                case "$name" in *.glb.gz|*_parts.json) continue ;; esac
                 echo "<li><a href=\"$component/$name\">$name</a></li>"
               done
               echo '</ul>'
             done
           } > _site/index.html
-          cp -r viewer _site/
+          mkdir -p _site/viewer
+          cp viewer/index.html viewer/viewer.js viewer/viewer.css _site/viewer/
 
       - uses: actions/upload-pages-artifact@v3
         with:

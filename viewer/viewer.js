@@ -1,23 +1,26 @@
 // The interactive 3D view of a component: viewer/?m=<component>/<file>
-// loads ../<component>/<file>_parts.json and its parts' 3MFs (made by the
-// "Make part" markers, see the Makefile), in OpenSCAD's coordinates (z up,
-// millimetres) and colours. Turn, zoom, explode, click a part to select it.
+// loads ../<component>/<file>_parts.json and its parts (made by the "Make
+// part" markers, see the Makefile: OpenSCAD's 3MF, made a gzipped glTF by
+// glb.py), in OpenSCAD's coordinates (z up, millimetres) and colours.
+// Turn, zoom, explode, click a part to select it.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const REPO = 'https://github.com/robertbraeutigam/cessna172';
 const CREASE = THREE.MathUtils.degToRad(30); // smooth across, sharp edges over this
 const ACCENT = new THREE.Color('#3d7bd9');
-// The default camera, like the views' "main" (55,0,-35 in OpenSCAD):
-// 35 degrees above, from the front and left
-const VIEW_DIR = new THREE.Vector3(
-  -Math.sin(THREE.MathUtils.degToRad(35)) * Math.cos(THREE.MathUtils.degToRad(35)),
-  -Math.cos(THREE.MathUtils.degToRad(35)) * Math.cos(THREE.MathUtils.degToRad(35)),
-  Math.sin(THREE.MathUtils.degToRad(35)));
+
+// The direction to the eye, in the model's coordinates, of OpenSCAD's
+// camera rotated [rx, ry, rz] (a view marker's; ry is 0 in every view)
+function openscadEye([rx, , rz]) {
+  const a = THREE.MathUtils.degToRad(rx), c = THREE.MathUtils.degToRad(rz);
+  return new THREE.Vector3(0, -Math.sin(a), Math.cos(a)).applyAxisAngle(new THREE.Vector3(0, 0, 1), c);
+}
+let eye = openscadEye([55, 0, -35]);   // the file's main view, from its parts list
 
 const $ = (id) => document.getElementById(id);
 
@@ -151,16 +154,51 @@ function select(part) {
   const card = $('card');
   if (part) {
     $('card-title').textContent = label(part.name);
-    $('card-file').textContent = part.file;
+    $('card-file').textContent = part.source ? `${part.source}.scad` : part.file;
     $('card-hide').textContent = part.group.visible ? 'Hide' : 'Show';
     const isolated = parts.every((p) => p.group.visible === (p === part));
     $('card-isolate').textContent = isolated ? 'Show all' : 'Isolate';
+    showLinks(part);
     card.hidden = false;
     part.item.scrollIntoView({ block: 'nearest' });
   } else {
     card.hidden = true;
   }
   updateHighlights();
+}
+
+// A part made from another component's file (the frame's cockpit): links
+// to that component's README and, if it has one, its own 3D view
+const views = new Map();   // "<component>/<file>" -> Promise<has a 3D view>
+
+function hasView(source) {
+  if (!views.has(source)) {
+    const [component, file] = source.split('/');
+    views.set(source, fetch(`../${component}/${file}_parts.json`, { method: 'HEAD' })
+      .then((r) => r.ok, () => false));
+  }
+  return views.get(source);
+}
+
+function showLinks(part) {
+  const box = $('card-links');
+  box.replaceChildren();
+  box.hidden = !part.source;
+  if (!part.source) return;
+  const [component] = part.source.split('/');
+  const link = (text, href, primary) => {
+    const a = document.createElement('a');
+    a.textContent = text;
+    a.href = href;
+    if (primary) a.className = 'primary';
+    box.append(a);
+    return a;
+  };
+  link(`README (${component}/)`, `${REPO}/blob/master/${component}/README.md`).target = '_blank';
+  hasView(part.source).then((ok) => {
+    if (ok && selected === part)
+      box.prepend(link('Open in 3D', `?m=${part.source}`, true));
+  });
 }
 
 // Moves the camera to look at the points from the current direction, or
@@ -225,7 +263,7 @@ function visiblePoints(only) {
 }
 
 // The model turned into three.js's y up, as a view direction
-const viewDir = () => VIEW_DIR.clone().applyEuler(root.rotation);
+const viewDir = () => eye.clone().applyEuler(root.rotation);
 
 // One part, two thirds of the picture
 const focus = (part) => frame(visiblePoints(part), null, 600, 0.65);
@@ -234,17 +272,26 @@ function resetView(ms = 600) {
   frame(visiblePoints(), viewDir(), ms);
 }
 
-// Prepares a loaded 3MF: creased normals, standard materials with
+// The edges' colour: a darker shade of the face's
+function edgeColour(color) {
+  const hsl = color.getHSL({});
+  return new THREE.Color().setHSL(hsl.h, hsl.s * 0.8, hsl.l * (hsl.l > 0.3 ? 0.45 : 0.4) + 0.02);
+}
+
+// Prepares a loaded part (viewer/glb.py's glTF: a mesh and the feature
+// edges' lines per colour): creased normals, standard materials with
 // OpenSCAD's colours, dark edges
 function prepare(object, part) {
-  const meshes = [];
-  object.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const meshes = [], lines = [];
+  object.traverse((o) => {
+    if (o.isMesh) meshes.push(o);
+    else if (o.isLineSegments) lines.push(o);
+  });
   let colour = null, most = -1;
   for (const mesh of meshes) {
-    const src = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const src = mesh.material;
     const color = src.color.clone();
     const opacity = src.opacity ?? 1;
-    const edges = new THREE.EdgesGeometry(mesh.geometry, 30);
     mesh.geometry = toCreasedNormals(mesh.geometry, CREASE);
     mesh.material = new THREE.MeshStandardMaterial({
       color,
@@ -256,17 +303,17 @@ function prepare(object, part) {
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
     });
-    const hsl = color.getHSL({});
-    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({
-      color: new THREE.Color().setHSL(hsl.h, hsl.s * 0.8, hsl.l * (hsl.l > 0.3 ? 0.45 : 0.4) + 0.02),
-      transparent: true,
-      opacity: 0.55,
-    }));
-    line.raycast = () => {};
-    mesh.add(line);
     mesh.userData.part = part;
     const n = mesh.geometry.attributes.position.count;
     if (n > most) { most = n; colour = color; }
+  }
+  for (const line of lines) {
+    line.material = new THREE.LineBasicMaterial({
+      color: edgeColour(line.material.color),
+      transparent: true,
+      opacity: 0.55 * (line.material.opacity ?? 1),
+    });
+    line.raycast = () => {};
   }
   part.meshes = meshes;
   part.color = colour ?? new THREE.Color('#888');
@@ -411,20 +458,35 @@ async function main() {
   $('title').textContent = manifest.title;
   $('sub').textContent = `${manifest.component}/${manifest.file} · ${manifest.gitrev}`;
   $('readme').href = `${REPO}/blob/master/${manifest.component}/README.md`;
+  if (Array.isArray(manifest.view)) eye = openscadEye(manifest.view);
+  $('cockpit').hidden = m === 'frame/frame';
 
-  const loader = new ThreeMFLoader();
+  const loader = new GLTFLoader();
+  // A part: gzipped binary glTF, unpacked by the browser (unless the
+  // server sent it gzip encoded and it is unpacked already)
+  const load = async (file) => {
+    const res = await fetch(base + file);
+    if (!res.ok) throw new Error(`${file}: ${res.status}`);
+    let glb = await res.arrayBuffer();
+    const head = new Uint8Array(glb, 0, 2);
+    if (head[0] === 0x1f && head[1] === 0x8b)
+      glb = await new Response(new Blob([glb]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    return (await loader.parseAsync(glb, base)).scene;
+  };
   let loaded = 0;
+  $('progress').hidden = false;
   const objects = await Promise.all(manifest.parts.map(async (p) => {
-    const object = await loader.loadAsync(base + p.file);
-    $('title').textContent = `${manifest.title} (${++loaded}/${manifest.parts.length})`;
+    const object = await load(p.file);
+    $('progress-bar').style.width = `${100 * ++loaded / manifest.parts.length}%`;
     return object;
   }));
-  $('title').textContent = manifest.title;
+  $('progress').hidden = true;
 
   manifest.parts.forEach((p, i) => {
     const part = {
       name: p.name,
       file: p.file,
+      source: /^[a-z0-9_]+\/[a-z0-9_]+$/.test(p.source ?? '') ? p.source : null,
       explode: new THREE.Vector3(...p.explode),
       group: new THREE.Group(),
     };

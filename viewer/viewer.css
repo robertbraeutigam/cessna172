@@ -60,6 +60,8 @@ button.link { border: none; background: none; padding: 4px 0; color: var(--accen
   width: 60px; height: 3px;
   background: var(--accent);
 }
+nav { display: flex; gap: 8px; }
+nav a[hidden] { display: none; }
 nav a {
   color: var(--accent);
   text-decoration: none;
@@ -138,6 +140,41 @@ nav a:hover { border-color: var(--accent); }
 }
 #card h3 { margin: 0 24px 4px 0; font-size: 17px; }
 #card-file { color: var(--muted); font-size: 12px; word-break: break-all; }
+#card-links {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+#card-links[hidden] { display: none; }
+#card-links a {
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+#card-links a:hover { border-color: var(--accent); }
+#card-links a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+#progress {
+  position: fixed;
+  top: 50%; left: 50%;
+  width: 240px; height: 4px;
+  margin: -2px 0 0 -120px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#progress-bar {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+
 #card .buttons { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 #card-close {
   position: absolute;

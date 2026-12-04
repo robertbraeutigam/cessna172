@@ -7,6 +7,10 @@ the panel sheet over it.
 
 [![Cockpit frame](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)
 
+**[Explore the cockpit in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)**:
+turn and zoom it, explode it, click a component to pick it out and to
+go to its README or its own 3D view.
+
 The `main`, `front`, `back` and `behind` views show the complete cockpit,
 every component's own model in its place: the
 instruments, the DIY radio stack, the compass, the DIY yoke's wheel on the force

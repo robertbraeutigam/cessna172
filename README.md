@@ -31,10 +31,12 @@ cable to a powered USB hub; see
 The pictures are rendered from the current `master` by the
 [Build](.github/workflows/build.yml) workflow and published, together with
 all printable STLs, on the
-[project page](https://robertbraeutigam.github.io/cessna172/). Some
-components can also be explored in 3D in the browser (turned, zoomed,
-exploded, their parts picked out): so far the
-[throttle box](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box).
+[project page](https://robertbraeutigam.github.io/cessna172/). The
+[complete cockpit](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)
+can also be explored in 3D in the browser: turned, zoomed, exploded, a
+click on a component links to its README and, so far for the
+[throttle box](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box),
+its own 3D view.
 
 ## Building
 

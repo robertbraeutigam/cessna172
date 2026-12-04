@@ -169,27 +169,37 @@ target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 	@touch $@
 
 # Parts of the interactive 3D view (viewer/): "<statement> // Make part
-# <name> <x>,<y>,<z>" renders the statement to target/<file>_<name>.3mf with
-# its colours, and target/<file>_parts.json lists the parts in the order
-# given, each with its offset when exploded
-target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
+# <name> <x>,<y>,<z> [<component>/<file>]" renders the statement to
+# target/<file>_<name>.3mf with its colours, viewer/glb.py makes that
+# target/<file>_<name>.glb.gz (the viewer's), and target/<file>_parts.json
+# lists the parts in the order given, each with its offset when exploded
+# and the file it comes from, if given (the viewer links its README and
+# its own 3D view); the viewer starts from the "main" view's camera (or
+# the first view's, or 55,0,-35)
+target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
 	@mkdir -p target/
 	@rm -f target/$*_parts.json
 	@if grep "Make part" >/dev/null $<; \
 	then \
 		sed $(COMMENT_MARKERS) <$< >target/.parts_$*.scad; \
 		title=`head -1 $< | sed 's|^// *||; s|[\\"]|\\\\&|g'`; \
-		printf '{\n  "title": "%s",\n  "component": "%s",\n  "file": "%s",\n  "gitrev": "%s",\n  "parts": [' \
-			"$$title" "$(notdir $(CURDIR))" "$<" "$(GITREV)" >target/.parts_$*.json; \
+		view=`grep -o "Make view main .*" <$< | cut -d " " -f 4`; \
+		[ -n "$$view" ] || view=`grep -o "Make view .*" <$< | head -1 | cut -d " " -f 4`; \
+		[ -n "$$view" ] || view=55,0,-35; \
+		printf '{\n  "title": "%s",\n  "component": "%s",\n  "file": "%s",\n  "gitrev": "%s",\n  "view": [%s],\n  "parts": [' \
+			"$$title" "$(notdir $(CURDIR))" "$<" "$(GITREV)" "$$view" >target/.parts_$*.json; \
 		sep=; \
 		for p in `grep -o "Make part .*" <$< | cut -d " " -f 3`; \
 		do \
 			echo "Making part $$p"; \
 			offset=`grep -o "Make part $$p .*" <$< | cut -d " " -f 4`; \
+			source=`grep -o "Make part $$p .*" <$< | cut -d " " -f 5 | tr -d " \r"`; \
 			sed "s/\/*\(.*\)Make part $$p .*$$/\1/g" <target/.parts_$*.scad >target/.part_$*.scad; \
 			$(OPENSCAD) -o target/$*_$$p.3mf target/.part_$*.scad || exit 1; \
-			printf '%s\n    {"name": "%s", "file": "%s", "explode": [%s]}' \
-				"$$sep" "$$p" "$*_$$p.3mf" "$$offset" >>target/.parts_$*.json; \
+			python3 -I ../viewer/glb.py target/$*_$$p.3mf target/$*_$$p.glb.gz || exit 1; \
+			printf '%s\n    {"name": "%s", "file": "%s", "explode": [%s]%s}' \
+				"$$sep" "$$p" "$*_$$p.glb.gz" "$$offset" \
+				"$${source:+, \"source\": \"$$source\"}" >>target/.parts_$*.json; \
 			sep=,; \
 		done; \
 		printf '\n  ]\n}\n' >>target/.parts_$*.json; \

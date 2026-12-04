@@ -451,57 +451,93 @@ module components() {
 // feedback base (yoke/ffb.scad) behind the front rail (its bars are the
 // desk part's, desk_frame_part)
 module ffb_yoke_part() {
+   wheel_at();
+   ffb_at();
+}
+
+module wheel_at() {
    wy = yoke_front_y - yoke_reach + yoke_wheel_t / 2;   // wheel middle
    translate([col_x, wy, col_z]) cockpit_yoke();
+}
+
+module ffb_at() {
    translate([col_x, 2 * ext, 0]) cockpit_ffb();
+}
+
+module compass_at() {
+   translate([compass_x, ext / 2 - compass_stand_dy, z_tr + ext]) cockpit_compass();
 }
 
 // The DIY radio stack, top to bottom; a unit's plate on the sheet
 module stack_part() {
+   for (i = [0 : 3]) stack_unit_at(i);
+}
+
+// Unit i of the stack, from the top
+module stack_unit_at(i) {
    y = -sheet_t - 2;            // plate_t
    h = stack_units_h;
    z = [for (s = [h[0], h[0] + h[1], h[0] + h[1] + h[2], stack_h]) stack_top - s];   // the units' bottoms
-   translate([stack_face[0], y, 0]) {
-      translate([0, 0, z[0]]) cockpit_kma26();
-      translate([0, 0, z[1]]) cockpit_kx155();
-      translate([0, 0, z[2]]) cockpit_kx155(second = true);
-      translate([0, 0, z[3]]) cockpit_kt76c();
-   }
+   translate([stack_face[0], y, z[i]])
+      if (i == 0) cockpit_kma26();
+      else if (i == 1) cockpit_kx155();
+      else if (i == 2) cockpit_kx155(second = true);
+      else cockpit_kt76c();
 }
 
 // The instruments, their axes on the sheet's front (inst_names' order)
 module instruments_part() {
-   for (i = [0 : len(inst_c) - 1])
-      translate([inst_c[i].x, -sheet_t, inst_c[i].y]) {
-         n = inst_names[i];
-         if (n == "TC") tc_parts();
-         else if (n == "HI") hi_parts();
-         else if (n == "VSI") vsi_parts();
-         else if (n == "ASI") asi_parts();
-         else if (n == "AI") ai_parts();
-         else if (n == "ALT") alt_parts();
-         else if (n == "RPM") rpm_parts();
-         else cdi_parts();
-      }
+   for (n = inst_names) instrument_at(n);
+}
+
+// The instrument named n (inst_names)
+module instrument_at(n) {
+   i = search([n], inst_names)[0];
+   assert(i != [], str("No instrument ", n));
+   translate([inst_c[i].x, -sheet_t, inst_c[i].y])
+      if (n == "TC") tc_parts();
+      else if (n == "HI") hi_parts();
+      else if (n == "VSI") vsi_parts();
+      else if (n == "ASI") asi_parts();
+      else if (n == "AI") ai_parts();
+      else if (n == "ALT") alt_parts();
+      else if (n == "RPM") rpm_parts();
+      else cdi_parts();
 }
 
 // The lower panel: ignition, primer, switches; throttle, flaps; the pedestal
 module lower_panel_part() {
+   ignition_at();
+   primer_at();
+   switches_at();
+   throttle_at();
+   flaps_at();
+   pedestal_at();
+   parkbrake_at();
+}
+
+module ignition_at() {
    f = switch_flange;
    translate([x_sw0 + f + switch_ign_w / 2, -sheet_t, ign_z + f + switch_back.y / 2]) cockpit_ignition();
-   translate([primer_x, -sheet_t, primer_z]) cockpit_primer();
-   translate([x_s0, -sheet_t - 3, switch_z + f]) cockpit_switches();       // panel_t
-   translate([throttle_x0, throttle_y0, throttle_z]) cockpit_throttle();
-   translate([flaps_x, -sheet_t - flaps_face_t, throttle_z]) cockpit_flaps();
-   translate([pedestal_x, -sheet_t, pedestal_z]) cockpit_pedestal();
-   translate([park_x, -sheet_t, park_axis_z]) cockpit_parkbrake();
 }
+
+module primer_at() { translate([primer_x, -sheet_t, primer_z]) cockpit_primer(); }
+
+module switches_at() { translate([x_s0, -sheet_t - 3, switch_z + switch_flange]) cockpit_switches(); }  // panel_t
+
+module throttle_at() { translate([throttle_x0, throttle_y0, throttle_z]) cockpit_throttle(); }
+
+module flaps_at() { translate([flaps_x, -sheet_t - flaps_face_t, throttle_z]) cockpit_flaps(); }
+
+module pedestal_at() { translate([pedestal_x, -sheet_t, pedestal_z]) cockpit_pedestal(); }
+
+module parkbrake_at() { translate([park_x, -sheet_t, park_axis_z]) cockpit_parkbrake(); }
 
 module complete_view(desk = true) {
    if (desk) desk_part();
    frame_part();
    sheet_part();
-   translate([compass_x, ext / 2 - compass_stand_dy, z_tr + ext]) cockpit_compass();
+   compass_at();
    ffb_yoke_part();
    stack_part();
    instruments_part();
@@ -585,6 +621,41 @@ module throttle_view() {
       translate([throttle_x0 - 40, -100, throttle_z - ext - 10]) cube([flaps_face[2] - throttle_x0 + 80, 400, -throttle_z + ext + 40]);
    }
 }
+
+// The interactive 3D view's parts (viewer/), the complete cockpit as in
+// complete_view(), a part per component: exploded, the panel's components
+// come out towards the pilot (the instruments too, which go in from
+// behind, so that they stay in sight), the compass up off the top bar,
+// the pedestal and the parking brake down off the bottom bar, the force
+// feedback base up off its bars; each names its file, for the viewer's
+// links to its README and its own 3D view
+//desk_part(); // Make part desk 0,0,0
+//frame_part(); // Make part frame 0,0,0
+//clamps_part(); // Make part clamps 0,0,0
+//sheet_part(); // Make part sheets 0,0,0
+//compass_at(); // Make part compass 0,0,200 compass/compass
+//wheel_at(); // Make part yoke 0,-350,0 yoke/yoke
+//ffb_at(); // Make part force_feedback_base 0,0,300 yoke/ffb
+//stack_unit_at(0); // Make part audio_panel 0,-250,0 radio/kma26
+//stack_unit_at(1); // Make part nav_com_1 0,-250,0 radio/kx155
+//stack_unit_at(2); // Make part nav_com_2 0,-250,0 radio/kx155
+//stack_unit_at(3); // Make part transponder 0,-250,0 radio/kt76c
+//instrument_at("ASI"); // Make part airspeed_indicator 0,-200,0 instruments/asi
+//instrument_at("AI"); // Make part attitude_indicator 0,-200,0 instruments/ai
+//instrument_at("ALT"); // Make part altimeter 0,-200,0 instruments/alt
+//instrument_at("TC"); // Make part turn_coordinator 0,-200,0 instruments/tc
+//instrument_at("HI"); // Make part heading_indicator 0,-200,0 instruments/hi
+//instrument_at("VSI"); // Make part vertical_speed_indicator 0,-200,0 instruments/vsi
+//instrument_at("NAV 1"); // Make part nav_1 0,-200,0 instruments/cdi
+//instrument_at("NAV 2"); // Make part nav_2 0,-200,0 instruments/cdi
+//instrument_at("RPM"); // Make part tachometer 0,-200,0 instruments/rpm
+//ignition_at(); // Make part ignition 0,-250,0 ignition/ignition
+//primer_at(); // Make part primer 0,-250,0 switchpanel/primer
+//switches_at(); // Make part switch_panel 0,-250,0 switchpanel/switches
+//throttle_at(); // Make part throttle 0,-250,0 throttle/throttle_box
+//flaps_at(); // Make part flaps 0,-250,0 flaps/flaps
+//pedestal_at(); // Make part pedestal 0,0,-200 pedestal/pedestal
+//parkbrake_at(); // Make part parking_brake 0,0,-200 parkbrake/parkbrake
 
 //complete_view(); // Make view main 62,0,-35
 //complete_view(); // Make view front 90,0,0
