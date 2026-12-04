@@ -326,7 +326,7 @@ wall behind the outer seat in shear (`idl_tear`, at most a third of
 The roll motor's pulley runs 27.5 mm in front of the mount's plate, so
 the belt's pull also twists the motor about the vertical: its flange
 presses on the plate's right side, over the beam, and its two left
-screws pull the plate's free end back (180 N at peak). A web from the
+screws pull the plate's free end back (170 N at peak). A web from the
 tensioning lug back to the rear bridge rests on the bridge's front face
 and takes that (the belt only ever pulls one way), so the plate spans
 only from the web to the foot (`rm_sigma`, at most a third of
