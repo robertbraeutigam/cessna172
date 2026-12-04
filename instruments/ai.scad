@@ -837,11 +837,6 @@ module slip_ring_part() {
    color("#303030") along_y(y_sr1, y_sr1 + 6) circle(d = 3);
 }
 
-module ai_boards_part() {
-   for (b = uln_xz) on_board_plate(b + uln_board / 2, y_cr1, "up") uln_part();
-   on_board_plate(ai_nano_c, y_cr1, "left") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
-}
-
 module ai_sensors_part() {
    color("#202020") {
       translate([rsensor.x - sensor.x / 2, y_bk0, rsensor.y - sensor.z / 2]) cube([sensor.x, sensor.y, sensor.z]);
@@ -849,57 +844,80 @@ module ai_sensors_part() {
    }
 }
 
-// the bowl at pitch p (nose up), in its colours, the ribs white
-module bowl_part(p) {
-   translate([0, y_p, 0]) rotate([p, 0, 0]) translate([0, -y_p, 0]) {
-      color(c_sky) render() ai_bowl_half(1);
-      color(c_ground) render() ai_bowl_half(-1);
-      color(c_white) render() for (s = [-1, 1]) ai_bowl_ribs(s);
-      color(c_case) render() ai_sector();
-   }
+// The pieces of ai_parts(), in its drawing order (the glass last): name, how
+// far it moves apart (times e), and "case" or "sleeve" if left out without
+// them. The exploded view leaves the case's pieces out: their places in
+// the 3D view's explosion are the parts' offsets only.
+ai_pieces = [
+   ["case", [0, 0, 0], "case"],
+   ["sleeve", [0, -3.4, 0], "sleeve"], ["airplane", [0, -3.4, 0], ""],
+   ["roll_dial", [0, 0, 0], ""], ["roll_dial_face", [0, 0, 0], ""], ["roll_back", [0, 0, 0], ""],
+   ["bowl", [0, 0, 0], ""], ["sector", [0, 0, 0], ""], ["bracket", [0, 0, 0], ""],
+   ["pitch_motor", [0, 0, 0], ""], ["pinion", [0, 0, 0], ""], ["pivot_pins", [0, 0, 0], ""],
+   ["pitch_sensor", [0, 0, 0], ""],
+   ["roll_motor_gear", [0, 0.8, 0], ""],
+   ["back_plate", [0, 1.4, 0], ""], ["roll_motor", [0, 1.4, 0], ""], ["slip_ring", [0, 1.4, 0], ""],
+   ["roll_sensor", [0, 1.4, 0], ""],
+   ["carrier", [0, 2, 0], ""], ["uln2003_roll", [0, 2, 0], ""], ["uln2003_pitch", [0, 2, 0], ""],
+   ["nano", [0, 2, 0], ""],
+   ["bezel", [0, 0, 0], "case"], ["knob", [0, 0, 0], "case"], ["glass", [0, 0, 0], "case"]];
+
+// the roll frame's pieces, turned with it
+ai_roll_pieces = ["roll_dial", "roll_dial_face", "roll_back", "bowl", "sector", "bracket", "pitch_motor", "pinion",
+                  "pivot_pins", "pitch_sensor"];
+
+// on the bowl at pitch p, turned at the pivot
+module ai_pitched(p) {
+   translate([0, y_p, 0]) rotate([p, 0, 0]) translate([0, -y_p, 0]) children();
 }
 
-// the roll frame and what turns with it, at bank r (right wing down) and pitch p (nose up)
-module ai_roll_parts(r, p) {
-   rotate([0, -r, 0]) {
-      color(c_case) ai_roll_dial();
-      ai_face_part();
-      color(c_case) ai_roll_back();
-      bowl_part(p);
-      color(c_case) ai_bracket();
-      pitch_motor_part();
-      translate([0, y_p + a_pitch, 0]) rotate([-p * z_sector / z_pinion, 0, 0]) translate([0, -y_p - a_pitch, 0]) color(c_case) render() ai_pinion();
-      for (s = [-1, 1]) pin_part([s * x_pin[0], y_p, 0], [s * x_pin[1], y_p, 0]);
-      color("#202020") translate([x_arm, psensor_y - sensor.z / 2, -sensor.x / 2]) cube([sensor.y, sensor.z, sensor.x]);
+// one piece of ai_pieces in place, at bank r (right wing down) and pitch p (nose up)
+module ai_piece(n, r = view_roll, p = view_pitch) {
+   if (len([for (q = ai_roll_pieces) if (q == n) q]) > 0) rotate([0, -r, 0]) {
+      if (n == "roll_dial") color(c_case) ai_roll_dial();
+      else if (n == "roll_dial_face") ai_face_part();
+      else if (n == "roll_back") color(c_case) ai_roll_back();
+      else if (n == "bowl") ai_pitched(p) {
+         color(c_sky) render() ai_bowl_half(1);
+         color(c_ground) render() ai_bowl_half(-1);
+         color(c_white) render() for (s = [-1, 1]) ai_bowl_ribs(s);
+      }
+      else if (n == "sector") ai_pitched(p) color(c_case) render() ai_sector();
+      else if (n == "bracket") color(c_case) ai_bracket();
+      else if (n == "pitch_motor") pitch_motor_part();
+      else if (n == "pinion")
+         translate([0, y_p + a_pitch, 0]) rotate([-p * z_sector / z_pinion, 0, 0]) translate([0, -y_p - a_pitch, 0]) color(c_case) render() ai_pinion();
+      else if (n == "pivot_pins") for (s = [-1, 1]) pin_part([s * x_pin[0], y_p, 0], [s * x_pin[1], y_p, 0]);
+      else if (n == "pitch_sensor") color("#202020") translate([x_arm, psensor_y - sensor.z / 2, -sensor.x / 2]) cube([sensor.y, sensor.z, sensor.x]);
    }
-}
-
-module ai_parts(r = view_roll, p = view_pitch, e = 0, with_case = true, with_sleeve = true) {
-   if (with_case) color(c_case) render() ai_case();
-   translate([0, -3.4 * e, 0]) {
-      if (with_sleeve) color(c_case) render() ai_sleeve();
+   else if (n == "case") color(c_case) render() ai_case();
+   else if (n == "sleeve") {
+      color(c_case) render() ai_sleeve();
+      color(c_plane) ai_index_yellow();
+   }
+   else if (n == "airplane") {
       color(c_case) ai_plane();
       color(c_plane) ai_plane_yellow();
       color(c_pedestal) ai_plane_brown();
-      if (with_sleeve) color(c_plane) ai_index_yellow();
    }
-   ai_roll_parts(r, p);
-   translate([0, 0.8 * e, 0]) color(c_case) render() ai_roll_motor_gear();
-   translate([0, 1.4 * e, 0]) {
-      color(c_case) ai_back_plate();
-      roll_motor_part();
-      slip_ring_part();
-      color("#202020") translate([rsensor.x - sensor.x / 2, y_bk0, rsensor.y - sensor.z / 2]) cube([sensor.x, sensor.y, sensor.z]);
-   }
-   translate([0, 2 * e, 0]) {
-      color(c_case) ai_carrier();
-      ai_boards_part();
-   }
-   if (with_case) {
-      color(c_case) ai_bezel();
-      color("#45484d") ai_knob();
-      color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
-   }
+   else if (n == "roll_motor_gear") color(c_case) render() ai_roll_motor_gear();
+   else if (n == "back_plate") color(c_case) ai_back_plate();
+   else if (n == "roll_motor") roll_motor_part();
+   else if (n == "slip_ring") slip_ring_part();
+   else if (n == "roll_sensor") color("#202020") translate([rsensor.x - sensor.x / 2, y_bk0, rsensor.y - sensor.z / 2]) cube([sensor.x, sensor.y, sensor.z]);
+   else if (n == "carrier") color(c_case) ai_carrier();
+   else if (n == "uln2003_roll") on_board_plate(uln_xz[0] + uln_board / 2, y_cr1, "up") uln_part();
+   else if (n == "uln2003_pitch") on_board_plate(uln_xz[1] + uln_board / 2, y_cr1, "up") uln_part();
+   else if (n == "nano") on_board_plate(ai_nano_c, y_cr1, "left") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
+   else if (n == "bezel") color(c_case) ai_bezel();
+   else if (n == "knob") color("#45484d") ai_knob();
+   else if (n == "glass") color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+   else assert(false, str("No AI piece ", n));
+}
+
+module ai_parts(r = view_roll, p = view_pitch, e = 0, with_case = true, with_sleeve = true) {
+   for (q = ai_pieces) if ((with_case || q[2] != "case") && (with_sleeve || q[2] != "sleeve"))
+      translate(q[1] * e) ai_piece(q[0], r, p);
 }
 
 // a piece of the sheet round the hole, the bezel's screws in front of it
@@ -954,6 +972,34 @@ translate([0, 0, -y_cr0]) rotate([90, 0, 0]) ai_carrier(); // Make module carrie
 nano_holder_keeper(print = true); // Make module nano_keeper
 
 ai_face_print(); // Make print face black,#4ba3d1,#7a4a2c,white
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//ai_piece("case"); // Make part case 0,0,0
+//ai_piece("sleeve"); // Make part sleeve 0,-85,0
+//ai_piece("airplane"); // Make part airplane 0,-85,0
+//ai_piece("roll_dial"); // Make part roll_dial 0,0,0
+//ai_piece("roll_dial_face"); // Make part roll_dial_face 0,0,0
+//ai_piece("roll_back"); // Make part roll_back 0,0,0
+//ai_piece("bowl"); // Make part bowl 0,0,0
+//ai_piece("sector"); // Make part sector 0,0,0
+//ai_piece("bracket"); // Make part bracket 0,0,0
+//ai_piece("pitch_motor"); // Make part pitch_motor 0,0,0
+//ai_piece("pinion"); // Make part pinion 0,0,0
+//ai_piece("pivot_pins"); // Make part pivot_pins 0,0,0
+//ai_piece("pitch_sensor"); // Make part pitch_sensor 0,0,0
+//ai_piece("roll_motor_gear"); // Make part roll_motor_gear 0,20,0
+//ai_piece("back_plate"); // Make part back_plate 0,35,0
+//ai_piece("roll_motor"); // Make part roll_motor 0,35,0
+//ai_piece("slip_ring"); // Make part slip_ring 0,35,0
+//ai_piece("roll_sensor"); // Make part roll_sensor 0,35,0
+//ai_piece("carrier"); // Make part carrier 0,50,0
+//ai_piece("uln2003_roll"); // Make part uln2003_roll 0,50,0
+//ai_piece("uln2003_pitch"); // Make part uln2003_pitch 0,50,0
+//ai_piece("nano"); // Make part nano 0,50,0
+//ai_piece("bezel"); // Make part bezel 0,-125,0
+//ai_piece("knob"); // Make part knob 0,-140,0
+//ai_piece("glass"); // Make part glass 0,-110,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

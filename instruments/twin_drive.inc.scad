@@ -308,40 +308,47 @@ module paper_part(y, a, colors) {
       color(colors[i]) translate([0, y - 0.02 * i, 0]) rotate([90, 0, 0]) linear_extrude(0.02) let($ink = colors[i]) children();
 }
 
-module twin_boards_part() {
-   for (b = uln_xz) on_board_plate(b + uln_r / 2, y_k[1], "right") uln_part();
-   on_board_plate([twin_nano_x, nano_zc], y_k[1], "up") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
+// The pieces of twin_drive_parts(), in its drawing order: name and how far
+// it moves apart (times e); twin_drive_piece() draws one in place
+twin_drive_pieces = [
+   ["disc", [0, 0.8, 0]], ["disc_paper", [0, 0.8, 0]], ["disc_magnet", [0, 0.8, 0]],
+   ["axle_gear", [0, 2.2, 0]], ["motor_gear", [0, 2.2, 0]], ["pinion", [0, 2.2, 0]], ["axle", [0, 2.2, 0]],
+   ["motor_magnet", [0, 2.2, 0]],
+   ["back_plate", [0, 3, 0]], ["motor_a", [0, 3, 0]], ["motor_b", [0, 3, 0]], ["sensor", [0, 3, 0]],
+   ["carrier", [0, 4, 0]], ["uln2003_a", [0, 4, 0]], ["uln2003_b", [0, 4, 0]], ["nano", [0, 4, 0]]];
+
+// one piece of twin_drive_pieces, in place: the axle at aa, the disc at ad (clockwise); children: the disc's paper
+// (2D, in colors) and the disc (twin_disc() or the instrument's, at its home)
+module twin_drive_piece(p, aa, ad, colors) {
+   ma = -aa;                                   // motor A turns the other way (1:1)
+   mb = ad * ring_ratio;                       // the pinion turns with the ring
+   if (p == "disc") color(c_case) render() rotate([0, ad, 0]) children(1);
+   else if (p == "disc_paper") paper_part(y_b[0], ad, colors) children(0);
+   else if (p == "disc_magnet")
+      rotate([0, ad, 0]) color(c_magnet) translate([pol(bmag[0], bmag[1]).x, y_b[2], pol(bmag[0], bmag[1]).y]) rotate([90, 0, 0])
+         cylinder(d = magnet[0], h = magnet[1]);
+   else if (p == "axle_gear") color(c_case) render() twin_axle_gear(aa);
+   else if (p == "motor_gear") color(c_case) render() twin_motor_gear(ma);
+   else if (p == "pinion") color(c_case) render() twin_pinion(mb);
+   else if (p == "axle") color(c_steel) along_y(y_ax[0], y_ax[1]) circle(d = axle[0]);
+   else if (p == "motor_magnet")
+      translate([mA[0].x, 0, mA[0].y]) rotate([0, ma, 0]) color(c_magnet)
+         translate([mag_r * cos(mag_angle), y_g[1], mag_r * sin(mag_angle)]) rotate([90, 0, 0]) cylinder(d = magnet[0], h = magnet[1]);
+   else if (p == "back_plate") color(c_case) render() twin_back_plate();
+   else if (p == "motor_a") motor_at(mA, y_p[1]);
+   else if (p == "motor_b") motor_at(mB, y_p[1]);
+   else if (p == "sensor") color("#202020") translate([sensor_c.x - sensor.x / 2, y_p[0], sensor_c.y - sensor.z / 2]) cube(sensor);
+   else if (p == "carrier") color(c_case) twin_carrier();
+   else if (p == "uln2003_a") on_board_plate(uln_xz[0] + uln_r / 2, y_k[1], "right") uln_part();
+   else if (p == "uln2003_b") on_board_plate(uln_xz[1] + uln_r / 2, y_k[1], "right") uln_part();
+   else if (p == "nano") on_board_plate([twin_nano_x, nano_zc], y_k[1], "up") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
+   else assert(false, str("No twin drive piece ", p));
 }
 
 // the drive's parts: the axle at aa, the disc at ad (clockwise); children: the disc's paper (2D, in colors) and the disc
 // (twin_disc() or the instrument's, at its home); e: apart by this
 module twin_drive_parts(aa, ad, colors, e = 0) {
-   ma = -aa;                                   // motor A turns the other way (1:1)
-   mb = ad * ring_ratio;                       // the pinion turns with the ring
-   translate([0, 0.8 * e, 0]) {
-      color(c_case) render() rotate([0, ad, 0]) children(1);
-      paper_part(y_b[0], ad, colors) children(0);
-      rotate([0, ad, 0]) color(c_magnet) translate([pol(bmag[0], bmag[1]).x, y_b[2], pol(bmag[0], bmag[1]).y]) rotate([90, 0, 0])
-         cylinder(d = magnet[0], h = magnet[1]);
-   }
-   translate([0, 2.2 * e, 0]) {
-      color(c_case) render() twin_axle_gear(aa);
-      color(c_case) render() twin_motor_gear(ma);
-      color(c_case) render() twin_pinion(mb);
-      color(c_steel) along_y(y_ax[0], y_ax[1]) circle(d = axle[0]);
-      translate([mA[0].x, 0, mA[0].y]) rotate([0, ma, 0]) color(c_magnet)
-         translate([mag_r * cos(mag_angle), y_g[1], mag_r * sin(mag_angle)]) rotate([90, 0, 0]) cylinder(d = magnet[0], h = magnet[1]);
-   }
-   translate([0, 3 * e, 0]) {
-      color(c_case) render() twin_back_plate();
-      motor_at(mA, y_p[1]);
-      motor_at(mB, y_p[1]);
-      color("#202020") translate([sensor_c.x - sensor.x / 2, y_p[0], sensor_c.y - sensor.z / 2]) cube(sensor);
-   }
-   translate([0, 4 * e, 0]) {
-      color(c_case) twin_carrier();
-      twin_boards_part();
-   }
+   for (q = twin_drive_pieces) translate(q[1] * e) twin_drive_piece(q[0], aa, ad, colors) { children(0); children(1); }
 }
 
 // the disc's sensor in the dial (view only), with the dial

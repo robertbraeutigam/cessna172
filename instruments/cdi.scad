@@ -735,17 +735,13 @@ module servo_part() {
    color("#f4f4f4") along_xz(sv_c, y_svs, y_svb) circle(d = sv_spline[0]);
 }
 
-module as5600_part() {
-   translate([sg_c.x, 0, sg_c.y]) rotate([0, -as_rot, 0]) {
+// the AS5600 board (sensor) or the sensor gear's magnet over it
+module as5600_part(magnet = false) {
+   if (magnet) color(c_magnet) along_xz(sg_c, y_sh - as_mag[1], y_sh) circle(d = as_mag[0]);
+   else translate([sg_c.x, 0, sg_c.y]) rotate([0, -as_rot, 0]) {
       color("#1d4fa0") along_y(y_as[0], y_as[1]) square(as_board, center = true);
       color("#202020") along_y(y_ch, y_as[0]) square([5, 4], center = true);
    }
-   color(c_magnet) along_xz(sg_c, y_sh - as_mag[1], y_sh) circle(d = as_mag[0]);
-}
-
-module cdi_boards_part() {
-   on_board_plate(uln_c, y_kr[1], "up") uln_part();
-   on_board_plate(nav_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
 }
 
 module cdi_sheet_part(w = 150, h = 120, x0 = -75) {
@@ -758,57 +754,69 @@ module cdi_sheet_part(w = 150, h = 120, x0 = -75) {
    color("#111111") for (i = [0, 1, 3]) translate([cols[i].x, 0, cols[i].y]) rotate([90, 0, 0]) cylinder(d = head_d, h = 1.65);
 }
 
-// all parts at d dots, the course o and the flag f; e: apart by this
-module cdi_parts(d = view_dots, o = view_obs, f = view_flag, e = 0, with_case = true) {
+// The pieces of cdi_parts(), in its drawing order: name, how far it moves
+// apart (times e), in the case (left out without it)
+cdi_pieces = [
+   ["knob", [0, -1.6, 0], false],
+   ["card", [0, -0.4, 0], false], ["card_paper", [0, -0.4, 0], false],
+   ["needle", [0, 0, 0], false], ["needle_axle", [0, 0, 0], false],
+   ["dial", [0, 0.6, 0], false], ["guide", [0, 0.6, 0], false], ["spacer", [0, 0.6, 0], false],
+   ["face", [0, 0.6, 0], false],
+   ["flag", [0, 1.4, 0], false], ["flag_paper", [0, 1.4, 0], false], ["knob_gear", [0, 1.4, 0], false],
+   ["sensor_gear", [0, 1.4, 0], false], ["knob_shaft", [0, 1.4, 0], false],
+   ["sector", [0, 2.2, 0], false], ["pinion", [0, 2.2, 0], false], ["sector_magnet", [0, 2.2, 0], false],
+   ["as5600", [0, 2.2, 0], false], ["as5600_magnet", [0, 2.2, 0], false],
+   ["back_plate", [0, 3, 0], false], ["motor", [0, 3, 0], false], ["servo", [0, 3, 0], false],
+   ["sensor", [0, 3, 0], false],
+   ["carrier", [0, 4, 0], false], ["uln2003", [0, 4, 0], false], ["nano", [0, 4, 0], false],
+   ["case", [0, -1, 0], true], ["case_white", [0, -1, 0], true], ["glass", [0, -1, 0], true]];
+
+// one piece of cdi_pieces in place, at d dots, the course o and the flag f
+module cdi_piece(p, d = view_dots, o = view_obs, f = view_flag) {
    t = dev_a(d);
    ak = o * k_ratio;                                 // the knob (and its gear), clockwise
-   color("#45484d") translate([0, -1.6 * e, 0]) render() cdi_knob(ak);
-   translate([0, -0.4 * e, 0]) {
-      color(c_case) render() cdi_card(o);
-      rotate([0, -o, 0]) layers_part(y_cd[0]) difference() {
-         cdi_card_2d();
-         circle(r = cd_r[0] - 1);
-      }
+   if (p == "knob") color("#45484d") render() cdi_knob(ak);
+   else if (p == "card") color(c_case) render() cdi_card(o);
+   else if (p == "card_paper") rotate([0, -o, 0]) layers_part(y_cd[0]) difference() {
+      cdi_card_2d();
+      circle(r = cd_r[0] - 1);
    }
-   color(c_needle) render() cdi_needle(t);
-   color(c_steel) at_pivot(t) along_xz(pivot, y_axle[0], y_axle[1]) circle(d = axle[0]);
-   translate([0, 0.6 * e, 0]) {
-      color(c_case) render() cdi_dial();
-      color(c_case) cdi_guide();
-      color(c_case) cdi_spacer();
-      layers_part(y_fc) difference() {
-         cdi_face_2d();
-         win_2d();
-      }
+   else if (p == "needle") color(c_needle) render() cdi_needle(t);
+   else if (p == "needle_axle") color(c_steel) at_pivot(t) along_xz(pivot, y_axle[0], y_axle[1]) circle(d = axle[0]);
+   else if (p == "dial") color(c_case) render() cdi_dial();
+   else if (p == "guide") color(c_case) cdi_guide();
+   else if (p == "spacer") color(c_case) cdi_spacer();
+   else if (p == "face") layers_part(y_fc) difference() {
+      cdi_face_2d();
+      win_2d();
    }
-   translate([0, 1.4 * e, 0]) {
-      color(c_case) render() cdi_flag(f);
-      translate([sv_c.x, 0, sv_c.y]) rotate([0, aw + flag_a(f), 0]) layers_part(y_fl[0] + 0.1) cdi_flag_2d();
-      color(c_case) render() cdi_knob_gear(ak);
-      color(c_case) render() cdi_sensor_gear(-o);
-      color(c_case) render() cdi_knob_shaft(ak);
-   }
-   translate([0, 2.2 * e, 0]) {
-      color(c_case) render() cdi_sector(t);
-      color(c_case) render() cdi_pinion(t * sec_ratio);
+   else if (p == "flag") color(c_case) render() cdi_flag(f);
+   else if (p == "flag_paper") translate([sv_c.x, 0, sv_c.y]) rotate([0, aw + flag_a(f), 0]) layers_part(y_fl[0] + 0.1) cdi_flag_2d();
+   else if (p == "knob_gear") color(c_case) render() cdi_knob_gear(ak);
+   else if (p == "sensor_gear") color(c_case) render() cdi_sensor_gear(-o);
+   else if (p == "knob_shaft") color(c_case) render() cdi_knob_shaft(ak);
+   else if (p == "sector") color(c_case) render() cdi_sector(t);
+   else if (p == "pinion") color(c_case) render() cdi_pinion(t * sec_ratio);
+   else if (p == "sector_magnet")
       color(c_magnet) at_pivot(t) translate([home_c.x, y_l2[1], home_c.y]) rotate([90, 0, 0]) cylinder(d = magnet[0], h = magnet[1]);
-      as5600_part();
-   }
-   translate([0, 3 * e, 0]) {
-      color(c_case) render() cdi_back_plate();
-      motor_at(mA, y_bp[1]);
-      servo_part();
-      color("#202020") translate([home_c.x - sensor.x / 2, y_bp[0], home_c.y - sensor.z / 2]) cube(sensor);
-   }
-   translate([0, 4 * e, 0]) {
-      color(c_case) cdi_carrier();
-      cdi_boards_part();
-   }
-   if (with_case) translate([0, -e, 0]) {
-      color(c_case) render() cdi_case();
-      color("white") cdi_indexes();
-      color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
-   }
+   else if (p == "as5600") as5600_part();
+   else if (p == "as5600_magnet") as5600_part(magnet = true);
+   else if (p == "back_plate") color(c_case) render() cdi_back_plate();
+   else if (p == "motor") motor_at(mA, y_bp[1]);
+   else if (p == "servo") servo_part();
+   else if (p == "sensor") color("#202020") translate([home_c.x - sensor.x / 2, y_bp[0], home_c.y - sensor.z / 2]) cube(sensor);
+   else if (p == "carrier") color(c_case) cdi_carrier();
+   else if (p == "uln2003") on_board_plate(uln_c, y_kr[1], "up") uln_part();
+   else if (p == "nano") on_board_plate(nav_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
+   else if (p == "case") color(c_case) render() cdi_case();
+   else if (p == "case_white") color("white") cdi_indexes();
+   else if (p == "glass") color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+   else assert(false, str("No CDI piece ", p));
+}
+
+// all parts at d dots, the course o and the flag f; e: apart by this
+module cdi_parts(d = view_dots, o = view_obs, f = view_flag, e = 0, with_case = true) {
+   for (q = cdi_pieces) if (with_case || !q[2]) translate(q[1] * e) cdi_piece(q[0], d, o, f);
 }
 
 module assembled_view() {
@@ -852,6 +860,38 @@ nano_holder_keeper(print = true); // Make module nano_keeper
 translate([0, 0, knob_gap + kn[1]]) rotate([90, 0, 0]) translate([-knob_c.x, 0, -knob_c.y]) cdi_knob(); // Make module knob
 
 cdi_print(); // Make print face black,red,white
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//cdi_piece("knob"); // Make part knob 0,-40,0
+//cdi_piece("card"); // Make part card 0,-10,0
+//cdi_piece("card_paper"); // Make part card_paper 0,-10,0
+//cdi_piece("needle"); // Make part needle 0,0,0
+//cdi_piece("needle_axle"); // Make part needle_axle 0,0,0
+//cdi_piece("dial"); // Make part dial 0,15,0
+//cdi_piece("guide"); // Make part guide 0,15,0
+//cdi_piece("spacer"); // Make part spacer 0,15,0
+//cdi_piece("face"); // Make part face 0,15,0
+//cdi_piece("flag"); // Make part flag 0,35,0
+//cdi_piece("flag_paper"); // Make part flag_paper 0,35,0
+//cdi_piece("knob_gear"); // Make part knob_gear 0,35,0
+//cdi_piece("sensor_gear"); // Make part sensor_gear 0,35,0
+//cdi_piece("knob_shaft"); // Make part knob_shaft 0,35,0
+//cdi_piece("sector"); // Make part sector 0,55,0
+//cdi_piece("pinion"); // Make part pinion 0,55,0
+//cdi_piece("sector_magnet"); // Make part sector_magnet 0,55,0
+//cdi_piece("as5600"); // Make part as5600 0,55,0
+//cdi_piece("as5600_magnet"); // Make part as5600_magnet 0,55,0
+//cdi_piece("back_plate"); // Make part back_plate 0,75,0
+//cdi_piece("motor"); // Make part motor 0,75,0
+//cdi_piece("servo"); // Make part servo 0,75,0
+//cdi_piece("sensor"); // Make part sensor 0,75,0
+//cdi_piece("carrier"); // Make part carrier 0,100,0
+//cdi_piece("uln2003"); // Make part uln2003 0,100,0
+//cdi_piece("nano"); // Make part nano 0,100,0
+//cdi_piece("case"); // Make part case 0,-25,0
+//cdi_piece("case_white"); // Make part case_white 0,-25,0
+//cdi_piece("glass"); // Make part glass 0,-25,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

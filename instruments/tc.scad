@@ -323,26 +323,36 @@ module tc_print() {
 }
 
 // --- View only ---
-// all parts at bank r, the ball at b; e: apart by this
-module tc_parts(r = view_roll, b = view_ball, e = 0, with_case = true) {
+// The pieces of tc_parts(), in its drawing order (the glass last: the
+// preview draws what is behind a transparent part only if it comes first):
+// name, how far it moves apart (times e), in the case (left out without it)
+tc_pieces = concat(
+   [["face_plate", [0, -0.4, 0], false], ["face", [0, -0.4, 0], false]],
+   [for (q = twin_drive_pieces) [q[0], q[1], false]],
+   [["dial", [0, 1.5, 0], false], ["disc_sensor", [0, 1.5, 0], false],
+    ["airplane", [0, -0.8, 0], false],
+    ["case", [0, -1.2, 0], true], ["glass", [0, -1.2, 0], true]]);
+
+// one piece of tc_pieces in place, at bank r, the ball at b
+module tc_piece(p, r = view_roll, b = view_ball) {
    ap = plane_a(r);
    ab = ball_a(b);
-   translate([0, -0.4 * e, 0]) {
-      color(c_case) render() tc_face_plate();
-      paper_part(y_fc, 0, face_colors) tc_face_2d();
-   }
-   twin_drive_parts(ap, ab, face_colors, e) {
+   if (p == "face_plate") color(c_case) render() tc_face_plate();
+   else if (p == "face") paper_part(y_fc, 0, face_colors) tc_face_2d();
+   else if (p == "dial") color(c_case) render() tc_dial();
+   else if (p == "disc_sensor") twin_dial_sensor_part();
+   else if (p == "airplane") color(c_needle) render() tc_plane(r);
+   else if (p == "case") color(c_case) render() tc_case();
+   else if (p == "glass") color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+   else twin_drive_piece(p, ap, ab, face_colors) {
       ball_ring_2d();
       tc_ball_disc();
    }
-   translate([0, 1.5 * e, 0]) {
-      color(c_case) render() tc_dial();
-      twin_dial_sensor_part();
-   }
-   translate([0, -0.8 * e, 0]) color(c_needle) render() tc_plane(r);
-   if (with_case) translate([0, -1.2 * e, 0]) color(c_case) render() tc_case();
-   // the glass last: the preview draws what is behind a transparent part only if it comes first
-   if (with_case) translate([0, -1.2 * e, 0]) color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+}
+
+// all parts at bank r, the ball at b; e: apart by this
+module tc_parts(r = view_roll, b = view_ball, e = 0, with_case = true) {
+   for (q = tc_pieces) if (with_case || !q[2]) translate(q[1] * e) tc_piece(q[0], r, b);
 }
 
 module assembled_view() {
@@ -390,6 +400,32 @@ nano_holder_keeper(print = true); // Make module nano_keeper
 translate([0, 0, -y_pl[0]]) rotate([90, 0, 0]) tc_plane(); // Make module airplane
 
 tc_print(); // Make print face black,white
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//tc_piece("face_plate"); // Make part face_plate 0,-10,0
+//tc_piece("face"); // Make part face 0,-10,0
+//tc_piece("disc"); // Make part ball_disc 0,20,0
+//tc_piece("disc_paper"); // Make part ball_ring 0,20,0
+//tc_piece("disc_magnet"); // Make part ball_magnet 0,20,0
+//tc_piece("axle_gear"); // Make part plane_gear 0,55,0
+//tc_piece("motor_gear"); // Make part motor_gear 0,55,0
+//tc_piece("pinion"); // Make part pinion 0,55,0
+//tc_piece("axle"); // Make part plane_axle 0,55,0
+//tc_piece("motor_magnet"); // Make part motor_magnet 0,55,0
+//tc_piece("back_plate"); // Make part back_plate 0,75,0
+//tc_piece("motor_a"); // Make part motor_a 0,75,0
+//tc_piece("motor_b"); // Make part motor_b 0,75,0
+//tc_piece("sensor"); // Make part sensor 0,75,0
+//tc_piece("carrier"); // Make part carrier 0,100,0
+//tc_piece("uln2003_a"); // Make part uln2003_a 0,100,0
+//tc_piece("uln2003_b"); // Make part uln2003_b 0,100,0
+//tc_piece("nano"); // Make part nano 0,100,0
+//tc_piece("dial"); // Make part dial 0,37.5,0
+//tc_piece("disc_sensor"); // Make part ball_sensor 0,37.5,0
+//tc_piece("airplane"); // Make part airplane 0,-20,0
+//tc_piece("case"); // Make part case 0,-30,0
+//tc_piece("glass"); // Make part glass 0,-30,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

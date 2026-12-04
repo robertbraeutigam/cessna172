@@ -660,31 +660,40 @@ module sheet_part(w = 230, h = 120, x0 = -75) {
 }
 
 
+// The pieces of instrument_parts(), in its drawing order: name and how far
+// it moves apart (times e). instrument_piece() draws one in place; the
+// files' 3D view parts (viewer/) are these, moved by explode times it.
+instrument_pieces = [
+   ["back_plate", [0, 4, 0]], ["motor", [0, 4, 0]], ["sensor", [0, 4, 0]],
+   ["carrier", [0, 5.5, 0]], ["uln2003", [0, 5.5, 0]], ["nano", [0, 5.5, 0]],
+   ["needle_gear", [0, 2.5, 0]], ["motor_gear", [0, 2.5, 0]], ["magnet", [0, 2.5, 0]], ["axle", [0, 2.5, 0]],
+   ["dial", [0, 1, 0]], ["face", [0, 1, 0]],
+   ["needle", [0, 0, 0]],
+   ["case", [0, -1, 0]], ["glass", [0, -1, 0]]];
+
+// one piece of instrument_pieces, in place; a: the needle's angle; face: the 2D face (children)
+module instrument_piece(p, a, colors) {
+   if (p == "back_plate") color(c_case) back_plate();
+   else if (p == "motor") motor_part();
+   else if (p == "sensor") sensor_part();
+   else if (p == "carrier") color(c_case) carrier();
+   else if (p == "uln2003") carrier_uln_part();
+   else if (p == "nano") carrier_nano_part();
+   else if (p == "needle_gear") color(c_case) render() needle_gear(a);
+   else if (p == "motor_gear") color(c_case) render() motor_gear(-a);
+   else if (p == "magnet") magnet_part(-a);
+   else if (p == "axle") axle_part();
+   else if (p == "dial") color(c_case) dial();
+   else if (p == "face") face_part(colors) children();
+   else if (p == "needle") color(c_needle) render() needle(a);
+   else if (p == "case") color(c_case) case();
+   else if (p == "glass") glass_part();
+   else assert(false, str("No instrument piece ", p));
+}
+
 // All parts; a: the needle's angle; e: apart by this; face: the 2D face (children)
 module instrument_parts(a, colors, e = 0, with_case = true, with_back = true) {
-   translate([0, 4 * e, 0]) {
-      if (with_back) color(c_case) back_plate();
-      motor_part();
-      sensor_part();
-   }
-   translate([0, 5.5 * e, 0]) {
-      color(c_case) carrier();
-      carrier_uln_part();
-      carrier_nano_part();
-   }
-   translate([0, 2.5 * e, 0]) {
-      color(c_case) render() needle_gear(a);
-      color(c_case) render() motor_gear(-a);
-      magnet_part(-a);
-      axle_part();
-   }
-   translate([0, e, 0]) {
-      color(c_case) dial();
-      face_part(colors) children();
-   }
-   color(c_needle) render() needle(a);
-   if (with_case) translate([0, -e, 0]) {
-      color(c_case) case();
-      glass_part();
-   }
+   for (q = instrument_pieces)
+      if ((with_case || (q[0] != "case" && q[0] != "glass")) && (with_back || q[0] != "back_plate"))
+         translate(q[1] * e) instrument_piece(q[0], a, colors) children();
 }

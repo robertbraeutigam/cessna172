@@ -373,34 +373,45 @@ module hi_sheet_part(w = 150, h = 120, x0 = -75) {
    color("#111111") for (c = front_cols) translate([c.x, 0, c.y]) rotate([90, 0, 0]) cylinder(d = head_d, h = 1.65);
 }
 
-// all parts at heading h, the bug at b; e: apart by this
-module hi_parts(h = view_hdg, b = view_bug, e = 0, with_case = true) {
+// The pieces of hi_parts(), in its drawing order (the glass last: the
+// preview draws what is behind a transparent part only if it comes first):
+// name, how far it moves apart (times e), in the case (left out without it)
+hi_pieces = concat(
+   [["knob_gyro", [0, -1.6, 0], false], ["knob_bug", [0, -1.6, 0], false],
+    ["mask", [0, -0.4, 0], false], ["mask_ring", [0, -0.4, 0], false],
+    ["card", [0, 0.2, 0], false], ["card_paper", [0, 0.2, 0], false]],
+   [for (q = twin_drive_pieces) [q[0], q[1], false]],
+   [["dial", [0, 1.5, 0], false], ["disc_sensor", [0, 1.5, 0], false],
+    ["case", [0, -1, 0], true], ["airplane", [0, -1, 0], true],
+    ["encoder_gyro", [0, -1, 0], true], ["encoder_bug", [0, -1, 0], true],
+    ["glass", [0, -1, 0], true]]);
+
+// one piece of hi_pieces in place, at heading h, the bug at b
+module hi_piece(p, h = view_hdg, b = view_bug) {
    ac = card_a(h);
    ab = bug_a(b, h);
-   translate([0, -1.6 * e, 0]) for (c = enc_c) color("#45484d") render() hi_knob_part(c);
-   translate([0, -0.4 * e, 0]) {
-      color(c_case) render() hi_mask();
-      paper_part(y_mk[0] + paper_t, 0, [c_black, c_white]) mask_ring_2d();
-   }
-   translate([0, 0.2 * e, 0]) {
-      color(c_case) render() hi_card(ac);
-      paper_part(y_c[0], ac, [c_black, c_white]) card_2d();
-   }
-   twin_drive_parts(ac, ab, [c_black, c_orange], e) {
+   if (p == "knob_gyro") color("#45484d") render() hi_knob_part(enc_c[0]);
+   else if (p == "knob_bug") color("#45484d") render() hi_knob_part(enc_c[1]);
+   else if (p == "mask") color(c_case) render() hi_mask();
+   else if (p == "mask_ring") paper_part(y_mk[0] + paper_t, 0, [c_black, c_white]) mask_ring_2d();
+   else if (p == "card") color(c_case) render() hi_card(ac);
+   else if (p == "card_paper") paper_part(y_c[0], ac, [c_black, c_white]) card_2d();
+   else if (p == "dial") color(c_case) render() hi_dial();
+   else if (p == "disc_sensor") twin_dial_sensor_part();
+   else if (p == "case") color(c_case) render() hi_case();
+   else if (p == "airplane") color(c_needle) hi_plane();
+   else if (p == "encoder_gyro") enc_part(enc_c[0]);
+   else if (p == "encoder_bug") enc_part(enc_c[1]);
+   else if (p == "glass") color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+   else twin_drive_piece(p, ac, ab, [c_black, c_orange]) {
       bug_ring_2d();
       twin_disc();
    }
-   translate([0, 1.5 * e, 0]) {
-      color(c_case) render() hi_dial();
-      twin_dial_sensor_part();
-   }
-   if (with_case) translate([0, -1.0 * e, 0]) {
-      color(c_case) render() hi_case();
-      color(c_needle) hi_plane();
-      for (c = enc_c) enc_part(c);
-   }
-   // the glass last: the preview draws what is behind a transparent part only if it comes first
-   if (with_case) translate([0, -1.0 * e, 0]) color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+}
+
+// all parts at heading h, the bug at b; e: apart by this
+module hi_parts(h = view_hdg, b = view_bug, e = 0, with_case = true) {
+   for (q = hi_pieces) if (with_case || !q[2]) translate(q[1] * e) hi_piece(q[0], h, b);
 }
 
 module assembled_view() {
@@ -446,6 +457,38 @@ translate([0, 0, knob_gap + hi_knob[1]]) rotate([90, 0, 0]) hi_knob_part(); // M
 translate([0, 0, -y_pl[0]]) rotate([90, 0, 0]) hi_plane(); // Make module airplane
 
 hi_print(); // Make print face black,white,#f07a10
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//hi_piece("knob_gyro"); // Make part knob_gyro 0,-40,0
+//hi_piece("knob_bug"); // Make part knob_bug 0,-40,0
+//hi_piece("mask"); // Make part mask 0,-10,0
+//hi_piece("mask_ring"); // Make part mask_ring 0,-10,0
+//hi_piece("card"); // Make part card 0,5,0
+//hi_piece("card_paper"); // Make part card_paper 0,5,0
+//hi_piece("disc"); // Make part bug_disc 0,20,0
+//hi_piece("disc_paper"); // Make part bug_ring 0,20,0
+//hi_piece("disc_magnet"); // Make part bug_magnet 0,20,0
+//hi_piece("axle_gear"); // Make part card_gear 0,55,0
+//hi_piece("motor_gear"); // Make part motor_gear 0,55,0
+//hi_piece("pinion"); // Make part pinion 0,55,0
+//hi_piece("axle"); // Make part card_axle 0,55,0
+//hi_piece("motor_magnet"); // Make part motor_magnet 0,55,0
+//hi_piece("back_plate"); // Make part back_plate 0,75,0
+//hi_piece("motor_a"); // Make part motor_a 0,75,0
+//hi_piece("motor_b"); // Make part motor_b 0,75,0
+//hi_piece("sensor"); // Make part sensor 0,75,0
+//hi_piece("carrier"); // Make part carrier 0,100,0
+//hi_piece("uln2003_a"); // Make part uln2003_a 0,100,0
+//hi_piece("uln2003_b"); // Make part uln2003_b 0,100,0
+//hi_piece("nano"); // Make part nano 0,100,0
+//hi_piece("dial"); // Make part dial 0,37.5,0
+//hi_piece("disc_sensor"); // Make part bug_sensor 0,37.5,0
+//hi_piece("case"); // Make part case 0,-25,0
+//hi_piece("airplane"); // Make part airplane 0,-25,0
+//hi_piece("encoder_gyro"); // Make part encoder_gyro 0,-25,0
+//hi_piece("encoder_bug"); // Make part encoder_bug 0,-25,0
+//hi_piece("glass"); // Make part glass 0,-25,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

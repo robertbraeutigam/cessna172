@@ -717,28 +717,6 @@ module pot_part() {
    }
 }
 
-module alt_boards_part() {
-   for (b = uln_xz) on_board_plate(b + uln_board / 2, y_kr[1], "up") uln_part();
-   on_board_plate(alt_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
-}
-
-module alt_shafts_part() {
-   color(c_steel) along_y(y_axle[0], y_axle[1]) circle(d = axle[0]);
-   color(c_steel) along_xz(idler_c, y_pin[0], y_pin[1]) circle(d = axle[0]);
-   color(c_brass) along_y(y_tube[0], y_tube[1]) difference() {
-      circle(d = tube[0]);
-      circle(d = tube[1]);
-   }
-}
-
-module alt_magnets_part(a100, mgb) {
-   color(c_magnet) {
-      rotate([0, a100, 0]) translate([snsC.x, y_cp[1], snsC.y]) rotate([90, 0, 0]) cylinder(d = magnet[0], h = magnet[1]);
-      translate([mB[0].x, 0, mB[0].y]) rotate([0, mgb, 0]) translate([snsB.x - mB[0].x, y_l2[1], snsB.y - mB[0].y]) rotate([90, 0, 0])
-         cylinder(d = magnet[0], h = magnet[1]);
-   }
-}
-
 // a piece of the sheet round the hole, the screws and the knob's hole
 module alt_sheet_part(w = 150, h = 120, x0 = -75) {
    color(c_sheet) along_y(0, sheet_t) difference() {
@@ -750,54 +728,75 @@ module alt_sheet_part(w = 150, h = 120, x0 = -75) {
    color("#111111") for (i = [0, 1, 3]) translate([cols[i].x, 0, cols[i].y]) rotate([90, 0, 0]) cylinder(d = head_d, h = 1.65);
 }
 
-// all parts at ft feet and the setting b (inHg); e: apart by this
-module alt_parts(ft = view_ft, b = view_baro, e = 0, with_case = true) {
+// The pieces of alt_parts(), in its drawing order (the glass last): name,
+// how far it moves apart (times e), in the case (left out without it)
+alt_pieces = [
+   ["knob", [0, -1.6, 0], false],
+   ["needle_100", [0, 0, 0], false], ["needle_1000", [0, 0, 0], false],
+   ["dial", [0, 0.6, 0], false], ["face", [0, 0.6, 0], false],
+   ["disc", [0, 1.1, 0], false], ["baro_ring", [0, 1.1, 0], false],
+   ["keeper", [0, 1.6, 0], false],
+   ["needle_gear", [0, 2.2, 0], false], ["motor_gear", [0, 2.2, 0], false], ["idler", [0, 2.2, 0], false],
+   ["knob_shaft", [0, 2.2, 0], false], ["axle", [0, 2.2, 0], false], ["idler_pin", [0, 2.2, 0], false],
+   ["tube", [0, 2.2, 0], false], ["coupler_magnet", [0, 2.2, 0], false], ["gear_magnet", [0, 2.2, 0], false],
+   ["coupler", [0, 2.2, 0], false],
+   ["back_plate", [0, 3, 0], false], ["motor_b", [0, 3, 0], false], ["pot", [0, 3, 0], false],
+   ["sensor_b", [0, 3, 0], false],
+   ["rear_plate", [0, 3.8, 0], false], ["motor_c", [0, 3.8, 0], false], ["sensor_c", [0, 3.8, 0], false],
+   ["carrier", [0, 4.6, 0], false], ["uln2003_b", [0, 4.6, 0], false], ["uln2003_c", [0, 4.6, 0], false],
+   ["nano", [0, 4.6, 0], false],
+   ["case", [0, -1, 0], true], ["spacer", [0, -1, 0], true], ["glass", [0, -1, 0], true]];
+
+// one piece of alt_pieces in place, at ft feet and the setting b (inHg)
+module alt_piece(p, ft = view_ft, b = view_baro) {
    a = [ft * 360 / 1000, ft * 360 / 10000];
    ad = -k_baro * (b - baro_std);                    // the disc, clockwise
    ak = -ad * k_ratio;                               // the knob
    mgb = -a[1] * z_ng / z_mg;
-   color("#45484d") translate([0, -1.6 * e, 0]) render() alt_knob(ak);
-   for (i = [0 : 1]) color(c_needle) render() alt_needle(i, a[i]);
-   translate([0, 0.6 * e, 0]) {
-      color(c_case) render() alt_dial();
-      alt_face_part();
+   if (p == "knob") color("#45484d") render() alt_knob(ak);
+   else if (p == "needle_100") color(c_needle) render() alt_needle(0, a[0]);
+   else if (p == "needle_1000") color(c_needle) render() alt_needle(1, a[1]);
+   else if (p == "dial") color(c_case) render() alt_dial();
+   else if (p == "face") alt_face_part();
+   else if (p == "disc") color(c_case) render() alt_disc(ad);
+   else if (p == "baro_ring") alt_baro_part(ad);
+   else if (p == "keeper") color(c_case) render() alt_keeper();
+   else if (p == "needle_gear") color(c_case) render() alt_needle_gear(a[1]);
+   else if (p == "motor_gear") color(c_case) render() alt_motor_gear(mgb);
+   else if (p == "idler") color(c_case) render() alt_idler(-ak * z_k[0] / z_k[1]);
+   else if (p == "knob_shaft") color(c_case) render() alt_knob_shaft(ak);
+   else if (p == "axle") color(c_steel) along_y(y_axle[0], y_axle[1]) circle(d = axle[0]);
+   else if (p == "idler_pin") color(c_steel) along_xz(idler_c, y_pin[0], y_pin[1]) circle(d = axle[0]);
+   else if (p == "tube") color(c_brass) along_y(y_tube[0], y_tube[1]) difference() {
+      circle(d = tube[0]);
+      circle(d = tube[1]);
    }
-   translate([0, 1.1 * e, 0]) {
-      color(c_case) render() alt_disc(ad);
-      alt_baro_part(ad);
-   }
-   translate([0, 1.6 * e, 0]) {
-      color(c_case) render() alt_keeper();
-   }
-   translate([0, 2.2 * e, 0]) {
-      color(c_case) render() alt_needle_gear(a[1]);
-      color(c_case) render() alt_motor_gear(mgb);
-      color(c_case) render() alt_idler(-ak * z_k[0] / z_k[1]);
-      color(c_case) render() alt_knob_shaft(ak);
-      alt_shafts_part();
-      alt_magnets_part(a[0], mgb);
-      color(c_case) render() alt_coupler(a[0]);
-   }
-   translate([0, 3 * e, 0]) {
-      color(c_case) render() alt_back_plate();
-      motor_at(mB, y_bp[1]);
-      pot_part();
-      color("#202020") translate([snsB.x - sensor.x / 2, y_bp[0], snsB.y - sensor.z / 2]) cube(sensor);
-   }
-   translate([0, 3.8 * e, 0]) {
-      color(c_case) render() alt_rear_plate();
-      motor_at(mC, y_rp[1]);
-      color("#202020") translate([snsC.x - sensor.x / 2, y_rp[0], snsC.y - sensor.z / 2]) cube(sensor);
-   }
-   translate([0, 4.6 * e, 0]) {
-      color(c_case) alt_carrier();
-      alt_boards_part();
-   }
-   if (with_case) translate([0, -e, 0]) {
-      color(c_case) render() alt_case();
-      color(c_case) alt_spacer();
-      color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
-   }
+   else if (p == "coupler_magnet")
+      color(c_magnet) rotate([0, a[0], 0]) translate([snsC.x, y_cp[1], snsC.y]) rotate([90, 0, 0]) cylinder(d = magnet[0], h = magnet[1]);
+   else if (p == "gear_magnet")
+      color(c_magnet) translate([mB[0].x, 0, mB[0].y]) rotate([0, mgb, 0]) translate([snsB.x - mB[0].x, y_l2[1], snsB.y - mB[0].y])
+         rotate([90, 0, 0]) cylinder(d = magnet[0], h = magnet[1]);
+   else if (p == "coupler") color(c_case) render() alt_coupler(a[0]);
+   else if (p == "back_plate") color(c_case) render() alt_back_plate();
+   else if (p == "motor_b") motor_at(mB, y_bp[1]);
+   else if (p == "pot") pot_part();
+   else if (p == "sensor_b") color("#202020") translate([snsB.x - sensor.x / 2, y_bp[0], snsB.y - sensor.z / 2]) cube(sensor);
+   else if (p == "rear_plate") color(c_case) render() alt_rear_plate();
+   else if (p == "motor_c") motor_at(mC, y_rp[1]);
+   else if (p == "sensor_c") color("#202020") translate([snsC.x - sensor.x / 2, y_rp[0], snsC.y - sensor.z / 2]) cube(sensor);
+   else if (p == "carrier") color(c_case) alt_carrier();
+   else if (p == "uln2003_b") on_board_plate(uln_xz[0] + uln_board / 2, y_kr[1], "up") uln_part();
+   else if (p == "uln2003_c") on_board_plate(uln_xz[1] + uln_board / 2, y_kr[1], "up") uln_part();
+   else if (p == "nano") on_board_plate(alt_nano_c, y_kr[1], "down") { nano_part(c_board); color(c_case) nano_holder_keeper(); }
+   else if (p == "case") color(c_case) render() alt_case();
+   else if (p == "spacer") color(c_case) alt_spacer();
+   else if (p == "glass") color(c_glass) along_y(y_glass0, y_glass1) circle(d = glass_d, $fn = 180);
+   else assert(false, str("No altimeter piece ", p));
+}
+
+// all parts at ft feet and the setting b (inHg); e: apart by this
+module alt_parts(ft = view_ft, b = view_baro, e = 0, with_case = true) {
+   for (q = alt_pieces) if (with_case || !q[2]) translate(q[1] * e) alt_piece(q[0], ft, b);
 }
 
 module assembled_view() {
@@ -839,6 +838,41 @@ translate([0, 0, -y_kr[0]]) rotate([90, 0, 0]) alt_carrier(); // Make module car
 nano_holder_keeper(print = true); // Make module nano_keeper
 
 alt_print(); // Make print face black,white
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//alt_piece("knob"); // Make part knob 0,-40,0
+//alt_piece("needle_100"); // Make part needle_100 0,0,0
+//alt_piece("needle_1000"); // Make part needle_1000 0,0,0
+//alt_piece("dial"); // Make part dial 0,15,0
+//alt_piece("face"); // Make part face 0,15,0
+//alt_piece("disc"); // Make part disc 0,27.5,0
+//alt_piece("baro_ring"); // Make part baro_ring 0,27.5,0
+//alt_piece("keeper"); // Make part keeper 0,40,0
+//alt_piece("needle_gear"); // Make part needle_gear 0,55,0
+//alt_piece("motor_gear"); // Make part motor_gear 0,55,0
+//alt_piece("idler"); // Make part idler 0,55,0
+//alt_piece("knob_shaft"); // Make part knob_shaft 0,55,0
+//alt_piece("axle"); // Make part axle 0,55,0
+//alt_piece("idler_pin"); // Make part idler_pin 0,55,0
+//alt_piece("tube"); // Make part tube 0,55,0
+//alt_piece("coupler_magnet"); // Make part coupler_magnet 0,55,0
+//alt_piece("gear_magnet"); // Make part gear_magnet 0,55,0
+//alt_piece("coupler"); // Make part coupler 0,55,0
+//alt_piece("back_plate"); // Make part back_plate 0,75,0
+//alt_piece("motor_b"); // Make part motor_b 0,75,0
+//alt_piece("pot"); // Make part pot 0,75,0
+//alt_piece("sensor_b"); // Make part sensor_b 0,75,0
+//alt_piece("rear_plate"); // Make part rear_plate 0,95,0
+//alt_piece("motor_c"); // Make part motor_c 0,95,0
+//alt_piece("sensor_c"); // Make part sensor_c 0,95,0
+//alt_piece("carrier"); // Make part carrier 0,115,0
+//alt_piece("uln2003_b"); // Make part uln2003_b 0,115,0
+//alt_piece("uln2003_c"); // Make part uln2003_c 0,115,0
+//alt_piece("nano"); // Make part nano 0,115,0
+//alt_piece("case"); // Make part case 0,-25,0
+//alt_piece("spacer"); // Make part spacer 0,-25,0
+//alt_piece("glass"); // Make part glass 0,-25,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

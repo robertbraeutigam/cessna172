@@ -102,6 +102,11 @@ module rpm_parts(v = view_rpm, e = 0, with_case = true) {
    instrument_parts(rpm_a(v), face_colors, e, with_case) rpm_face_2d();
 }
 
+// one piece of rpm_parts() in place (instrument_pieces), for the 3D view's parts
+module rpm_part(p, v = view_rpm) {
+   instrument_piece(p, rpm_a(v), face_colors) rpm_face_2d();
+}
+
 module assembled_view(v = view_rpm) {
    sheet_part(150, 120, -75);
    rpm_parts(v);
@@ -130,6 +135,24 @@ carrier_print(); // Make module carrier
 nano_holder_keeper(print = true); // Make module nano_keeper
 
 rpm_print(); // Make print face black,#1f9e3a,white,#e02020
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//rpm_part("back_plate"); // Make part back_plate 0,100,0
+//rpm_part("motor"); // Make part motor 0,100,0
+//rpm_part("sensor"); // Make part sensor 0,100,0
+//rpm_part("carrier"); // Make part carrier 0,137.5,0
+//rpm_part("uln2003"); // Make part uln2003 0,137.5,0
+//rpm_part("nano"); // Make part nano 0,137.5,0
+//rpm_part("needle_gear"); // Make part needle_gear 0,62.5,0
+//rpm_part("motor_gear"); // Make part motor_gear 0,62.5,0
+//rpm_part("magnet"); // Make part magnet 0,62.5,0
+//rpm_part("axle"); // Make part axle 0,62.5,0
+//rpm_part("dial"); // Make part dial 0,25,0
+//rpm_part("face"); // Make part face 0,25,0
+//rpm_part("needle"); // Make part needle 0,0,0
+//rpm_part("case"); // Make part case 0,-25,0
+//rpm_part("glass"); // Make part glass 0,-25,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

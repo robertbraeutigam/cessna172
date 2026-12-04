@@ -134,6 +134,11 @@ module asi_parts(v = view_kts, e = 0, with_case = true) {
    instrument_parts(kts_a(v), face_colors, e, with_case) asi_face_2d();
 }
 
+// one piece of asi_parts() in place (instrument_pieces), for the 3D view's parts
+module asi_part(p, v = view_kts) {
+   instrument_piece(p, kts_a(v), face_colors) asi_face_2d();
+}
+
 module assembled_view(v = view_kts) {
    sheet_part(150, 120, -75);
    asi_parts(v);
@@ -162,6 +167,24 @@ carrier_print(); // Make module carrier
 nano_holder_keeper(print = true); // Make module nano_keeper
 
 asi_print(); // Make print face black,#1f9e3a,#f2c200,white,#e02020
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//asi_part("back_plate"); // Make part back_plate 0,100,0
+//asi_part("motor"); // Make part motor 0,100,0
+//asi_part("sensor"); // Make part sensor 0,100,0
+//asi_part("carrier"); // Make part carrier 0,137.5,0
+//asi_part("uln2003"); // Make part uln2003 0,137.5,0
+//asi_part("nano"); // Make part nano 0,137.5,0
+//asi_part("needle_gear"); // Make part needle_gear 0,62.5,0
+//asi_part("motor_gear"); // Make part motor_gear 0,62.5,0
+//asi_part("magnet"); // Make part magnet 0,62.5,0
+//asi_part("axle"); // Make part axle 0,62.5,0
+//asi_part("dial"); // Make part dial 0,25,0
+//asi_part("face"); // Make part face 0,25,0
+//asi_part("needle"); // Make part needle 0,0,0
+//asi_part("case"); // Make part case 0,-25,0
+//asi_part("glass"); // Make part glass 0,-25,0
 
 //assembled_view(); // Make view main 80,0,-25
 //assembled_view(); // Make view front 90,0,0

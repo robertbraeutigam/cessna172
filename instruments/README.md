@@ -4,19 +4,37 @@
 
 [![RPM indicator](https://robertbraeutigam.github.io/cessna172/instruments/rpm_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/rpm_montage.png)
 
+**[Explore the RPM indicator in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/rpm)**
+
 [![Airspeed indicator](https://robertbraeutigam.github.io/cessna172/instruments/asi_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/asi_montage.png)
+
+**[Explore the airspeed indicator in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/asi)**
 
 [![Vertical speed indicator](https://robertbraeutigam.github.io/cessna172/instruments/vsi_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/vsi_montage.png)
 
+**[Explore the vertical speed indicator in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/vsi)**
+
 [![Attitude indicator](https://robertbraeutigam.github.io/cessna172/instruments/ai_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/ai_montage.png)
+
+**[Explore the attitude indicator in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai)**
 
 [![Altimeter](https://robertbraeutigam.github.io/cessna172/instruments/alt_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/alt_montage.png)
 
+**[Explore the altimeter in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/alt)**
+
 [![Heading indicator](https://robertbraeutigam.github.io/cessna172/instruments/hi_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/hi_montage.png)
+
+**[Explore the heading indicator in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/hi)**
 
 [![Turn coordinator](https://robertbraeutigam.github.io/cessna172/instruments/tc_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/tc_montage.png)
 
+**[Explore the turn coordinator in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/tc)**
+
 [![NAV indicator](https://robertbraeutigam.github.io/cessna172/instruments/cdi_montage.png)](https://robertbraeutigam.github.io/cessna172/instruments/cdi_montage.png)
+
+**[Explore the NAV indicator (NAV 1 and NAV 2, the same) in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/cdi)**
+
+In the 3D views: turn and zoom one, explode it, click a part to pick it out.
 
 The analogue ("steam") instruments. They all follow one standard
 (`instrument.inc.scad`): a 3 1/8" case behind a round hole in the panel,
