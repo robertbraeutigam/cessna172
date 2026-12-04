@@ -306,7 +306,7 @@ The control tube, which the base shares with the wheel, is on the
 | Qty | Part | Use |
 |-----|------|-----|
 | 2 | VPforce 57BLF03 motor, with the VPforce controller (DIY kit) | roll and pitch, [docs.vpforce.eu](https://docs.vpforce.eu/products/diy-kits/) |
-| 1 | 24 V PSU, 15 A (360 W) | the controller |
+| 1 | 24 V PSU, 15 A (360 W), in its printed box: [Power supply](psu.md) | the controller |
 | 1 | emergency stop switch, rated for the motor current | motor power |
 | 2 | 60 mm fan, 12 V, about 0.1 A, 15 mm thick, JST XH 2 pin plug | cooling, on the controller's FAN1 and FAN2 |
 | 8 | M3 x 25 screw, nut | fans into the back hood |
@@ -423,13 +423,12 @@ fails: the USB cable would bend too tightly), the roll motor's wires
   socket in the case's back. It is a USB HID device
   that powers its logic from its own 24 V supply, so it takes little
   current from the hub. The wheel's Nano is the yoke's second port.
-- **Power:** a 24 V PSU for the controller (VPforce: 15 A for two axes;
-  the controller also feeds the two 12 V fans, about 0.2 A together),
-  on its own fused branch of the
-  [cockpit's 24 V supply](../README.md#power-later), with a cut-off switch
-  (an emergency stop) on the motor power within the pilot's reach, on the
-  desk or the panel, not on the case: in the PSU's cable, which goes into
-  the case's back to the board's PWR terminals.
+- **Power:** a 24 V PSU of its own for the controller, in a printed box
+  ([Power supply](psu.md); VPforce: 15 A for two axes; the controller
+  also feeds the two 12 V fans, about 0.2 A together), with a cut-off
+  switch (an emergency stop) on the motor power within the pilot's
+  reach, on the desk or the panel, not on the case: in the PSU's cable,
+  which goes into the case's back to the board's PWR terminals.
 
 ## Views
 
@@ -446,4 +445,4 @@ fails: the USB cable would bend too tightly), the roll motor's wires
 
 ---
 
-← [Control wheel](yoke.md) · ↑ [Yoke](README.md) · [Compass](../compass/README.md) →
+← [Control wheel](yoke.md) · ↑ [Yoke](README.md) · [Power supply](psu.md) →

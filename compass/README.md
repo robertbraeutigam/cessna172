@@ -267,4 +267,4 @@ as they change between versions.
 
 ---
 
-← [Force feedback base](../yoke/ffb.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →
+← [Power supply](../yoke/psu.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →

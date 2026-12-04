@@ -22,6 +22,7 @@ A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed p
 <tr></tr><tr>
 <td align="center" width="25%"><a href="yoke/yoke.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/yoke_thumb_dark.png"><img alt="Control wheel" width="180" src="https://robertbraeutigam.github.io/cessna172/yoke/yoke_thumb.png"></picture></a><br><b><a href="yoke/yoke.md">Control wheel</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 <td align="center" width="25%"><a href="yoke/ffb.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_thumb_dark.png"><img alt="Force feedback base" width="180" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_thumb.png"></picture></a><br><b><a href="yoke/ffb.md">Force feedback base</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
+<td align="center" width="25%"><a href="yoke/psu.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/psu_thumb_dark.png"><img alt="Power supply" width="180" src="https://robertbraeutigam.github.io/cessna172/yoke/psu_thumb.png"></picture></a><br><b><a href="yoke/psu.md">Power supply</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 </tr>
 </table>
 
@@ -165,10 +166,11 @@ as boards resetting and needles losing their home):
 
 ## Power (later)
 
-USB only for now. With lighting or the force feedback yoke comes one
-24 V PSU with fused branches, a DC-DC converter to a 5 V bus and one
-star ground at the PSU. The VPforce controller gets its own 15 A branch
-with an emergency stop on the motor power within the pilot's reach (see
-[Force feedback base](yoke/ffb.md)). Bigger loads (backlighting, the
+USB only for now. The force feedback yoke's VPforce controller has a
+24 V 15 A supply of its own in a printed box
+([Power supply](yoke/psu.md)), with an emergency stop on the motor power
+within the pilot's reach (see [Force feedback base](yoke/ffb.md)). With
+lighting comes one more 24 V PSU with fused branches, a DC-DC converter
+to a 5 V bus and one star ground at the PSU. Bigger loads (backlighting, the
 steppers) can then move to the 5 V bus with a 2 pin plug per component
 (e.g. JST-VH), their GND joined to the Nano's there, not over USB.

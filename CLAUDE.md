@@ -220,6 +220,19 @@ its own top-level directory; new components should follow the same layout.
   `cockpit_ffb` (without the bars) is the frame's; `frame/frame.inc.scad`
   repeats the case's and bars' sizes (`yoke_housing`, `ffb_x0`,
   `ffb_bar*`, `yoke_shaft_*`).
+  `psu.scad`: the force feedback base's 24 V supply, an open frame
+  360 W PSU (S-360-24 type, `psu_*` MEASURE, a fan in its top) in a
+  closed printed box (base and lid, PETG) standing loose under or on the
+  desk, not in the frame. The PSU on four pads (`pad`) at its bottom's
+  M4 holes (`psu_holes`), L and N towards a mains bay (`bay_w`) with a
+  fused IEC C14 inlet with switch (`inlet_*`, MEASURE) in the end wall,
+  held by a backing block (`block_d`, the M3 nuts in it, one piece with
+  floor, end and side wall, a `gusset`) against the plug's push and pull.
+  Air in through a grille in the lid over the fan (`top_gap`), out
+  through 2.5 mm slots (`vent_*`) in the walls beside the PSU, none over
+  the terminals or in the bay. The DC cable (`dc_d`, `ffb.scad`'s
+  `psu_d`, keep them the same) out of the end wall on the PSU's side,
+  clamped (`dc_clamp`) on a saddle in the floor.
 
 - `radio/` — the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs
   and the KT 76C transponder (top to bottom) stacked without gaps in one
