@@ -34,9 +34,9 @@ all printable STLs, on the
 [project page](https://robertbraeutigam.github.io/cessna172/). The
 [complete cockpit](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)
 can also be explored in 3D in the browser: turned, zoomed, exploded, a
-click on a component links to its README and, so far for the
-[throttle box](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box),
-its own 3D view.
+click on a component links to its README and its own 3D view (every
+component has one, linked from its README, e.g. the
+[throttle box](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box)).
 
 ## Building
 

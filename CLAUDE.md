@@ -748,10 +748,11 @@ out, and lists them by name (`_` as spaces). Parts are view-only like the
 views (the `*_part` modules), the whole of the assembled design, each
 piece someone would want to pick out (a pot, a rod with its knob) a part
 of its own; the offsets usually follow the file's exploded view. Part
-lines are commented out in the source like the view lines. So far
-`throttle_box.scad` and `frame.scad` (the complete cockpit, a part per
-component, `*_at()` modules placing each like `complete_view()`) have
-parts; their READMEs and the top-level one link the views.
+lines are commented out in the source like the view lines. Every
+component's file has parts (a new one gets them too), its README links
+its view; `frame.scad`'s are the complete cockpit, a part per component
+(`*_at()` modules placing each like `complete_view()`), which the
+top-level README links.
 
 The Makefile also replaces `{{gitrev}}` in the source with the short git hash,
 so a version can be embossed into a part. Files are rendered from the copy in
