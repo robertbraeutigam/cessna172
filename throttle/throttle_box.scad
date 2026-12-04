@@ -577,6 +577,12 @@ module box_nano_part() {
 }
 
 module wires_part() {
+   wire_runs_part();
+   box_nano_part();
+}
+
+// The wires and the USB cable, without the Nano
+module wire_runs_part() {
    // 5 V and GND to the carb heat pot, each wiper to its pot
    route(box_nano_pin(0), pot_tab(0, 0), 24, wire_colors[0]);
    route(box_nano_pin(1), pot_tab(0, 1), 25.5, wire_colors[1]);
@@ -585,7 +591,6 @@ module wires_part() {
    // 5 V and GND on from pot to pot
    for (i = [0 : 1], j = [0 : 1])
       route(pot_tab(i, j), pot_tab(i + 1, j), 32 + 1.5 * j, wire_colors[j]);
-   box_nano_part();
    // The USB cable, plugged in through the back wall
    color(c_cable) {
       translate([nano_x - usb_plug.x / 2 + 1, back_in - 1, usb_z - usb_plug.y / 2 + 1])
@@ -680,6 +685,23 @@ nano_holder_keeper(print = true); // Make module nano_keeper
 //#small_pot(); // Ignore module
 
 //#throttle_rods(); // Ignore module
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view()
+//underside_part(); // Make part box 0,0,0
+//box_nano_part(); // Make part nano 0,0,35
+//wire_runs_part(); // Make part wiring 0,0,35
+//pot_part(false, rod_x(0), ear_y(0)); // Make part carb_heat_pot 0,0,35
+//pot_part(true, rod_x(1), ear_y(1)); // Make part throttle_pot 0,0,35
+//pot_part(true, rod_x(2), ear_y(2)); // Make part mixture_pot 0,0,35
+//rod_part(0); // Make part carb_heat_rod 0,-52.5,0
+//rod_part(1); // Make part throttle_rod 0,-52.5,0
+//rod_part(2); // Make part mixture_rod 0,-52.5,0
+//clamp_part(0); // Make part carb_heat_clamp 0,-52.5,21
+//clamp_part(1); // Make part throttle_clamp 0,-52.5,21
+//clamp_part(2); // Make part mixture_clamp 0,-52.5,21
+//pins_part(); // Make part pot_pins 0,0,70
+//small_pot_holder_part(); // Make part pot_holder 0,0,70
 
 //inside_view(); // Make view main 55,0,-35
 //mounted_view(); // Make view mounted 60,0,-30

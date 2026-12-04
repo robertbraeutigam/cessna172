@@ -16,6 +16,7 @@ USE_DEPS=$(USE_SCADS) $(wildcard $(addsuffix *.inc.scad,$(sort $(dir $(USE_SCADS
 export OPENSCADPATH:=$(abspath ../lib)$(if $(OPENSCADPATH),:$(OPENSCADPATH))
 MODEL_MARKS=$(MODEL_SCADS:%.scad=target/%)
 VIEW_MARKS=$(MODEL_SCADS:%.scad=target/%.views)
+PART_MARKS=$(MODEL_SCADS:%.scad=target/%.parts)
 GITREV=$(shell git rev-parse --short HEAD)
 
 # Views are rendered at twice the size, then trimmed, scaled down (that is
@@ -48,13 +49,16 @@ COMMENT_MARKERS=-e "s/{{gitrev}}/$(GITREV)/g" \
 	-e "s/\(.*Make module.*\)/\/\/\1/g" \
 	-e "s/\(.*Ignore module.*\)/\/\/\1/g" \
 	-e "s/\(.*Make view.*\)/\/\/\1/g" \
-	-e "s/\(.*Make print.*\)/\/\/\1/g"
+	-e "s/\(.*Make print.*\)/\/\/\1/g" \
+	-e "s/\(.*Make part.*\)/\/\/\1/g"
 
-build: models views
+build: models views parts
 
 models: $(MODEL_MARKS)
 
 views: $(VIEW_MARKS)
+
+parts: $(PART_MARKS)
 
 target/%.inc.scad: %.inc.scad
 	@mkdir -p target/
@@ -164,7 +168,36 @@ target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 	fi
 	@touch $@
 
+# Parts of the interactive 3D view (viewer/): "<statement> // Make part
+# <name> <x>,<y>,<z>" renders the statement to target/<file>_<name>.3mf with
+# its colours, and target/<file>_parts.json lists the parts in the order
+# given, each with its offset when exploded
+target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
+	@mkdir -p target/
+	@rm -f target/$*_parts.json
+	@if grep "Make part" >/dev/null $<; \
+	then \
+		sed $(COMMENT_MARKERS) <$< >target/.parts_$*.scad; \
+		title=`head -1 $< | sed 's|^// *||; s|[\\"]|\\\\&|g'`; \
+		printf '{\n  "title": "%s",\n  "component": "%s",\n  "file": "%s",\n  "gitrev": "%s",\n  "parts": [' \
+			"$$title" "$(notdir $(CURDIR))" "$<" "$(GITREV)" >target/.parts_$*.json; \
+		sep=; \
+		for p in `grep -o "Make part .*" <$< | cut -d " " -f 3`; \
+		do \
+			echo "Making part $$p"; \
+			offset=`grep -o "Make part $$p .*" <$< | cut -d " " -f 4`; \
+			sed "s/\/*\(.*\)Make part $$p .*$$/\1/g" <target/.parts_$*.scad >target/.part_$*.scad; \
+			$(OPENSCAD) -o target/$*_$$p.3mf target/.part_$*.scad || exit 1; \
+			printf '%s\n    {"name": "%s", "file": "%s", "explode": [%s]}' \
+				"$$sep" "$$p" "$*_$$p.3mf" "$$offset" >>target/.parts_$*.json; \
+			sep=,; \
+		done; \
+		printf '\n  ]\n}\n' >>target/.parts_$*.json; \
+		mv target/.parts_$*.json target/$*_parts.json; \
+	fi
+	@touch $@
+
 clean:
 	rm -rf target
 
-.PHONY: build models views clean
+.PHONY: build models views parts clean

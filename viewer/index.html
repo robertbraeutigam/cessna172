@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cessna 172 home cockpit · 3D</title>
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+
+<header id="bar">
+  <div class="titles">
+    <h1 id="title">Loading…</h1>
+    <div id="sub"></div>
+  </div>
+  <nav>
+    <a id="readme" href="#" target="_blank" rel="noopener">README</a>
+  </nav>
+</header>
+
+<aside id="panel">
+  <button id="panel-toggle" title="Parts">Parts</button>
+  <div id="panel-body">
+    <h2>Parts</h2>
+    <ul id="parts"></ul>
+    <button id="show-all" class="link">Show all</button>
+  </div>
+</aside>
+
+<section id="card" hidden>
+  <button id="card-close" title="Close (Esc)">×</button>
+  <h3 id="card-title"></h3>
+  <div id="card-file"></div>
+  <div class="buttons">
+    <button id="card-focus">Focus</button>
+    <button id="card-isolate">Isolate</button>
+    <button id="card-hide">Hide</button>
+  </div>
+</section>
+
+<footer id="controls">
+  <button id="explode-btn" title="Explode (E)">Explode</button>
+  <input id="explode" type="range" min="0" max="1" step="0.001" value="0" aria-label="Explode">
+  <button id="reset" title="Reset view (R)">Reset view</button>
+</footer>
+
+<div id="hint">Drag to turn · scroll to zoom · right drag to pan · click a part · double click to focus</div>
+<div id="tip" hidden></div>
+<div id="message" hidden></div>
+</body>
+</html>

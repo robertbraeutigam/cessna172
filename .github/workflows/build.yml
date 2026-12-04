@@ -99,8 +99,9 @@ jobs:
                 for scad in $(grep -l 'use <\.\./\.\./' *.scad); do
                   name=${scad%.scad}
                   echo "$dir: a file $scad uses changed"
-                  rm -f "target/$name" "target/$name.views" "target/$name.stl" \
-                    target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf
+                  rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" \
+                    target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
+                    target/"$name"_*.3mf target/"$name"_*.json
                 done
               fi
               awk '$2 ~ /\.scad$/ { print $2 }' "$sums" | while read -r scad; do
@@ -109,14 +110,17 @@ jobs:
                 fi
                 name=${scad%.scad}
                 echo "$dir: $scad changed or deleted"
-                rm -f "target/$name" "target/$name.views" "target/$name.stl" \
-                  target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf
+                rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" \
+                  target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
+                  target/"$name"_*.3mf target/"$name"_*.json
                 for other in "$name"_*.scad; do
-                  if [ -f "$other" ]; then rm -f "target/${other%.scad}" "target/${other%.scad}.views"; fi
+                  if [ -f "$other" ]; then
+                    rm -f "target/${other%.scad}" "target/${other%.scad}.views" "target/${other%.scad}.parts"
+                  fi
                 done
               done
               find target -maxdepth 1 -type f ! -name '*.*' -exec touch {} +
-              find target -maxdepth 1 -type f -name '*.views' -exec touch {} +
+              find target -maxdepth 1 -type f \( -name '*.views' -o -name '*.parts' \) -exec touch {} +
             )
           done
 
@@ -156,14 +160,16 @@ jobs:
           path: '*/target'
           key: render-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # The renders, and the interactive 3D viewer (viewer/) with the parts
+      # it shows: viewer/?m=<component>/<file> loads <component>/<file>_parts.json
       - name: Collect site
         run: |
           mkdir -p _site
           for target in */target; do
             component=$(dirname "$target")
             mkdir -p "_site/$component"
-            find "$target" -maxdepth 1 ! -name '.*' \( -name '*.png' -o -name '*.stl' -o -name '*.pdf' \) \
-              -exec cp {} "_site/$component/" \;
+            find "$target" -maxdepth 1 ! -name '.*' \( -name '*.png' -o -name '*.stl' -o -name '*.pdf' \
+              -o -name '*.3mf' -o -name '*_parts.json' \) -exec cp {} "_site/$component/" \;
           done
           {
             echo '<!doctype html><meta charset="utf-8">'
@@ -172,13 +178,20 @@ jobs:
             for dir in _site/*/; do
               component=$(basename "$dir")
               echo "<h2>$component</h2><ul>"
+              for json in "$dir"*_parts.json; do
+                [ -f "$json" ] || continue
+                model=$(basename "$json" _parts.json)
+                echo "<li><a href=\"viewer/?m=$component/$model\"><b>$model in 3D</b></a></li>"
+              done
               for file in "$dir"*; do
                 name=$(basename "$file")
+                case "$name" in *.3mf|*_parts.json) continue ;; esac
                 echo "<li><a href=\"$component/$name\">$name</a></li>"
               done
               echo '</ul>'
             done
           } > _site/index.html
+          cp -r viewer _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:

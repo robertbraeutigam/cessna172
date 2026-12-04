@@ -526,6 +526,12 @@ its own top-level directory; new components should follow the same layout.
     windows; the instruments do not include it (their `usb_plug` is a
     length).
 
+- `viewer/` — not a component (no Makefile, no README): the interactive
+  3D view, a static page (`index.html`, `viewer.js`, `viewer.css`,
+  three.js 0.187 from jsDelivr), deployed as it is. It shows a file's
+  `Make part` 3MFs (see Parts below), in OpenSCAD's coordinates turned
+  z up, from the views' `main` direction (`VIEW_DIR`).
+
 - `frame/` — the aluminium extrusion frame on the desk and the 3 mm
   plywood or HDF panel sheets over it, all 2020 profile (but the yoke's
   two 2040 bars), planned for the
@@ -608,8 +614,10 @@ other docs files. The scad header comments stay as the in-source summary.
 
 The README images are not committed. The `Build` workflow
 (`.github/workflows/build.yml`) runs `make` in every component on each push
-and, on `master`, deploys the STLs, PNGs and PDFs to GitHub Pages at
-`https://robertbraeutigam.github.io/cessna172/<component>/<file>`; the
+and, on `master`, deploys the STLs, PNGs, PDFs and the 3D view's parts
+(3MFs, `_parts.json`) to GitHub Pages at
+`https://robertbraeutigam.github.io/cessna172/<component>/<file>`, and
+`viewer/` (the 3D view, three.js from a CDN) beside them; the
 READMEs link there. It caches each component's `target/` together with
 `target/.sources.sha256` (hashes of the sources it was made from), so only
 changed `.scad` files are rendered again; a changed Makefile or include
@@ -629,6 +637,7 @@ cd throttle
 make                       # render every .scad that changed (STLs + views)
 make models                # only the STLs
 make views                 # only the PNG views
+make parts                 # only the 3D view's parts (3MF)
 make target/throttle_box   # render a single file
 make clean                 # remove target/
 ```
@@ -649,8 +658,8 @@ the same way (included as `<nano.inc.scad>`), and a change to one renders
 every component again. Do not assign a variable again that the
 include already defines: OpenSCAD silently takes the last value.
 
-Output goes to `target/` (not committed). `target/<file>` and
-`target/<file>.views` are empty markers used by make to skip up-to-date files;
+Output goes to `target/` (not committed). `target/<file>`,
+`target/<file>.views` and `target/<file>.parts` are empty markers used by make to skip up-to-date files;
 the STLs and PNGs sit next to them. Old STLs are not
 removed when a module is renamed or deleted, so `make clean` if in doubt.
 
@@ -711,6 +720,27 @@ View lines are usually commented out in the source so the GUI
 preview shows the parts; as with modules, that does not stop them from being
 built. Keep view-only geometry and colors (bought parts, labels, exploded
 layouts) in `*_view` / `*_part` modules so they never end up in an STL.
+
+### Parts: the interactive 3D view
+
+```openscad
+//pot_part(true, rod_x(1), ear_y(1)); // Make part throttle_pot 0,0,35
+```
+
+`// Make part <name> <x>,<y>,<z>` renders that line alone to
+`target/<file>_<name>.3mf`, with its `color()`s (the 3MF export keeps
+them), and `target/<file>_parts.json` lists the file's parts in their
+order, each with its offset (mm, the file's coordinates) when the view is
+exploded; the offset is required. They make the interactive 3D view in
+the browser (`viewer/`, deployed with the renders:
+`viewer/?m=<component>/<file>`; `&part=<name>` selects a part,
+`&exploded` opens it exploded): it turns, zooms, explodes, picks parts
+out, and lists them by name (`_` as spaces). Parts are view-only like the
+views (the `*_part` modules), the whole of the assembled design, each
+piece someone would want to pick out (a pot, a rod with its knob) a part
+of its own; the offsets usually follow the file's exploded view. Part
+lines are commented out in the source like the view lines. So far only
+`throttle_box.scad` has parts; its README links the view.
 
 The Makefile also replaces `{{gitrev}}` in the source with the short git hash,
 so a version can be embossed into a part. Files are rendered from the copy in

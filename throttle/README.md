@@ -6,6 +6,9 @@ Throttle, mixture and carb heat in one box.
 
 [![Throttle quadrant](https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_montage.png)](https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 Each control is a 6 mm rod that comes out of the front of the box and moves
 the slider of a linear potentiometer inside: long pots (130 mm) for the
 throttle and mixture, a short one (75 mm) for the carb heat. The pots sit on
