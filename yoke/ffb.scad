@@ -94,7 +94,7 @@
 //   brackets 2020, M5 screws and T-nuts; M3 T-nuts for the rails
 // - aluminium round tube 25 x 5 (tube_len; any 6060/6063, the wheel's
 //   control tube)
-// - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 65 mm,
+// - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
 //   8 mm shaft collar; retaining compound
 // - outboard bearings: 2x 688-2RS, 8 mm steel rod ob_stub long (roll,
 //   pitch), 2x compression spring spr (music wire), 2x M4 x 25 hex bolt
@@ -182,6 +182,7 @@ brg = [25, 37, 7];           // 6805-2RS
 brg_c0 = 3250;               // its static load rating, N
 brg_ring = 29;               // inner ring's shoulder diameter (the hub and spacer press on it)
 b608 = [8, 22, 7];           // 608-2RS
+b608_c0 = 1370;              // its static load rating, N
 rod_d = 8;
 collar = [16, 8];            // 8 mm shaft collar: diameter, width
 // the 60T on the tube: two M5 screws from opposite sides, each in a thread
@@ -195,7 +196,7 @@ bush_flange = 1;             // behind its end
 
 // --- Screws ---
 m3 = 3.3; m3_pilot = 2.8; m3_head = [5.5, 3];
-m4 = 4.4; m4_nut = [7, 3.2]; m4_head = [7, 4];
+m4 = 4.4; m4_nut = [7, 3.2]; m4_head = [7, 4]; m4_washer = [9, 0.8];   // DIN 125
 m5 = 5.3; m5_pilot = 4.2; m5_head = [9.5, 5]; m5_nut = [8, 4];
 
 // --- Electronics and cables, MEASURE ---
@@ -297,6 +298,16 @@ rm_x = sqrt(rm_c * rm_c - (rm_z - shaft_z) * (rm_z - shaft_z));
 rm_plate = [rp_y + pul_w / 2 + pul_hub.y + 1, 8];   // the mount's plate: front, thickness
 rm_face = rm_plate[0] + rm_plate[1];
 slot = 3;                    // the motors' holes slotted +- this (belt tension)
+// belt tensioning screws: an M5 through a lug on each motor mount into a
+// nut in a pocket in the lug's motor side, a jam nut on it against the
+// lug's other side, its end against the motor's flange behind its face:
+// the belt's pull rests on the screw and presses the nut on the pocket's
+// floor, not on the slots' friction (which PETG under the screw heads
+// loses as it creeps)
+ts = [25, 3];                // M5 length; its end behind the motor's face
+ts_pocket = [m5_nut[0] + 0.3, m5_nut[1] + 0.3];   // the nut's pocket: across flats, depth
+m5_washer = [10, 1];         // DIN 125: outside diameter, thickness
+ts_washer = [m5_washer[0] + 0.4, m5_washer[1] + 0.1];   // its seat under the nut: diameter, depth
 // pitch belt: its plane outside the left bar, the carriage clamped into
 // the lower strand
 pb_x = -111;
@@ -351,6 +362,16 @@ ob_rw = 23;                  // roll: the bridge round the motor's axis
 ob_seat_screws = [[-4, 19], [-4, -19], [-28, -10]];   // roll: the seat's M3 into the bridge (u, v)
 pw = [case_x[0] + wall + 0.5, pb_x - ob_face - ob_fl - ob_ax];   // pitch: the outer wall (x), up to the case's side
 pw_r = ob_d / 2 + ob_adj + ob_rail + 3;     // pitch: the wall round the axis
+// the pitch motor's tensioning screw: along y, in a lug in front of the
+// motor on the plate's inner face, over the carriage's beam and the pad
+pts = [pm_face + ts[1], z_beam + 1 + m5_head[0] / 2];   // its axis (x, z)
+pl = [9.5, pm_y - mot_sq / 2 - slot - 1];  // the lug: width (x), its back (y)
+// the idler block reaches in over the free space between the bars, so its
+// two 608s are far apart and the rod's overhang to the pulley short
+idl_xo = pb_x + pul_w / 2 + 2;           // its outer face, 2 mm from the pulley
+idl_xi = -55;                            // its inner face
+idl_top = pb_z + b608[1] / 2 + 5;
+idl_rod = [pb_x - pul_w / 2 - pul_hub.y, idl_xi + collar.y];   // the rod's ends (x)
 // clamp arm on the carriage's left
 arm_x = -127;                // its outer side
 arm_z = z_rail + 1;          // its bottom, just over the bar
@@ -479,6 +500,16 @@ bar_defl = blk_up * pow(bar_len, 3) / (48 * alu_e * bar_i);
 // a bridge where its web ends (x_web), a block's load at bar_dx (the keels
 // and beams not counted)
 bridge_sigma = 6 * max(blk_down, blk_up) * (bar_dx - x_web) / (br_t * pow(z_beam - z_web, 2));
+// the idler, the pilot pulling: both its strands are the tight side (2 t0 + F);
+// the rod is a lever on the two 608s, the outer one takes the most; it
+// pushes the wall behind its seat out, sheared along the seat's three sides
+idl_load = 2 * belt_t0 + pitch_peak;
+idl_bo = idl_xo + b608[2] / 2;
+idl_bi = idl_xi - b608[2] / 2;
+idl_out = idl_load * (idl_bi - pb_x) / (idl_bi - idl_bo);
+idl_in = idl_out - idl_load;
+idl_wall = (stop_f - (case_front + wall + 1) - b608[1] - 0.1) / 2;
+idl_tear = idl_out / (idl_wall * (2 * b608[2] + b608[1]));
 lug_force = t_stop / (stop_pin_r / 1000);
 screw_force = t_stop / (tube_od / 2000) / 2;     // each of the 60T's two screws, in shear
 tube_len = car_y1 + tube_end - (wheel_y + yoke_hub);
@@ -520,6 +551,10 @@ echo(pitch = [str("radius ", r_pp, " mm"), str("peak ", pitch_peak, " N"), str("
 echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MPa, SF ", tube_yield / tube_sigma, ", deflection ", tube_defl),
              str("bearing ", brg_load, " N"), str("rear block up ", blk_up, " N, front block down ", blk_down, " N"),
              str("bar up ", bar_defl, " mm"), str("bridge ", bridge_sigma, " MPa")]);
+echo(idler = [str(idl_load, " N on the idler"), str("608s ", idl_out, " / ", idl_in, " N"), str("wall behind the outer seat ", idl_tear, " MPa in shear")],
+     idler_rod = idl_rod[1] - idl_rod[0]);
+echo(tensioning_nuts = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa"), str("roll ", ts_force[1], " N, ", ts_bear[1], " MPa")]);
+echo(roll_mount = [str("plate ", rm_pull, " N back at its free end, ", rm_sigma, " MPa"), str("foot bolt ", rm_bolt, " N, ", rm_washer_p, " MPa under its washer")]);
 echo(stops = [str("roll lug ", lug_force, " N"), str("60T screws ", screw_force, " N each")]);
 echo(outboard = [str("springs ", ob_s[0], " N (roll), ", ob_s[1], " N (pitch): ", ob_s[0] / spr_k, ", ", ob_s[1] / spr_k, " mm, ",
                      ob_s[0] / spr_k / m4_pitch, ", ", ob_s[1] / spr_k / m4_pitch, " turns from touching; ", spr_stress, " MPa"),
@@ -563,7 +598,26 @@ assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the w
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
 assert(bridge_sigma <= print_allow, "Carriage bridges too weak where they reach the blocks");
+assert(idl_out <= b608_c0 / 1.5, "Idler bearings overloaded");
+assert(idl_tear <= print_allow / 3, "Idler block's bearing seats too weak");   // shear, along the layers
+assert(max(ts_bear) <= print_allow, "Tensioning nuts press too hard on their pockets");   // compression
+assert(rm_sigma <= print_allow / 3, "Roll motor plate bends too much between web and foot");   // a constant part
+assert(rm_washer_p <= print_allow, "Roll motor mount's foot bolts press too hard");
+assert(rl_x[0] < 30 && rw[3] <= br_top && rw[1] == car_l - br_t, "Roll motor mount's web misses the rear bridge");
+assert(idl_xo <= -bar_dx - bar.x / 2 && idl_xi - b608[2] >= -bar_dx + bar.x / 2, "Idler block does not span the bar");
+assert(idl_xi + collar.y <= -(tube_od + 9) / 2 - 10, "Idler rod's collar near the tube");
 assert(z_web >= 10, "Bridge webs too close to the desk");
+// tensioning screws: long enough for the slots' whole range, clear
+assert(ts[0] >= m5_nut[1] + 1 + pm_y - mot_sq / 2 + slot - stop_r, "Pitch tensioning screw too short");
+assert(ts[0] >= m5_nut[1] + 1 + rm_x - mot_sq / 2 + slot * rm_dir.x - rl_x[0], "Roll tensioning screw too short");
+assert(pm_face + pl[0] + 1 <= riser[0][0], "Pitch tensioning lug runs into the riser");
+ts_pocket_r = max(ts_pocket[0] / cos(30), ts_washer[0]) / 2;   // the pocket's widest
+assert(pl[1] - stop_r - ts_pocket[1] - ts_washer[1] >= 6 && rl_x[1] - rl_x[0] - ts_pocket[1] - ts_washer[1] >= 5, "Tensioning lugs too thin behind the nut");
+assert(pts[0] + ts_pocket_r + 1 <= pm_face + pl[0] && ts_pocket_r + 2 <= 8, "Pitch tensioning nut's pocket off its lug");
+assert(rm_face + ts[1] + ts_pocket_r + 1.5 <= rl_y1 && ts_pocket_r + 2 <= 9, "Roll tensioning nut's pocket off its lug");
+assert(rm_plate[0] >= rp_hub[1] + 0.5, "Roll motor plate runs into the 60T's hub");
+assert(rm_z - m5_head[0] / 2 - shaft_z >= brg_ring / 2 + 3, "Roll tensioning screw runs into the back spacer");
+assert(rl_y1 + 3 <= car_l - br_t, "Roll tensioning lug runs into the rear bridge");
 assert(x_web - kw >= rp_flange_r + 3, "Keels run into the roll pulley");
 assert(stop_r - stop_f == rail_len, "Rails do not match the travel and the carriage");
 assert(blk_ys[0] + blk.y < cl[0] && cl[1] < blk_ys[1], "Clamp arm runs into the blocks over the rail");
@@ -573,6 +627,8 @@ assert(rp_flange_r + 3 <= bar_dx - blk.x / 2, "Roll pulley runs into the beams")
 // the roll motor: over the right beam, clear of the bridge's bearing
 // housing, the pitch motor and the case
 assert(rm_z - mot_sq / 2 >= z_beam + 1, "Roll motor sits on the right beam");
+// over the slots' range: at their tube end (belt off) it clears the beam by a hair
+assert(rm_z - mot_sq / 2 - slot * rm_dir.y > z_beam && rm_z + mot_sq / 2 + slot * rm_dir.y + 1 <= case_h - wall, "Roll motor's slots take it onto the beam or the case's top");
 assert(rm_x - mot_sq / 2 >= brg.y / 2 + br_wall + 3, "Roll motor runs into the rear bridge");
 assert(rm_x + mot_sq / 2 + 3 <= case_x[1] - wall, "Roll motor runs into the case");
 assert(rm_z + mot_sq / 2 + 2 <= case_h - wall, "Roll motor runs into the case's top");
@@ -857,9 +913,35 @@ module spacer(s) {
 // ===== Roll motor mount, on the right beam =====
 
 rm_dir = [rm_x, rm_z - shaft_z] / rm_c;       // the motor's slots: towards the tube's axis
+// the roll motor's tensioning screw: along x at the motor's height, in a
+// lug behind the plate (extended inwards for it), against the motor's
+// left side; the slots take the cross component
+rl_x = [rm_x - mot_sq / 2 - slot * rm_dir.x - 1 - 11, rm_x - mot_sq / 2 - slot * rm_dir.x - 1];   // the lug (x)
+rl_y1 = rm_face + ts[1] + 7;                  // its back (y)
+// the web from the lug back to the rear bridge's front face: the belt's
+// pull ahead of the plate twists the motor, its flange's left screws pull
+// the plate's free end back; the web rests on the bridge and takes it
+// (always this way: the belt only pulls), so the plate spans web to foot
+rw = [rm_face, car_l - br_t, z_beam, br_top];   // its y and z ranges
+// the tensioning nuts on their pockets' floors, the pilot pulling: pitch the
+// idler's load, roll both strands over the 14T, over cos of the slots' angle
+ts_area = PI / 4 * (m5_washer[0] * m5_washer[0] - m5 * m5);   // under the washer
+ts_force = [idl_load, (2 * belt_t0 + t_peak / (r_rm / 1000)) / rm_dir.x];
+ts_bear = ts_force / ts_area;
+// the roll motor mount, the pilot pulling: the belt's pull (ts_force[1]
+// rm_dir.x along x) ahead of the motor's face twists it about z; its left
+// screws pull the plate back, which spans from the web to the foot
+rm_twist = ts_force[1] * rm_dir.x * rm_dir.x * (rm_face - rp_y);
+rm_pull = rm_twist / (mot_holes / 2 + mot_sq / 2);   // the left screws against the flange's right edge
+rm_span = [rm_x - mot_holes / 2 - (rl_x[0] + rl_x[1]) / 2, bar_dx - blk.x / 2 - (rm_x - mot_holes / 2)];
+rm_sigma = 6 * rm_pull * rm_span[0] * rm_span[1] / (rm_span[0] + rm_span[1]) / ((rm_z + mot_sq / 2 - z_beam) * rm_plate[1] * rm_plate[1]);
+// tipping over the keel's top edge (x_web - kw), held by the foot's two M4
+rm_tip = ts_force[1] * rm_dir.x * (rm_dir.x * (rm_z - z_beam) - rm_dir.y * (rm_x - (x_web - kw)));
+rm_bolt = rm_tip * (rm_foot_bolts[1] - (x_web - kw)) / (pow(rm_foot_bolts[0] - (x_web - kw), 2) + pow(rm_foot_bolts[1] - (x_web - kw), 2));
+rm_washer_p = rm_bolt / (PI / 4 * (m4_washer[0] * m4_washer[0] - m4 * m4));
 
 module roll_motor_mount() {
-   x0 = rm_x - mot_sq / 2 - 3;
+   x0 = rl_x[0];
    x1 = bar_dx + blk.x / 2;
    foot = [rm_plate[0] - 12, rm_plate[0]];
    difference() {
@@ -873,13 +955,23 @@ module roll_motor_mount() {
          // the motor side: gusset right of the body
          translate([x1 - 4, rm_plate[0] + rm_plate[1], z_beam]) rotate([90, 0, 90]) linear_extrude(4)
             polygon([[0, 0], [30, 0], [0, 40]]);
+         // the tensioning screw's lug behind the plate, on the web to the rear bridge
+         translate([rl_x[0], rm_plate[0], z_beam]) cube([rl_x[1] - rl_x[0], rl_y1 - rm_plate[0], rm_z + 9 - z_beam]);
+         translate([rl_x[0], rw[0] - 0.01, rw[2]]) cube([rl_x[1] - rl_x[0], rw[1] - rw[0] + 0.01, rw[3] - rw[2]]);
       }
+      along_x(m5, rl_x[0] - 1, rl_x[1] + 1, rm_face + ts[1], rm_z);
+      // the nut's pocket, open to the motor, a corner up (printed upright)
+      along_x(ts_pocket[0] / cos(30), rl_x[1] - ts_pocket[1], rl_x[1] + 1, rm_face + ts[1], rm_z, 6);
+      along_x(ts_washer[0], rl_x[1] - ts_pocket[1] - ts_washer[1], rl_x[1] - ts_pocket[1] + 0.01, rm_face + ts[1], rm_z);
       translate([rm_x, rm_plate[0] - 1, rm_z]) rotate([-90, 0, 0]) linear_extrude(rm_plate[1] + 2) mirror([0, 1]) nema_holes_2d(rm_dir);
       translate([rm_x, rm_plate[0] - 1, rm_z]) rotate([-90, 0, 0]) linear_extrude(rm_plate[1] + 2) mirror([0, 1]) {
          hull() for (s = [-slot, slot]) translate(s * rm_dir) circle(d = 24);   // the shaft and the pulley's hub
       }
       translate([rm_x, rm_face - mot_boss[1] - 0.4, rm_z]) rotate([-90, 0, 0]) linear_extrude(5) mirror([0, 1]) nema_boss_2d(rm_dir);
-      for (x = rm_foot_bolts) translate([x, rm_plate[0] - 6, z_beam - 1]) cylinder(d = m4, h = 30);
+      for (x = rm_foot_bolts) translate([x, rm_plate[0] - 6, z_beam - 1]) {
+         cylinder(d = m4, h = 30);
+         translate([0, 0, 10]) cylinder(d = m4_washer[0] + 1, h = 30);   // the washer and head clear of the gussets
+      }
    }
 }
 
@@ -981,8 +1073,16 @@ module pitch_motor_mount() {
             translate([y0, z_rail]) square([y1 - y0, 6]);
          }
          ob_pitch() linear_extrude(ob_fl + ob_ax + 0.01) ob_body_2d();
+         // the tensioning screw's lug, on the bar
+         translate([pm_face - 0.01, y0, z_rail]) cube([pl[0] + 0.01, pl[1] - y0, pts[1] + 8 - z_rail]);
       }
       ob_pitch() ob_cuts(-1, ob_fl + ob_ax + 0.01);
+      translate([pts[0], y0 - 1, pts[1]]) rotate([-90, 0, 0]) cylinder(d = m5, h = pl[1] - y0 + 2);
+      // the nut's pocket, open to the motor, flats to the sides, the washer's seat under it
+      translate([pts[0], pl[1] - ts_pocket[1], pts[1]]) rotate([-90, 0, 0]) rotate(30)
+         cylinder(d = ts_pocket[0] / cos(30), h = ts_pocket[1] + 1, $fn = 6);
+      translate([pts[0], pl[1] - ts_pocket[1] - ts_washer[1], pts[1]]) rotate([-90, 0, 0])
+         cylinder(d = ts_washer[0], h = ts_washer[1] + 0.01);
       translate([pm_plate[0] - 1, pm_y, pb_z]) rotate([0, 90, 0]) linear_extrude(pm_plate[1] + 2) rotate(-90) {
          nema_holes_2d([1, 0]);
          hull() for (s = [-slot, slot]) translate([s, 0]) circle(d = 24);
@@ -995,20 +1095,22 @@ module pitch_motor_mount() {
    }
 }
 
-// Idler block on the left bar's front end: two 608s, the 8 mm rod out to
-// the idler pulley; flanges down both sides of the bar (M5 into the side
-// slots); its back is the left front stop
+// Idler block on the left bar's front end, reaching in over the free
+// space between the bars: a 608 in each end, the 8 mm rod out to the idler
+// pulley; flanges down both sides of the bar (M5 into the side slots); its
+// back is the left front stop. Printed upside down: the belt's pull runs
+// along the layers
 module idler_block() {
    bx = -bar_dx;
    y0 = case_front + wall + 1;
    difference() {
       union() {
-         translate([bx - bar.x / 2, y0, z_rail]) cube([bar.x, stop_f - y0, pb_z + b608[1] / 2 + 5 - z_rail]);
+         translate([idl_xo, y0, z_rail]) cube([idl_xi - idl_xo, stop_f - y0, idl_top - z_rail]);
          for (s = [-1, 1]) translate([bx + s * (bar.x / 2 + 3) - 3, y0, 5]) cube([6, stop_f - y0, z_rail + 10 - 5]);
       }
-      along_x(rod_d + 0.5, bx - 20, bx + 20, idl_y, pb_z);
-      for (s = [-1, 1]) along_x(b608[1] + 0.1, bx + s * bar.x / 2 - (s > 0 ? b608[2] : 0) - (s > 0 ? 0 : 1),
-                                bx + s * bar.x / 2 + (s > 0 ? 1 : b608[2]), idl_y, pb_z);
+      along_x(rod_d + 0.5, idl_xo - 1, idl_xi + 1, idl_y, pb_z);
+      along_x(b608[1] + 0.1, idl_xo - 1, idl_xo + b608[2], idl_y, pb_z);
+      along_x(b608[1] + 0.1, idl_xi - b608[2], idl_xi + 1, idl_y, pb_z);
       for (s = [-1, 1], y = [y0 + 7, stop_f - 7])
          translate([bx + s * (bar.x / 2 + 3), y, 10]) rotate([0, 90, 0]) cylinder(d = m5, h = 12, center = true);
    }
@@ -1490,6 +1592,7 @@ module roll_motor_part(cy) {
    translate([0, cy, 0]) {
       translate([rm_x, rm_face, rm_z]) rotate([-90, 0, 0]) motor_part();
       translate([rm_x, rp_y, rm_z]) rotate([-90, 0, 0]) pulley_part(z_roll[0], pul_flange_d[0], 1);
+      translate([rm_x - mot_sq / 2, rm_face + ts[1], rm_z]) rotate([0, 90, 0]) ts_part([rm_x - mot_sq / 2 - rl_x[1], rm_x - mot_sq / 2 - rl_x[0]]);
    }
 }
 // an outboard bearing (i: roll 0, pitch 1): the flange, the 688, the stub
@@ -1568,17 +1671,33 @@ module stops_part() {
       for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2, stop_r - bump, z_blk]) cube([bar.x, bump, beam_h]);
    }
 }
-// pitch motor and its pulley
+// a tensioning screw: its end at the origin, along -z; the lug's faces
+// (motor side, other side) from it: the nut in its pocket on its washer,
+// the jam nut
+module ts_part(lug) {
+   color(c_steel) {
+      translate([0, 0, -ts[0]]) cylinder(d = 5, h = ts[0]);
+      translate([0, 0, -lug[0] - ts_pocket[1] - m5_washer[1]]) difference() {
+         cylinder(d = m5_washer[0], h = m5_washer[1]);
+         translate([0, 0, -1]) cylinder(d = m5, h = 3);
+      }
+      translate([0, 0, -ts[0] - m5_head[1]]) cylinder(d = m5_head[0], h = m5_head[1]);
+      for (z = [-lug[0] - m5_nut[1], -lug[1] - m5_nut[1]])
+         translate([0, 0, z]) cylinder(d = m5_nut[0] / cos(30), h = m5_nut[1], $fn = 6);
+   }
+}
+// pitch motor, its pulley and tensioning screw
 module pitch_motor_part() {
    translate([pm_face, pm_y, pb_z]) rotate([0, 90, 0]) motor_part();
    translate([pb_x, pm_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], 1);
+   translate([pts[0], pm_y - mot_sq / 2, pts[1]]) rotate([-90, 0, 0]) ts_part([pm_y - mot_sq / 2 - pl[1], pm_y - mot_sq / 2 - stop_r]);
 }
 // the idler pulley on its rod
 module idler_part() {
    translate([pb_x, idl_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], -1);
    color(c_steel) {
-      along_x(rod_d, pb_x - pul_w / 2 - pul_hub.y, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
-      along_x(collar.x, -bar_dx + bar.x / 2, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
+      along_x(rod_d, idl_rod[0], idl_rod[1], idl_y, pb_z);
+      along_x(collar.x, idl_xi, idl_xi + collar.y, idl_y, pb_z);
    }
 }
 
@@ -1653,7 +1772,7 @@ translate([0, 0, -spacers[0][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z])
 translate([0, 0, -spacers[1][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[1]); // Make module spacer_back
 translate([0, 0, -z_beam]) roll_motor_mount(); // Make module roll_motor_mount
 translate([0, 0, -stop_r]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
-translate([0, 0, -(case_front + wall + 1)]) rotate([90, 0, 0]) idler_block(); // Make module idler_block
+translate([0, 0, idl_top]) mirror([0, 0, 1]) idler_block(); // Make module idler_block
 rotate([90, 0, 0]) stop_block(); // Make module stop
 ob_ring(); // Make module ob_ring
 rotate([0, 90, 0]) ob_slider(); // Make module ob_slider

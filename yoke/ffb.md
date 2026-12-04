@@ -32,8 +32,8 @@ two 2040 bars of the frame's desk part (see
   rings. So the screws also hold the tube along its axis: pitch forces go
   from the tube through the bearings into the carriage.
 - **Pitch:** the pitch motor is fixed at the back of the left bar. Its
-  15T pulley drives an open belt over a 15T idler at the front (on two
-  608 bearings, an 8 mm steel rod). The two belt ends are clamped onto
+  15T pulley drives an open belt over a 15T idler at the front (on an
+  8 mm steel rod in two 608 bearings). The two belt ends are clamped onto
   the carriage's arm by two printed clamps, their grooves on the belt's
   teeth. This is direct drive: one motor turn is 75 mm of travel.
 - **Outboard bearings:** a belt pulls on the motor's shaft with at least
@@ -65,6 +65,15 @@ two 2040 bars of the frame's desk part (see
   (keels) inside the blocks join them, so the bearings' load reaches the
   blocks through a deep section (see [Strength](#strength)). It also holds the
   roll motor on a printed mount, its holes slotted to tension the belt.
+- **Belt tension:** each motor slides in its mount's slots, and an M5
+  through a lug on the mount pushes it away from the belt, its end
+  against the motor's flange. It turns in a nut sitting in a pocket on
+  the lug's motor side, so the belt's pull presses the nut, on a washer
+  in a seat under it, on the pocket's floor, and a jam nut against the lug's other side locks it. So
+  the belt's pull rests on the screw, not on the motor screws' grip on
+  PETG, which loosens as it creeps. The pitch motor's lug is on the bar in front
+  of the motor; the roll motor's is behind its plate, on the tube's side,
+  and pushes it sideways (the slots take the rest).
 - **Stops:** the rails are exactly as long as the travel plus the
   carriage. The idler block and the pitch motor mount on the left bar,
   and two stop blocks on the right bar, are the end stops in front of
@@ -305,6 +314,26 @@ bridges go down under the beams (`z_web`) and two keels join them, and
 the build checks the bridge's stress where its web ends (`bridge_sigma`,
 at most `print_allow`, 15 MPa).
 
+The idler takes both strands' tension, the pretension all the time and
+the pilot's pull on top. Its rod is a lever on the two 608s: the
+pulley hangs 16 mm outside the outer one, so the outer one takes more
+than the belt pulls. The idler block reaches in over the free space
+between the bars to put the inner 608 36.5 mm from it, and it prints
+upside down, so the bearings push along its layers. The build checks the
+wall behind the outer seat in shear (`idl_tear`, at most a third of
+`print_allow`).
+
+The roll motor's pulley runs 27.5 mm in front of the mount's plate, so
+the belt's pull also twists the motor about the vertical: its flange
+presses on the plate's right side, over the beam, and its two left
+screws pull the plate's free end back (180 N at peak). A web from the
+tensioning lug back to the rear bridge rests on the bridge's front face
+and takes that (the belt only ever pulls one way), so the plate spans
+only from the web to the foot (`rm_sigma`, at most a third of
+`print_allow`: the pretension is always there). The foot's two M4 hold
+the mount down against the belt tipping it over the keel's edge, on
+washers.
+
 | | load | rating | |
 |-|------|--------|-|
 | tube, 25 x 5 aluminium, 300 N at 323 mm from the front bearing | 73 MPa | 6060 T5: 120 MPa | safety factor 1.65, 2.9 mm deflection at the wheel |
@@ -315,6 +344,11 @@ at most `print_allow`, 15 MPa).
 | roll stop lug | 526 N | | M5 screw against a 10 mm lug |
 | the 60T's two M5 screws (20 N·m on the tube) | 800 N each | in shear, in a thread in the tube's 5 mm wall | |
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
+| idler, the pilot pulling (2 x 90 N pretension + 149 N) | 329 N | | the outer 608 474 N, the inner 144 N (static 1370 N) |
+| idler block, the wall behind the outer 608 (4 mm) | 3.3 MPa in shear | printed: 5 MPa allowed | along the layers |
+| roll motor plate between web and foot (170 N) | 2.7 MPa | printed: 5 MPa allowed | along the layers |
+| roll motor mount's outer foot bolt (tipping) | 278 N, 5.8 MPa under its washer | printed: 15 MPa allowed | |
+| tensioning nuts' washers on their pockets' floors (pitch 329 N, roll 398 N) | 5.8 / 7.1 MPa | printed: 15 MPa allowed | in compression |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
@@ -330,8 +364,9 @@ printer.
 
 PETG softens from about 75-80 °C (the fans start at 50 °C, see
 *Cooling*). The motor mounts touch the motors'
-flanges, and the roll motor's mount takes the belt's pretension all the
-time, so a hot motor could let it creep and the belt go slack. Hold
+flanges and take the belts' pretension all the time; the tensioning
+screws hold it, but a hot motor could still let the lugs creep and the
+belts go slack. Hold
 50 N of pitch for 5-10 minutes and feel the motors: up to about
 50-60 °C on the case, PETG is fine. Hotter, put a cork or rubber pad
 between motor and mount, or make the two mount plates of aluminium.
@@ -348,7 +383,8 @@ All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
 prints standing on its front bridge, 134 mm high; the keels and beams
 carry the rear bridge, which spans between them (a 128 mm bridge,
-under the bearing housing).
+under the bearing housing). The idler block prints upside down, its top
+on the bed.
 
 ## Hardware
 
@@ -366,7 +402,7 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 2040 extrusion, 450 mm (frame's cut list) | the yoke bars |
 | 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
-| 1 | 8 mm steel rod, 65 mm, and an 8 mm shaft collar | idler axle |
+| 1 | 8 mm steel rod, 85 mm, and an 8 mm shaft collar | idler axle |
 | 2 | 688-2RS bearing, 8 x 16 x 5 | outboard bearings |
 | 2 | 8 mm steel rod, h6, ends chamfered: 47 mm (roll), 23 mm (pitch) | outboard stubs |
 | 2 | compression spring, music wire, 8 mm outside, 16 mm long, 1.6 mm wire (about 50 N/mm) | outboard bearings' force |
@@ -382,7 +418,9 @@ The control tube, which the base shares with the wheel, is on the
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
 | 10 | M4 x 25 screw, nut | motor mounts, clamps |
+| 2 | M4 washer (DIN 125, 9 x 0.8) | under the roll motor mount's foot bolts |
 | 8 | M4 x 10 screw | motor flanges |
+| 2 | M5 x 25 screw, fully threaded, 2 M5 nuts, M5 washer (DIN 125, 10 x 1) | belt tensioning screws (washer and nut in the lug's pocket, a jam nut) |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
 | 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
 | 1 | plastic drag chain, 7 x 7 mm inside, R28, openable links, 19 links and two end links (M3 holes) | the moving cables |
@@ -431,9 +469,15 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
 5. Press the 688s into the outboard discs (from the flat side). Screw
-   the roll motor onto its mount with the 14T (no stub yet), put the
-   belt on, tension it in the slots and bolt the mount onto the right
-   beam.
+   the roll motor onto its mount with the 14T, put the belt on,
+   and bolt the mount onto the right beam. Tension the belt: a washer and
+   a nut into the lug's pocket (from the motor's side, before the motor), the
+   tensioning screw with its jam nut through the lug into it; the motor's
+   screws loose, turn the screw until the belt is tight, tighten the
+   motor's screws, then the jam nut against the lug. The web behind the
+   mount's plate rests on the rear bridge's front face: if it keeps the
+   foot's holes off the beam's, sand its end. Washers under the foot's
+   two M4.
 6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount (with the motor and its 15T) onto
    its back; the stop blocks onto the right bar. Rubber pads on the stop
@@ -443,7 +487,7 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    into it.
 7. Lay the pitch belt over both pulleys, its ends under the carriage's
    arm, and clamp each end with a clamp (teeth in the grooves). Tension it
-   with the motor's slots.
+   with the pitch motor's tensioning screw, the same way.
 8. The stubs: retaining compound on a stub's inner end, push it through
    the 688 into the pulley's bore, against the motor's shaft (roll: the
    disc in the seat, the stub through the seat and the bridge, then
