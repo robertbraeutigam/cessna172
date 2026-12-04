@@ -1,14 +1,27 @@
+[Cockpit](../README.md) › Flaps panel
+
 # Flaps panel
 
-[Cessna 172 home cockpit](../README.md) / `flaps/`
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_hero_dark.png">
+<img alt="Flaps panel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_hero.png">
+</picture></a>
+
+**[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#flaps) · [Source](flaps.scad)
+
+The continuous wing flap lever, an arm swinging on a rod behind the
+panel through the 172N's stepped slot (stops at 10 and 20, FULL at 40),
+read by a rotary pot through a gear sector, and the flap position
+indicator, its pointer moved by a servo through a scotch yoke.
+
+| Status | Board | USB | Prints |
+|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, 0.15-0.3 A while the servo moves | none |
+
+## How it works
 
 The wing flap lever and the flap position indicator, right of the
 throttle like in the 172N.
-
-[![Flaps panel](https://robertbraeutigam.github.io/cessna172/flaps/flaps_montage.png)](https://robertbraeutigam.github.io/cessna172/flaps/flaps_montage.png)
-
-**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps)**:
-turn and zoom it, explode it, click a part to pick it out.
 
 It looks like the 172N's placard: WING FLAPS down the left side, a
 letter under the other, the scale 0°, 10°, 20°, 30°, 40° (0 to 10 is
@@ -65,10 +78,6 @@ foot along the plate's bottom stands on the frame's bottom bar, two M5
 bolts through it into T-nuts in the bar's top slot, so pulling the lever
 does not load the sheet alone.
 
-| File | Parts |
-|------|-------|
-| `flaps.scad` | body (front plate with the face and flange, foot, the carrier's channel, the rod's walls (the left one holds the pot), the servo's rib, the Nano's holder), its lettering, lever, paddle, pinion, strip, carrier, yoke, servo arm, the Nano's keeper |
-
 The build checks that the carrier's channel and the walls fit the body,
 the pot turns less than its range and its shaft reaches across the
 pinion, the lever's spring has a preload at the left and does not go
@@ -79,6 +88,23 @@ the pot, the servo, its rib, its arm and the yoke (nothing over the
 holder but the pot's edge, nothing over the keeper's screw), the foot's bolts clear the walls, and that
 the face fits the printer. It echoes the lever's and the servo's tables
 (`lever_table`, `indicator_table`).
+
+## Print
+
+| File | Parts |
+|------|-------|
+| `flaps.scad` | body (front plate with the face and flange, foot, the carrier's channel, the rod's walls (the left one holds the pot), the servo's rib, the Nano's holder), its lettering, lever, paddle, pinion, strip, carrier, yoke, servo arm, the Nano's keeper |
+
+The body on its front plate (the foot, the channel, the walls, the
+servo's rib and the Nano's holder stand on it), the face front side up,
+the lever on its left side, the paddle on its underside,
+the pinion on its end, the carrier on its left side, the yoke, the strip,
+the servo arm and the Nano's keeper flat. The face is dark grey, its
+lettering white, standing out of its front, so the second colour is only
+in the top layers (small letters print there, not as inlays on the bed):
+load `flaps_face.stl` and `flaps_face_white.stl` into the slicer as one
+object with two parts and give each its filament. The body is dark grey. Print the carrier white (its pointer shows), the paddle white and the lever black (it
+shows through the slot).
 
 ## Hardware
 
@@ -105,20 +131,32 @@ anti-rotation tab) are guesses: measure the pot before printing the body
 and the pinion; the shaft must be long enough to reach across the pinion
 (the build checks it). So are the spring's (`lev_spring`); a stiffer one
 makes the lever heavier. The servo's sizes (`sv_*`) are the same as the
-[NAV indicator's](../instruments/README.md).
+[NAV indicator's](../instruments/cdi.md).
 
-## Print
+## Assembly
 
-The body on its front plate (the foot, the channel, the walls, the
-servo's rib and the Nano's holder stand on it), the face front side up,
-the lever on its left side, the paddle on its underside,
-the pinion on its end, the carrier on its left side, the yoke, the strip,
-the servo arm and the Nano's keeper flat. The face is dark grey, its
-lettering white, standing out of its front, so the second colour is only
-in the top layers (small letters print there, not as inlays on the bed):
-load `flaps_face.stl` and `flaps_face_white.stl` into the slicer as one
-object with two parts and give each its filament. The body is dark grey. Print the carrier white (its pointer shows), the paddle white and the lever black (it
-shows through the slot).
+1. Solder the pot's wires, put it into the left wall from the left (its
+   tab in the wall's slot), the nut on its bushing on the right, and press
+   the pinion onto its shaft. Turn the pot to its middle.
+2. Put the panel into the frame: the foot onto the bottom bar through
+   the cut-out, the face onto the plate, the M3 screws through the face,
+   the flange and the sheet, then the M5 bolts through the foot into the bar.
+3. From behind: the lever's stem through the lever slot, half way down
+   (the sector over the pinion, meshed), the rod from the left through the
+   left wall, the lever's hub and the spring into the right wall's blind
+   hole; a drop of glue at the left wall keeps it.
+4. The paddle onto the stem in front of the face, the M3 screw across
+   through both.
+5. The carrier into its channel, its pointer through the slot, the strip
+   screwed on over it, the yoke screwed onto the carrier's post through
+   the strip's slot (countersunk screw).
+6. The servo into its rib's window from behind, screwed onto the rib with
+   its own screws. Turn it to its middle (MobiFlight's servo test, or 90
+   degrees) with the carrier half way, press the arm onto its spline
+   pointing right, and screw the pin through the arm into the yoke's slot,
+   its head behind the arm.
+7. The Nano into its holder, its keeper on (one screw), the wires to it,
+   the USB cable plugged in.
 
 ## Wiring
 
@@ -146,32 +184,7 @@ the servo.
 
 **USB**: one port on the powered USB hub. The Nano and the pot take
 about 25 mA, the servo 0.15-0.3 A while it moves, up to 0.7 A stalled
-(see [Connections](../README.md#connections) for servos on a Nano).
-
-## Assembly
-
-1. Solder the pot's wires, put it into the left wall from the left (its
-   tab in the wall's slot), the nut on its bushing on the right, and press
-   the pinion onto its shaft. Turn the pot to its middle.
-2. Put the panel into the frame: the foot onto the bottom bar through
-   the cut-out, the face onto the plate, the M3 screws through the face,
-   the flange and the sheet, then the M5 bolts through the foot into the bar.
-3. From behind: the lever's stem through the lever slot, half way down
-   (the sector over the pinion, meshed), the rod from the left through the
-   left wall, the lever's hub and the spring into the right wall's blind
-   hole; a drop of glue at the left wall keeps it.
-4. The paddle onto the stem in front of the face, the M3 screw across
-   through both.
-5. The carrier into its channel, its pointer through the slot, the strip
-   screwed on over it, the yoke screwed onto the carrier's post through
-   the strip's slot (countersunk screw).
-6. The servo into its rib's window from behind, screwed onto the rib with
-   its own screws. Turn it to its middle (MobiFlight's servo test, or 90
-   degrees) with the carrier half way, press the arm onto its spline
-   pointing right, and screw the pin through the arm into the yoke's slot,
-   its head behind the arm.
-7. The Nano into its holder, its keeper on (one screw), the wires to it,
-   the USB cable plugged in.
+(see [Connections](../docs/electrics.md#connections) for servos on a Nano).
 
 ## MobiFlight
 
@@ -226,3 +239,16 @@ name (*Flaps*). Add:
 Check the dataref names
 against the Connector's dialog and X-Plane's dataref list, as they change
 between versions.
+
+## Views
+
+<table><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_front.png"></picture></a><br><sub>front</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_back.png"></picture></a><br><sub>back</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=side"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_side_dark.png"><img alt="side" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_side.png"></picture></a><br><sub>side</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_exploded.png"></picture></a><br><sub>exploded</sub></td>
+</tr></table>
+
+---
+
+← [Throttle quadrant](../throttle/README.md) · ↑ [Cockpit](../README.md) · [Pedestal](../pedestal/README.md) →

@@ -1,15 +1,28 @@
+[Cockpit](../README.md) › Parking brake
+
 # Parking brake
 
-[Cessna 172 home cockpit](../README.md) / `parkbrake/`
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_hero_dark.png">
+<img alt="Parking brake: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_hero.png">
+</picture></a>
+
+**[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#parkbrake) · [Source](parkbrake.scad)
+
+The handle hanging under the lower panel at the yoke column, like the
+real one: pull it out against a spring, turn it down and it stays set in
+a notch. A hall sensor sees it set, on the
+switch panel's Nano (one switch needs no Nano of its own).
+
+| Status | Board | USB | Prints |
+|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | on the switch panel's Nano | none of its own, a few mA | none |
+
+## How it works
 
 The 172's parking brake handle. Like the real one it is not part of the
 panel: it hangs under the lower panel, in line with the yoke column,
 between the knees.
-
-[![Parking brake](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)](https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_montage.png)
-
-**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake)**:
-turn and zoom it, explode it, click a part to pick it out.
 
 It works like the real one. Stowed, the handle lies horizontal, pointing
 left, almost flush with the panel. To set the brake, pull it out 50 mm
@@ -61,10 +74,6 @@ mm left of the column. So all of it must stay in the gap between the
 knees (`knee_gap`, MEASURE). Like in the airplane, it is only set while
 parked.
 
-| File | Parts |
-|------|-------|
-| `parkbrake.scad` | body (top plate, the front wall that is its face, tube with the gate and the sensor's pocket) and its lettering, handle, collar |
-
 The build checks that the spring fits over the rod and in the tube, goes
 solid only past the full pull, and holds the handle in with some preload.
 It also checks the following:
@@ -80,6 +89,21 @@ It also checks the following:
 - The label stays on the face, clear of the bar and the handle's hub.
 - The handle's screw head stays inside the horn's root, and the screw
   is over the rod, clear of the hub.
+
+## Print
+
+| File | Parts |
+|------|-------|
+| `parkbrake.scad` | body (top plate, the front wall that is its face, tube with the gate and the sensor's pocket) and its lettering, handle, collar |
+
+Print the body on its front wall (the tube stands up, so the bore is
+round), the face front side up, the handle on its side, the collar on
+its end. The body and the face are dark grey, the face's lettering
+white, standing out of its front, so the second colour is only in the
+top layers (small letters print there, not as inlays on the bed): load
+`parkbrake_face.stl` and `parkbrake_face_white.stl` into the slicer as
+one object with two parts and give each its filament. Print the handle
+black.
 
 ## Hardware
 
@@ -101,38 +125,6 @@ plus 1 mm is shorter than its free length by a few mm. The build checks
 lighter (the 0.8 mm one is about 20 N pulled out; a 1.0 mm wire one about 50 N). The sensor and magnet
 sizes are [`lib/stepper.inc.scad`](../lib/stepper.inc.scad)'s
 (`sensor`, `magnet`, MEASURE).
-
-## Print
-
-Print the body on its front wall (the tube stands up, so the bore is
-round), the face front side up, the handle on its side, the collar on
-its end. The body and the face are dark grey, the face's lettering
-white, standing out of its front, so the second colour is only in the
-top layers (small letters print there, not as inlays on the bed): load
-`parkbrake_face.stl` and `parkbrake_face_white.stl` into the slicer as
-one object with two parts and give each its filament. Print the handle
-black.
-
-## Wiring
-
-**USB**: none of its own. The sensor runs from the switch panel's Nano
-and adds a few mA to it (see its *USB* paragraph).
-
-The A3144 goes into its pocket at the left of the tube, its flat face
-in, the legs back along the groove. Glue it in and solder a 3 wire
-cable to it. The cable goes up behind the bottom bar and the sheet to
-the switch panel's Nano (it is just above):
-
-| A3144 leg (flat face towards you) | Switch panel Nano |
-|-----------------------------------|-------------------|
-| 1 (left) | 5V |
-| 2 (middle) | GND |
-| 3 (right) | D12 |
-
-The output is open collector: it pulls D12 to GND while the magnet is
-over it (the brake set), and the Nano's internal pull-up keeps it high
-otherwise. If it does not switch, the magnet is the wrong way round:
-turn it over.
 
 ## Assembly
 
@@ -158,6 +150,27 @@ turn it over.
    under the horn's root).
 6. Wire the sensor to the switch panel's Nano.
 
+## Wiring
+
+**USB**: none of its own. The sensor runs from the switch panel's Nano
+and adds a few mA to it (see its *USB* paragraph).
+
+The A3144 goes into its pocket at the left of the tube, its flat face
+in, the legs back along the groove. Glue it in and solder a 3 wire
+cable to it. The cable goes up behind the bottom bar and the sheet to
+the switch panel's Nano (it is just above):
+
+| A3144 leg (flat face towards you) | Switch panel Nano |
+|-----------------------------------|-------------------|
+| 1 (left) | 5V |
+| 2 (middle) | GND |
+| 3 (right) | D12 |
+
+The output is open collector: it pulls D12 to GND while the magnet is
+over it (the brake set), and the Nano's internal pull-up keeps it high
+otherwise. If it does not switch, the magnet is the wrong way round:
+turn it over.
+
 ## MobiFlight
 
 In the switch panel's MobiFlight configuration, add a *Button* on D12
@@ -165,3 +178,18 @@ In the switch panel's MobiFlight configuration, add a *Button* on D12
 `sim/cockpit2/controls/parking_brake_ratio` to 1. On release, set it to
 0. **VERIFY** with DataRefTool that the X-Plane 172 moves its parking
 brake handle with it.
+
+## Views
+
+<table><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=states"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_states_dark.png"><img alt="states" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_states.png"></picture></a><br><sub>states</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=set"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_set_dark.png"><img alt="set" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_set.png"></picture></a><br><sub>set</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=section"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_section_dark.png"><img alt="section" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_section.png"></picture></a><br><sub>section</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=gate"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_gate_dark.png"><img alt="gate" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_gate.png"></picture></a><br><sub>gate</sub></td>
+</tr><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_exploded.png"></picture></a><br><sub>exploded</sub></td>
+</tr></table>
+
+---
+
+← [Primer](../switchpanel/primer.md) · ↑ [Cockpit](../README.md) · [Throttle quadrant](../throttle/README.md) →

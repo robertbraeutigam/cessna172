@@ -1,11 +1,23 @@
+[Cockpit](../README.md) › Compass
+
 # Compass
 
-[Cessna 172 home cockpit](../README.md) / `compass/`
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_hero_dark.png">
+<img alt="Compass: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/compass/compass_hero.png">
+</picture></a>
 
-[![Compass](https://robertbraeutigam.github.io/cessna172/compass/compass_montage.png)](https://robertbraeutigam.github.io/cessna172/compass/compass_montage.png)
+**[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#compass) · [Source](compass.scad)
 
-**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass)**:
-turn and zoom it, explode it, click a part to pick it out.
+The magnetic compass over the panel: a printed drum card, its marks
+standing out of it and painted white, turned by a 28BYJ-48 stepper and
+homed on a hall sensor, on an Arduino Nano of its own.
+
+| Status | Board | USB | Prints |
+|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/built-dark.svg"><img alt="Built" src="https://robertbraeutigam.github.io/cessna172/status/built.svg"></picture> | Arduino Nano, own | 1 port, about 0.25 A all the time | none |
+
+## How it works
 
 The 172's magnetic ("wet") compass, sized like the Airpath C2300 in the
 172N (2.57" square front, about 4" deep). The card is a drum turned by a
@@ -13,12 +25,6 @@ The 172's magnetic ("wet") compass, sized like the Airpath C2300 in the
 it from X-Plane's compass heading. The compass stands over the panel on the
 frame's top bar, about where the windshield's middle is (see
 [Cockpit frame](../frame/README.md)).
-
-| File | Parts |
-|------|-------|
-| `compass.scad` | base (floor with the motor posts, sensor post, the Nano's holder and the ULN2003 plate), the Nano's keeper (`nano_keeper`), shell, bezel, bezel back, drum (the card), stand; the white parts of the bezel (lettering), the bezel back (lubber line) and the drum (marks) as `*_white` STLs |
-
-## How it works
 
 - **Card**: the drum is an inverted cup, a top disc with a 57.5 mm band
   hanging from it. It sits over the motor and is pushed onto the shaft
@@ -77,7 +83,7 @@ frame's top bar, about where the windshield's middle is (see
   2 mm or more behind the card.
 - **Own board**: the stepper needs four outputs and a home input, on a
   Nano running MobiFlight, like every component (see
-  [Connections](../README.md#connections)). The stepper takes about
+  [Connections](../docs/electrics.md#connections)). The stepper takes about
   0.2 A at 5 V with its coils on, which USB supplies (the Nano's 5 V pin is
   behind a 0.5 A diode). The coils stay on, also at rest, so the motor
   and the ULN2003 board get warm.
@@ -121,7 +127,13 @@ the band is 0.5 mm smaller so the marks clear the side walls by 0.65 mm;
 only the drum is new. The notch in the base's front edge was the paper
 card's front mark and has no use now.
 
-## Two colours
+## Print
+
+| File | Parts |
+|------|-------|
+| `compass.scad` | base (floor with the motor posts, sensor post, the Nano's holder and the ULN2003 plate), the Nano's keeper (`nano_keeper`), shell, bezel, bezel back, drum (the card), stand; the white parts of the bezel (lettering), the bezel back (lubber line) and the drum (marks) as `*_white` STLs |
+
+### Two colours
 
 The drum's marks, the bezel's lettering and the lubber line are white,
 the rest black. An STL has no colour (a slicer shows it in its first
@@ -210,7 +222,7 @@ the desk.
 **USB**: one port on the powered USB hub. With the Nano about 0.25 A,
 all the time: the coils stay on, also at rest (see
 [MobiFlight](#mobiflight)). The port must give 500 mA, as every port of
-the [powered USB hub](../README.md#powered-usb-hub) does.
+the [powered USB hub](../docs/electrics.md#powered-usb-hub) does.
 
 ## MobiFlight
 
@@ -246,3 +258,16 @@ as they change between versions.
   in 0..359 for the compass mode. The sensor trips at the same place at
   every start, so the offset holds; it changes only if the drum is pulled
   off and pressed on again, or the magnet moves.
+
+## Views
+
+<table><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_front.png"></picture></a><br><sub>front</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_exploded.png"></picture></a><br><sub>exploded</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=inside"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_inside_dark.png"><img alt="inside" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_inside.png"></picture></a><br><sub>inside</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_back.png"></picture></a><br><sub>back</sub></td>
+</tr></table>
+
+---
+
+← [Force feedback base](../yoke/ffb.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →

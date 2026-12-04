@@ -1,13 +1,22 @@
+[Cockpit](../README.md) › Throttle quadrant
+
 # Throttle quadrant
 
-[Cessna 172 home cockpit](../README.md) / `throttle/`
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_hero_dark.png">
+<img alt="Throttle quadrant: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_hero.png">
+</picture></a>
 
-Throttle, mixture and carb heat in one box.
+**[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#throttle) · [Source](throttle_box.scad)
 
-[![Throttle quadrant](https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_montage.png)](https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_montage.png)
+Throttle, mixture and carb heat: 6 mm rods moving linear potentiometers in
+one box, read by a Nano on its floor.
 
-**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box)**:
-turn and zoom it, explode it, click a part to pick it out.
+| Status | Board | USB | Prints |
+|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/older-dark.svg"><img alt="Built (older version)" src="https://robertbraeutigam.github.io/cessna172/status/older.svg"></picture> | Arduino Nano, own | 1 port, about 50 mA | none |
+
+## How it works
 
 Each control is a 6 mm rod that comes out of the front of the box and moves
 the slider of a linear potentiometer inside: long pots (130 mm) for the
@@ -16,7 +25,7 @@ stands and are held down by printed pins. A printed clamp on each rod has a
 slot that takes the pot's slider ear, so pulling the knob moves the slider.
 An Arduino Nano running MobiFlight, on the box's floor, reads them: one USB
 cable out of the back wall to the powered USB hub (see
-[Connections](../README.md#connections)), so the box can be tested on
+[Connections](../docs/electrics.md#connections)), so the box can be tested on
 its own with nothing but that cable.
 
 The box mounts in the [cockpit frame](../frame/README.md) and has no lid: it
@@ -26,6 +35,8 @@ front wall is the face, with a 10 mm flange on the top and the two sides
 the sheet with M3 screws, nuts behind the sheet. Two M5 bolts through the
 floor, at the front between the rod supports, go into T-nuts in the
 bottom bar's top slot, so pulling a knob does not load the sheet alone.
+
+## Print
 
 | File | Parts |
 |------|-------|
@@ -91,3 +102,16 @@ its dataref, e.g. `sim/cockpit2/engine/actuators/throttle_ratio_all`,
 pot's 0-1023 to 0-1 in the transform. Check the names against the
 Connector's dialog and X-Plane's dataref list, as they change between
 versions.
+
+## Views
+
+<table><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=mounted"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_mounted_dark.png"><img alt="mounted" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_mounted.png"></picture></a><br><sub>mounted</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_exploded.png"></picture></a><br><sub>exploded</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=top"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_top_dark.png"><img alt="top" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_top.png"></picture></a><br><sub>top</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_back.png"></picture></a><br><sub>back</sub></td>
+</tr></table>
+
+---
+
+← [Parking brake](../parkbrake/README.md) · ↑ [Cockpit](../README.md) · [Flaps panel](../flaps/README.md) →

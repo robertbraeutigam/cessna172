@@ -1,19 +1,28 @@
+[Cockpit](../README.md) › Ignition
+
 # Ignition
 
-[Cessna 172 home cockpit](../README.md) / `ignition/`
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_hero_dark.png">
+<img alt="Ignition: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_hero.png">
+</picture></a>
 
-[![Ignition switch](https://robertbraeutigam.github.io/cessna172/ignition/ignition_montage.png)](https://robertbraeutigam.github.io/cessna172/ignition/ignition_montage.png)
+**[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#ignition) · [Source](ignition.scad)
 
-**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition)**:
-turn and zoom it, explode it, click a part to pick it out.
+The OFF - R - L - BOTH - START key switch, built around a mailbox cam lock,
+with a spring-return START and a hall sensor per position.
+
+| Status | Board | USB | Prints |
+|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/built-dark.svg"><img alt="Built" src="https://robertbraeutigam.github.io/cessna172/status/built.svg"></picture> | on the switch panel's Nano | – | none |
+
+## How it works
 
 The left one of the two
 [switch panel](../switchpanel/README.md) halves. `ignition.scad`: the OFF - R - L -
 BOTH - START key switch. The key turns
 clockwise; OFF, R, L and BOTH are detents, START is spring loaded and
 returns to BOTH.
-
-## How it works
 
 It is built around a cheap mailbox (cabinet) cam lock. These locks turn
 only 90°, so the lock is made to turn freely and the assembly has its own
@@ -73,6 +82,8 @@ closed by a cover:
   turned 180° (with the rotor turned to match), but then the slot faces
   away from the switch panel: print the cap with `cable_side = 1` for such
   a housing.
+
+## Print
 
 Printed parts: panel, housing, rotor, shoe, cover, holder, cap,
 cable clamp.
@@ -150,7 +161,7 @@ dataref `cessna172/ignition/start` and holds `sim/starters/engage_starter_1`
 while it is 1. Copy it to `X-Plane/Resources/plugins/FlyWithLua/Scripts/`.
 
 In the MobiFlight Connector (pins A0..A4 of the switch panel's Nano, see
-[Inputs](../switchpanel/README.md#inputs)):
+[Inputs](../switchpanel/switches.md#inputs)):
 
 | Input | On press | On release |
 |-------|----------|------------|
@@ -164,3 +175,18 @@ virtual cockpit. Start X-Plane (or reload the Lua scripts) before
 connecting MobiFlight, the START dataref only exists once the script has
 run. If MobiFlight disconnects in START, the starter keeps cranking until
 the key is turned in the cockpit or the scripts are reloaded.
+
+## Views
+
+<table><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=assembled"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_assembled_dark.png"><img alt="assembled" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_assembled.png"></picture></a><br><sub>assembled</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=inside_off"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_off_dark.png"><img alt="inside off" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_off.png"></picture></a><br><sub>inside off</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=inside_start"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_start_dark.png"><img alt="inside start" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_start.png"></picture></a><br><sub>inside start</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_front.png"></picture></a><br><sub>front</sub></td>
+</tr><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=boards"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_boards_dark.png"><img alt="boards" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_boards.png"></picture></a><br><sub>boards</sub></td>
+</tr></table>
+
+---
+
+← [KT 76C transponder](../radio/kt76c.md) · ↑ [Cockpit](../README.md) · [Switches](../switchpanel/switches.md) →

@@ -1,20 +1,27 @@
+[Cockpit](../README.md) › Cockpit frame
+
 # Cockpit frame
 
-[Cessna 172 home cockpit](../README.md) / `frame/`
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png">
+<img alt="Cockpit frame: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png">
+</picture></a>
 
-The frame on the desk that carries all components, and
-the panel sheet over it.
+**[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#frame) · [Source](frame.scad)
 
-[![Cockpit frame](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)](https://robertbraeutigam.github.io/cessna172/frame/frame_montage.png)
+The aluminium extrusion frame on the desk that carries all components, and
+the panel sheets over it, laid out like the X-Plane 172N's panel.
 
-**[Explore the cockpit in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)**:
-turn and zoom it, explode it, click a component to pick it out and to
-go to its README or its own 3D view.
+| Status | Board | USB | Prints |
+|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | – | – | none |
+
+## How it works
 
 The `main`, `front`, `back` and `behind` views show the complete cockpit,
 every component's own model in its place: the
 instruments, the DIY radio stack, the compass, the DIY yoke's wheel on the force
-feedback base ([`yoke/ffb.scad`](../yoke/README.md#force-feedback-base)), the lower panel and
+feedback base ([`yoke/ffb.scad`](../yoke/ffb.md)), the lower panel and
 the pedestal. `frame.scad` takes them with `use` from the components'
 files (each has a `cockpit_*` module, the instruments their `*_parts`),
 so they are rendered again when one of them changes. The `blocks` view
@@ -67,7 +74,7 @@ parts, each built on its own and then bolted together:
   each end, in the obtuse angle (at the top the upright needs 30 mm above
   the brace for it).
 
-**Yoke**: the [force feedback base](../yoke/README.md#force-feedback-base)
+**Yoke**: the [force feedback base](../yoke/ffb.md)
 (`yoke/ffb.scad`; its case `yoke_housing`, 243 x 412 mm, 130 mm high,
 `ffb_h`) stands on the desk 36 mm behind the desk edge (`ffb_back`),
 behind the front rail (checked), so the instruments' cases fit in front
@@ -146,19 +153,19 @@ fit in front of the force feedback yoke's housing (`inst_body_d`,
 `inst_depth`: the [standard instrument](../instruments/README.md)'s case
 with the motor and boards behind it, 84 mm round and 54 mm deep behind the sheet; the VSI and the RPM are in
 front of the housing). The
-[attitude indicator](../instruments/README.md#attitude-indicator) is
+[attitude indicator](../instruments/ai.md) is
 deeper, 131 mm (`ai_depth`), and has a square 86 mm front bezel
 (`ai_bezel`, checked against its neighbours' holes), so it must stay in the top row, over the
-housing; so must the [altimeter](../instruments/README.md#altimeter),
+housing; so must the [altimeter](../instruments/alt.md),
 114 mm deep (`alt_depth`: two motors behind each other). The
-[heading indicator](../instruments/README.md#heading-indicator) is in
+[heading indicator](../instruments/hi.md) is in
 the bottom row over the housing's top: its boards make it 77 mm deep
 (`hi_depth`), but only above 24 mm under its axis (`hi_deep_z`), which
 is over the housing; under that it is 19 mm deep (`hi_low_depth`). The
-[turn coordinator](../instruments/README.md#turn-coordinator) left of it
+[turn coordinator](../instruments/tc.md) left of it
 is built the same way: 80 mm deep (`tc_depth`) above 24 mm under its
 axis (`tc_deep_z`), 22 mm under that (`tc_low_depth`). The
-[NAV indicators](../instruments/README.md#nav-indicators) are 81 mm deep
+[NAV indicators](../instruments/cdi.md) are 81 mm deep
 (`nav_depth`), but only right of 37 mm left of their axis
 (`nav_deep_x`): the housing ends 38.5 mm left of NAV 1's axis, and left
 of that it is 20 mm deep (`nav_low_depth`, the case and the back plate). The ADF's place in the 172N, under NAV 2 at the column's height,
@@ -221,7 +228,7 @@ bottom bar, its face flange is screwed onto the sheet like the switch
 panel's and two M5 bolts through its floor go into the bar.
 Every component has
 its own Arduino Nano and USB cable; the
-[powered USB hub](../README.md#powered-usb-hub) they plug into stands
+[powered USB hub](../docs/electrics.md#powered-usb-hub) they plug into stands
 on the desk right of the yoke, between the post's and the right
 end crossbar (not bolted down). The crossbars are as long as the force
 feedback base's case needs.
@@ -266,6 +273,22 @@ copies of `yoke/ffb.scad`'s), the force feedback base's set back
 behind the sheet (`switch_depth`) and the panel height the monitor allows
 (`sheet_h_max`).
 
+## Hardware
+
+| Qty | Part | Use |
+|-----|------|-----|
+| 13 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, 3 braces (cut square) |
+| 2 | 2040 extrusion, 6 mm slot, 450 mm | desk part: the yoke bars, under the [force feedback base](../yoke/ffb.md) |
+| 6 | 45 degree connector for 2020 | brace ends |
+| - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
+| 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
+| 53 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 6 in the post's brackets with a nut instead of a T-nut |
+| 6 | 2020 corner bracket, cast | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
+| 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
+| 3 | felt pad | on the uprights' backs, against the desk edge |
+
+## Assembly
+
 The ignition and the switch row each have their own hole, 1 mm larger
 than their back all round, with 20 mm of sheet between them. Drill the M3
 mount holes through the panels' own holes, with the panels in place. The
@@ -276,16 +299,23 @@ box: its cut-out is 1 mm larger than the box at the sides and the top,
 and starts at the bottom bar's top, and its flange holes are drilled
 with the box in place.
 
-## Hardware
+## Views
 
-| Qty | Part | Use |
-|-----|------|-----|
-| 13 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, 3 braces (cut square) |
-| 2 | 2040 extrusion, 6 mm slot, 450 mm | desk part: the yoke bars, under the [force feedback base](../yoke/README.md#force-feedback-base) |
-| 6 | 45 degree connector for 2020 | brace ends |
-| - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
-| 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
-| 53 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake and compass stand; the 6 in the post's brackets with a nut instead of a T-nut |
-| 6 | 2020 corner bracket, cast | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
-| 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
-| 3 | felt pad | on the uprights' backs, against the desk edge |
+<table><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_front.png"></picture></a><br><sub>front</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_back.png"></picture></a><br><sub>back</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=behind"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_behind_dark.png"><img alt="behind" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_behind.png"></picture></a><br><sub>behind</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=blocks"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_blocks_dark.png"><img alt="blocks" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_blocks.png"></picture></a><br><sub>blocks</sub></td>
+</tr><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_frame_dark.png"><img alt="frame" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_frame.png"></picture></a><br><sub>frame</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=sheet"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_sheet_dark.png"><img alt="sheet" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_sheet.png"></picture></a><br><sub>sheet</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=throttle"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_throttle_dark.png"><img alt="throttle" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_throttle.png"></picture></a><br><sub>throttle</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=yoke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_yoke_dark.png"><img alt="yoke" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_yoke.png"></picture></a><br><sub>yoke</sub></td>
+</tr><tr>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=under"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_under_dark.png"><img alt="under" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_under.png"></picture></a><br><sub>under</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=clamp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_clamp_dark.png"><img alt="clamp" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_clamp.png"></picture></a><br><sub>clamp</sub></td>
+</tr></table>
+
+---
+
+↑ [Cockpit](../README.md) · [Control wheel](../yoke/yoke.md) →
