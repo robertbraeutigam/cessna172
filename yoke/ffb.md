@@ -2,10 +2,7 @@
 
 # Force feedback base
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_hero_dark.png">
-<img alt="Force feedback base: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_hero_dark.png"><img alt="Force feedback base: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#yoke) · [Source](ffb.scad)
 
@@ -432,12 +429,12 @@ fails: the USB cable would bend too tightly), the roll motor's wires
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=case"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_case_dark.png"><img alt="case" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_case.png"></picture></a><br><sub>case</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=out"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_out_dark.png"><img alt="out" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_out.png"></picture></a><br><sub>out</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=top"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_top_dark.png"><img alt="top" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_top.png"></picture></a><br><sub>top</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=side"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_side_dark.png"><img alt="side" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_side.png"></picture></a><br><sub>side</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=carriage"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_carriage_dark.png"><img alt="carriage" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_carriage.png"></picture></a><br><sub>carriage</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=cables"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_cables_dark.png"><img alt="cables" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_cables.png"></picture></a><br><sub>cables</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_exploded.png"></picture></a><br><sub>exploded</sub></td>

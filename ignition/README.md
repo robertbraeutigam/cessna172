@@ -2,10 +2,7 @@
 
 # Ignition
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_hero_dark.png">
-<img alt="Ignition: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_hero_dark.png"><img alt="Ignition: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#ignition) · [Source](ignition.scad)
 
@@ -178,12 +175,12 @@ the key is turned in the cockpit or the scripts are reloaded.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=assembled"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_assembled_dark.png"><img alt="assembled" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_assembled.png"></picture></a><br><sub>assembled</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=inside_off"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_off_dark.png"><img alt="inside off" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_off.png"></picture></a><br><sub>inside off</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=inside_start"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_start_dark.png"><img alt="inside start" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_inside_start.png"></picture></a><br><sub>inside start</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_front.png"></picture></a><br><sub>front</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition&v=boards"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/ignition/ignition_boards_dark.png"><img alt="boards" width="200" src="https://robertbraeutigam.github.io/cessna172/ignition/ignition_boards.png"></picture></a><br><sub>boards</sub></td>
 </tr></table>
 

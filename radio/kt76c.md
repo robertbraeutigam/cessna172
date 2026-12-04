@@ -2,10 +2,7 @@
 
 # KT 76C transponder
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_hero_dark.png">
-<img alt="KT 76C transponder: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_hero_dark.png"><img alt="KT 76C transponder: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#radio) · [Source](kt76c.scad)
 
@@ -165,15 +162,9 @@ female plug onto the logic board's header pin of that name. The module's
 pinout (`dig_pinout` in `radio.inc.scad`) is a guess: check yours. Behind
 the display mask (red) only the digits and the LEDs.
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_left"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left_dark.png">
-<img alt="front board left" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_left"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left_dark.png"><img alt="front board left" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left.png"></picture></a>
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_right"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right_dark.png">
-<img alt="front board right" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_right"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right_dark.png"><img alt="front board right" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png"></picture></a>
 
 The logic board, from above, the front edge at the bottom, laid out
 like the KMA 26's for solder bridges instead of wires: the Nano in the
@@ -186,10 +177,7 @@ the left edge; under it the MAX7219's (DIN, CS, GND, CLK, 5V: its input
 header), GND and 5V bridged to the Nano, DIN, CS and CLK wired to
 D7..D9.
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=logic_board"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board_dark.png">
-<img alt="logic board" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=logic_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board_dark.png"><img alt="logic board" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png"></picture></a>
 
 The selector switch gets its jumpers soldered onto its lugs: the common
 to its GND pin, positions 1..5 to OFF, SBY, TST, ON, ALT.
@@ -216,17 +204,17 @@ X-Plane's pressure altitude is always valid.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_back.png"></picture></a><br><sub>back</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=inside"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_inside_dark.png"><img alt="inside" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_inside.png"></picture></a><br><sub>inside</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=section"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_section_dark.png"><img alt="section" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_section.png"></picture></a><br><sub>section</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=parts"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_parts_dark.png"><img alt="parts" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_parts.png"></picture></a><br><sub>parts</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_left"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left_dark.png"><img alt="front board left" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left.png"></picture></a><br><sub>front board left</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_right"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right_dark.png"><img alt="front board right" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_right.png"></picture></a><br><sub>front board right</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=logic_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board_dark.png"><img alt="logic board" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_logic_board.png"></picture></a><br><sub>logic board</sub></td>
 </tr></table>
 

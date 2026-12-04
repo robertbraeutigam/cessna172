@@ -2,10 +2,7 @@
 
 # Flaps panel
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_hero_dark.png">
-<img alt="Flaps panel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_hero_dark.png"><img alt="Flaps panel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#flaps) · [Source](flaps.scad)
 
@@ -242,7 +239,7 @@ between versions.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_back.png"></picture></a><br><sub>back</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=flaps/flaps&v=side"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_side_dark.png"><img alt="side" width="200" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_side.png"></picture></a><br><sub>side</sub></td>

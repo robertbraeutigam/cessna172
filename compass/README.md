@@ -2,10 +2,7 @@
 
 # Compass
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_hero_dark.png">
-<img alt="Compass: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/compass/compass_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_hero_dark.png"><img alt="Compass: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/compass/compass_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#compass) · [Source](compass.scad)
 
@@ -261,7 +258,7 @@ as they change between versions.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=compass/compass&v=inside"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/compass/compass_inside_dark.png"><img alt="inside" width="200" src="https://robertbraeutigam.github.io/cessna172/compass/compass_inside.png"></picture></a><br><sub>inside</sub></td>

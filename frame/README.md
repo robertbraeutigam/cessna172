@@ -2,10 +2,7 @@
 
 # Cockpit frame
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png">
-<img alt="Cockpit frame: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png"><img alt="Cockpit frame: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#frame) · [Source](frame.scad)
 
@@ -301,17 +298,17 @@ with the box in place.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_back.png"></picture></a><br><sub>back</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=behind"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_behind_dark.png"><img alt="behind" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_behind.png"></picture></a><br><sub>behind</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=blocks"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_blocks_dark.png"><img alt="blocks" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_blocks.png"></picture></a><br><sub>blocks</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_frame_dark.png"><img alt="frame" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_frame.png"></picture></a><br><sub>frame</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=sheet"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_sheet_dark.png"><img alt="sheet" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_sheet.png"></picture></a><br><sub>sheet</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=throttle"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_throttle_dark.png"><img alt="throttle" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_throttle.png"></picture></a><br><sub>throttle</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=yoke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_yoke_dark.png"><img alt="yoke" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_yoke.png"></picture></a><br><sub>yoke</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=under"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_under_dark.png"><img alt="under" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_under.png"></picture></a><br><sub>under</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=clamp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_clamp_dark.png"><img alt="clamp" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_clamp.png"></picture></a><br><sub>clamp</sub></td>
 </tr></table>

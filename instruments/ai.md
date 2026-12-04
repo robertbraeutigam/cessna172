@@ -2,10 +2,7 @@
 
 # Attitude indicator
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_hero_dark.png">
-<img alt="Attitude indicator: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_hero_dark.png"><img alt="Attitude indicator: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#instruments) · [Source](ai.scad)
 
@@ -210,12 +207,12 @@ rest). The datarefs are the vacuum attitude indicator's,
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai&v=inside"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_inside_dark.png"><img alt="inside" width="200" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_inside.png"></picture></a><br><sub>inside</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_back.png"></picture></a><br><sub>back</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=instruments/ai&v=face"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/instruments/ai_face_dark.png"><img alt="face" width="200" src="https://robertbraeutigam.github.io/cessna172/instruments/ai_face.png"></picture></a><br><sub>face</sub></td>
 </tr></table>
 

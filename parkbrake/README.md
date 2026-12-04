@@ -2,10 +2,7 @@
 
 # Parking brake
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_hero_dark.png">
-<img alt="Parking brake: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_hero_dark.png"><img alt="Parking brake: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#parkbrake) · [Source](parkbrake.scad)
 
@@ -181,12 +178,12 @@ brake handle with it.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=states"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_states_dark.png"><img alt="states" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_states.png"></picture></a><br><sub>states</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=set"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_set_dark.png"><img alt="set" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_set.png"></picture></a><br><sub>set</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=section"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_section_dark.png"><img alt="section" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_section.png"></picture></a><br><sub>section</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=gate"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_gate_dark.png"><img alt="gate" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_gate.png"></picture></a><br><sub>gate</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=parkbrake/parkbrake&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/parkbrake/parkbrake_exploded.png"></picture></a><br><sub>exploded</sub></td>
 </tr></table>
 

@@ -2,10 +2,7 @@
 
 # Primer
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_hero_dark.png">
-<img alt="Primer: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_hero_dark.png"><img alt="Primer: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#switchpanel) · [Source](primer.scad)
 
@@ -131,7 +128,7 @@ primer with DataRefTool while working the primer in the virtual cockpit.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer&v=out"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_out_dark.png"><img alt="out" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_out.png"></picture></a><br><sub>out</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer&v=in"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_in_dark.png"><img alt="in" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_in.png"></picture></a><br><sub>in</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/primer&v=section"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_section_dark.png"><img alt="section" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_section.png"></picture></a><br><sub>section</sub></td>

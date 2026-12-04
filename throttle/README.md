@@ -2,10 +2,7 @@
 
 # Throttle quadrant
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_hero_dark.png">
-<img alt="Throttle quadrant: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_hero_dark.png"><img alt="Throttle quadrant: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#throttle) · [Source](throttle_box.scad)
 
@@ -105,7 +102,7 @@ versions.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=mounted"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_mounted_dark.png"><img alt="mounted" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_mounted.png"></picture></a><br><sub>mounted</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=throttle/throttle_box&v=top"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_top_dark.png"><img alt="top" width="200" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_top.png"></picture></a><br><sub>top</sub></td>

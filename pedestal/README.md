@@ -2,10 +2,7 @@
 
 # Pedestal
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_hero_dark.png">
-<img alt="Pedestal: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_hero_dark.png"><img alt="Pedestal: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#pedestal) · [Source](pedestal.scad)
 
@@ -193,12 +190,12 @@ dataref list, as they change between versions.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_back.png"></picture></a><br><sub>back</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal&v=indicator"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_indicator_dark.png"><img alt="indicator" width="200" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_indicator.png"></picture></a><br><sub>indicator</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=pedestal/pedestal&v=section"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_section_dark.png"><img alt="section" width="200" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_section.png"></picture></a><br><sub>section</sub></td>
 </tr></table>
 

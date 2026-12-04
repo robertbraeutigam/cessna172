@@ -2,10 +2,7 @@
 
 # Control wheel
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/yoke_hero_dark.png">
-<img alt="Control wheel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/yoke/yoke_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/yoke_hero_dark.png"><img alt="Control wheel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/yoke/yoke_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#yoke) · [Source](yoke.scad)
 
@@ -171,7 +168,7 @@ plug zone); the Nano's and its holder's values are in
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke&v=pilot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/yoke_pilot_dark.png"><img alt="pilot" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/yoke_pilot.png"></picture></a><br><sub>pilot</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/yoke_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/yoke_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke&v=inside"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/yoke_inside_dark.png"><img alt="inside" width="200" src="https://robertbraeutigam.github.io/cessna172/yoke/yoke_inside.png"></picture></a><br><sub>inside</sub></td>

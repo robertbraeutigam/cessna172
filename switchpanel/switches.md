@@ -2,10 +2,7 @@
 
 # Switches
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_hero_dark.png">
-<img alt="Switches: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_hero_dark.png"><img alt="Switches: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#switchpanel) · [Source](switches.scad)
 
@@ -193,12 +190,12 @@ input are on the [Switch panel](README.md#wiring) page.
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_back.png"></picture></a><br><sub>back</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=section_rocker"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_section_rocker_dark.png"><img alt="section rocker" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_section_rocker.png"></picture></a><br><sub>section rocker</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=section_toggle"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_section_toggle_dark.png"><img alt="section toggle" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_section_toggle.png"></picture></a><br><sub>section toggle</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=carrier"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_carrier_dark.png"><img alt="carrier" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_carrier.png"></picture></a><br><sub>carrier</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=switchpanel/switches&v=rockers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_rockers_dark.png"><img alt="rockers" width="200" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_rockers.png"></picture></a><br><sub>rockers</sub></td>

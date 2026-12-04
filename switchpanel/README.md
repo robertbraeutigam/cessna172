@@ -10,7 +10,7 @@ row and the primer. They share the panel standard (`panel.inc.scad`)
 with the [ignition](../ignition/README.md), and one Arduino Nano with the
 ignition and the [parking brake](../parkbrake/README.md).
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center" width="25%"><a href="switches.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_thumb_dark.png"><img alt="Switches" width="180" src="https://robertbraeutigam.github.io/cessna172/switchpanel/switches_thumb.png"></picture></a><br><b><a href="switches.md">Switches</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 <td align="center" width="25%"><a href="primer.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_thumb_dark.png"><img alt="Primer" width="180" src="https://robertbraeutigam.github.io/cessna172/switchpanel/primer_thumb.png"></picture></a><br><b><a href="primer.md">Primer</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 </tr></table>

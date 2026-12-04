@@ -2,10 +2,7 @@
 
 # KMA 26 audio panel
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_hero_dark.png">
-<img alt="KMA 26 audio panel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_hero.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_hero_dark.png"><img alt="KMA 26 audio panel: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_hero.png"></picture></a>
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#radio) · [Source](kma26.scad)
 
@@ -184,15 +181,9 @@ other end's plug onto the logic board's header pin of that name; one GND
 jumper a board. Behind the lamp cells (red) nothing but the LEDs may be
 on the front: the cell walls come within 0.3 mm of the board.
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=button_board"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board_dark.png">
-<img alt="button board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=button_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board_dark.png"><img alt="button board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board.png"></picture></a>
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=marker_board"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board_dark.png">
-<img alt="marker board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=marker_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board_dark.png"><img alt="marker board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png"></picture></a>
 
 The logic board, from above, the front edge at the bottom: the Nano on
 female headers in the middle (its jack at the back), the mux breakout
@@ -208,10 +199,7 @@ its analog row. The LEDs' header pins are along the front and back
 edges (each bridged to its resistor), with the front boards' GND. The rails cover the
 outer columns (red).
 
-<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=logic_board"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board_dark.png">
-<img alt="logic board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png">
-</picture></a>
+<a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=logic_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board_dark.png"><img alt="logic board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png"></picture></a>
 
 The toggles, the pot and the MIC switch get their jumpers soldered onto
 their lugs: each toggle's middle lug to its GND pin, the outer ones to
@@ -242,17 +230,17 @@ reference). Blank the bars and lamps while the avionics are off
 
 ## Views
 
-<table><tr>
+<table><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=front"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_front_dark.png"><img alt="front" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_front.png"></picture></a><br><sub>front</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=exploded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_exploded_dark.png"><img alt="exploded" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_exploded.png"></picture></a><br><sub>exploded</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=back"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_back_dark.png"><img alt="back" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_back.png"></picture></a><br><sub>back</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=inside"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_inside_dark.png"><img alt="inside" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_inside.png"></picture></a><br><sub>inside</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=section"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_section_dark.png"><img alt="section" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_section.png"></picture></a><br><sub>section</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=parts"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_parts_dark.png"><img alt="parts" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_parts.png"></picture></a><br><sub>parts</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=button_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board_dark.png"><img alt="button board" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board.png"></picture></a><br><sub>button board</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=marker_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board_dark.png"><img alt="marker board" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_marker_board.png"></picture></a><br><sub>marker board</sub></td>
-</tr><tr>
+</tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=logic_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board_dark.png"><img alt="logic board" width="200" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_logic_board.png"></picture></a><br><sub>logic board</sub></td>
 </tr></table>
 
