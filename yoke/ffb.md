@@ -32,8 +32,8 @@ two 2040 bars of the frame's desk part (see
   rings. So the screws also hold the tube along its axis: pitch forces go
   from the tube through the bearings into the carriage.
 - **Pitch:** the pitch motor is fixed at the back of the left bar. Its
-  15T pulley drives an open belt over a 15T idler at the front (on two
-  608 bearings, an 8 mm steel rod). The two belt ends are clamped onto
+  15T pulley drives an open belt over a 15T idler at the front (on an
+  8 mm steel rod in two 608 bearings). The two belt ends are clamped onto
   the carriage's arm by two printed clamps, their grooves on the belt's
   teeth. This is direct drive: one motor turn is 75 mm of travel.
 - **Platform:** a printed carriage on four MGN12C blocks on two 300 mm
@@ -253,6 +253,15 @@ bridges go down under the beams (`z_web`) and two keels join them, and
 the build checks the bridge's stress where its web ends (`bridge_sigma`,
 at most `print_allow`, 15 MPa).
 
+The idler takes both strands' tension, the pretension all the time and
+the pilot's pull on top. Its rod is a lever on the two 608s: the
+pulley hangs 16 mm outside the outer one, so the outer one takes more
+than the belt pulls. The idler block reaches in over the free space
+between the bars to put the inner 608 36.5 mm from it, and it prints
+upside down, so the bearings push along its layers. The build checks the
+wall behind the outer seat in shear (`idl_tear`, at most a third of
+`print_allow`).
+
 | | load | rating | |
 |-|------|--------|-|
 | tube, 25 x 5 aluminium, 300 N at 323 mm from the front bearing | 73 MPa | 6060 T5: 120 MPa | safety factor 1.65, 2.9 mm deflection at the wheel |
@@ -263,6 +272,8 @@ at most `print_allow`, 15 MPa).
 | roll stop lug | 526 N | | M5 screw against a 10 mm lug |
 | the 60T's two M5 screws (20 N·m on the tube) | 800 N each | in shear, in a thread in the tube's 5 mm wall | |
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
+| idler, the pilot pulling (2 x 100 N pretension + 149 N) | 349 N | | the outer 608 502 N, the inner 153 N (static 1370 N) |
+| idler block, the wall behind the outer 608 (4 mm) | 3.5 MPa in shear | printed: 5 MPa allowed | along the layers |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
@@ -296,7 +307,8 @@ All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
 prints standing on its front bridge, 134 mm high; the keels and beams
 carry the rear bridge, which spans between them (a 128 mm bridge,
-under the bearing housing).
+under the bearing housing). The idler block prints upside down, its top
+on the bed.
 
 ## Hardware
 
@@ -314,7 +326,7 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 2040 extrusion, 450 mm (frame's cut list) | the yoke bars |
 | 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
-| 1 | 8 mm steel rod, 65 mm, and an 8 mm shaft collar | idler axle |
+| 1 | 8 mm steel rod, 85 mm, and an 8 mm shaft collar | idler axle |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |

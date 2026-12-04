@@ -75,7 +75,7 @@
 //   brackets 2020, M5 screws and T-nuts; M3 T-nuts for the rails
 // - aluminium round tube 25 x 5 (tube_len; any 6060/6063, the wheel's
 //   control tube)
-// - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 65 mm,
+// - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
 //   8 mm shaft collar
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
@@ -160,6 +160,7 @@ brg = [25, 37, 7];           // 6805-2RS
 brg_c0 = 3250;               // its static load rating, N
 brg_ring = 29;               // inner ring's shoulder diameter (the hub and spacer press on it)
 b608 = [8, 22, 7];           // 608-2RS
+b608_c0 = 1370;              // its static load rating, N
 rod_d = 8;
 collar = [16, 8];            // 8 mm shaft collar: diameter, width
 // the 60T on the tube: two M5 screws from opposite sides, each in a thread
@@ -285,6 +286,12 @@ pm_plate = [pb_x + pul_w / 2 + pul_hub.y + 1, 8];   // the motor mount's plate: 
 pm_face = pm_plate[0] + pm_plate[1];
 pm_y = stop_r + cable_gap + mot_sq / 2;  // the pitch motor's axis
 idl_y = case_front + wall + 1 + 15;      // the idler's axis
+// the idler block reaches in over the free space between the bars, so its
+// two 608s are far apart and the rod's overhang to the pulley short
+idl_xo = pb_x + pul_w / 2 + 2;           // its outer face, 2 mm from the pulley
+idl_xi = -55;                            // its inner face
+idl_top = pb_z + b608[1] / 2 + 5;
+idl_rod = [pb_x - pul_w / 2 - pul_hub.y, idl_xi + collar.y];   // the rod's ends (x)
 // clamp arm on the carriage's left
 arm_x = -127;                // its outer side
 arm_z = z_rail + 1;          // its bottom, just over the bar
@@ -413,6 +420,16 @@ bar_defl = blk_up * pow(bar_len, 3) / (48 * alu_e * bar_i);
 // a bridge where its web ends (x_web), a block's load at bar_dx (the keels
 // and beams not counted)
 bridge_sigma = 6 * max(blk_down, blk_up) * (bar_dx - x_web) / (br_t * pow(z_beam - z_web, 2));
+// the idler, the pilot pulling: both its strands are the tight side (2 t0 + F);
+// the rod is a lever on the two 608s, the outer one takes the most; it
+// pushes the wall behind its seat out, sheared along the seat's three sides
+idl_load = 2 * belt_t0 + pitch_peak;
+idl_bo = idl_xo + b608[2] / 2;
+idl_bi = idl_xi - b608[2] / 2;
+idl_out = idl_load * (idl_bi - pb_x) / (idl_bi - idl_bo);
+idl_in = idl_out - idl_load;
+idl_wall = (stop_f - (case_front + wall + 1) - b608[1] - 0.1) / 2;
+idl_tear = idl_out / (idl_wall * (2 * b608[2] + b608[1]));
 lug_force = t_stop / (stop_pin_r / 1000);
 screw_force = t_stop / (tube_od / 2000) / 2;     // each of the 60T's two screws, in shear
 tube_len = car_y1 + tube_end - (wheel_y + yoke_hub);
@@ -426,6 +443,8 @@ echo(pitch = [str("radius ", r_pp, " mm"), str("peak ", pitch_peak, " N"), str("
 echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MPa, SF ", tube_yield / tube_sigma, ", deflection ", tube_defl),
              str("bearing ", brg_load, " N"), str("rear block up ", blk_up, " N, front block down ", blk_down, " N"),
              str("bar up ", bar_defl, " mm"), str("bridge ", bridge_sigma, " MPa")]);
+echo(idler = [str(idl_load, " N on the idler"), str("608s ", idl_out, " / ", idl_in, " N"), str("wall behind the outer seat ", idl_tear, " MPa in shear")],
+     idler_rod = idl_rod[1] - idl_rod[0]);
 echo(stops = [str("roll lug ", lug_force, " N"), str("60T screws ", screw_force, " N each")]);
 echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(cables = [str("drag chain ", chain_links, " links (", chain_len, " mm) and two end links"),
@@ -444,6 +463,10 @@ assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the w
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
 assert(bridge_sigma <= print_allow, "Carriage bridges too weak where they reach the blocks");
+assert(idl_out <= b608_c0 / 1.5, "Idler bearings overloaded");
+assert(idl_tear <= print_allow / 3, "Idler block's bearing seats too weak");   // shear, along the layers
+assert(idl_xo <= -bar_dx - bar.x / 2 && idl_xi - b608[2] >= -bar_dx + bar.x / 2, "Idler block does not span the bar");
+assert(idl_xi + collar.y <= -(tube_od + 9) / 2 - 10, "Idler rod's collar near the tube");
 assert(z_web >= 10, "Bridge webs too close to the desk");
 assert(x_web - kw >= rp_flange_r + 3, "Keels run into the roll pulley");
 assert(stop_r - stop_f == rail_len, "Rails do not match the travel and the carriage");
@@ -785,20 +808,22 @@ module pitch_motor_mount() {
    }
 }
 
-// Idler block on the left bar's front end: two 608s, the 8 mm rod out to
-// the idler pulley; flanges down both sides of the bar (M5 into the side
-// slots); its back is the left front stop
+// Idler block on the left bar's front end, reaching in over the free
+// space between the bars: a 608 in each end, the 8 mm rod out to the idler
+// pulley; flanges down both sides of the bar (M5 into the side slots); its
+// back is the left front stop. Printed upside down: the belt's pull runs
+// along the layers
 module idler_block() {
    bx = -bar_dx;
    y0 = case_front + wall + 1;
    difference() {
       union() {
-         translate([bx - bar.x / 2, y0, z_rail]) cube([bar.x, stop_f - y0, pb_z + b608[1] / 2 + 5 - z_rail]);
+         translate([idl_xo, y0, z_rail]) cube([idl_xi - idl_xo, stop_f - y0, idl_top - z_rail]);
          for (s = [-1, 1]) translate([bx + s * (bar.x / 2 + 3) - 3, y0, 5]) cube([6, stop_f - y0, z_rail + 10 - 5]);
       }
-      along_x(rod_d + 0.5, bx - 20, bx + 20, idl_y, pb_z);
-      for (s = [-1, 1]) along_x(b608[1] + 0.1, bx + s * bar.x / 2 - (s > 0 ? b608[2] : 0) - (s > 0 ? 0 : 1),
-                                bx + s * bar.x / 2 + (s > 0 ? 1 : b608[2]), idl_y, pb_z);
+      along_x(rod_d + 0.5, idl_xo - 1, idl_xi + 1, idl_y, pb_z);
+      along_x(b608[1] + 0.1, idl_xo - 1, idl_xo + b608[2], idl_y, pb_z);
+      along_x(b608[1] + 0.1, idl_xi - b608[2], idl_xi + 1, idl_y, pb_z);
       for (s = [-1, 1], y = [y0 + 7, stop_f - 7])
          translate([bx + s * (bar.x / 2 + 3), y, 10]) rotate([0, 90, 0]) cylinder(d = m5, h = 12, center = true);
    }
@@ -1336,8 +1361,8 @@ module pitch_motor_part() {
 module idler_part() {
    translate([pb_x, idl_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], -1);
    color(c_steel) {
-      along_x(rod_d, pb_x - pul_w / 2 - pul_hub.y, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
-      along_x(collar.x, -bar_dx + bar.x / 2, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
+      along_x(rod_d, idl_rod[0], idl_rod[1], idl_y, pb_z);
+      along_x(collar.x, idl_xi, idl_xi + collar.y, idl_y, pb_z);
    }
 }
 
@@ -1412,7 +1437,7 @@ translate([0, 0, -spacers[0][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z])
 translate([0, 0, -spacers[1][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[1]); // Make module spacer_back
 translate([0, 0, -z_beam]) roll_motor_mount(); // Make module roll_motor_mount
 translate([0, 0, -stop_r]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
-translate([0, 0, -(case_front + wall + 1)]) rotate([90, 0, 0]) idler_block(); // Make module idler_block
+translate([0, 0, idl_top]) mirror([0, 0, 1]) idler_block(); // Make module idler_block
 rotate([90, 0, 0]) stop_block(); // Make module stop
 translate([0, 0, pb_low + pld + clamp_t]) mirror([0, 0, 1]) clamp(); // Make module clamp
 translate([0, 0, case_h]) mirror([0, 0, 1]) case_front_hood(); // Make module case_front
