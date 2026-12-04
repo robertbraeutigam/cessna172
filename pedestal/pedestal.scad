@@ -31,6 +31,12 @@
 //   plate's back, its pointer through the indicator slot. An SG90 servo
 //   on a bracket behind it turns the pinion (sv_sweep for the full
 //   travel); MobiFlight drives it from X-Plane's elevator trim.
+// - Vents: MobiFlight keeps the servo powered, holding its position, so
+//   it can get warm (more if something loads it). The box is open at the
+//   back; slots in the bottom under the servo and in the top plate behind
+//   the bar (under the throttle box, 20 mm of air over it) make a chimney
+//   through the servo's corner: cool air in below, warm air out on top.
+//   Both are out of sight from the seat.
 // - An Arduino Nano of its own (MobiFlight) in the shared holder
 //   (lib/nano.inc.scad) on the front plate's back, right of the encoder,
 //   its USB jack up: dropped into a pocket, its far end (at the bottom)
@@ -148,6 +154,12 @@ tab = [3, 3];                // the pointer: across, high
 ind_slot_w = 4;
 to_trim = 0.12;              // TAKE OFF mark at this trim (-1 nose down, at the top .. 1 nose up)
 
+// --- Vents (slots along y, upright when printed, in segments) ---
+vent = [2, 4];               // width, pitch
+vent_seg = 24;               // a slot's length at most, bars between
+vent_bar = 3;
+vent_rim = 2;                // to the walls, the lip and what stands nearby
+
 // --- Lettering ---
 label_raise = 0.6;           // lettering out of the face (white: thick enough not to look grey)
 font = "Liberation Sans:style=Bold";
@@ -206,6 +218,11 @@ br_x = [-side_in + 0.5, ch_l[0] - 0.1];
 br_z = [chan_z[0], chan_z[1]];
 br_posts = [for (x = [-side_in + 6, pin_c.x + 4], z = [br_z[0] + 6, br_z[1] - 6]) [x, z]];
 
+// the vents over and under the servo's corner: x, y (bottom), y (top plate)
+vent_x = [-side_in + vent_rim, ch_l[0] - vent_rim];
+vent_y_bot = [y_in + vent_rim, body.y - vent_rim];
+vent_y_top = [lip_y + lip[0] + vent_rim, body.y - vent_rim];
+
 // the Nano on the front plate's back right of the encoder's plate, [x, z] of its middle, the jack up
 nano_c = [side_in - nano_rail_hw - 0.5, wall - nano_holder_y0 + 1];   // the holder (lib/nano.inc.scad) over the bottom
 usb_y = y_in + nano_top_h + nano_usb.y / 2;            // the jack's axis
@@ -251,6 +268,11 @@ for (b = top_bolts) {
 }
 assert(max(z_ax + cheek_h, br_z[1], nano_c.y + nano_holder_plug_box[3]) <= top_in - m5_head[1] - 1, "The cheeks, the bracket or the Nano run into the top bolts' heads");
 assert(y_ax + wheel_r <= body.y, "The wheel deeper than the frame's pedestal_size");
+assert(vent_x[0] <= pin_c.x - sv_body[1] / 2 && vent_x[1] >= pin_c.x + sv_body[1] / 2, "The vents not over and under the servo");
+assert(vent_x[1] - vent_x[0] >= 4 * vent.y, "No room for the vents");
+assert(vent_x[1] + vent_rim <= wx[0] - wheel_gap && vent_x[1] + vent_rim <= ch_l[0], "The vents run into the cheek or the wheel");
+for (b = top_bolts) assert(b.y + m5_head[0] / 2 + vent_rim <= vent_y_top[0] || b.x - m5_head[0] / 2 >= vent_x[1] + vent_rim,
+                           "The top vents run into a bolt's head");
 
 // --- Helpers ---
 // along y from y0 to y1, a 2D shape in x (right) and z (up)
@@ -301,6 +323,17 @@ module front_outline() {
 module front_holes() {
    stadium([(slot_x[0] + slot_x[1]) / 2, z_ax], slot_x[1] - slot_x[0], slot_hl);
    stadium([ind_x, ind_z], ind_slot_w, ind_hl);
+}
+
+// vent slots in a rectangle x0..x1, y0..y1 (2D: x, y), along y, split
+// into segments of at most vent_seg
+module vents_2d(x, y) {
+   n = floor((x[1] - x[0] - vent.x) / vent.y);
+   m = ceil((y[1] - y[0] + vent_bar) / (vent_seg + vent_bar));
+   l = (y[1] - y[0] - (m - 1) * vent_bar) / m;
+   x0 = (x[0] + x[1] - n * vent.y - vent.x) / 2;
+   for (i = [0 : n], j = [0 : m - 1])
+      translate([x0 + i * vent.y, y[0] + j * (l + vent_bar)]) square([vent.x, l]);
 }
 
 // --- Body ---
@@ -359,6 +392,9 @@ module body() {
       for (b = top_bolts) translate([b.x, b.y, top_in - 1]) cylinder(d = m5_d, h = top_t + 2);
       // the Nano's keeper's screw
       on_nano() nano_holder_holes();
+      // vents under and over the servo
+      translate([0, 0, -1]) linear_extrude(wall + 2) vents_2d(vent_x, vent_y_bot);
+      translate([0, 0, top_in - 1]) linear_extrude(top_t + 2) vents_2d(vent_x, vent_y_top);
    }
 }
 

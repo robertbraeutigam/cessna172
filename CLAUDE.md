@@ -71,7 +71,9 @@ its own top-level directory; new components should follow the same layout.
   tongues press a felt pad (`pad_*`) for resistance. The indicator: a
   rack in a channel on the front plate's back, its pointer through the
   slot, driven by an SG90 (D9) on a `bracket` through a pinion
-  (`sv_sweep` for the travel). The Nano in `lib/`'s holder on the
+  (`sv_sweep` for the travel).
+  The servo is always powered: vent slots (`vent_*`) in the bottom and
+  in the top plate behind the lip, over and under its corner. The Nano in `lib/`'s holder on the
   plate's back right of the encoder, its jack up, its keeper's screw
   over the foot, reached from behind. The `enc_*`
   (the heading indicator's) and `sv_*` (the NAV indicator's) values are

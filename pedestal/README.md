@@ -61,6 +61,12 @@ bottom (the cheeks are braced down to it) and goes in from behind. The
 face is a 2 mm print of its own glued onto the front plate, its
 lettering white letters standing 0.6 mm out of it.
 
+MobiFlight keeps the servo powered, holding the pointer, so it can get
+warm. Besides the open back, vent slots in the bottom under the servo and
+in the top plate behind the bar (under the throttle box, with 20 mm of
+air over it) let air rise through the servo's corner of the box. Neither
+is seen from the seat.
+
 The build checks that the wheel clears the bottom, the top plate and the
 slot, that everything stays within the walls (the encoder's wires, the
 pinion, the servo), the encoder's nut the coupler, the bracket's posts
@@ -68,14 +74,15 @@ the pinion, the rack and the servo, the Nano's holder and its plug the
 encoder and its plate, the cable has room to bend back under the top
 plate, the front plate is thick enough for the holder's screw and the
 screw is reached from behind over the bottom, the top plate's bolt heads
-clear the wheel, the cheeks, the bracket and the Nano, and that the body
-fits the printer.
+clear the wheel, the cheeks, the bracket and the Nano, the vents are
+under and over the servo and clear of the cheek, the wheel and the bolts'
+heads, and that the body fits the printer.
 
 ## Print
 
 | File | Parts |
 |------|-------|
-| `pedestal.scad` | body (box with the front plate, top plate with the lip, cheeks, the encoder's plate, the rack's channel, the Nano's holder), face and its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
+| `pedestal.scad` | body (box with the front plate, top plate with the lip, vents, cheeks, the encoder's plate, the rack's channel, the Nano's holder), face and its lettering, wheel, coupler, left and right keeper, rack, servo bracket, pinion, the Nano's keeper (`nano_keeper`) |
 
 Print the body on its face (the front plate on the bed: the walls, the
 top plate with its lip, the bottom, the cheeks, the channel, the posts
