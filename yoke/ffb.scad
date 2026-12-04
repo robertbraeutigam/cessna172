@@ -73,12 +73,13 @@
 // - 2x MGN12 rail 300 mm with 2x MGN12C block each (4 blocks)
 // - 2x 2040 extrusion (bar_len, the frame's crossbar length), 4 corner
 //   brackets 2020, M5 screws and T-nuts; M3 T-nuts for the rails
-// - steel round tube 25 x 2 (tube_len; E235, the wheel's control tube)
+// - aluminium round tube 25 x 5 (tube_len; any 6060/6063, the wheel's
+//   control tube)
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 65 mm,
 //   8 mm shaft collar
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
-// - 2x M5 x 8 (the 60T, into threads in the tube's wall), M5 x 16 (stop
+// - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
 //   pin), M3, M4 and M5 screws (ffb.md), 3 mm rubber pads
 // - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 8x M3 x 25 + nut
 // - drag chain 7 x 7 mm inside (chain_*), chain_links links with its end
@@ -152,9 +153,9 @@ print_allow = 15;            // MPa, printed PETG (4 walls, 40 %) in bending, sh
 
 // --- Tube (the wheel's control tube, yoke.scad), bearings, MEASURE ---
 tube_od = 25;
-tube_wall = 2;
-tube_yield = 235;            // steel E235, MPa
-tube_e = 210000;
+tube_wall = 5;
+tube_yield = 120;            // aluminium of an unknown alloy: 6060 T5's, the weakest likely, MPa
+tube_e = alu_e;
 brg = [25, 37, 7];           // 6805-2RS
 brg_c0 = 3250;               // its static load rating, N
 brg_ring = 29;               // inner ring's shoulder diameter (the hub and spacer press on it)
@@ -164,7 +165,7 @@ collar = [16, 8];            // 8 mm shaft collar: diameter, width
 // the 60T on the tube: two M5 screws from opposite sides, each in a thread
 // tapped in the tube's near wall (4.2 mm drill, M5 tap), their ends just
 // short of the bore, so nothing crosses it (the wheel's USB cable)
-tube_screw = [5, 8];         // M5 x 8
+tube_screw = [5, 10];        // M5 x 10
 screw_short = 0.3;           // its end short of the bore
 // the bushing pressed into the tube's back end: the USB cable on the axis
 bush_l = 12;                 // in the tube
@@ -682,7 +683,7 @@ module roll_pulley() {
          along_y(rp_hub_d, rp_hub[0], rp_hub[1]);
       }
       along_y(tube_od + 0.3, rp_hub[0] - 1, rp_hub[1] + 1);
-      // two M5 x 8 along x from either side, into threads in the tube's
+      // two M5 x 10 along x from either side, into threads in the tube's
       // wall, heads sunk (the hole guides the 4.2 mm drill through both
       // walls); nothing crosses the bore
       along_x(m5, -30, 30, rp_bolt_y, shaft_z);

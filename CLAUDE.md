@@ -180,7 +180,7 @@ its own top-level directory; new components should follow the same layout.
   separate thumb rest (only on the head's side: a shelf tilted 30 degrees
   towards the pilot, concave round top, angled underside) is screwed onto
   each head's inner side. A printed collar bolted
-  onto the hub front holds the bought steel control tube (short screws
+  onto the hub front holds the bought aluminium control tube (short screws
   in threads in its wall: nothing crosses the bore); the USB cable runs
   through the tube. Inside: an Arduino Nano
   in `lib/`'s holder (on a 0.3 mm pad on the back center piece) in the
@@ -190,7 +190,7 @@ its own top-level directory; new components should follow the same layout.
   bridges deep under the beams, `z_web`, joined by keels) on
   four MGN12C blocks on two 300 mm MGN12 rails on two 2040 bars on edge
   (bars of the frame's desk part, front rail to rear rail) holds the
-  25 x 2 steel tube in two 6805 bearings. Roll: the motor rides on the
+  25 x 5 aluminium tube in two 6805 bearings. Roll: the motor rides on the
   carriage, 14T to a printed 60T on the tube (4.3:1, two M5 in threads
   in the tube's wall, nothing crosses the bore; spacers to the bearings;
   stop screw against two lugs, +-95). Pitch:

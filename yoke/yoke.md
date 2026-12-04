@@ -70,15 +70,15 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   lower (`thumb_angle`, `thumb_pos`). Two M3 x 8 socket head screws in
   counterbores in the underside go into pads inside the head wall (glue as
   well if you like).
-- **Control tube:** a 25 x 2 mm round tube (about the real 1",
-  `tube_od`; steel, E235: aluminium would bend when the pilot leans on
-  the wheel, see [Strength](ffb.md#strength)), 110 mm above the bar's bottom (`z_shaft`). Its end stands on
+- **Control tube:** a 25 x 5 mm aluminium round tube (about the real 1",
+  `tube_od`; any 6060/6063, the thick wall makes up for the alloy, see
+  [Strength](ffb.md#strength)), 110 mm above the bar's bottom (`z_shaft`). Its end stands on
   the hub's front; a printed collar holds it, bolted onto the hub's front
   with 4 M4 (nuts inside, on a thickened wall), and holds the tube with
-  four M4 x 6 screws, two pairs at right angles, each in a thread tapped
+  four M4 x 8 screws, two pairs at right angles, each in a thread tapped
   in the tube's near wall, its end just short of the bore (heads sunk in
   the collar). Nothing crosses the bore, so the plug passes through the
-  tube and the cable never rubs on a bolt. The hub front has a 21 mm hole
+  tube and the cable never rubs on a bolt. The hub front has a 15 mm hole
   inside the tube for the cable.
 
 ### Inside
@@ -104,7 +104,7 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   plug, whose end is just under the tube's hole. It runs through the
   tube to the powered USB hub (see
   [Connections](../README.md#connections)); the plug fits through the
-  tube (21 mm inside). In the force feedback base it leaves the tube's
+  tube (15 mm inside). In the force feedback base it leaves the tube's
   end on the axis through a bushing and moves in a drag chain (see
   [Electronics and cables](ffb.md#electronics-and-cables)).
 - **USB:** one port on the powered USB hub; the Nano and the buttons take
@@ -132,7 +132,7 @@ on the [Yoke](README.md#hardware) page.
 | 4 | M3 x 8 socket head screw | thumb rests |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
-| 4 | M4 x 6 socket head screw | the collar onto the tube (threads tapped in its wall) |
+| 4 | M4 x 8 socket head screw | the collar onto the tube (threads tapped in its wall) |
 
 **MEASURE:** the tube (`tube_od`, `tube_wall`), the buttons (`ptt_*`:
 hole, body length, nut size; the head's 2.5 mm top must be within their
@@ -151,7 +151,7 @@ plug zone); the Nano's and its holder's values are in
 3. Bolt the collar onto the front center piece (nuts inside), push the
    tube into the collar up to the hub, drill it through the collar's side
    holes (3.3 mm, straight through both walls), tap the holes M4 and
-   screw the four M4 x 6 in (their ends stay just short of the bore).
+   screw the four M4 x 8 in (their ends stay just short of the bore).
    Deburr the tube's back end inside. Push the USB cable through the
    tube.
 4. Lay the back pieces face down side by side. Push the head wires down

@@ -31,7 +31,7 @@
 // - The heads are separate prints (top face down): a spigot under each goes
 //   into the arm's open end, one M3 from the front holds it. They stand
 //   out towards the pilot (head_bulge), which the flat shells can not.
-// - The control tube (bought steel tube, ffb.scad's) goes into a collar, a separate
+// - The control tube (bought aluminium tube, ffb.scad's) goes into a collar, a separate
 //   print that is bolted onto the front of the hub with 4 M4 (nuts inside)
 //   and holds the tube with four short M4 screws (two pairs at right
 //   angles), each in a thread tapped in the tube's near wall, so nothing
@@ -50,7 +50,7 @@
 // axis is at x=0, z=z_shaft, the middle plane y=0.
 //
 // Parts to buy:
-// - steel round tube tube_od x tube_wall (the control tube, E235, as long
+// - aluminium round tube tube_od x tube_wall (the control tube, as long
 //   as the force feedback base needs: ffb.scad's tube_len)
 // - 2x 12 mm momentary push button (ptt_*, MEASURE)
 // - 1x momentary (ON)-OFF-(ON) mini rocker (trim_*, MEASURE)
@@ -60,7 +60,7 @@
 //   socket head (thumb rests), 1x M3x8 button head self tapping (the Nano's
 //   keeper),
 //   4x M4x20 + nuts + washers (collar onto the hub),
-//   4x M4x6 (into threads in the tube's wall)
+//   4x M4x8 (into threads in the tube's wall)
 //
 // Assembly: screw the thumb rests onto the heads,
 // put the buttons and the rocker into the heads (nuts inside),
@@ -148,8 +148,8 @@ pilot_d = 2.8;               // M3 self tapping
 head_bore = 6.2;             // M3 socket head
 
 // --- Control tube and collar, MEASURE the tube ---
-tube_od = 25;                // steel tube (ffb.scad), about the real 1"
-tube_wall = 2;
+tube_od = 25;                // aluminium tube (ffb.scad), about the real 1"
+tube_wall = 5;
 tube_view_len = 160;         // view only
 tube_clear = 0.3;
 cable_hole = tube_od - 2 * tube_wall;  // through the hub front
@@ -162,7 +162,7 @@ m4_clear = 4.3;
 m4_head = [7.5, 4];
 m4_nut = [7, 3.2];           // across flats, thickness
 cross_bolt_y = [16, 37];     // the tube's screws from the hub front: a pair along x, a pair along z
-tube_screw = [4, 6];         // M4 x 6, in a thread tapped in the tube's wall (3.3 mm drill)
+tube_screw = [4, 8];         // M4 x 8, in a thread tapped in the tube's wall (3.3 mm drill)
 tube_screw_short = 0.3;      // its end short of the bore
 tube_screw_tip = tube_od / 2 - tube_wall + tube_screw_short;   // their ends from the axis
 tube_screw_seat = tube_screw_tip + tube_screw[1];              // their heads' seats

@@ -6,7 +6,7 @@ The Cessna control wheel, hollow, with a PTT button on each horn, an
 electric trim rocker on the left one, an Arduino Nano inside and its USB
 cable out through the control tube, and the force feedback base the tube
 goes into: two VPforce brushless motors on timing belts, roll +-90
-degrees and 160 mm of pitch. The two share the steel control tube and the
+degrees and 160 mm of pitch. The two share the aluminium control tube and the
 wheel's USB cable, which runs through it.
 
 <table><tr></tr><tr>
@@ -23,7 +23,7 @@ runs through it to the powered USB hub (see
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | steel round tube, 25 x 2 mm (E235), 415 mm | control tube (`ffb.scad`'s `tube_len`) |
+| 1 | aluminium round tube, 25 x 5 mm (any 6060/6063), 415 mm | control tube (`ffb.scad`'s `tube_len`) |
 
 ---
 
