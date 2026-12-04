@@ -609,7 +609,7 @@ assembly) in the template's fixed order: breadcrumb, H1, hero, links line,
 summary, fact table (Status, Board, USB, Prints), the sections, Views,
 the previous/next footer (the inventory's reading order). The model's
 Name is the first line of its `.scad` (`// <Name>: <description>`), and
-only there. The top-level `README.md` is the overview: three sentences,
+only there. The top-level `README.md` is the overview: two sentences,
 the cockpit's hero and the component grids by group, nothing else.
 `docs/building.md` has the building notes, `docs/electrics.md`
 (Electrics and MobiFlight) how the components connect: every
@@ -625,7 +625,7 @@ its own page, in a *USB* paragraph, and in short in its fact table.
 Links between pages are relative. Keep them in sync when a design, part
 list or wiring changes: the component's page (its *USB* paragraph and
 fact table too when its board or its current changes), its status badge
-(`docs/status/`) when it is built, the top-level README's built count, and
+(`docs/status/`) when it is built, and
 `docs/electrics.md` when the hub's totals change. (The old hub, a Mega
 with RJ45 ports and Cat5 cables, is retired; its `hub/` directory is in
 the git history.) A new model gets its own page, a place in the reading

@@ -1,6 +1,6 @@
 # Cessna 172 home cockpit
 
-A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed parts designed in [OpenSCAD](https://openscad.org/), around cheap off-the-shelf switches, potentiometers, steppers and servos. Most components run [MobiFlight](https://www.mobiflight.com/) on an Arduino Nano of their own (a few simple ones share one), and the force feedback yoke runs on a [VPforce](https://docs.vpforce.eu/products/diy-kits/) controller. Three of its 22 components are built so far.
+A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed parts designed in [OpenSCAD](https://openscad.org/), around cheap off-the-shelf switches, potentiometers, steppers and servos. Most components run [MobiFlight](https://www.mobiflight.com/) on an Arduino Nano of their own (a few simple ones share one), and the force feedback yoke runs on a [VPforce](https://docs.vpforce.eu/products/diy-kits/) controller.
 
 <a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png"><img alt="The complete cockpit: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png"></picture></a>
 
