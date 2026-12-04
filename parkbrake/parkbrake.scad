@@ -343,7 +343,7 @@ module handle_in_place(p, a) {
 
 // --- Views ---
 
-c_body = "#2b2e33";
+c_body = "#1d1f22";
 c_white = "#f4f4f4";
 c_handle = "#1d1f22";
 c_collar = "#f5a030";

@@ -495,7 +495,7 @@ module bracket_in_place() {
 }
 
 // --- View-only parts ---
-c_body = "#4a4a4a";
+c_body = "#1d1f22";
 c_label = "#f4f4f4";
 c_wheel = "#1c1c1c";
 c_print = "#d8d8d8";

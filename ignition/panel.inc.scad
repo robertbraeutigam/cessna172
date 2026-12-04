@@ -47,7 +47,7 @@ group_label_size = 3.2;
 gitrev_depth = 0.4;          // version on the back
 
 // --- View colors ---
-c_panel = "#4a4f57";
+c_panel = "#1d1f22";
 c_label = "#f4f4f4";
 
 assert(mount_inset + mount_nut_r + 0.3 <= flange_w - sheet_cut_clear,

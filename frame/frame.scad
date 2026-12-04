@@ -98,9 +98,9 @@ $fn = 40;
 c_alu = "#c3c9d0";
 c_sheet = "#4a4f57";
 c_desk = "#c8a77a";
-c_device = "#2b2e33";
-c_box = "#5b6f8a";
-c_switch = "#3a3d42";
+c_device = "#1d1f22";
+c_box = "#1d1f22";
+c_switch = "#1d1f22";
 
 echo(frame = [frame_w, frame_d], top = sheet_h, bottom = sheet_bottom);
 echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]], ["top bar", frame_w]]);

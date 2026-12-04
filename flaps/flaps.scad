@@ -520,7 +520,7 @@ module arm_in_place(d = view_deg) {
 }
 
 // --- View-only parts ---
-c_body = "#4a4a4a";
+c_body = "#1d1f22";
 c_label = "#f4f4f4";
 c_print = "#d8d8d8";
 c_steel = "#b9c0c8";

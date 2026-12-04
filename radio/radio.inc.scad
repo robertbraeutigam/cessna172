@@ -118,7 +118,7 @@ label_bold = 0.1;            // strokes this much wider each side: the font's th
 gitrev_depth = 0.4;
 
 // --- View colors ---
-c_face = "#1e1f22";
+c_face = "#1d1f22";
 c_plate = "#3d7bd9";
 c_label = "#f4f4f4";
 c_knob = "#141516";

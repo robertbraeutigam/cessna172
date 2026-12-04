@@ -662,7 +662,7 @@ c_lubber = "#f4f4f4";
 c_steel = "#b9c0c8";
 c_board = "#1d4fa0";
 c_glass = [0.75, 0.85, 0.95, 0.12];
-c_stand = "#3d7bd9";
+c_stand = "#1d1f22";
 c_alu = "#c3c9d0";
 c_magnet = "#8a8f96";
 

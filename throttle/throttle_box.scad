@@ -360,7 +360,7 @@ rod_front = 45;       // rod length in front of the box at travel 0
 rod_tail = 15;        // rod length behind the clamp
 wire_d = 1.2;
 
-c_box = "#3d7bd9";
+c_box = "#1d1f22";
 c_sheet = "#4a4f57";
 c_print = "#f5a030";  // small printed parts: pins, holders
 c_clamp = "#e8433a";
