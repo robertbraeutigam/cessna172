@@ -55,7 +55,7 @@ drv_high = 14;               // the parts on it, above the board
 
 // --- Arduino Nano (lib/nano.inc.scad: the board, its pinout, its holder) ---
 // Every unit has its own, running MobiFlight, with a USB cable out of the
-// back panel to the powered USB hub (README.md, Connections); along y, the
+// back panel to the powered USB hub (docs/electrics.md, Connections); along y, the
 // USB jack at the back end
 include <nano.inc.scad>
 // The USB cable (lib/usb.inc.scad): its plug through the back panel

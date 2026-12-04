@@ -40,14 +40,14 @@ its own top-level directory; new components should follow the same layout.
   towards the face: `r_pb`). A spring on the rod (`lev_spring`) pushes it
   left (against the steps, and its friction). The sector turns a wide
   pinion (`ratio` 5:1, `pin_a`) on a 16 mm rotary pot (`pot_*`, MEASURE)
-  in the left wall; wiper on A0, `lever_table` (echoed, in the README)
+  in the left wall; wiper on A0, `lever_table` (echoed, on its page)
   maps it to `flap_ratio`. `gear_2d` is a copy of
   `instruments/instrument.inc.scad`'s, keep them the same. Indicator: a
   carrier in its own channel under a screwed `strip`, a `yoke` screwed
   onto its post behind the strip, its horizontal slot driven by a pin on
   an SG90's arm (scotch yoke, D9, `arm_r`), the servo's shaft along y, on
   a rib off the left wall; the servo's interpolation table is echoed
-  (`indicator_table`) and in the README. Nano in `lib/`'s holder on the foot
+  (`indicator_table`) and on its page. Nano in `lib/`'s holder on the foot
   at the left behind the servo and its rib, jack back, the plug and cable
   out behind the body. `sv_*` MEASURE (the NAV indicator's).
 - `pedestal/` — `pedestal.scad`: the top of the pedestal under the
@@ -214,7 +214,7 @@ its own top-level directory; new components should follow the same layout.
   the fans' leads on tie anchors under the back hood (`fan_ties`), the
   cables' ways point lists (`*_pts`) that draw them and echo their
   lengths. The forces, currents and strength (300 N leaning, `f_lean`)
-  are computed, echoed, asserted and in the README; motor, pulley, belt,
+  are computed, echoed, asserted and on its page; motor, pulley, belt,
   rail, bearing and tube values MEASURE. Coordinates: x from the tube's
   axis, y from the front rail's back face, z from the desk.
   `cockpit_ffb` (without the bars) is the frame's; `frame/frame.inc.scad`
@@ -383,13 +383,13 @@ its own top-level directory; new components should follow the same layout.
     dummy hour meter.
   - `asi.scad` — the airspeed indicator (the six-pack's top left):
     KNOTS 40-200 on a non-linear scale (`asi_cal`, also the MobiFlight
-    interpolation table in the README), MPH inside, the 172N's white,
+    interpolation table on its page), MPH inside, the 172N's white,
     green and yellow arcs and red line at 160.
   - `vsi.scad` — the vertical speed indicator (the six-pack's bottom
     right, under the altimeter): 0 at 9 o'clock, UP over the top and DOWN
     under it to 2000 ft/min, the 20s either side of 3 o'clock, on a
     non-linear scale (`vsi_cal`, also the MobiFlight interpolation table
-    in the README); white on black. The standard, 54 mm deep.
+    on its page); white on black. The standard, 54 mm deep.
   - `ai.scad` — the attitude indicator (the six-pack's top middle,
     modelled on the RC Allen 172 instrument: its dial and bowl markings,
     the yellow airplane on a pedestal, the index): the standard's case front, then its
@@ -599,35 +599,47 @@ and 3D viewer sections are the rules, the repo keeps no copy of them.
 Check every change to the pages, renders and viewer against it. The status
 badges it draws are `docs/status/<status>.svg` and `<status>-dark.svg`.
 
-Every component has one `README.md` in its directory: it describes that
-component (working principle, hardware with shop links, wiring, assembly)
-and embeds its montage images. The top-level `README.md` is the overview:
-building, and a short description, the montage and a link per component.
-Its `Connections` section is how the components connect: every
+Every model with views and 3D parts has one page (the design system's
+inventory): `<dir>/README.md` in a directory with one such model,
+`<dir>/<file>.md` beside its `.scad` in a directory with several
+(`yoke/`, `instruments/`, `radio/`, `switchpanel/`), whose `README.md` is
+then the family page (what the members share, a grid of them). A page
+describes its model (working principle, hardware with shop links, wiring,
+assembly) in the template's fixed order: breadcrumb, H1, hero, links line,
+summary, fact table (Status, Board, USB, Prints), the sections, Views,
+the previous/next footer (the inventory's reading order). The model's
+Name is the first line of its `.scad` (`// <Name>: <description>`), and
+only there. The top-level `README.md` is the overview: three sentences,
+the cockpit's hero and the component grids by group, nothing else.
+`docs/building.md` has the building notes, `docs/electrics.md`
+(Electrics and MobiFlight) how the components connect: every
 MobiFlight component has its own Arduino Nano (each radio unit too; the
 parking brake's one sensor is on the switch panel's) with
 one USB cable to a powered USB hub on the desk right of the yoke, so each
 one stands and is tested on its own; switches go to GND on the Nano's
 internal pull-ups. It has the MobiFlight setup, the USB hub's spec (port
-count, the homing peak) and power; the other READMEs link there
-(`../README.md#connections`) instead of repeating it. What a component
-takes from the hub (ports, current, its peculiarities) is in its own
-README, in a *USB* paragraph. Links between READMEs are relative. Keep
-them in sync when a design, part list or wiring changes: the component's
-README (its *USB* paragraph too when its board or its current changes),
-and the top-level overview when a component is added, its summary
-changes or the hub's totals change. (The old hub, a Mega with RJ45 ports
-and Cat5 cables, is retired; its `hub/` directory is in the git history.) A new
-component gets its own README and an entry in the top-level one; do not add
-other docs files. The scad header comments stay as the in-source summary.
+count, the homing peak) and power; the pages link there
+(`../docs/electrics.md#connections`) instead of repeating it. What a
+component takes from the hub (ports, current, its peculiarities) is in
+its own page, in a *USB* paragraph, and in short in its fact table.
+Links between pages are relative. Keep them in sync when a design, part
+list or wiring changes: the component's page (its *USB* paragraph and
+fact table too when its board or its current changes), its status badge
+(`docs/status/`) when it is built, the top-level README's built count, and
+`docs/electrics.md` when the hub's totals change. (The old hub, a Mega
+with RJ45 ports and Cat5 cables, is retired; its `hub/` directory is in
+the git history.) A new model gets its own page, a place in the reading
+order (the neighbours' footers) and a cell in the top-level grid; do not
+add other docs files. The scad header comments stay as the in-source
+summary.
 
-The README images are not committed. The `Build` workflow
+The pages' images are not committed. The `Build` workflow
 (`.github/workflows/build.yml`) runs `make` in every component on each push
 and, on `master`, deploys the STLs, PNGs, PDFs and the 3D view's parts
 (`.glb.gz`, `_parts.json`) to GitHub Pages at
 `https://robertbraeutigam.github.io/cessna172/<component>/<file>`, and
 `viewer/` (the 3D view, three.js from a CDN) beside them; the
-READMEs link there. It caches each component's `target/` together with
+pages link there. It caches each component's `target/` together with
 `target/.sources.sha256` (hashes of the sources it was made from), so only
 changed `.scad` files are rendered again; a changed Makefile or include
 (the component's own or `lib/`'s) or view colour scheme re-renders the

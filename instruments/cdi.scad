@@ -68,7 +68,7 @@
 //   motor ears), M3 x 6 self tapping (4, ULN2003 board; 2, AS5600 board),
 //   M3 x 8 button head self tapping (1, the Nano's keeper)
 //
-// Assembly: see the README.
+// Assembly: see cdi.md.
 //
 // Coordinates as in instrument.inc.scad: x to the right, y away from the
 // pilot, z up, the origin on the case's axis at the sheet's front face.

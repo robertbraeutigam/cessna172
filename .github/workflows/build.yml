@@ -1,5 +1,5 @@
 # Renders every component (STLs, PNG views in a light and a dark theme, PDF prints) and publishes them to
-# GitHub Pages, which is where the README takes its images from. Every push
+# GitHub Pages, which is where the pages take their images from. Every push
 # is built, so a broken model shows up on any branch; only master deploys.
 name: Build
 

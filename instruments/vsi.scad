@@ -17,7 +17,7 @@
 // and 100 FEET PER MINUTE right of the hub. All white on black.
 // The needle rests at 0.
 //
-// Parts and assembly: see instrument.inc.scad and the README.
+// Parts and assembly: see instrument.inc.scad and vsi.md.
 
 $fn = 60;
 
@@ -29,7 +29,7 @@ explode = 25;
 
 // --- Scale ---
 // ft/min (either way) -> the needle's angle from 0 (9 o'clock), clockwise
-// for UP; the needle is driven through the same points (the README's
+// for UP; the needle is driven through the same points (vsi.md's
 // MobiFlight interpolation)
 vsi_cal = [[0, 0], [500, 50], [1000, 96], [1500, 136], [2000, 170]];
 fpm_max = 2000;

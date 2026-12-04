@@ -11,7 +11,7 @@
 //   loop over a 15T idler at the front; the carriage is clamped into the
 //   loop's lower strand (direct drive, effective radius pd(15) / 2).
 // The numbers (forces, currents, loads, checks) are echoed and in the
-// README.
+// ffb.md.
 //
 // The moving platform: a printed carriage on four MGN12C blocks on two
 // 300 mm MGN12 rails, the rails screwed onto two 2040 bars standing on
@@ -20,7 +20,7 @@
 // on the desk). The carriage holds the tube in two 6805 bearings (the
 // tube's own size, 25 x 37 x 7) and the roll motor on a printed mount.
 // The pilot leaning on the wheel loads the bearings, blocks and bars; the
-// bars take it into the desk and the frame (README).
+// bars take it into the desk and the frame (ffb.md).
 //
 // Cooling: two 60 mm 12 V fans on the controller's FAN1 and FAN2 (JST XH
 // 2 pin; the Rhino's fans start at 50 C motor temperature), both in the
@@ -68,7 +68,7 @@
 // z up from the desk top. Carriage parts are drawn at the carriage's front
 // at y = 0 (car_y places it).
 //
-// Parts to buy (see README for links and the reasons):
+// Parts to buy (see ffb.md for links and the reasons):
 // - 2x VPforce 57BLF03 motor, the VPforce controller, 24 V PSU (15 A)
 // - 2x MGN12 rail 300 mm with 2x MGN12C block each (4 blocks)
 // - 2x 2040 extrusion (bar_len, the frame's crossbar length), 4 corner
@@ -79,7 +79,7 @@
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - 2x M5 x 8 (the 60T, into threads in the tube's wall), M5 x 16 (stop
-//   pin), M3, M4 and M5 screws (README), 3 mm rubber pads
+//   pin), M3, M4 and M5 screws (ffb.md), 3 mm rubber pads
 // - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 8x M3 x 25 + nut
 // - drag chain 7 x 7 mm inside (chain_*), chain_links links with its end
 //   links; M3 screws (carrier, shelf, chain ends), M2.5 (board), cable ties
@@ -102,7 +102,7 @@ mot_boss = [38.1, 1.6];      // centring boss: diameter, height
 mot_shaft = [8, 21];         // diameter, length out of the face
 eta = 0.9;                   // a belt stage's efficiency (estimate)
 
-// --- Targets (README: the market's yokes, the 172) ---
+// --- Targets (ffb.md: the market's yokes, the 172) ---
 roll_target = 6;             // N.m peak at the wheel (Brunner CLS-E Mk II)
 pitch_target = 110;          // N peak (Brunner CLS-E Mk II)
 roll_hold = 2;               // N.m held long (out of trim), for the current
@@ -384,7 +384,7 @@ standoff = 4;
 board_at = [shelf_x[1] - shelf_wall[0] - board_wire - board.x, shelf_y[1] - 3 - board.y];   // its corner (x, y)
 board_z = shelf_z + shelf_t + standoff;      // its underside
 
-// --- Derived numbers, echoed (README) ---
+// --- Derived numbers, echoed (ffb.md) ---
 r_rm = pd(z_roll[0]) / 2;
 r_pp = pd(z_pitch) / 2;
 roll_ratio = z_roll[1] / z_roll[0];

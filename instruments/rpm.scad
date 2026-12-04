@@ -13,7 +13,7 @@
 // narrower with each step) and the red line at 2700; RPM / HUNDREDS over
 // the hub and a dummy hour meter (HOURS) under it.
 //
-// Parts and assembly: see instrument.inc.scad and the README.
+// Parts and assembly: see instrument.inc.scad and rpm.md.
 
 $fn = 60;
 

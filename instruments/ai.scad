@@ -76,7 +76,7 @@
 //   slip ring flange), M3 x 6 self tapping (8, ULN2003 boards), M3 x 8
 //   button head self tapping (1, the Nano's keeper)
 //
-// Assembly (see the README): face onto the dial. Bowl halves glued at the
+// Assembly (see ai.md): face onto the dial. Bowl halves glued at the
 // horizon, the gear sector onto the left hub, the magnet into the right
 // side. Pitch motor onto its bracket, the pinion on its shaft, the bracket
 // onto the back disc. Bowl between the arms, the pins through the arms

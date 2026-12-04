@@ -43,7 +43,7 @@
 //   at the far end, a keeper screwed down over its far end with one
 //   screw) on a separate carrier plate (`nano_carrier`), its USB jack to
 //   the right, so the cable plugs in and out without moving it.
-//   One USB cable runs to the powered USB hub (README.md,
+//   One USB cable runs to the powered USB hub (docs/electrics.md,
 //   Connections). The carrier can
 //   be wired up on its own (ignition, primer) and tested before the panel
 //   is made, and is then screwed onto two bosses on the panel back, in the
@@ -55,14 +55,14 @@
 // mechanical interlock between them. The switches in label order are on
 // D2.. (switch_pins), the ignition positions on A0..A4 (ignition_pins),
 // the primer pot on A7, the parking brake's hall sensor (parkbrake/) on
-// D12 (park_brake_pin; details in the README).
+// D12 (park_brake_pin; details in switches.md).
 //
 // Coordinates: the front of the panel is at z=0, +z points towards the
 // pilot, x to the pilot's right, y up. The panel starts at x=-margin_x, the
 // toggle centers are at y=0, the rocker centers at rk_y. The face is from
 // z=-face_t to 0, the panel behind it.
 //
-// Parts to buy (details in the README):
+// Parts to buy (details in switches.md):
 // - 1 red and 1 black double rocker switch, 6 pin
 // - 6 toggle switches, M12 neck (2 pin ON-OFF or 6 pin ON-ON)
 // - mount_count x M3 screws to mount the panel

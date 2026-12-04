@@ -61,7 +61,7 @@
 //   tapping (8, ULN2003 boards), M3 x 8 button head self tapping (1, the
 //   Nano's keeper)
 //
-// Assembly (see the README): magnets into motor gear B and the coupler.
+// Assembly (see alt.md): magnets into motor gear B and the coupler.
 // Motor B, the pot and sensor B onto the back plate, gear B on its
 // shaft; motor C and sensor C onto the rear plate, the coupler on its
 // shaft; the rear plate onto the back plate's posts. The needle gear onto

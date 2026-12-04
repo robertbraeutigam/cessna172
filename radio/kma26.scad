@@ -717,13 +717,13 @@ dupont_h = 21;               // a female Dupont plug on a header pin and its ben
 nano_nets = [["D2", "SIG"], ["D3", "S3"], ["D4", "S2"], ["D5", "S1"], ["D6", "S0"],
              ["A1", "EMG"], ["A2", "C1"], ["A3", "C2"], ["A4", "C3"], ["A5", "PA"],
              ["D12", "DATA"], ["D13", "CLOCK"], ["A0", "LATCH"], ["A7", "VOL"], ["5V", "5V"], ["GND", "GND"]];
-// The mux inputs, C0.. (README: Wiring), and where each comes from
+// The mux inputs, C0.. (kma26.md: Wiring), and where each comes from
 mux_in = [["COM1", "button board"], ["COM2", "button board"], ["COM3", "button board"], ["NAV1", "button board"],
           ["NAV2", "button board"], ["MKR", "button board"], ["DME", "button board"], ["ADF", "button board"],
           ["AUX", "button board"], ["MONI", "button board"], ["MUTE", "marker board"],
           ["HI SENS", "HI/LO/TEST toggle"], ["TEST", "HI/LO/TEST toggle"], ["PILOT", "PILOT/CREW/ALL toggle"],
           ["ALL", "PILOT/CREW/ALL toggle"]];
-// The lamps on the shift registers' Q0..Q7 (README: Wiring)
+// The lamps on the shift registers' Q0..Q7 (kma26.md: Wiring)
 lamps_sr = [["COM1", "COM2", "COM3", "NAV1", "NAV2", "MKR", "DME", "ADF"], ["AUX", "MONI", "O", "M", "I", "", "", ""]];
 function lamp_board(l) = len([for (x = lamps) if (x[0] == l) 1]) ? "marker board" : "button board";
 // 74HC595 i (pins 1..8 at the back, facing its network): nets of pins 1..16

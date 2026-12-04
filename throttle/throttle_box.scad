@@ -12,7 +12,7 @@
 // Read by MobiFlight on an Arduino Nano of its own, in the shared holder
 // (lib/nano.inc.scad) on the floor between the carb heat and the throttle
 // pot, its USB jack at the back wall: the USB cable to the powered USB hub
-// plugs in through a window in it (README.md, Connections). The Nano drops
+// plugs in through a window in it (docs/electrics.md, Connections). The Nano drops
 // into the holder from above, the keeper is screwed on over its front end
 // (one M3 x 8 button head self tapping screw). Wires, soldered to the Nano's pins:
 // - 5 V and GND to the carb heat pot's end tabs, then on with two short

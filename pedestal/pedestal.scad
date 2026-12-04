@@ -35,7 +35,7 @@
 //   (lib/nano.inc.scad) on the front plate's back, right of the encoder,
 //   its USB jack up: dropped into a pocket, its far end (at the bottom)
 //   clamped by a printed keeper with one screw from behind, so the cable
-//   plugs in and out without moving it (README.md, Connections); the
+//   plugs in and out without moving it (docs/electrics.md, Connections); the
 //   cable bends back under the top plate, out of the open back.
 //
 // Coordinates, installed: x to the right (seen from the pilot), y

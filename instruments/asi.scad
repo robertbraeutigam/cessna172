@@ -14,7 +14,7 @@
 // of the others), green 47-128, yellow 128-160, the red line at 160 (Vne).
 // The needle rests at 12 o'clock, 0.
 //
-// Parts and assembly: see instrument.inc.scad and the README.
+// Parts and assembly: see instrument.inc.scad and asi.md.
 
 $fn = 60;
 
@@ -26,7 +26,7 @@ explode = 25;
 
 // --- Scale ---
 // knots -> needle angle (clockwise from 12 o'clock); the needle is driven
-// to it through the same points (the README's MobiFlight interpolation)
+// to it through the same points (asi.md's MobiFlight interpolation)
 // (measured on the X-Plane 172N's dial)
 asi_cal = [[0, 0], [40, 38], [60, 92], [80, 140], [100, 186], [120, 229],
            [140, 270], [160, 310], [170, 329]];

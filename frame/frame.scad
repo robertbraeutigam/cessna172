@@ -51,7 +51,7 @@
 //    from each upright's back to the front rail, the braces from them to
 //    the crossbars with a 45 degree connector on each end, in the obtuse
 //    angle. Clamp each rail end (ear) onto the desk with a screw clamp.
-// 5. Build the force feedback base on the yoke bars (yoke/README.md),
+// 5. Build the force feedback base on the yoke bars (yoke/ffb.md),
 //    its case front at ffb_front_y; the wheel's tube through the column
 //    hole.
 // 6. Push the throttle box through its cut-out onto the bottom bar until
@@ -628,7 +628,7 @@ module throttle_view() {
 // behind, so that they stay in sight), the compass up off the top bar,
 // the pedestal and the parking brake down off the bottom bar, the force
 // feedback base up off its bars; each names its file, for the viewer's
-// links to its README and its own 3D view
+// links to its page and its own 3D view
 //desk_part(); // Make part desk 0,0,0
 //frame_part(); // Make part frame 0,0,0
 //clamps_part(); // Make part clamps 0,0,0

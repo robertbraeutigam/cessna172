@@ -33,7 +33,7 @@
 // dropped in, its far end
 // clamped by a printed keeper with one screw, so the USB cable to the
 // powered USB hub plugs in and out without moving it. Each pin is a line of its own
-// (nano_pins; the README has the table), so each unit is tested alone.
+// (nano_pins; kx155.md has the table), so each unit is tested alone.
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
@@ -142,7 +142,7 @@ flip_boss_dx = 3.5 * pb;     // its screws, on its grid
 
 // --- Body ---
 drv_y0 = 22;                 // driver boards from here back
-// --- Nano pins, in the order of the README's table ---
+// --- Nano pins, in the order of kx155.md's table ---
 nano_pins = [["D2", "MAX7219 DIN"], ["D3", "MAX7219 CS"], ["D4", "MAX7219 CLK"],
              ["D5", "COM outer A"], ["D6", "COM outer B"], ["D7", "COM inner A"], ["D8", "COM inner B"],
              ["D9", "NAV outer A"], ["D10", "NAV outer B"], ["D11", "NAV inner A"], ["D12", "NAV inner B"],

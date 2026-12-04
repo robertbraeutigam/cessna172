@@ -31,7 +31,7 @@
 // logic board in rails on the floor like the KMA 26's: 16 buttons and
 // selector positions through a CD74HC4067 mux (more inputs than the Nano
 // has pins), the MAX7219 and the 6 annunciator LEDs on pins of their own
-// (nano_pins, mux_inputs; the README has the tables). Its USB cable to the
+// (nano_pins, mux_inputs; kt76c.md has the tables). Its USB cable to the
 // powered USB hub runs out of the back panel (radio.inc.scad, Back
 // panel; its stop bars keep the boards in their rails).
 //
@@ -129,7 +129,7 @@ board_dz = 0.5;              // board edge beyond the tactile switches
 board_gap = 0.5;             // board to the walls and the rotary switch
 lg_board = [72, 50];         // logic board (perfboard) in its rails: x, y; the Nano in the middle, the mux right of it, the LEDs' network left
 lg_high = 14;                // the parts on it, above the board
-// --- Nano pins and mux inputs, in the order of the README's tables ---
+// --- Nano pins and mux inputs, in the order of kt76c.md's tables ---
 nano_pins = [["D2", "mux SIG"], ["D3", "mux S3"], ["D4", "mux S2"], ["D5", "mux S1"], ["D6", "mux S0"],
              ["D7", "MAX7219 DIN"], ["D8", "MAX7219 CS"], ["D9", "MAX7219 CLK"],
              ["A0", "R"], ["A1", "FL"], ["A2", "ALT"], ["A3", "ON"], ["A4", "GND"], ["A5", "SBY"]];
@@ -294,7 +294,7 @@ pb_bridge_checks("Logic board", kt_logic, concat(
    [for (k = [0 : 15]) [lg_mux + [0, k], lg_mux + [2, k]]],
    [for (j = [0 : len(ann_order) - 1]) each [[lg_net + [0, j], lg_an + [0, 5 + j]], [lg_net + [-3, j], lg_net + [-5, j]]]],
    [[lg_an + [-2, 0], lg_an], [lg_an + [-2, 2], lg_an + [0, 2]]]));
-// nano_pins (the README's) and the board's Nano say the same
+// nano_pins (kt76c.md's) and the board's Nano say the same
 for (n = nano_pins)
    assert(len([for (m = lg_nano_nets) if (m[0] == n[0]) 1]) == 1, str("Nano pin ", n[0], " is not on the logic board"));
 for (b = buttons)
