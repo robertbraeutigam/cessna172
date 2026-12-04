@@ -40,18 +40,23 @@ two 2040 bars of the frame's desk part (see
   the force it passes on (about 180 N at the motors' peak), more than a
   motor's bearings are rated for (`mot_rad`, 75 N, MEASURE). So each
   motor pulley's free end runs in a 688 bearing (8 x 16 x 5): an 8 mm
-  stub, 23 mm long, is glued into the front half of the pulley's bore
-  (which the motor's shaft leaves free) against the shaft's end, in a
-  688 pressed into a small printed flange (`ob_ring`). The flange is
-  screwed (three M3) through slots onto a wall in front of the pulley:
-  for roll the carriage's front bridge, which reaches out to the roll
-  motor's axis (screws from the front); for pitch an outer wall of the
-  pitch motor mount, on its base reaching out under the pulley (screws
-  from outside, their button heads sunk in it, 0.5 mm from the case's
-  side). It is tightened with the bearing on the stub, so it sits where
-  the motor's shaft is, and its slots follow the motor's tension slots.
-  The motor's front bearing then takes about a third of the shaft load
-  (see [Calculations](#calculations)).
+  stub is glued into the front half of the pulley's bore (which the
+  motor's shaft leaves free) against the shaft's end, in a 688 pressed
+  into a printed disc (`ob_ring`). The disc is not screwed down: it
+  floats in a housing, 3.5 mm either way along the motor's tension slots
+  and 1 mm across, and a spring pushes its rim along the slots, away
+  from the other pulley, with a set force. So it finds the shaft wherever
+  the shaft is; nothing has to be aligned. The spring (8 x 16 mm, music
+  wire) lies in a channel between a plate on the disc's rim
+  (`ob_slider`) and a nut slider (`ob_nut_slider`); an M4 x 25 bolt
+  through the channel's end block turns in the slider's nut and sets
+  the force. For roll the housing is a seat (`ob_seat`) screwed onto the
+  carriage's front bridge, which reaches out to the roll motor's axis;
+  the stub goes through the bridge to the 14T behind it. For pitch it is
+  on the inside of an outer wall of the pitch motor mount, on its base
+  reaching out under the pulley (0.5 mm from the case's side). The
+  motor's bearings then take what the spring leaves (see
+  [Calculations](#calculations)).
 - **Platform:** a printed carriage on four MGN12C blocks on two 300 mm
   MGN12 rails. The rails are screwed onto the 2040 bars (M3 T-nuts). The
   carriage holds the tube in two 6805-2RS bearings (25 x 37 x 7, the
@@ -244,25 +249,36 @@ would come within 7 mm of the desk. If the belt still skips, a 16T (3.75:1,
 Pretension, 90 N, at least half the belt's peak pull at the motor (178 N
 roll, 166 N pitch; checked), so the slack strand never goes slack.
 
-**Motor shaft loads**, at the motors' peak (`outboard` in the echo): the
-two strands pull a motor's pulley with 179 N (roll, 117 degrees of wrap)
-and 180 N (pitch). The pulley's shaft runs in three bearings: the 688
-14 mm in front of the pulley's middle, the motor's front one (taken
-6 mm behind its face) and its rear one (80 mm further, `mot_brg`,
-MEASURE). Taken as a stiff shaft on rigid bearings (the three-moment
-equation):
 
-| | |
-|-|-|
-| 688 | 66 %: 118 N (static rating 590 N, MEASURE) |
-| motor's front bearing | 37 %: **67 N** (allowed `mot_rad`: 75 N, MEASURE) |
-| motor's rear bearing | -3 % |
-| without the 688 | 255 N on the motor's front bearing |
+**Motor shaft loads** (`outboard` in the echo): the two strands pull a
+motor's pulley along its tension slots with a force that does not
+change with the torque while the slack strand stays taut: 154 N for
+roll (117 degrees of wrap, the strands 63 degrees apart), 180 N for
+pitch (parallel strands). The spring takes most of it at the 688, 38 mm
+(roll) or 14 mm (pitch) in front of the pulley's middle; its force is
+set so the motor's two bearings (its front one taken 6 mm behind its
+face, the rear one 80 mm further, `mot_brg`, MEASURE) share the rest
+equally. Across the slots roll's strands also pull with the torque's
+share, up to 92 N at the peak, and the spring does not take that: it
+stays on the motor, mostly on its front bearing.
 
-The share needs the flange to sit where the shaft is: it is clamped
-with the bearing on the stub, never pushed into place. A flange off by
-0.1 mm would load the shaft by about 100 N. Less pretension lowers the
-load, but under 89 N the roll belt's slack strand goes slack at the peak.
+| | roll | pitch |
+|-|-|-|
+| spring force (`ob_s`) | 101 N: 2.0 mm, 2.9 turns | 151 N: 3.0 mm, 4.3 turns |
+| motor's front / rear bearing, holding (roll 2 N·m) | **43 / 28 N** | |
+| at 6 N·m at the wheel | 106 / 40 N | |
+| at the peak | 134 / 47 N | **14 / 14 N** |
+| without the 688 | 255 N on the front bearing | |
+
+Allowed is `mot_rad`, 75 N (MEASURE); checked holding and for pitch.
+Roll goes over it only for the short peaks of strong effects, about as
+long as the peak current lasts; it is 255 N there without the outboard
+bearing. A spring 8 x 16 mm, wire 1.6 mm, about 50 N/mm (`spr`,
+`spr_k`, MEASURE) is set 2-3 mm short of its free length (its working
+length is checked against its solid length; 845 MPa in the wire at
+151 N, 1000 allowed). The 688 carries the spring's force (static
+rating 590 N). Less pretension would lower the load, but under 89 N the
+roll belt's slack strand goes slack at the peak.
 
 The currents above are motor (phase) currents, not what the PSU
 delivers: VPforce states that its 30 A phase limit "is not the current you
@@ -326,7 +342,7 @@ between motor and mount, or make the two mount plates of aluminium.
 
 | File | Parts |
 |------|-------|
-| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `ob_ring` (2x), `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
+| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `ob_ring` (2x), `ob_slider` (2x), `ob_nut_slider` (2x), `ob_seat`, `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
 
 All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
@@ -352,10 +368,11 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
 | 1 | 8 mm steel rod, 65 mm, and an 8 mm shaft collar | idler axle |
 | 2 | 688-2RS bearing, 8 x 16 x 5 | outboard bearings |
-| 2 | 8 mm steel rod, 23 mm (h6, ends chamfered) | outboard stubs |
+| 2 | 8 mm steel rod, h6, ends chamfered: 47 mm (roll), 23 mm (pitch) | outboard stubs |
+| 2 | compression spring, music wire, 8 mm outside, 16 mm long, 1.6 mm wire (about 50 N/mm) | outboard bearings' force |
+| 2 | M4 x 25 hex bolt, M4 nut | outboard bearings' adjusters |
 | 1 | retaining compound, removable (Loctite 641 or similar) | the stubs into the pulleys |
-| 3 | M3 x 18 screw | roll's outboard flange (self tapping into it, from the bridge's front) |
-| 3 | M3 x 8 button head screw | pitch's outboard flange (self tapping, from outside) |
+| 3 | M3 x 12 screw | roll's outboard seat onto the front bridge (self tapping into it) |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 345 mm (69 T), 15 mm | roll |
@@ -381,7 +398,7 @@ The control tube, which the base shares with the wheel, is on the
 **MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
 length; its continuous current and winding resistance, for the holding
 currents; its allowed radial load `mot_rad` and where its bearings are,
-`mot_brg`), the 688's static rating (`b688_c0`), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
+`mot_brg`), the 688's static rating (`b688_c0`), the outboard springs (`spr`, `spr_k`, `spr_solid`; their rate on a kitchen scale, see Assembly), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
 hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
 rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
@@ -413,28 +430,33 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    M5 x 10 in (their ends stay just short of the bore). Blow the chips out
    of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
-5. Press the 688s into the outboard flanges (from the flat side). Screw
-   the roll one loosely onto the front bridge's back (three M3 x 18 from
-   the front). Screw the roll motor onto its mount with the 14T (no stub
-   yet), put the belt on, tension it in the slots and bolt the mount onto
-   the right beam.
+5. Press the 688s into the outboard discs (from the flat side). Screw
+   the roll motor onto its mount with the 14T (no stub yet), put the
+   belt on, tension it in the slots and bolt the mount onto the right
+   beam.
 6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount (with the motor and its 15T) onto
    its back; the stop blocks onto the right bar. Rubber pads on the stop
    faces.
-   The pitch flange goes loosely onto the outer wall's inside (three
-   M3 x 8 from outside) before the 15T: slip the 15T in between, then
-   push the motor's shaft into it.
+   The pitch disc goes into its housing on the outer wall's inside
+   before the 15T: slip the 15T in between, then push the motor's shaft
+   into it.
 7. Lay the pitch belt over both pulleys, its ends under the carriage's
    arm, and clamp each end with a clamp (teeth in the grooves). Tension it
    with the motor's slots.
-8. The stubs: retaining compound on a stub's inner end, push it from the
-   front (roll: through the bridge) or from outside (pitch) through the
-   wall's hole and the 688 into the pulley's bore, against the motor's
-   shaft. Turn the motor by hand a few times so the flange finds its
-   place, then tighten its three screws. Let the compound cure. After
-   re-tensioning a belt, loosen the flange's screws and tighten them
-   again the same way.
+8. The stubs: retaining compound on a stub's inner end, push it through
+   the 688 into the pulley's bore, against the motor's shaft (roll: the
+   disc in the seat, the stub through the seat and the bridge, then
+   screw the seat onto the bridge's front, three M3 x 12). Let the
+   compound cure.
+   The springs: measure one's rate first: stand it on a kitchen scale
+   and push it down 2 mm (the grams the scale shows / 204 is its rate in
+   N/mm; set `spr_k` to it and the build's echo, `outboard`, gives the
+   turns). Put the plate on the disc's rim, the spring, the nut slider
+   (nut in its pocket, towards the block), and screw the bolt in through
+   the block until the spring just touches both ends; then turn it in
+   2.9 turns (roll) or 4.3 turns (pitch). The disc finds its place itself. After
+   re-tensioning a belt, set the turns again from the first touch.
 9. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
    the board onto the shelf (four M2.5); screw the shelf onto the riser and
