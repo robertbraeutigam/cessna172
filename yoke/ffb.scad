@@ -1137,19 +1137,11 @@ module bearings_part(cy) {
       along_y(brg.x, cy + y - 1, cy + y + brg.z + 1);
    }
 }
-// the tube and a stand-in for the wheel (the frame shows yoke.scad's)
+// the tube (the frame shows yoke.scad's wheel on it)
 module tube_part(cy) {
    color(c_steel) difference() {
       along_y(tube_od, cy + tube_end - tube_len, cy + tube_end);
       along_y(tube_od - 2 * tube_wall, cy + tube_end - tube_len - 1, cy + tube_end + 1);
-   }
-}
-module wheel_standin(cy) {
-   wy = cy - car_y1 + wheel_y;
-   color("#3a3d42") translate([0, wy, shaft_z]) {
-      cube([240, 30, 26], center = true);
-      for (s = [-1, 1]) translate([s * 150, 0, 40]) rotate([0, -s * 25, 0]) cube([34, 40, 110], center = true);
-      translate([0, 0, -15]) cube([90, 40, 60], center = true);
    }
 }
 
@@ -1379,19 +1371,18 @@ module case_front_part() { color(c_case) case_front_hood(); }
 module case_back_part() { color(c_case) case_back_hood(); }
 
 // pos: 0 the tube all in, 1 all out; a: roll, degrees
-module assembled_view(pos = 0.5, a = 0, case = false, wheel = true) {
+module assembled_view(pos = 0.5, a = 0, case = false) {
    cy = car_y(pos);
    fixed_part();
    moving_part(cy, a);
    pitch_belt_part();
    chain_part(pos);
-   if (wheel) translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) wheel_standin(cy);
    if (case) case_part();
 }
 
 // The frame's cockpit view (frame/frame.scad) takes the base from here, in
 // these coordinates (the frame places it at col_x, 2 * ext, the desk top),
-// the tube all in, without the bars (the frame draws them) and the wheel
+// the tube all in, without the bars (the frame draws them)
 module cockpit_ffb() {
    cy = car_y(0);
    fixed_part(bars = false);
@@ -1434,7 +1425,7 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 // The interactive 3D view's parts (viewer/), each moved by its offset when
 // exploded, like exploded_view() (e = 40: the carriage and what rides on
 // it up 2 e, the case 5 e; spread further here), the tube half out
-// (car_y(0.5), the main view's) with the wheel's stand-in, and the case
+// (car_y(0.5), the main view's), and the case
 //bars_part(); // Make part bars 0,0,0
 //rails_part(); // Make part rails 0,0,20
 //stops_part(); // Make part stops 0,0,0
@@ -1462,7 +1453,6 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 //cable_bush_part(car_y(0.5)); // Make part cable_bush 0,40,80
 //carrier_part(car_y(0.5)); // Make part carrier 0,30,110
 //translate([0, car_y(0.5), 0]) moving_cables_part(); // Make part moving_cables 0,0,80
-//wheel_standin(car_y(0.5)); // Make part wheel_standin 0,-160,80
 //case_front_part(); // Make part case_front 0,-40,200
 //case_back_part(); // Make part case_back 0,40,200
 //fans_part(); // Make part fans 0,40,200
@@ -1471,8 +1461,8 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 //assembled_view(0.5, 0); // Make view main 62,0,-35
 //assembled_view(0.5, 0, case = true); // Make view case 62,0,-35
 //assembled_view(1, 60); // Make view out 70,0,-60
-//assembled_view(0, 0, wheel = false); // Make view top 0,0,0
-//assembled_view(0.5, 0, wheel = false); // Make view side 90,0,90
+//assembled_view(0, 0); // Make view top 0,0,0
+//assembled_view(0.5, 0); // Make view side 90,0,90
 //carriage_view(); // Make view carriage 60,0,150
-//assembled_view(0, 0, wheel = false); // Make view cables 50,0,215
+//assembled_view(0, 0); // Make view cables 50,0,215
 //exploded_view(); // Make view exploded 55,0,-35
