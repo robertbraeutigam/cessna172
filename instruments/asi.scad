@@ -1,4 +1,4 @@
-// Airspeed indicator on a 28BYJ-48 stepper
+// Airspeed indicator: on a 28BYJ-48 stepper
 //
 // A standard instrument (instrument.inc.scad) in the six-pack's top left
 // hole (frame/), with the attitude indicator 89 mm to its right and the

@@ -1,4 +1,4 @@
-// Vertical speed indicator on a 28BYJ-48 stepper
+// Vertical speed indicator: on a 28BYJ-48 stepper
 //
 // A standard instrument (instrument.inc.scad) in the six-pack's bottom
 // right hole (frame/), under the altimeter, with the heading indicator

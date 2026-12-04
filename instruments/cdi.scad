@@ -1,4 +1,4 @@
-// NAV indicator (VOR CDI) on a stepper and a servo
+// NAV indicator: VOR CDI on a stepper and a servo
 //
 // The NAV indicators (course deviation indicators) right of the six-pack (frame/), one print for both
 // (each with its own Nano, their MobiFlight setups differ only in the

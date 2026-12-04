@@ -1,4 +1,4 @@
-// Magnetic compass: the card on a 28BYJ-48 stepper
+// Compass: the magnetic compass's card on a 28BYJ-48 stepper
 //
 // The 172's wet compass (an Airpath C2300: 2.57" square front, about 4"
 // deep), standing on the frame's right top bar over the panel (frame/),

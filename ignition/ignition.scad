@@ -1,4 +1,4 @@
-// Ignition key switch: OFF - R - L - BOTH - START
+// Ignition: key switch OFF - R - L - BOTH - START
 //
 // The key turns clockwise (seen from the front of the panel). OFF, R, L and
 // BOTH are detents, START is spring loaded and returns to BOTH on release.

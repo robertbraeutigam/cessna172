@@ -1,4 +1,4 @@
-// Turn coordinator on two 28BYJ-48 steppers
+// Turn coordinator: on two 28BYJ-48 steppers
 //
 // The six-pack's bottom left instrument (frame/): left of the heading
 // indicator, under the airspeed indicator. It has the standard

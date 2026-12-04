@@ -1,4 +1,4 @@
-// Switch panel: master, lights, avionics
+// Switches: master, lights, avionics
 //
 // The switch row, separate from the ignition, laid out like the 172N in
 // X-Plane: the red split MASTER (ALT, BAT) on the left, the toggle

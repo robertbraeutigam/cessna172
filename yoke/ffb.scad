@@ -1,4 +1,4 @@
-// Force feedback yoke base (VPforce, two 57BLF03)
+// Force feedback base: the yoke's base (VPforce, two 57BLF03)
 //
 // The base the control tube of the wheel (yoke.scad) goes into: it turns
 // the tube (roll, +-90 degrees) and slides it (pitch, 160 mm), each with a

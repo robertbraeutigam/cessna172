@@ -1,4 +1,4 @@
-// Heading indicator on two 28BYJ-48 steppers
+// Heading indicator: on two 28BYJ-48 steppers
 //
 // The six-pack's bottom middle instrument (frame/), the directional gyro:
 // left of the VSI, right of the turn coordinator, under the attitude

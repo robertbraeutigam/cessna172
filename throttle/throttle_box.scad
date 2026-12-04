@@ -1,4 +1,4 @@
-// Throttle box with carb heat, throttle, mixture
+// Throttle quadrant: throttle, mixture and carb heat in one box
 //
 // Mounted in the cockpit frame (frame/): the box goes through a cut-out in
 // the panel sheet, under the desk top, and stands on the frame's bottom bar.

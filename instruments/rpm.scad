@@ -1,4 +1,4 @@
-// RPM indicator on a 28BYJ-48 stepper
+// RPM indicator: on a 28BYJ-48 stepper
 //
 // A standard instrument (instrument.inc.scad) in the stage 2 hole beside
 // the yoke column (frame/), under the VSI; the force feedback yoke's

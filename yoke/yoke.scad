@@ -1,4 +1,4 @@
-// Yoke: hollow Cessna 172 control wheel
+// Control wheel: hollow Cessna 172 control wheel
 //
 // The Cessna control wheel: a trapezoid hub in the middle that the control
 // tube goes into, a bar under it with a flat top and a bottom that sags in

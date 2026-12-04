@@ -1,4 +1,4 @@
-// KX155 NAV/COM radio
+// KX155 NAV/COM: the radio stack's NAV/COM radio
 //
 // A home cockpit copy of the Bendix/King KX155 of the 172's radio stack,
 // two of them (COM1/NAV1, COM2/NAV2), stacked in the cockpit sheet's radio

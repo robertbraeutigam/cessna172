@@ -1,4 +1,4 @@
-// Attitude indicator on two 28BYJ-48 steppers
+// Attitude indicator: on two 28BYJ-48 steppers
 //
 // The six-pack's top middle instrument (frame/), between the airspeed
 // indicator and the altimeter, over the heading indicator. It has the

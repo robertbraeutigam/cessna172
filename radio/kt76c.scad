@@ -1,4 +1,4 @@
-// KT 76C transponder
+// KT 76C transponder: the radio stack's bottom unit
 //
 // A home cockpit copy of the Bendix/King KT 76C transponder, the bottom
 // unit of the radio stack (radio.inc.scad), under the two KX155s and as

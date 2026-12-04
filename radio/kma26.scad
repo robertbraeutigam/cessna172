@@ -1,4 +1,4 @@
-// KMA 26 audio panel
+// KMA 26 audio panel: the radio stack's top unit
 //
 // A home cockpit copy of the Bendix/King KMA 26 audio panel, the top unit
 // of the radio stack (radio.inc.scad), over the two KX155s and as wide as

@@ -1,4 +1,4 @@
-// Cockpit frame
+// Cockpit frame: aluminium extrusion frame and panel sheets on the desk
 //
 // Two parts of 2020 extrusion: the front part (vertical, in front of the
 // desk edge: a bottom bar under the lower panel, which hangs below the

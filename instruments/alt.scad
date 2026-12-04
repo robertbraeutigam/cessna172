@@ -1,4 +1,4 @@
-// Altimeter on two 28BYJ-48 steppers
+// Altimeter: on two 28BYJ-48 steppers
 //
 // The six-pack's top right instrument (frame/), right of the attitude
 // indicator, over the VSI. It has the standard instrument's case front
