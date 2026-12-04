@@ -1,4 +1,4 @@
-# Renders every component (STLs, PNG views, montages, PDF prints) and publishes them to
+# Renders every component (STLs, PNG views in a light and a dark theme, PDF prints) and publishes them to
 # GitHub Pages, which is where the README takes its images from. Every push
 # is built, so a broken model shows up on any branch; only master deploys.
 name: Build
@@ -35,8 +35,8 @@ jobs:
           path: ~/openscad/${{ env.OPENSCAD_APPIMAGE }}
           key: openscad-${{ env.OPENSCAD_SHA256 }}
 
-      # Views need a display (xvfb), the montages ImageMagick and DejaVu,
-      # the panel labels Liberation Sans, colour prints qpdf. The runner has no FUSE, so the
+      # Views need a display (xvfb) and ImageMagick (trimming, heroes,
+      # thumbnails), labels DejaVu and Liberation Sans, colour prints qpdf. The runner has no FUSE, so the
       # AppImage is extracted and run through a wrapper on the PATH. It
       # takes OpenGL/EGL and X from the system (Mesa renders under Xvfb).
       - name: Install OpenSCAD
@@ -74,7 +74,8 @@ jobs:
       # remove the markers and outputs of changed or deleted files (and of
       # files whose names start with theirs, as the output globs cover them).
       # A changed Makefile, *.inc.scad (included by the models; the
-      # component's own and the shared ones in lib/) or OpenSCAD renders the
+      # component's own and the shared ones in lib/), view colour scheme
+      # (viewer/colorschemes/) or OpenSCAD renders the
       # whole component again. target/.uses.sha256 has the hashes of the
       # other components' files its models use (the frame's complete
       # cockpit): when one changed, those models are rendered again.
@@ -88,6 +89,8 @@ jobs:
               [ -d target ] || exit 0
               incs=$(awk '$2 ~ /\.inc\.scad$/' "$sums" 2>/dev/null)
               if ! awk '$2 == "Makefile"' "$sums" 2>/dev/null | sha256sum -c --status 2>/dev/null \
+                || [ "$(awk '$2 ~ /colorschemes/' "$sums" 2>/dev/null | wc -l)" != "$(ls ../viewer/colorschemes/*.json | wc -l)" ] \
+                || ! awk '$2 ~ /colorschemes/' "$sums" 2>/dev/null | sha256sum -c --status 2>/dev/null \
                 || ! grep -qx "$OPENSCAD_SHA256  openscad" "$sums" 2>/dev/null \
                 || { [ -n "$incs" ] && ! echo "$incs" | sha256sum -c --status 2>/dev/null; } \
                 || [ "$(ls *.inc.scad ../lib/*.inc.scad 2>/dev/null | sort)" != "$(echo "$incs" | awk 'NF { print $2 }' | sort)" ]; then
@@ -148,7 +151,7 @@ jobs:
           [ $status = 0 ] || exit 1
           for makefile in */Makefile; do
             (cd "$(dirname "$makefile")" && {
-              sha256sum *.scad ../lib/*.inc.scad Makefile ../viewer/glb.py
+              sha256sum *.scad ../lib/*.inc.scad Makefile ../viewer/glb.py ../viewer/colorschemes/*.json
               echo "$OPENSCAD_SHA256  openscad"
             } > target/.sources.sha256
             uses=$(sed -n 's|.*use <\.\./\(\.\./[^>]*\.scad\)>.*|\1|p' *.scad | sort -u)
@@ -166,8 +169,11 @@ jobs:
           path: '*/target'
           key: render-${{ github.run_id }}-${{ github.run_attempt }}
 
-      # The renders, and the interactive 3D viewer (viewer/) with the parts
-      # it shows: viewer/?m=<component>/<file> loads <component>/<file>_parts.json
+      # The renders, the status badges (docs/status/ as status/), and the
+      # interactive 3D viewer (viewer/) with the parts it shows:
+      # viewer/?m=<component>/<file> loads <component>/<file>_parts.json.
+      # Each component's heading has id="<component>", so a page links its
+      # STLs and prints as .../cessna172/#<component>
       - name: Collect site
         run: |
           mkdir -p _site
@@ -183,7 +189,7 @@ jobs:
             echo "<h1>Cessna 172 home cockpit</h1><p>Built from ${GITHUB_SHA::7}</p>"
             for dir in _site/*/; do
               component=$(basename "$dir")
-              echo "<h2>$component</h2><ul>"
+              echo "<h2 id=\"$component\">$component</h2><ul>"
               for json in "$dir"*_parts.json; do
                 [ -f "$json" ] || continue
                 model=$(basename "$json" _parts.json)
@@ -197,6 +203,8 @@ jobs:
               echo '</ul>'
             done
           } > _site/index.html
+          mkdir -p _site/status
+          cp docs/status/*.svg _site/status/
           mkdir -p _site/viewer
           cp viewer/index.html viewer/viewer.js viewer/viewer.css _site/viewer/
 

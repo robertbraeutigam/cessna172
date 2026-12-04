@@ -630,8 +630,10 @@ and, on `master`, deploys the STLs, PNGs, PDFs and the 3D view's parts
 READMEs link there. It caches each component's `target/` together with
 `target/.sources.sha256` (hashes of the sources it was made from), so only
 changed `.scad` files are rendered again; a changed Makefile or include
-(the component's own or `lib/`'s) re-renders the whole component. Unchanged parts therefore keep the `{{gitrev}}` and montage
-date of the build that last rendered them.
+(the component's own or `lib/`'s) or view colour scheme re-renders the
+whole component. Unchanged parts therefore keep the `{{gitrev}}` of the
+build that last rendered them. The build also publishes `docs/status/` as
+`status/`.
 
 ## Building
 
@@ -722,9 +724,15 @@ comments out and uncomments whole lines.
 from +z) and automatically framed. Views use the colored OpenSCAD preview
 renderer (OpenCSG), so they need a display, and they are rendered at twice
 the size and then trimmed, scaled and padded with ImageMagick (`convert`) if it
-is installed. With ImageMagick, `target/<file>_montage.png` combines them: a
-title (the first comment line of the scad file), the `main` view (or the first
-view if there is no `main`) and the other views as captioned thumbnails.
+is installed. Every view is rendered twice, in the light and the dark
+theme (`target/<file>_<name>_dark.png`), each with its own colour scheme
+(`viewer/colorschemes/`, Tomorrow with the theme's ground; the Makefile
+copies them into OpenSCAD's user config directory,
+`~/.config/OpenSCAD/color-schemes/render/`). With ImageMagick the `main`
+view (or the first view if there is no `main`) also makes the hero
+(`<file>_hero.png`, 1600x900) and the thumbnail (`<file>_thumb.png`,
+640x480), in both themes. View names `hero`, `thumb` and `*_dark` are
+reserved. There is no montage.
 View lines are usually commented out in the source so the GUI
 preview shows the parts; as with modules, that does not stop them from being
 built. Keep view-only geometry and colors (bought parts, labels, exploded

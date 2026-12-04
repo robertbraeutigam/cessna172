@@ -20,12 +20,28 @@ PART_MARKS=$(MODEL_SCADS:%.scad=target/%.parts)
 GITREV=$(shell git rev-parse --short HEAD)
 
 # Views are rendered at twice the size, then trimmed, scaled down (that is
-# the anti-aliasing) and centered with a margin, if ImageMagick is available
+# the anti-aliasing) and centered with a margin, if ImageMagick is available.
+# Every view is rendered in two themes (the design system's light and dark
+# ground, "tile"): target/<file>_<view>.png and <file>_<view>_dark.png, each
+# with its own colour scheme (a copy of OpenSCAD's Tomorrow with the theme's
+# background, viewer/colorschemes/), so the anti-aliased edges carry the
+# right ground. The hero (target/<file>_hero.png) and the thumbnail
+# (<file>_thumb.png), and their _dark copies, are cut from the main view (or
+# the first). View names hero, thumb and *_dark are reserved.
 VIEW_SIZE=1600x1200
 VIEW_FIT=1440x1080
-VIEW_BACKGROUND=\#f8f8f8
+HERO_SIZE=1600x900
+HERO_FIT=1440x810
+THUMB_SIZE=640x480
+THUMB_FIT=576x432
+VIEW_BACKGROUND_light=\#f8f8f8
+VIEW_BACKGROUND_dark=\#161b22
 VIEW_RENDER_SIZE=3200,2400
-VIEW_OPTS=--preview --viewall --autocenter --projection=p --colorscheme=Tomorrow
+VIEW_OPTS=--preview --viewall --autocenter --projection=p
+# OpenSCAD finds render colour schemes in its user config directory: the
+# Makefile copies the themes' schemes there
+COLORSCHEME_DIR=$(HOME)/.config/OpenSCAD/color-schemes/render
+COLORSCHEMES=$(COLORSCHEME_DIR)/cockpit-light.json $(COLORSCHEME_DIR)/cockpit-dark.json
 
 # Prints: 2D drawings exported 1:1 to a PDF page (filled black on white,
 # with OpenSCAD's scale bar to check the printer did not scale it), for
@@ -37,12 +53,6 @@ VIEW_OPTS=--preview --viewall --autocenter --projection=p --colorscheme=Tomorrow
 # outline: the file draws registration marks in every layer.
 PRINT_OPTS=-O export-pdf/paper-size=a4 -O export-pdf/orientation=auto \
 	-O export-pdf/fill=true -O export-pdf/stroke=false
-
-# Montage: title, the "main" view, then the other views as thumbnails. The
-# thumbnail tiles (380+2*10 wide) fill the 1600 width of VIEW_SIZE.
-MONTAGE_TITLE_SIZE=1600x190
-MONTAGE_COLUMNS=4
-MONTAGE_THUMB=380x285+10+10
 
 # Comments out every marker line, the recipes then uncomment one at a time
 COMMENT_MARKERS=-e "s/{{gitrev}}/$(GITREV)/g" \
@@ -59,6 +69,10 @@ models: $(MODEL_MARKS)
 views: $(VIEW_MARKS)
 
 parts: $(PART_MARKS)
+
+$(COLORSCHEME_DIR)/%.json: ../viewer/colorschemes/%.json
+	@mkdir -p $(COLORSCHEME_DIR)
+	@cp $< $@
 
 target/%.inc.scad: %.inc.scad
 	@mkdir -p target/
@@ -118,53 +132,48 @@ target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 	@touch $@
 
 # Views: "<statement> // Make view <name> <rx>,<ry>,<rz>" renders the
-# statement to target/<file>_<name>.png, seen from that camera rotation
-target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
+# statement to target/<file>_<name>.png and <file>_<name>_dark.png, seen
+# from that camera rotation; the main view (or the first) also makes the
+# hero and the thumbnail in both themes
+target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS) $(wildcard ../viewer/colorschemes/*.json) | $(COLORSCHEMES)
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >target/.views_$*.scad
+	@for v in `grep -o "Make view .*" <$< | cut -d " " -f 3`; \
+	do \
+		case $$v in hero|thumb|*_dark) echo "$<: view name $$v is reserved" >&2; exit 1;; esac; \
+	done
 	@grep -o "Make view .*" <$< | while read make view name rotation rest; \
 	do \
-		echo "Making view $$name"; \
 		sed "s/\/*\(.*\)Make view $$name .*$$/\1/g" <target/.views_$*.scad >target/.view_$*.scad; \
-		$(OPENSCAD) $(VIEW_OPTS) --imgsize=$(VIEW_RENDER_SIZE) --camera=0,0,0,$$rotation,0 \
-			-o target/$*_$$name.png target/.view_$*.scad || exit 1; \
-		if command -v convert >/dev/null; \
-		then \
-			convert target/$*_$$name.png -trim +repage -resize $(VIEW_FIT) \
-				-background "$(VIEW_BACKGROUND)" -gravity center -extent $(VIEW_SIZE) \
-				target/$*_$$name.png; \
-		fi; \
+		for theme in light dark; \
+		do \
+			echo "Making view $$name, $$theme"; \
+			if [ $$theme = light ]; then png=target/$*_$$name.png; bg="$(VIEW_BACKGROUND_light)"; \
+			else png=target/$*_$${name}_dark.png; bg="$(VIEW_BACKGROUND_dark)"; fi; \
+			$(OPENSCAD) $(VIEW_OPTS) --colorscheme="Cockpit $$theme" --imgsize=$(VIEW_RENDER_SIZE) \
+				--camera=0,0,0,$$rotation,0 -o $$png target/.view_$*.scad || exit 1; \
+			if command -v convert >/dev/null; \
+			then \
+				convert $$png -trim +repage -resize $(VIEW_FIT) \
+					-background "$$bg" -gravity center -extent $(VIEW_SIZE) $$png; \
+			fi; \
+		done; \
 	done
-	@if grep "Make view" >/dev/null $< && command -v montage >/dev/null; \
+	@if grep "Make view" >/dev/null $< && command -v convert >/dev/null; \
 	then \
-		echo "Making montage"; \
 		views=`grep -o "Make view .*" <$< | cut -d " " -f 3`; \
 		main=`echo "$$views" | head -1`; \
 		if echo "$$views" | grep -x main >/dev/null; then main=main; fi; \
-		set --; \
-		for v in $$views; \
+		echo "Making hero and thumbnail from $$main"; \
+		for theme in light dark; \
 		do \
-			[ $$v = $$main ] || set -- "$$@" -label "`echo $$v | tr _ ' '`" target/$*_$$v.png; \
+			if [ $$theme = light ]; then sfx=; bg="$(VIEW_BACKGROUND_light)"; \
+			else sfx=_dark; bg="$(VIEW_BACKGROUND_dark)"; fi; \
+			convert target/$*_$$main$$sfx.png -trim +repage -resize $(HERO_FIT) \
+				-background "$$bg" -gravity center -extent $(HERO_SIZE) target/$*_hero$$sfx.png; \
+			convert target/$*_$$main$$sfx.png -trim +repage -resize $(THUMB_FIT) \
+				-background "$$bg" -gravity center -extent $(THUMB_SIZE) target/$*_thumb$$sfx.png; \
 		done; \
-		convert -size $(MONTAGE_TITLE_SIZE) xc:"$(VIEW_BACKGROUND)" -gravity north \
-			-font DejaVu-Sans-Bold -pointsize 56 -fill "#22262b" \
-			-annotate +0+36 "`head -1 $< | sed 's|^// *||'`" \
-			-font DejaVu-Sans -pointsize 26 -fill "#7a828c" \
-			-annotate +0+116 "$(notdir $(CURDIR))/$< · $(GITREV) · `date +%Y-%m-%d`" \
-			-fill "#3d7bd9" -draw "rectangle 740,166 860,170" \
-			target/.title_$*.png; \
-		if [ $$# -gt 0 ]; \
-		then \
-			montage "$$@" -tile $(MONTAGE_COLUMNS)x -geometry $(MONTAGE_THUMB) \
-				-font DejaVu-Sans -pointsize 26 -fill "#4a525c" \
-				-background "$(VIEW_BACKGROUND)" target/.thumbs_$*.png; \
-		else \
-			convert -size 1x1 xc:"$(VIEW_BACKGROUND)" target/.thumbs_$*.png; \
-		fi; \
-		convert target/.title_$*.png target/$*_$$main.png target/.thumbs_$*.png \
-			-background "$(VIEW_BACKGROUND)" -gravity center -append \
-			-bordercolor "$(VIEW_BACKGROUND)" -border 0x30 +repage -depth 8 \
-			target/$*_montage.png; \
 	fi
 	@touch $@
 
@@ -173,21 +182,25 @@ target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 # target/<file>_<name>.3mf with its colours, viewer/glb.py makes that
 # target/<file>_<name>.glb.gz (the viewer's), and target/<file>_parts.json
 # lists the parts in the order given, each with its offset when exploded
-# and the file it comes from, if given (the viewer links its README and
-# its own 3D view); the viewer starts from the "main" view's camera (or
-# the first view's, or 55,0,-35)
+# and the file it comes from, if given (the viewer links its page and its
+# own 3D view), the model's name (the first line of the .scad up to its
+# colon), its page (<dir>/README.md for a directory with one model with
+# parts, else <dir>/<file>.md) and every named view's camera; the viewer
+# starts from the "main" view's camera (or the first view's, or 55,0,-35)
 target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
 	@mkdir -p target/
 	@rm -f target/$*_parts.json
 	@if grep "Make part" >/dev/null $<; \
 	then \
 		sed $(COMMENT_MARKERS) <$< >target/.parts_$*.scad; \
-		title=`head -1 $< | sed 's|^// *||; s|[\\"]|\\\\&|g'`; \
+		name=`head -1 $< | sed 's|^// *||; s|:.*||; s|[\\"]|\\\\&|g'`; \
+		if [ `grep -l "Make part" $(MODEL_SCADS) | wc -l` = 1 ]; then page=README.md; else page=$*.md; fi; \
 		view=`grep -o "Make view main .*" <$< | cut -d " " -f 4`; \
 		[ -n "$$view" ] || view=`grep -o "Make view .*" <$< | head -1 | cut -d " " -f 4`; \
 		[ -n "$$view" ] || view=55,0,-35; \
-		printf '{\n  "title": "%s",\n  "component": "%s",\n  "file": "%s",\n  "gitrev": "%s",\n  "view": [%s],\n  "parts": [' \
-			"$$title" "$(notdir $(CURDIR))" "$<" "$(GITREV)" "$$view" >target/.parts_$*.json; \
+		views=`grep -o "Make view .*" <$< | while read make v n r rest; do printf '"%s": [%s], ' "$$n" "$$r"; done | sed 's/, $$//'`; \
+		printf '{\n  "name": "%s",\n  "page": "%s",\n  "component": "%s",\n  "file": "%s",\n  "gitrev": "%s",\n  "view": [%s],\n  "views": {%s},\n  "parts": [' \
+			"$$name" "$(notdir $(CURDIR))/$$page" "$(notdir $(CURDIR))" "$<" "$(GITREV)" "$$view" "$$views" >target/.parts_$*.json; \
 		sep=; \
 		for p in `grep -o "Make part .*" <$< | cut -d " " -f 3`; \
 		do \
