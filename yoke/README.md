@@ -10,6 +10,9 @@ roll +-90 degrees and 160 mm of pitch.
 
 [![Yoke](https://robertbraeutigam.github.io/cessna172/yoke/yoke_montage.png)](https://robertbraeutigam.github.io/cessna172/yoke/yoke_montage.png)
 
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke)**:
+turn and zoom it, explode it, click a part to pick it out.
+
 The shape is the Cessna wheel's (proportions from photos, not measured): a
 trapezoid hub in the middle that the control tube goes into, a bar under
 it with a flat top and a bottom that sags in one curve from end to end,
@@ -159,6 +162,9 @@ plug zone); the Nano's and its holder's values are in
 ## Force feedback base
 
 [![Force feedback base](https://robertbraeutigam.github.io/cessna172/yoke/ffb_montage.png)](https://robertbraeutigam.github.io/cessna172/yoke/ffb_montage.png)
+
+**[Explore it in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/ffb)**:
+turn and zoom it, explode it, click a part to pick it out.
 
 `ffb.scad`: the base the control tube goes into. It turns the tube for
 roll (+-90 degrees) and slides it for pitch (160 mm), each with a

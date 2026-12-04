@@ -1263,52 +1263,85 @@ module fixed_cables_part() {
 
 // the carriage and what rides on it, at its front cy, rolled a degrees
 module moving_part(cy, a = 0) {
-   translate([0, cy, 0]) {
-      color(c_print) carriage();
-      color(c_print2) roll_motor_mount();
-      color(c_print2) for (y = [cl[0], cl[1] - clamp_l]) translate([0, y, 0]) clamp();
-      // roll motor and its pulley
-      translate([rm_x, rm_face, rm_z]) rotate([-90, 0, 0]) motor_part();
-      translate([rm_x, rp_y, rm_z]) rotate([-90, 0, 0]) pulley_part(z_roll[0], pul_flange_d[0], 1);
-      color(c_belt) translate([0, rp_y - belt_w / 2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(belt_w)
-         belt_loop_2d([0, shaft_z], pd(z_roll[1]) / 2, [rm_x, rm_z], r_rm);
-      // what turns with the tube
-      translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) {
-         color(c_print2) roll_pulley();
-         color(c_print2) for (s = spacers) spacer(s);
-         color(c_print) cable_bush();
-         color(c_steel) along_y(m5_head[0], rp_hub[0] - 4, rp_hub[0], 0, shaft_z - stop_pin_r);
-      }
-      bearings_part(0);
-      color(c_print) carrier();
-      moving_cables_part();
-   }
+   carriage_part(cy);
+   roll_motor_mount_part(cy);
+   clamps_part(cy);
+   roll_motor_part(cy);
+   roll_belt_part(cy);
+   roll_pulley_part(cy, a);
+   spacers_part(cy, a);
+   cable_bush_part(cy, a);
+   translate([0, cy, 0]) bearings_part(0);
+   carrier_part(cy);
+   translate([0, cy, 0]) moving_cables_part();
    blocks_part(cy);
    translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) tube_part(cy);
 }
+module carriage_part(cy) { translate([0, cy, 0]) color(c_print) carriage(); }
+module roll_motor_mount_part(cy) { translate([0, cy, 0]) color(c_print2) roll_motor_mount(); }
+module clamps_part(cy) { translate([0, cy, 0]) color(c_print2) for (y = [cl[0], cl[1] - clamp_l]) translate([0, y, 0]) clamp(); }
+module carrier_part(cy) { translate([0, cy, 0]) color(c_print) carrier(); }
+// roll motor and its pulley
+module roll_motor_part(cy) {
+   translate([0, cy, 0]) {
+      translate([rm_x, rm_face, rm_z]) rotate([-90, 0, 0]) motor_part();
+      translate([rm_x, rp_y, rm_z]) rotate([-90, 0, 0]) pulley_part(z_roll[0], pul_flange_d[0], 1);
+   }
+}
+module roll_belt_part(cy) {
+   translate([0, cy, 0])
+      color(c_belt) translate([0, rp_y - belt_w / 2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(belt_w)
+         belt_loop_2d([0, shaft_z], pd(z_roll[1]) / 2, [rm_x, rm_z], r_rm);
+}
+// what turns with the tube: the 60T with its stop screw, the spacers, the bush
+module rolled(cy, a) {
+   translate([0, cy, 0]) translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) children();
+}
+module roll_pulley_part(cy, a = 0) {
+   rolled(cy, a) {
+      color(c_print2) roll_pulley();
+      color(c_steel) along_y(m5_head[0], rp_hub[0] - 4, rp_hub[0], 0, shaft_z - stop_pin_r);
+   }
+}
+module spacers_part(cy, a = 0) { rolled(cy, a) color(c_print2) for (s = spacers) spacer(s); }
+module cable_bush_part(cy, a = 0) { rolled(cy, a) color(c_print) cable_bush(); }
 
 module fixed_part(bars = true) {
    if (bars) bars_part();
    rails_part();
-   color(c_print2) {
-      pitch_motor_mount();
-      idler_block();
-      for (y = [stop_f - 20, stop_r]) translate([bar_dx, y, 0]) stop_block();
-   }
+   pitch_motor_mount_part();
+   idler_block_part();
+   stops_part();
+   pitch_motor_part();
+   idler_part();
+   // electronics
+   bay_part();
+   shelf_part();
+   chain_end_part();
+   board_part();
+   fixed_cables_part();
+}
+module pitch_motor_mount_part() { color(c_print2) pitch_motor_mount(); }
+module idler_block_part() { color(c_print2) idler_block(); }
+module bay_part() { color(c_print) bay(); }
+module shelf_part() { color(c_print2) shelf(); }
+module chain_end_part() { color(c_print) chain_end(); }
+// the stop blocks and the rubber bumpers
+module stops_part() {
+   color(c_print2) for (y = [stop_f - 20, stop_r]) translate([bar_dx, y, 0]) stop_block();
    color(c_rubber) {
       for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2, stop_f, z_blk]) cube([bar.x, bump, beam_h]);
       for (s = [-1, 1]) translate([s * bar_dx - bar.x / 2, stop_r - bump, z_blk]) cube([bar.x, bump, beam_h]);
    }
-   // pitch motor, its pulley, the idler pulley on its rod
+}
+// pitch motor and its pulley
+module pitch_motor_part() {
    translate([pm_face, pm_y, pb_z]) rotate([0, 90, 0]) motor_part();
    translate([pb_x, pm_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], 1);
+}
+// the idler pulley on its rod
+module idler_part() {
    translate([pb_x, idl_y, pb_z]) rotate([0, 90, 0]) pulley_part(z_pitch, pul_flange_d[1], -1);
-   // electronics
-   color(c_print) bay();
-   color(c_print2) shelf();
-   color(c_print) chain_end();
-   board_part();
-   fixed_cables_part();
    color(c_steel) {
       along_x(rod_d, pb_x - pul_w / 2 - pul_hub.y, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
       along_x(collar.x, -bar_dx + bar.x / 2, -bar_dx + bar.x / 2 + collar.y, idl_y, pb_z);
@@ -1337,9 +1370,13 @@ module fans_part() {
 
 module case_part() {
    fans_part();
-   color("#c22") { cable(roll_fan_pts(), 2); cable(pitch_fan_pts(), 2); }
-   color(c_case) { case_front_hood(); case_back_hood(); }
+   fan_leads_part();
+   case_front_part();
+   case_back_part();
 }
+module fan_leads_part() { color("#c22") { cable(roll_fan_pts(), 2); cable(pitch_fan_pts(), 2); } }
+module case_front_part() { color(c_case) case_front_hood(); }
+module case_back_part() { color(c_case) case_back_hood(); }
 
 // pos: 0 the tube all in, 1 all out; a: roll, degrees
 module assembled_view(pos = 0.5, a = 0, case = false, wheel = true) {
@@ -1393,6 +1430,43 @@ bay(); // Make module bay
 translate([0, 0, -shelf_z]) shelf(); // Make module shelf
 chain_end(); // Make module chain_end
 translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -shaft_z]) cable_bush(); // Make module cable_bush
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view() (e = 40: the carriage and what rides on
+// it up 2 e, the case 5 e; spread further here), the tube half out
+// (car_y(0.5), the main view's) with the wheel's stand-in, and the case
+//bars_part(); // Make part bars 0,0,0
+//rails_part(); // Make part rails 0,0,20
+//stops_part(); // Make part stops 0,0,0
+//pitch_motor_mount_part(); // Make part pitch_motor_mount 0,0,0
+//pitch_motor_part(); // Make part pitch_motor -60,0,0
+//idler_block_part(); // Make part idler_block 0,0,0
+//idler_part(); // Make part idler -60,0,0
+//pitch_belt_part(); // Make part pitch_belt -30,0,0
+//bay_part(); // Make part bay 0,60,0
+//shelf_part(); // Make part shelf 0,0,40
+//board_part(); // Make part vpforce_board 0,0,60
+//chain_end_part(); // Make part chain_end 40,0,0
+//chain_part(0.5); // Make part drag_chain 40,0,0
+//fixed_cables_part(); // Make part fixed_cables 0,0,0
+//blocks_part(car_y(0.5)); // Make part rail_blocks 0,0,50
+//carriage_part(car_y(0.5)); // Make part carriage 0,0,80
+//clamps_part(car_y(0.5)); // Make part belt_clamps 0,0,100
+//roll_motor_mount_part(car_y(0.5)); // Make part roll_motor_mount 0,0,110
+//roll_motor_part(car_y(0.5)); // Make part roll_motor 40,0,140
+//roll_belt_part(car_y(0.5)); // Make part roll_belt 0,0,130
+//translate([0, car_y(0.5), 0]) bearings_part(0); // Make part bearings 0,0,80
+//tube_part(car_y(0.5)); // Make part tube 0,-80,80
+//roll_pulley_part(car_y(0.5)); // Make part roll_pulley 0,0,110
+//spacers_part(car_y(0.5)); // Make part spacers 0,-30,80
+//cable_bush_part(car_y(0.5)); // Make part cable_bush 0,40,80
+//carrier_part(car_y(0.5)); // Make part carrier 0,30,110
+//translate([0, car_y(0.5), 0]) moving_cables_part(); // Make part moving_cables 0,0,80
+//wheel_standin(car_y(0.5)); // Make part wheel_standin 0,-160,80
+//case_front_part(); // Make part case_front 0,-40,200
+//case_back_part(); // Make part case_back 0,40,200
+//fans_part(); // Make part fans 0,40,200
+//fan_leads_part(); // Make part fan_leads 0,40,200
 
 //assembled_view(0.5, 0); // Make view main 62,0,-35
 //assembled_view(0.5, 0, case = true); // Make view case 62,0,-35

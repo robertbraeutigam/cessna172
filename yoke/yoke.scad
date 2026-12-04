@@ -719,26 +719,37 @@ module tube_part() {
 // Buttons and the rocker in the heads
 module controls_part(sides = [-1, 1]) {
    for (s = sides) {
-      i = s > 0 ? 1 : 0;
-      arm_frame(s) {
-            if (ptt[i])
-               translate([ptt_pos.x, ptt_pos.y, head.y]) {
-                  color(c_steel) cylinder(d = ptt_head.x, h = ptt_head.y - 1.5);
-                  color(c_red) cylinder(d = ptt_d - 4, h = ptt_head.y + 2);
-                  color(c_body) translate([0, 0, -ptt_body_len]) cylinder(d = ptt_d, h = ptt_body_len);
-                  color(c_steel)
-                     translate([0, 0, -head_wall - 2.5])
-                        cylinder(d = ptt_nut_af / cos(30), h = 2.5, $fn = 6);
-               }
-            if (trim[i])
-               pad_frame()
-                  color(c_body) {
-                     translate([0, 0, trim_bezel.z / 2]) cube([trim_bezel.x, trim_bezel.y, trim_bezel.z], center = true);
-                     translate([0, 0, trim_bezel.z]) rotate([0, 90, 0]) cylinder(d = 10, h = trim_cut.x - 3, center = true);
-                     translate([0, 0, -trim_depth / 2]) cube([trim_cut.x, trim_cut.y, trim_depth], center = true);
-                  }
-         }
+      ptt_part(s);
+      trim_part(s);
    }
+}
+
+// The PTT button in head s, if it has one
+module ptt_part(s) {
+   i = s > 0 ? 1 : 0;
+   if (ptt[i])
+      arm_frame(s)
+         translate([ptt_pos.x, ptt_pos.y, head.y]) {
+            color(c_steel) cylinder(d = ptt_head.x, h = ptt_head.y - 1.5);
+            color(c_red) cylinder(d = ptt_d - 4, h = ptt_head.y + 2);
+            color(c_body) translate([0, 0, -ptt_body_len]) cylinder(d = ptt_d, h = ptt_body_len);
+            color(c_steel)
+               translate([0, 0, -head_wall - 2.5])
+                  cylinder(d = ptt_nut_af / cos(30), h = 2.5, $fn = 6);
+         }
+}
+
+// The trim rocker in head s, if it has one
+module trim_part(s) {
+   i = s > 0 ? 1 : 0;
+   if (trim[i])
+      arm_frame(s)
+         pad_frame()
+            color(c_body) {
+               translate([0, 0, trim_bezel.z / 2]) cube([trim_bezel.x, trim_bezel.y, trim_bezel.z], center = true);
+               translate([0, 0, trim_bezel.z]) rotate([0, 90, 0]) cylinder(d = 10, h = trim_cut.x - 3, center = true);
+               translate([0, 0, -trim_depth / 2]) cube([trim_cut.x, trim_cut.y, trim_depth], center = true);
+            }
 }
 
 // The Nano: component side forward, its jack up
@@ -760,12 +771,22 @@ module wire(path, d = 1.4) {
 // The USB cable out of the tube, plugged into the Nano; a wire from each
 // button down the arm and along the bar to its pin
 module wiring_part() {
+   usb_cable_part();
+   button_wires_part();
+}
+
+// The USB cable out of the tube, plugged into the Nano
+module usb_cable_part() {
    z_plug0 = nano_zc + nano_holder_plug_box[1];             // the plug, from the jack
    color(c_cable) {
       wire([[0, y_fwd + 40, z_shaft], [0, y_in_fwd - 2, z_shaft], [0, usb_y + 8, z_shaft - 2],
             [0, usb_y + 1, plug_z1 + 3], [0, usb_y, plug_z1]], cable_d);
       translate([-usb_plug.x / 2, usb_y - usb_plug.y / 2, z_plug0]) cube([usb_plug.x, usb_plug.y, plug_z1 - z_plug0]);
    }
+}
+
+// A wire from each button down the arm and along the bar to its pin
+module button_wires_part() {
    // D2 left PTT, D3/D4 trim, D5 right PTT, down the inner side of the arm
    function arm_path(s, off) = [for (q = [arm_pt(10, off), arm_pt(-10, off), arm_pt(-50, off - 2),
                                          arm_pt(-85, off), arm_pt(-108, off + 8), [150, 30 + off / 3]])
@@ -874,6 +895,29 @@ print_head(1) head(1); // Make module head_right
 mirror([1, 0, 0]) print_thumb() thumb_rest(); // Make module thumb_left
 print_thumb() thumb_rest(); // Make module thumb_right
 translate([0, 0, -y_fwd]) rotate([90, 0, 0]) translate([0, 0, -z_shaft]) collar(); // Make module collar
+
+// The interactive 3D view's parts (viewer/), each moved by its offset when
+// exploded, like exploded_view() (explode = 40); the Nano and the wiring
+// are inside the assembled wheel, like inside_view()
+//color(c_shell) center_fwd(); // Make part center_fwd 0,80,0
+//color(c_shell2) center_aft(); // Make part center_aft 0,0,0
+//color(c_shell2) horn_fwd(-1); // Make part horn_fwd_left -40,80,0
+//color(c_shell2) horn_fwd(1); // Make part horn_fwd_right 40,80,0
+//color(c_shell) horn_aft(-1); // Make part horn_aft_left -40,0,0
+//color(c_shell) horn_aft(1); // Make part horn_aft_right 40,0,0
+//color(c_shell) head(-1); // Make part head_left -40,0,60
+//color(c_shell) head(1); // Make part head_right 40,0,60
+//color(c_shell2) thumb_in_place(-1); // Make part thumb_rest_left -80,0,60
+//color(c_shell2) thumb_in_place(1); // Make part thumb_rest_right 80,0,60
+//ptt_part(-1); // Make part ptt_left -40,0,60
+//ptt_part(1); // Make part ptt_right 40,0,60
+//trim_part(-1); // Make part trim_rocker -40,0,60
+//color(c_collar) collar(); // Make part collar 0,120,0
+//collar_bolts_part(); // Make part collar_bolts 0,120,0
+//tube_part(); // Make part tube 0,160,0
+//yoke_nano_part(); // Make part nano 0,0,0
+//usb_cable_part(); // Make part usb_cable 0,0,0
+//button_wires_part(); // Make part button_wires 0,0,0
 
 //assembled_view(); // Make view main 70,0,-25
 //assembled_view(); // Make view pilot 90,0,0
