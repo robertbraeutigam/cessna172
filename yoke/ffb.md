@@ -44,6 +44,13 @@ two 2040 bars of the frame's desk part (see
   (keels) inside the blocks join them, so the bearings' load reaches the
   blocks through a deep section (see [Strength](#strength)). It also holds the
   roll motor on a printed mount, its holes slotted to tension the belt.
+- **Belt tension:** each motor slides in its mount's slots, and an M5
+  self-tapped into a lug on the mount pushes it away from the belt, its
+  end against the motor's flange, locked by a nut against the lug. So the
+  belt's pull rests on the screw, not on the motor screws' grip on PETG,
+  which loosens as it creeps. The pitch motor's lug is on the bar in front
+  of the motor; the roll motor's is behind its plate, on the tube's side,
+  and pushes it sideways (the slots take the rest).
 - **Stops:** the rails are exactly as long as the travel plus the
   carriage. The idler block and the pitch motor mount on the left bar,
   and two stop blocks on the right bar, are the end stops in front of
@@ -289,8 +296,9 @@ printer.
 
 PETG softens from about 75-80 °C (the fans start at 50 °C, see
 *Cooling*). The motor mounts touch the motors'
-flanges, and the roll motor's mount takes the belt's pretension all the
-time, so a hot motor could let it creep and the belt go slack. Hold
+flanges and take the belts' pretension all the time; the tensioning
+screws hold it, but a hot motor could still let the lugs creep and the
+belts go slack. Hold
 50 N of pitch for 5-10 minutes and feel the motors: up to about
 50-60 °C on the case, PETG is fine. Hotter, put a cork or rubber pad
 between motor and mount, or make the two mount plates of aluminium.
@@ -337,6 +345,7 @@ The control tube, which the base shares with the wheel, is on the
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
 | 10 | M4 x 25 screw, nut | motor mounts, clamps |
 | 8 | M4 x 10 screw | motor flanges |
+| 2 | M5 x 25 screw, fully threaded, M5 nut | belt tensioning screws |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
 | 4 | 2020 corner bracket | the yoke bars onto the rails (frame) |
 | 1 | plastic drag chain, 7 x 7 mm inside, R28, openable links, 19 links and two end links (M3 holes) | the moving cables |
@@ -384,14 +393,17 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop pin hangs at the bottom.
 5. Screw the roll motor onto its mount with the 14T, put the belt on,
-   tension it in the slots and bolt the mount onto the right beam.
+   and bolt the mount onto the right beam. Tension the belt: the motor's
+   screws loose, turn the tensioning screw (its nut on first) until the
+   belt is tight, tighten the motor's screws, then the nut against the
+   lug.
 6. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount (with the motor and its 15T) onto
    its back; the stop blocks onto the right bar. Rubber pads on the stop
    faces.
 7. Lay the pitch belt over both pulleys, its ends under the carriage's
    arm, and clamp each end with a clamp (teeth in the grooves). Tension it
-   with the motor's slots.
+   with the pitch motor's tensioning screw, the same way.
 8. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
    the board onto the shelf (four M2.5); screw the shelf onto the riser and
