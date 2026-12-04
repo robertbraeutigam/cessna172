@@ -20,12 +20,12 @@
 //   it touches, it touches on the axis). The inner 688 sits on the motor's
 //   shaft between the pulley's hub (a printed ring, fb_ring, on its inner
 //   ring) and the motor, in the mount's plate. The motor is not screwed to
-//   the mount: a printed torque arm (ta_*) on its face reaches out beside
-//   it, and a short rod with a ball link at each end (tr_*), tangential,
-//   ties it to the mount. That holds the motor's turning only; it can move
-//   sideways and tilt freely, so the motor finds the shaft's line and its
-//   bearings carry only its weight and the rod's reaction (t / ta_r,
-//   checked against mot_rad). The belts are tensioned by moving the 688s,
+//   the mount: a ball stud in one of its flange holes and a short rod
+//   with a ball link at each end (tr_*), tangential, in a window through
+//   the mount's plate, tie it to a post on the mount beside it. That holds
+//   the motor's turning only; it can move sideways and tilt freely, so the
+//   motor finds the shaft's line and its bearings carry only its weight
+//   and the rod's reaction (t / tr_r, checked against mot_rad). The belts are tensioned by moving the 688s,
 //   the motor follows: the roll mount slides on the right beam (a screw
 //   in a post on the front bridge pushes it), the pitch mount slides on
 //   the left bar (a screw in a block on the bar pushes it).
@@ -97,8 +97,9 @@
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
 //   8 mm shaft collar
 // - the motor pulleys' bearings: 4x 688-2RS, 8 mm steel rod fb_stub long
-//   (2 stubs); the torque rods: 4x M3 ball link (RC, steel ball) with its
-//   ball stud, 2x M3 threaded rod (tr_rod)
+//   (2 stubs); the torque rods: 4x M3 ball link (RC, steel ball), 2 M3
+//   ball studs (the posts) and 2 M4 ones (the motors' flanges), 2x M3
+//   threaded rod (tr_rod)
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
@@ -205,22 +206,25 @@ fb_out = [-(pul_w / 2 + fb_gap + b688[2]), -(pul_w / 2 + fb_gap)];   // the oute
 fb_arm_out = fb_out[0] - fb_end - fb_cap;                           // the outer seat's far face
 fb_in = [pul_w / 2 + pul_hub.y + fb_ring[2], pul_w / 2 + pul_hub.y + fb_ring[2] + b688[2]];   // the inner 688
 fp = [fb_in[0], fb_in[1] + fb_lip];   // the plate
-// the torque arm on the motor's face (four M4 into its flange holes, their
-// heads in pockets in the plate's back), the rod: two M3 ball links on an
-// M3 rod, their ball studs in the arm's lug and the plate's anchor, MEASURE
-// the links
-ta_gap = 0.5;                // the plate to the arm
-ta = [fp[1] + ta_gap, fp[1] + ta_gap + 5];   // the arm
-mot_a = ta[1];               // the motor's face
+// the torque rod: two M3 ball links on an M3 rod, in the plate's window
+// in front of the motor's face; one ball stud in a flange hole (its upper
+// corner on the post's side), the other in the post on the plate, both
+// screwed in from the front, MEASURE the links and studs
+mot_gap = 0.5;               // the plate's back to the motor's centring boss
+mot_a = fp[1] + mot_gap + mot_boss[1];           // the motor's face
+mot_thread = 6;              // its flange holes' M4 thread, deep, MEASURE
 fb_shaft = mot_a - mot_shaft[1];                 // the motor shaft's end
 fb_stub = fb_shaft - (fb_out[0] + fb_short);     // the stub: from the shaft's end to just inside the outer 688's far face
-ta_r = 36;                   // the rod's ball on the arm from the motor's axis
-ta_screw = 10;               // M4 x, into the motor's flange holes
-ta_head = [9, 4.5];          // room for their heads in the plate's back: diameter, depth
+tr_r = mot_holes / sqrt(2);  // the flange's ball stud from the motor's axis
 tr_l = 22;                   // the rod: its balls' centres apart
 tr_ball = [4.8, 5];          // a ball: diameter, its centre from the face its stud is screwed into
+tr_thread = 4;               // a ball stud's thread, long
 tr_w = 8;                    // a link's body, across
+tr_t = 6;                    // a link's body, along its ball's stud
 tr_rod = 16;                 // the M3 rod between the links
+tr_a = mot_a - tr_ball[1];   // the rod's plane (a), in front of the face
+tr_win = tr_w / 2 + 1.5;     // the window round the rod and its links
+tr_post = [10, 8, 12];       // the anchor's post: diameter, behind the face, reaching down into the plate
 // the 60T on the tube: two M5 screws from opposite sides, each in a thread
 // tapped in the tube's near wall (4.2 mm drill, M5 tap), their ends just
 // short of the bore, so nothing crosses it (the wheel's USB cable)
@@ -380,14 +384,11 @@ rpl_x = [28, bar_dx + blk.x / 2];
 rpl_top = rm_z + 18;
 rs_foot = 75;                // its foot on the beam under the belt (x), rs_floor high
 rm_bolt = [85, rp_y + 10.5];  // the foot's M4 into the beam (x, y): slotted in the beam
-rm_anchor = [rm_x - ta_r, rm_z - tr_l]; // the torque rod's anchor on the plate (x, z)
 // The pitch mount: the outer wall (the outer 688), the plate (the inner
 // 688); it slides along y on the left bar (four M5 in its flange)
 pm_y0 = stop_r + slot;       // its front (the left rear stop) in the middle of its travel: never over the rail
 pw = [case_x[0] + wall + 0.5, pb_x + fb_out[1]];   // the outer wall (x)
 pw_r = 14;                   // the wall round the axis
-pm_top = pb_z + ta_r + 6;    // the plate's top (over the rod's anchor)
-pm_anchor = [pm_y - tr_l, pb_z + ta_r];   // the torque rod's anchor on the plate (y, z)
 // its tensioning block on the bar's outer side in front of it (two M5
 // into the bar's slots), the screw against a pad on the mount's front
 pt = [-bar_dx - bar.x / 2 - 12.5, -bar_dx - bar.x / 2];   // x
@@ -556,19 +557,18 @@ function pulls(f, wrap) = let(t2 = max(0, belt_t0 - f / 2), t1 = t2 + f, h = (18
 // torque rod's reaction (at the ball, through the motor's bearings); the
 // worst case adds them all
 mot_w = mot_mass * 9.81;
-tr_a = ta[1] + tr_ball[1];                       // the rod's plane (a)
 fb_a = [(fb_out[0] + fb_out[1]) / 2, (fb_in[0] + fb_in[1]) / 2];   // the 688s' middles
 mot_cg = mot_a + mot_len / 2;
 function fb_loads(p, r) = let(s = fb_a[1] - fb_a[0])
    [(p * fb_a[1] + mot_w * (mot_cg - fb_a[1]) + r * (tr_a - fb_a[1])) / s,
     (p * -fb_a[0] + mot_w * (mot_cg - fb_a[0]) + r * (tr_a - fb_a[0])) / s];   // outer, inner
-tr_force = t_peak / (ta_r / 1000);               // the rod at the peak
+tr_force = t_peak / (tr_r / 1000);               // the rod at the peak
 fb_roll = fb_loads(norm(pulls(roll_f, wrap_m)), tr_force);
 fb_pitch = fb_loads(norm(pulls(pitch_f, 180)), tr_force);
 fb_rest = fb_loads(norm(pulls(0, wrap_m)), 0);
 // the motor's front bearing: its share of the weight and the rod's reaction
 mot_b = [mot_a + mot_brg[0], mot_a + mot_brg[0] + mot_brg[1]];
-mot_front = [for (t = [0, roll_hold / (eta * roll_ratio), t_peak]) let(r = t / (ta_r / 1000))
+mot_front = [for (t = [0, roll_hold / (eta * roll_ratio), t_peak]) let(r = t / (tr_r / 1000))
    r * (mot_b[1] - tr_a) / mot_brg[1] + mot_w * (mot_b[1] - mot_cg) / mot_brg[1]];   // at rest, holding roll, at the peak
 mot_without = norm(pulls(roll_f, wrap_m)) * (mot_b[1] - 0) / mot_brg[1];   // a pulley on the shaft alone, the peak
 fb_stub_sigma = 32 * max(fb_roll[0], fb_pitch[0]) * (pul_w / 2 + fb_gap + b688[2] / 2 - pul_w / 2) / (PI * pow(b688[0], 3));
@@ -614,18 +614,22 @@ assert(max(concat(fb_roll, fb_pitch)) <= b688_c0 / 2, "Motor pulley's 688s overl
 assert(max(mot_front) <= mot_rad, "Motor's front bearing overloaded by its weight and the torque rod");
 assert(fb_stub_sigma <= 150, "Stub bends too much");
 assert(fb_shaft <= pul_w / 2 + pul_hub.y / 2 - 3, "Motor shaft does not reach under the pulley hub's grub screw");
-assert(fb_shaft >= pul_w / 2 - 1 && fb_out[0] + fb_short >= -(pul_w / 2) - fb_gap - b688[2], "Stub not in the pulley or not in its 688");
+assert(fb_shaft + pul_w / 2 >= 12 && fb_out[0] + fb_short >= -(pul_w / 2) - fb_gap - b688[2], "Stub not in the pulley or not in its 688");
 assert(fb_short + fb_end - fb_nub.y >= 0.3 && fb_short <= 1 && fb_nub.x < b688[0] - 2, "Outer seat's nub: the stub's end not free, the 688 not on the stub, or the nub not on its flat end");
 assert(fb_cap >= 0.7 && fb_lip >= 2 && fb_lip_d < b688[1] - 3 && fb_lip_d > b688[0] + 2, "688 seats: their far sides too thin, or their recesses wrong");
-assert(ta[1] - mot_boss[1] >= fp[1] + 0.3, "Torque arm's boss hole: the motor's boss on the plate");
-assert(ta_screw - (ta[1] - ta[0]) >= 4 && ta_screw - (ta[1] - ta[0]) <= 6, "Torque arm's screws: too little or too much in the motor's flange");   // MEASURE the thread's depth
-assert(m4_head[1] + ta_gap <= ta_head[1] + 0.5 && ta_head[1] <= fp[1] - fb_in[1] + b688[2] - 1, "Torque arm's screw heads do not fit their pockets");
-assert(ta_r - tr_w / 2 >= mot_sq / 2 + 2, "Torque rod's links rub on the motor");
+assert(mot_a - mot_boss[1] >= fp[1] + 0.3, "Motor's centring boss on the plate");
+assert(pul_w / 2 + pul_hub.y - fb_shaft >= 10, "Motor shaft too short in the pulley's hub");
+assert(tr_thread <= mot_thread, "Flange's ball stud deeper than the flange's thread");
+assert(tr_ball[1] - tr_t / 2 >= 1, "Torque rod's links rub on the motor's face or the post");
+assert(tr_r - tr_win >= mot_boss[0] / 2 + 1 && tr_a - tr_t / 2 >= fp[0], "Torque rod's window into the motor's boss or out of the plate");
+for (an = fb_anchor) assert(max(abs(an.x), abs(an.y)) - tr_post[0] / 2 >= mot_sq / 2 + 2, "Torque rod's post rubs on the motor");
 assert(tr_rod + 2 * 3 <= tr_l, "Torque rod too long between its links");
 // the roll mount: on the bridge, clear of the 60T, the stop screw and the belt
 assert(rp_y + fb_arm_out == br_t, "Roll's front arm not on the front bridge");
 assert(rpl[0] >= rp_hub[1] + 0.5, "Roll motor plate runs into the 60T's hub");
 assert(rpl_x[0] - slot >= brg_ring / 2 + 3, "Roll motor plate runs into the back spacer");
+assert(rm_x + fb_anchor[0].x - tr_post[0] / 2 - slot >= brg_ring / 2 + 3, "Roll torque rod's post runs into the back spacer");
+assert(rm_z + fb_anchor[0].y + tr_post[0] / 2 <= case_h - wall - 2 && rm_z + fb_lug[0].y + tr_w / 2 <= case_h - wall - 2, "Roll torque rod hits the case's top");
 assert(rm_z + fa_bridge_r <= case_h - wall - 2, "Roll's bridge hits the case's top");
 assert(fa_push[0] - slot >= fa_post[1] + 2, "Roll's push lug runs into its post");
 assert(ts[0] >= fa_push[0] + slot - fa_post[0] + ts_jam + 1, "Roll tensioning screw too short");
@@ -644,8 +648,8 @@ assert(rm_strip_sigma <= print_allow / 3, "Roll mount's strip bends too much und
 // the pitch mount: off the rail, clear of the case and the riser
 assert(pm_y + pw_r + slot <= case_back - wall - 1, "Pitch's outer wall hits the case's back");
 assert(pb_x + fb_arm_out - pw[0] >= 3, "Pitch's outer wall too thin");
-assert(pm_anchor[0] - tr_w / 2 - slot >= riser[1][1] + 1 || pm_anchor[1] - tr_w / 2 >= shelf_z + shelf_t + 2, "Pitch torque rod runs into the riser");
-assert(pm_top + 2 <= pf_z || pb_x + tr_a + tr_w / 2 + 2 <= pf.x - fan.x / 2, "Pitch mount's plate or its torque rod hits the pitch fan");
+assert(pm_y + fb_anchor[1].x - tr_win - slot >= riser[1][1] + 1 || pb_z + fb_anchor[1].y - tr_win >= shelf_z + shelf_t + 2, "Pitch torque rod runs into the riser");
+assert(pb_z + fb_anchor[1].y + tr_post[0] / 2 + 2 <= pf_z || pb_x + mot_a + tr_post[1] + 2 <= pf.x - fan.x / 2, "Pitch mount's post or its torque rod hits the pitch fan");
 assert(ts[1] >= pm_y0 + slot - pt_y[0] + ts_jam + 1, "Pitch tensioning screw too short");
 assert(pt_y[1] - pt_y[0] - ts_pocket[1] - ts_washer[1] >= 8, "Pitch tensioning block too thin behind the nut");
 assert(pts[0] + ts_pocket[0] / cos(30) / 2 + 0.5 <= -bar_dx - bar.x / 2 && pts[0] - ts_pocket[0] / cos(30) / 2 - 1 >= pt[0], "Pitch tensioning nut's pocket off its block");
@@ -959,15 +963,17 @@ module spacer(s) {
    }
 }
 
-// ===== Floating motors (fb_*, ta_*, tr_*) =====
+// ===== Floating motors (fb_*, tr_*) =====
 
 // a motor's frame: its pulley's middle at the origin, the axis along +z
 // (a, towards the motor), local x and y across it
 module fb_roll() { translate([rm_x, rp_y, rm_z]) rotate([-90, 0, 0]) mirror([0, 1, 0]) children(); }   // x, z
 module fb_pitch() { translate([pb_x, pm_y, pb_z]) rotate([90, 0, 90]) children(); }                  // y, z
-// the torque rod's ends (local): on the arm, on the plate
-fb_lug = [[-ta_r, 0], [0, ta_r]];                // roll, pitch
-fb_anchor = [[-ta_r, -tr_l], [-tr_l, ta_r]];
+// the torque rod's ends (local): the ball stud in the flange's upper
+// corner hole on the post's side, the post's; the rod tangential
+fb_lug = [[-1, 1], [-1, 1]] * mot_holes / 2;     // roll (towards the tube), pitch (towards the front)
+fb_dir = [[-1, -1], [1, 1]] / sqrt(2);           // from the lug to the anchor
+fb_anchor = [for (i = [0, 1]) fb_lug[i] + tr_l * fb_dir[i]];
 
 // the outer 688's seat (local), open towards the pulley, closed behind
 // with the recess for its inner ring and the nub on the axis
@@ -978,35 +984,26 @@ module fb_outer_cut() {
       translate([0, 0, fb_out[0] - fb_end - 0.01]) cylinder(d = fb_nub.x, h = fb_nub.y + 0.01);
    }
 }
-// the inner 688's seat in the plate (local), its lip behind it, the torque
-// arm's screw heads' pockets in the plate's back, the rod's anchor's stud
-module fb_inner_cut(anchor) {
+// the inner 688's seat in the plate (local), its lip behind it; the
+// torque rod's window through the plate up to the motor's face, open
+// away from the axis (no loose corner beyond the rod), the post's ball stud
+module fb_inner_cut(i) {
+   n0 = [-fb_dir[i].y, fb_dir[i].x];
+   n = n0 * fb_lug[i] > 0 ? n0 : -n0;           // away from the axis
    translate([0, 0, fp[0] - 1]) cylinder(d = b688[1] + 0.1, h = fb_in[1] - fp[0] + 1);
    translate([0, 0, fb_in[1] - 0.01]) cylinder(d = fb_lip_d, h = fp[1] - fb_in[1] + 1);
-   for (i = [-1, 1], j = [-1, 1]) translate([i * mot_holes / 2, j * mot_holes / 2, fp[1] - ta_head[1]]) cylinder(d = ta_head[0], h = ta_head[1] + 1);
-   translate([each anchor, ta[1] - 8]) cylinder(d = m3_pilot, h = 9);
+   translate([0, 0, fp[0] - 1]) linear_extrude(mot_a - fp[0] + 1)
+      hull() for (p = [fb_lug[i], fb_anchor[i]], o = [0, 40]) translate(p + o * n) circle(r = tr_win);
+   translate([each fb_anchor[i], mot_a - 1]) cylinder(d = m3_pilot, h = tr_thread + 2);
 }
-// the anchor's boss on the plate's back (local)
-module fb_anchor_boss(anchor) { translate([each anchor, fp[1] - 0.01]) cylinder(d = 10, h = ta[1] - fp[1] + 0.01); }
+// the anchor's post (local): through the plate's band and behind it
+// beside the motor, reaching down into the plate (the window cuts its
+// front out round the ball)
+module fb_post(i) {
+   translate([0, 0, fp[0]]) linear_extrude(mot_a + tr_post[1] - fp[0])
+      hull() for (d = [0, tr_post[2]]) translate(fb_anchor[i] - [0, d]) circle(d = tr_post[0]);
+}
 
-// the torque arm (local, the roll's lug: the pitch's is the same part
-// turned): a plate on the motor's face round its boss, four M4 into the
-// flange's holes, heads to the front; the lug beside the motor, the ball
-// stud from behind
-module torque_arm_2d() {
-   hull() {
-      offset(r = 4) square(mot_sq - 2 - 8, center = true);
-      translate([-ta_r, 0]) circle(r = tr_w / 2 + 1);
-   }
-}
-module torque_arm() {
-   difference() {
-      translate([0, 0, ta[0]]) linear_extrude(ta[1] - ta[0]) torque_arm_2d();
-      translate([0, 0, ta[0] - 1]) cylinder(d = mot_boss[0] + 1, h = ta[1] - ta[0] + 2);
-      for (i = [-1, 1], j = [-1, 1]) translate([i * mot_holes / 2, j * mot_holes / 2, ta[0] - 1]) cylinder(d = m4, h = ta[1] - ta[0] + 2);
-      translate([-ta_r, 0, ta[0] - 1]) cylinder(d = m3_pilot, h = ta[1] - ta[0] + 2);
-   }
-}
 // the printed ring between the pulley's hub and the inner 688
 module fb_ring() {
    difference() {
@@ -1040,11 +1037,11 @@ module roll_motor_mount() {
          translate([rs_x[0], fa[0], z_beam]) cube([rs_x[1] - rs_x[0], rpl[1] - fa[0], rs_h]);
          translate([rs_foot, fa[0], z_beam]) cube([rs_x[1] - rs_foot, rpl[1] - fa[0], rs_floor]);
          translate([rpl_x[0], rpl[0], z_beam]) cube([rpl_x[1] - rpl_x[0], rpl[1] - rpl[0], rpl_top - z_beam]);
-         fb_roll() fb_anchor_boss(fb_anchor[0]);
+         fb_roll() fb_post(0);
       }
       fb_roll() {
          fb_outer_cut();
-         fb_inner_cut(fb_anchor[0]);
+         fb_inner_cut(0);
          // room for the pulley's hub and the ring in front of the plate
          translate([0, 0, fb_out[1] - 0.01]) cylinder(d = pul_flange_d[0] + 2, h = fp[0] - fb_out[1]);
       }
@@ -1091,8 +1088,6 @@ module pitch_motor_mount() {
    difference() {
       union() {
          translate([pm_plate[0], y0, z_rail]) cube([pm_plate[1], y1 - y0, pb_z + mot_sq / 2 + 3 - z_rail]);
-         // the plate up over the rod's anchor
-         translate([pm_plate[0], pm_anchor[0] - 8, z_rail]) cube([pm_plate[1], y1 - pm_anchor[0] + 8, pm_top - z_rail]);
          translate([bx - 6, y0, 5]) cube([6, y1 - y0, z_rail + 6 - 5]);
          translate([bx - 6, y0, z_rail]) cube([pm_plate[0] - bx + 6, y1 - y0, 6]);
          // the tensioning screw's pad on its front
@@ -1108,11 +1103,11 @@ module pitch_motor_mount() {
             translate([y0, pb_z - 9]) square([pm_y - y0, 18]);
             translate([y0, z_rail]) square([y1 - y0, 6]);
          }
-         fb_pitch() fb_anchor_boss(fb_anchor[1]);
+         fb_pitch() fb_post(1);
       }
       fb_pitch() {
          fb_outer_cut();
-         fb_inner_cut(fb_anchor[1]);
+         fb_inner_cut(1);
          translate([0, 0, fb_out[1] - 0.01]) cylinder(d = pul_flange_d[1] + 2, h = fp[0] - fb_out[1]);
       }
       for (y = [y0 + 18, y1 - 12], z = [10, 30])
@@ -1614,7 +1609,7 @@ module roll_motor_mount_part(cy) { translate([0, cy, 0]) color(c_print2) roll_mo
 module clamps_part(cy) { translate([0, cy, 0]) color(c_print2) for (y = [cl[0], cl[1] - clamp_l]) translate([0, y, 0]) clamp(); }
 module carrier_part(cy) { translate([0, cy, 0]) color(c_print) carrier(); }
 // what a floating motor carries (local): the 688s, the stub, the ring,
-// the torque arm, the rod (two ball links on their studs, the M3 rod)
+// the rod (two ball links on their studs, the M3 rod)
 module fb_part(lug, anchor) {
    color(c_steel) {
       for (z = [fb_out[0], fb_in[0]]) translate([0, 0, z]) difference() {
@@ -1622,13 +1617,13 @@ module fb_part(lug, anchor) {
          translate([0, 0, -1]) cylinder(d = b688[0], h = b688[2] + 2);
       }
       translate([0, 0, fb_out[0] + fb_short]) cylinder(d = b688[0], h = fb_stub);
-      for (p = [lug, anchor]) translate([each p, ta[1]]) {
+      for (p = [lug, anchor]) translate([each p, tr_a]) {
          cylinder(d = 3, h = tr_ball[1]);
-         translate([0, 0, tr_ball[1]]) sphere(d = tr_ball[0]);
+         sphere(d = tr_ball[0]);
       }
       hull() for (p = [lug, anchor]) translate([each p, tr_a]) sphere(d = 3, $fn = 12);
    }
-   color(c_print2) { fb_ring(); rotate(atan2(lug.y, lug.x) - 180) torque_arm(); }
+   color(c_print2) fb_ring();
    color("#303338") for (e = [[lug, anchor], [anchor, lug]]) let(d = (e[1] - e[0]) / norm(e[1] - e[0]))
       hull() for (t = [0, 6]) translate([each e[0] + t * d, tr_a]) sphere(d = tr_w, $fn = 16);
 }
@@ -1797,7 +1792,6 @@ translate([0, 0, rs_x[1]]) rotate([0, 90, 0]) roll_motor_mount(); // Make module
 translate([0, 0, -pm_y0]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
 translate([0, 0, idl_top]) mirror([0, 0, 1]) idler_block(); // Make module idler_block
 rotate([90, 0, 0]) stop_block(); // Make module stop
-translate([0, 0, -ta[0]]) torque_arm(); // Make module torque_arm
 translate([0, 0, -(fb_in[0] - fb_ring[2])]) fb_ring(); // Make module bearing_ring
 translate([0, 0, -pt_z[0]]) pitch_tension_block(); // Make module pitch_tension_block
 translate([0, 0, pb_low + pld + clamp_t]) mirror([0, 0, 1]) clamp(); // Make module clamp

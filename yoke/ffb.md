@@ -49,13 +49,16 @@ two 2040 bars of the frame's desk part (see
   belt's pull across, no torque. The inner one sits on the motor's shaft
   between the pulley's hub (a printed ring on its inner ring) and the
   motor, in the mount's plate. The motor is not screwed to the mount: it
-  hangs on its own shaft. A printed torque arm on its face (four M4 into
-  its flange holes) reaches out beside it, and a short rod with an RC
-  ball link at each end ties the arm to the mount, tangentially. That
-  holds the motor's turning and nothing else: it can move sideways and
-  tilt freely, so it follows its shaft wherever the 688s put it, and its
-  bearings carry only its own weight and the rod's reaction (the motor's
-  torque over the arm, 36 mm: 55 N at the peak, none at rest). A rubber
+  hangs on its own shaft. A ball stud in one of its flange holes (the
+  upper corner, 33 mm from the axis) and a short rod with an RC ball link
+  at each end tie it to a post on the mount beside it, tangentially; the
+  rod lies in a window through the mount's plate, just in front of the
+  motor's face. That holds the motor's turning and nothing else: it can
+  move sideways and tilt freely, so it follows its shaft wherever the
+  688s put it, and its bearings carry only its own weight and the rod's
+  reaction (the motor's torque over 33 mm: 59 N at the peak, none at
+  rest). No printed arm and no screws on the motor: its face sits right
+  behind the plate, so its shaft reaches 10 mm into the pulley's hub. A rubber
   mount would not do: rubber stiff enough to hold the torque pushes back
   hard on any misalignment, and pins in slots have play, which a force
   feedback yoke shows as a knock on reversals. The ball links have none.
@@ -277,21 +280,26 @@ apart; 180 N for pitch, parallel strands); roll's strands also pull
 across with the torque, up to 92 N at the peak. All of it goes into the
 688s: the outer one 14 mm in front of the pulley's middle, the inner one
 22 mm behind it. The shaft also carries the motor's weight (1.27 kg, its
-middle 83 mm behind the pulley) and the torque rod's reaction (at the
-rod's balls, 38 mm behind); the build adds them all up the worst way.
+middle 80 mm behind the pulley) and the torque rod's reaction (at the
+rod's balls, 24 mm behind, in front of the motor's face); the build
+adds them all up the worst way.
 
 | | outer 688 | inner 688 | motor's front bearing |
 |-|-|-|-|
-| at rest (pretension, the motor's weight) | 118 N | 95 N | **6 N** |
-| holding roll (2 N·m) | | | 20 N |
-| the peak (roll or pitch) | 155 N | 182 N | 61 N |
-| a pulley on the motor alone (the old way) | | | 266 N |
+| at rest (pretension, the motor's weight) | 116 N | 94 N | **6 N** |
+| holding roll (2 N·m) | | | 23 N |
+| the peak (roll or pitch) | 133 N | 165 N | 73 N |
+| a pulley on the motor alone (the old way) | | | 258 N |
 
 The 688's static rating is 590 N (`b688_c0`, MEASURE), checked at half
 of it. The motor's front bearing (6 mm behind its face, the rear one 80
 mm further, `mot_brg`, MEASURE) is checked against `mot_rad`, 75 N, at
 the peak: it never carries the belt, only its share of the motor's
-weight and the rod's pull. Less pretension would lower the 688s' load,
+weight and the rod's pull. That is close (73 N): the rod pulls in front
+of the face, so the front bearing takes more than the whole pull. A
+datasheet's radial load is usually given at the shaft's middle, further
+out than the bearing, so the bearing itself takes more; measure it
+before building. Less pretension would lower the 688s' load,
 but under 89 N the roll belt's slack strand goes slack at the peak.
 
 The currents above are motor (phase) currents, not what the PSU
@@ -348,10 +356,10 @@ bolted to it, so the belt's pull does not tip it.
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
 | idler, the pilot pulling (2 x 90 N pretension + 149 N) | 329 N | | the outer 608 474 N, the inner 144 N (static 1370 N) |
 | idler block, the wall behind the outer 608 (4 mm) | 3.3 MPa in shear | printed: 5 MPa allowed | along the layers |
-| roll motor mount's strip, the inner 688's share at rest (95 N) | 4.6 MPa | printed: 5 MPa allowed | all the time |
+| roll motor mount's strip, the inner 688's share at rest (94 N) | 4.6 MPa | printed: 5 MPa allowed | all the time |
 | tensioning nuts' washers on their pockets' floors (pitch 180 N, roll 179 N) | 3.2 / 3.2 MPa | printed: 15 MPa allowed | in compression |
 | roll tensioning post on the front bridge (179 N) | 1.0 MPa in shear | printed: 5 MPa allowed | |
-| the stubs, bending at the pulley's flange (155 N) | 11 MPa | steel | |
+| the stubs, bending at the pulley's flange (133 N) | 9 MPa | steel | |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
@@ -369,11 +377,11 @@ PETG softens from about 75-80 °C (the fans start at 50 °C, see
 *Cooling*). The motor mounts touch the motors'
 flanges and take the belts' pretension all the time; the tensioning
 screws hold it, but a hot motor could still let the mounts creep and the
-belts go slack. The motors now touch only their printed torque arms
-(the mounts hold the 688s, 5 mm off the motor's face). Hold
-50 N of pitch for 5-10 minutes and feel the motors: up to about
-50-60 °C on the case, PETG is fine. Hotter, put a cork pad between
-motor and torque arm.
+belts go slack. The motors now touch no printed part but the torque
+rod's post through the rod (the mounts hold the 688s, the plate 0.5 mm
+off the motor's centring boss). Hold 50 N of pitch for 5-10 minutes and
+feel the motors: up to about 50-60 °C on the case, PETG is fine. Hotter,
+open the gap between the plate and the motor (a longer stub and ring).
 
 ## Print
 
@@ -381,7 +389,7 @@ motor and torque arm.
 
 | File | Parts |
 |------|-------|
-| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `pitch_tension_block`, `torque_arm` (2x), `bearing_ring` (2x), `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
+| `ffb.scad` | `carriage`, `roll_pulley` (60T), `spacer_front`, `spacer_back`, `roll_motor_mount`, `pitch_motor_mount`, `pitch_tension_block`, `bearing_ring` (2x), `idler_block`, `stop` (2x), `clamp` (2x), `case_front`, `case_back`, `carrier`, `bay`, `shelf` |
 
 All print without supports in the orientations of their STLs. The
 carriage is 226 x 134 mm, the case hoods 243 x 206 mm. The carriage
@@ -409,10 +417,11 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 608-2RS bearing, 8 x 22 x 7 | idler |
 | 1 | 8 mm steel rod, 85 mm, and an 8 mm shaft collar | idler axle |
 | 4 | 688-2RS bearing, 8 x 16 x 5 | the motor pulleys, two each |
-| 2 | 8 mm steel rod, h6, ends chamfered, 27.5 mm | the stubs in the pulleys' free ends |
-| 4 | M3 RC ball link (steel ball, about 4.8 mm), with its M3 ball stud | the torque rods |
+| 2 | 8 mm steel rod, h6, ends chamfered, 24.1 mm | the stubs in the pulleys' free ends |
+| 4 | M3 RC ball link (steel ball, about 4.8 mm) | the torque rods |
+| 2 | M3 ball stud for those links | the torque rods' posts on the mounts |
+| 2 | M4 ball stud for those links (or an M3 one in an M4-to-M3 thread adapter, flush with the flange) | the torque rods on the motors' flanges |
 | 2 | M3 threaded rod, 16 mm | the torque rods, between the links |
-| 8 | M4 x 10 screw | the torque arms onto the motors' flanges |
 | 1 | M3 x 20 grub screw | the shelf's pin in the pitch motor plate |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
@@ -442,7 +451,7 @@ The control tube, which the base shares with the wheel, is on the
 **MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
 length; its continuous current and winding resistance, for the holding
 currents; its allowed radial load `mot_rad` and where its bearings are,
-`mot_brg`; how deep its flange holes are threaded, for the torque arms' M4 x 10, `ta_screw`), the 688's static rating (`b688_c0`), the ball links (`tr_ball`, `tr_w`, `tr_l`), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
+`mot_brg`; how deep its flange holes are threaded, for the M4 ball stud, `mot_thread`), the 688's static rating (`b688_c0`), the ball links and studs (`tr_ball`, `tr_thread`, `tr_w`, `tr_t`, `tr_l`), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
 hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
 rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
@@ -485,12 +494,17 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    hub and plate. Push the stub from behind through the plate's 688, the
    ring and the 14T's bore into the arm's 688, up to the nub (it should
    slide through the bore by hand and not rattle: if it does, the bore
-   is oversize, try another pulley). Screw the torque arm onto the
-   motor's face (four M4 x 10, heads to the front) and the ball studs
-   into its lug and the plate's anchor. Push the motor's shaft through
-   the plate's 688 into the 14T, up to the stub, turn the arm's lug to
-   the anchor and tighten the 14T's grub screw on the shaft. Clip the
-   rod (the two links on the M3 rod, `tr_l` between the balls) on.
+   is oversize, try another pulley). Screw the M4 ball stud into the
+   motor's upper flange hole on the tube's side, the M3 one into the
+   post on the plate's back (both from the front, their balls towards
+   the plate), and clip one link of the rod (the two links on the M3
+   rod, `tr_l` between the balls) onto the motor's ball. Push the
+   motor's shaft through the plate's 688 into the 14T, up to the stub,
+   swing the rod onto the post's ball and clip it on through the
+   plate's window from the front (long-nose pliers). Press the 14T's hub
+   against the ring, put a 0.5 mm shim between the plate and the motor's
+   centring boss, tighten the 14T's grub screw on the shaft
+   (threadlocker), and take the shim out.
    Tension the belt: a washer and a nut into the post's pocket (from the
    arm's side), the tensioning screw with its jam nut through the post
    into it; turn it until the belt is tight, tighten the three M4, then
@@ -501,8 +515,9 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    faces. The pitch motor goes in like the roll motor: the 688s into the
    outer wall and the plate, the 15T and the ring in between, the stub
    through the plate's 688 and the 15T into the outer wall's 688, the
-   motor's shaft after it, the rod from the arm's lug (up) to the
-   plate's anchor. The belt goes on in step 7: slip it over the 15T
+   motor's shaft after it (its ball stud in the upper flange hole
+   towards the front), the rod from the motor's ball up to the post's.
+   The belt goes on in step 7: slip it over the 15T
    between the wall and the plate. The mount's four M5 stay loose; the tensioning block
    (two M5, T-nuts in the bar's outer slots) goes in front of it, with
    its nut, washer, screw and jam nut like the roll's post.
@@ -512,7 +527,8 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    then tighten the mount's four M5 and the jam nut.
 8. Turn each motor by hand through its pulley: it should turn freely,
    the motor following its shaft without the rod binding (the links
-   must not reach the end of their swing). After re-tensioning a belt,
+   must not reach the end of their swing, and the rod must not touch
+   the window's edges). After re-tensioning a belt,
    nothing else needs setting.
 9. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
