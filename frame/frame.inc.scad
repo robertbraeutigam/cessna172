@@ -132,19 +132,19 @@ yoke_play = 5;               // housing to the crossbars
 yoke_reach = 100;            // housing front to the wheel's front, shaft in (spec: 380 deep) (view only)
 yoke_wheel_t = 45;           // the wheel with its grips, front to back
 yoke_wheel_w = 310;          // view only
-// Its 24 V supply (yoke/psu.scad): a printed box lying on the desk in the
-// desk part's right bay, under the radio stack, its fan end towards the
-// pilot, its inlet's end (cord and DC cable) psu_rear_gap in front of the
-// rear rail (the plug passes over it); its floor's flange against the
-// right end crossbar, held by two printed clamps in the crossbar's top
-// slot (M5, T-nuts). Copies of psu.scad's box, flange.x, cb_play,
-// clamp_xs, fc.x.
+// Its 24 V supply (yoke/psu.scad): a printed box sitting on two 2020 bars
+// of the desk part in the right bay, under the radio stack: its long walls
+// over the right end crossbar and the PSU bar (a bar of its own, as long
+// as the crossbars, from the front rail to the rear rail), the floor's
+// flanges on their tops, two M5 through each into T-nuts in their top
+// slots. Its fan end towards the pilot, its inlet's end (the inlet, the
+// cord's plug, the DC cable) flush with the frame's back, over the rear
+// rail. Copies of psu.scad's box, flange.x, bars, bolt_xs.
 psu_box = [251, 177, 69];    // length (along y here), width, height
-psu_flange = 12;             // the floor's flange to the crossbar
-psu_play = 0.5;              // the flange's edge to the crossbar
-psu_clamp_ys = [12, 232];    // the clamps' middles from the box's front
-psu_clamp_w = 20;
-psu_rear_gap = 5;            // the inlet's end to the rear rail
+psu_flange = 17;             // the floor's flanges past the long walls, on the bars
+psu_bar_in = 3;              // a bar under a long wall: this far inside the box
+psu_bolt_ys = [30, 210];     // the flanges' M5 from the box's front
+psu_plug_room = 60;          // behind the box: the cord's plug and its bend, on the desk
 
 // --- DIY radio stack, from radio/ ---
 // It hangs from where the 172N's starts (n172_stack_dz), in the middle of
@@ -472,9 +472,12 @@ rail_len = ceil((frame_w + 2 * ear_len) / round_d) * round_d;
 rail = [(frame_w - rail_len) / 2, (frame_w + rail_len) / 2];   // the front rail's ends, [x0, x1]
 clamp_xs = [rail[0] + ear_len / 2, rail[1] - ear_len / 2];   // desk clamps, on the rail ends
 // the power supply's box: its wall at the crossbar's side (x) and front (y)
-psu_x1 = crossbar_xs[2] - psu_play - psu_flange;
-psu_y0 = rear_y - psu_rear_gap - psu_box.x;
-psu_bolts = [for (y = psu_clamp_ys) [crossbar_xs[2] + ext / 2, psu_y0 + y]];   // M5 into the crossbar's top slot, [x, y]
+psu_x1 = crossbar_xs[2] + psu_bar_in;                    // its right long wall's outside
+psu_bar_x = psu_x1 - psu_box.y - psu_flange;             // the PSU bar's left side
+psu_bar_xs = [psu_bar_x, crossbar_xs[2]];                // the two bars under it
+psu_y0 = rear_y + ext - psu_box.x;                       // its front: its back flush with the frame's
+psu_z = ext;                                             // its bottom: on the bars
+psu_bolts = [for (x = psu_bar_xs, y = psu_bolt_ys) [x + ext / 2, psu_y0 + y]];   // M5 into the bars' top slots, [x, y]
 
 // --- Pedestal, under the bottom bar ---
 legs = [col_x - knee_w / 2, col_x + knee_w / 2];         // open for the legs (under knee_z)
@@ -642,7 +645,10 @@ assert(clamp_w + 10 <= ear_len, "Desk clamps do not fit on the rail ends beside 
 assert(park_size.y <= desk.y / 3, "Parking brake body too deep under the desk");
 assert(park_bolt_dx * 2 + m5_head_d <= park_size.x, "Parking brake bolts do not fit");
 // the power supply's box in the right bay, under the radio stack
-assert(psu_x1 - psu_box.y >= crossbar_xs[1] + ext + 3, "Power supply's box runs into the post's crossbar");
-assert(psu_y0 + psu_clamp_ys[0] - psu_clamp_w / 2 >= brace_foot_y + 3, "Power supply's clamp on the right brace's foot");
+assert(psu_bar_x >= crossbar_xs[1] + ext + 50, "PSU bar too near the post's crossbar");
+assert(psu_bar_x + ext == psu_x1 - psu_box.y + psu_bar_in, "PSU bar not under the box's left wall");
+assert(psu_y0 + psu_bolt_ys[0] - 10 >= brace_foot_y + 10, "Power supply's front bolt on the right brace's foot");
 assert(psu_y0 >= 2 * ext + 3, "Power supply's box runs into the front rail");
-assert(psu_box.z + 10 <= stack_z0, "Power supply's box under the radio stack: too high");
+assert(psu_y0 + psu_bolt_ys[1] + 6 <= rear_y, "Power supply's rear bolts off the bars (on the rear rail)");
+assert(psu_z + psu_box.z + 10 <= stack_z0, "Power supply's box under the radio stack: too high");
+assert(frame_overhang + desk.y - (rear_y + ext) >= psu_plug_room, "No room on the desk behind the frame for the power supply's plug");

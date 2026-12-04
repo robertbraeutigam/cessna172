@@ -64,7 +64,8 @@ parts, each built on its own and then bolted together:
   group of components, screwed onto its front slots.
 - **Desk part**, flat on the desk behind it: a ladder of a front rail, a
   rear rail and three crossbars (under the three uprights), stock lengths,
-  both rails continuous, and two 2040 yoke bars on edge between the rails
+  both rails continuous, a fourth crossbar for the power supply (the PSU
+  bar, as long), and two 2040 yoke bars on edge between the rails
   for the force feedback base (behind the front rail). The front part is bolted to the front rail with corner
   brackets, and a 45 degree brace from each upright down to a crossbar stops it from rocking. The braces are 200 mm
   stock bars cut square, held by a bought 45 degree connector for 2020 at
@@ -228,13 +229,15 @@ its own Arduino Nano and USB cable; the
 [powered USB hub](../README.md#powered-usb-hub) they plug into stands
 on the desk right of the yoke, between the post's and the right
 end crossbar (not bolted down), in front of the force feedback base's
-[power supply](../yoke/psu.md). That box lies on the desk behind it in
-the same bay, under the radio stack, its fan end towards the pilot and
-its mains inlet and DC cable at the back, 5 mm in front of the rear rail
-(the cord's plug passes over the rail). Its floor runs on as a flange to
-the right end crossbar, and two printed clamps bolted into the
-crossbar's top slot (two M5, T-nuts, `psu_bolts`) press it onto the
-desk. The crossbars are as long as the force feedback base's case
+[power supply](../yoke/psu.md). That box sits behind it in the same
+bay, under the radio stack, on two bars: the right end crossbar and the
+PSU bar left of it (`psu_bar_x`), its fan end towards the pilot and its
+back over the rear rail, flush with the frame's back, so the mains
+inlet, its switch and the DC cables are behind the frame and the cord's
+plug is free. Its floor runs on as a flange on each long side, lying on
+a bar's top, each with a row of M5 holes; two in each are bolted into
+the bar's top slot (four M5, washers, T-nuts, `psu_bolts`), so the box
+stays on the frame when it is lifted off the desk. The crossbars are as long as the force feedback base's case
 needs.
 The [compass](../compass/README.md) stands over the panel on the top
 bar, about over the radio stack's left edge (`n172_compass_dx`, a
@@ -257,7 +260,7 @@ frame takes 1000 mm of the desk width.
 | Part | 2020 bars |
 |------|-----------|
 | front part (cut) | bottom bar 900, 3 uprights 430 (left end, post, right end), top bar 900 |
-| desk part | front rail 1000, rear rail 900, 3 crossbars 450, 3 braces 200 (cut square); 2040: 2 yoke bars 450 |
+| desk part | front rail 1000, rear rail 900, 3 crossbars 450, PSU bar 450, 3 braces 200 (cut square); 2040: 2 yoke bars 450 |
 
 | File | Parts |
 |------|-------|
@@ -281,12 +284,12 @@ behind the sheet (`switch_depth`) and the panel height the monitor allows
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 13 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, 3 braces (cut square) |
+| 14 | 2020 extrusion, 6 mm slot | front part: bottom bar, 3 uprights (left end, post, right end), top bar; desk part: front rail, rear rail, 3 crossbars, the PSU bar, 3 braces (cut square) |
 | 2 | 2040 extrusion, 6 mm slot, 450 mm | desk part: the yoke bars, under the [force feedback base](../yoke/ffb.md) |
 | 6 | 45 degree connector for 2020 | brace ends |
-| - | corner brackets, M5 screws, M5 T-nuts | frame joints, and the front part onto the front rail |
+| - | corner brackets, M5 screws, M5 T-nuts | frame joints (the PSU bar's too), and the front part onto the front rail |
 | 4 | 3 mm plywood or HDF sheet | panel: switches, throttle, yoke and radio sheet (`sheets` in the echo) |
-| 55 | M5 button head screw + T-nut (+ washer at the throttle box floor) | sheets, throttle box, flaps, pedestal, parking brake, compass stand and the power supply's clamps; the 6 in the post's brackets with a nut instead of a T-nut |
+| 57 | M5 button head screw + T-nut (+ washer at the throttle box floor and the power supply's flanges) | sheets, throttle box, flaps, pedestal, parking brake, compass stand and the power supply's flanges; the 6 in the post's brackets with a nut instead of a T-nut |
 | 6 | 2020 corner bracket, cast | on the post's left side, the switches and yoke sheets' edges (`post_brackets` in the echo) |
 | 2 | screw clamp with rubber jaws, 60 mm opening | rail ends onto the desk |
 | 3 | felt pad | on the uprights' backs, against the desk edge |

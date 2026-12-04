@@ -222,12 +222,13 @@ its own top-level directory; new components should follow the same layout.
   `ffb_bar*`, `yoke_shaft_*`).
   `psu.scad`: the force feedback base's 24 V supply, an open frame
   360 W PSU (S-360-24 type, `psu_*` MEASURE, a fan in its top) in a
-  closed printed box (base and lid, PETG) lying on the desk in the desk
-  part's right bay under the radio stack (the frame's `psu_*`, `psu_at`),
-  fan end to the pilot, inlet end at the back in front of the rear rail;
-  its floor's `flange` to the right end crossbar, held down by two
-  printed `frame_clamp`s (M5 into the crossbar's top slot, their toes in
-  pockets in the flange, `clamp_xs`, `fc_preload`); `cockpit_psu` is the
+  closed printed box (base and lid, PETG) in the desk part's right bay
+  under the radio stack (the frame's `psu_*`, `psu_at`), fan end to the
+  pilot, inlet end at the back over the rear rail, flush with the
+  frame's back; its floor runs on as a `flange` on both long sides,
+  lying on the right end crossbar and the frame's PSU bar, a row of M5
+  holes in each (`hole_xs`), two bolted into each bar's top slot
+  (`bolt_xs`, the frame's `psu_bolt_ys`); `cockpit_psu` is the
   frame's. The PSU on four pads (`pad`) at its bottom's
   M4 holes (`psu_holes`), L and N towards a mains bay (`bay_w`) with a
   fused IEC C14 inlet with switch (`inlet_*`, MEASURE) in the end wall,
@@ -235,9 +236,11 @@ its own top-level directory; new components should follow the same layout.
   floor, end and side wall, a `gusset`) against the plug's push and pull.
   Air in through a grille in the lid over the fan (`top_gap`), out
   through 2.5 mm slots (`vent_*`) in the walls beside the PSU, none over
-  the terminals or in the bay. The DC cable (`dc_d`, `ffb.scad`'s
-  `psu_d`, keep them the same) out of the end wall on the PSU's side,
-  clamped (`dc_clamp`) on a saddle in the floor.
+  the terminals or in the bay. Three DC outputs (`dc_n`, `dc_ys`, the
+  PSU's three -V, +V pairs; `dc_d`, `ffb.scad`'s `psu_d`, keep them the
+  same), each out of a hole of its own in the end wall on the PSU's
+  side, clamped (`dc_clamp`) on a saddle of its own in the floor; the
+  first feeds the base, an unused one is closed by a `dc_blank`.
 
 - `radio/` — the radio stack: the KMA 26 audio panel, two KX155 NAV/COMs
   and the KT 76C transponder (top to bottom) stacked without gaps in one
@@ -583,8 +586,8 @@ its own top-level directory; new components should follow the same layout.
   (`ffb_back`), behind the front rail, so the instruments' deep cases fit
   in front of it, on two 2040 yoke bars of the desk part (`ffb_bar*`,
   as long as the crossbars, checked); its power supply's box
-  (`yoke/psu.scad`) lies in the right bay, clamped to the right end
-  crossbar (`psu_*`, checked). The
+  (`yoke/psu.scad`) sits in the right bay on the right end crossbar and
+  a PSU bar of the desk part, its flanges bolted on (`psu_*`, checked). The
   width is computed (`frame_w`). The frame
   is two parts bolted together: the vertical front part in front of the
   desk edge (a bottom bar, three uprights on it: left end, the post

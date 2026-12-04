@@ -8,8 +8,8 @@
 
 The [force feedback base](ffb.md)'s 24 V supply: a cheap open frame
 24 V 360 W (15 A) PSU in a closed printed box, with a fused IEC
-inlet and switch for the mains and a clamped DC cable out to the
-base. VPforce asks for 24 V and 15 A for two axes.
+inlet and switch for the mains and three clamped DC outputs, one to
+the base. VPforce asks for 24 V and 15 A for two axes.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
@@ -22,26 +22,24 @@ top cover) is cheap and strong enough, but its mains are on bare screw
 terminals, so it must not lie loose under the desk. The box is 251 x
 177 x 69 mm, a base and a lid.
 
-It lies on the desk in the frame's desk part, in the right bay between
-the post's and the right end crossbar, under the radio stack (112 mm
-over the desk) and behind the powered USB hub (see
-[Cockpit frame](../frame/README.md)). Its fan end points to the pilot.
-The inlet's end is at the back, 5 mm in front of the rear rail: the
-cord's plug passes over the rail (checked), and the mains cord and the
-DC cable both leave behind the frame. The DC cable runs along behind the
-rear rail to the force feedback base's back panel (see
-[Electronics and cables](ffb.md#electronics-and-cables)), about 1 m.
+It sits in the frame's desk part, in the right bay under the radio
+stack and behind the powered USB hub (see
+[Cockpit frame](../frame/README.md)), on two bars: the right end
+crossbar and a PSU bar left of it. Its fan end points to the pilot. Its
+back is over the rear rail, flush with the frame's back, 20 mm over the
+desk: the inlet, its switch and the cord's plug are behind the frame,
+free of the rail (checked), and the DC cables leave there too. The base's
+cable runs along behind the rear rail to the force feedback base's back
+panel (see [Electronics and cables](ffb.md#electronics-and-cables)),
+about 1 m.
 
-- **Mounting:** the floor runs on as a 12 mm flange (5 mm thick) along
-  the side towards the right end crossbar, up to its inner face. Two
-  printed clamps (`frame_clamp`) sit on the crossbar, bolted into its
-  top slot (M5, T-nuts). Each reaches over the flange, and its toe sits
-  in a pocket in the flange's top. The clamp is made 0.5 mm high, so the
-  bolt pulls the toe down onto the flange and presses it onto the desk.
-  Held down along that edge, the box cannot lift or tip (the flange
-  would have to go into the desk), and the pockets stop it sliding along
-  the crossbar when the cord is plugged in or pulled. Everything is
-  reached from above: loosen the two bolts and the box comes out.
+- **Mounting:** the floor runs on as a flange (17 mm, 5 mm thick) along
+  both long sides, each lying on a bar's top. Each flange has a row of
+  M5 holes, 20 mm apart, so the box can be bolted elsewhere too; on the
+  frame two in each go into T-nuts in the bar's top slot (four M5 with
+  washers). Carried on both sides, it stays on the frame when the frame
+  is lifted off the desk, and the plug's push and pull go into the bars.
+  Everything is reached from above.
 
 - **PSU:** on four pads (3 mm, so air passes under it) at the threaded
   holes in its bottom, held by four M4 screws from below, their heads
@@ -66,10 +64,14 @@ rear rail to the force feedback base's back panel (see
   wide (no finger gets in). There are no openings over the terminals or
   in the mains bay. Keep 5 cm free round the box and do not cover the
   lid's grille.
-- **DC out:** the cable goes out of the end wall on the PSU's side, low,
-  away from the inlet, through a hole with rounded edges. A printed
-  clamp (`dc_clamp`) presses it into a saddle in the floor with two M3
-  screws, so a pull on the cable does not reach the terminals.
+- **DC out:** three outputs, one for each of the PSU's -V, +V pairs.
+  Each cable goes out of the end wall on the PSU's side, low, away from
+  the inlet, through a hole of its own with rounded edges. A printed
+  clamp of its own (`dc_clamp`) presses it into a saddle in the floor
+  with two M3 screws, so a pull on a cable does not reach the
+  terminals. The first feeds the force feedback base; the others are
+  spares. An output not used gets a printed blank (`dc_blank`) in its
+  hole, held by its clamp, so the box stays closed.
 - **Lid:** four M3 screws into the corner posts, a lip inside the walls.
   Nothing live can be reached without a screwdriver.
 
@@ -97,11 +99,11 @@ supply instead (then no box is needed).
 
 | File | Parts |
 |------|-------|
-| `psu.scad` | `base`, `lid`, `dc_clamp`, `frame_clamp` (2x) |
+| `psu.scad` | `base`, `lid`, `dc_clamp` (3x), `dc_blank` (one per output not used) |
 
 All print without supports in the orientations of their STLs, in PETG:
-the base on its floor (251 x 189 mm with the flange, 66 mm high), the
-lid and the frame clamps on their tops.
+the base on its floor (251 x 211 mm with the flanges, 66 mm high), the
+lid and the clamps on their tops, the blanks on their heads.
 
 ## Hardware
 
@@ -113,16 +115,17 @@ lid and the frame clamps on their tops.
 | 1 | IEC C13 mains cord | mains |
 | 3 | insulated 6.3 mm receptacles; 0.75 mm2 wire, brown, blue, green-yellow, about 15 cm each | inlet to PSU |
 | 5 | ring or fork crimp terminals for M3.5 to M4 screws | the PSU's terminals |
-| 1 | DC cable 2 x 1.5 mm2, about 6.5 mm (`dc_d`, the base's `psu_d`), as long as the way to the base | 24 V out |
+| 1-3 | DC cable 2 x 1.5 mm2, about 6.5 mm (`dc_d`, the base's `psu_d`), as long as the way to the base | 24 V out (one per output used) |
 | 4 | M4 x 6 screw (no more than 4 mm into the PSU: check its data sheet) | the PSU |
 | 2 | M3 x 12 screw, nut | the inlet |
 | 4 | M3 x 10 screw | the lid |
-| 2 | M3 x 16 screw | the DC clamp |
-| 2 | M5 x 10 button head screw, T-nut | the frame clamps into the crossbar's top slot |
+| 6 | M3 x 16 screw | the DC clamps |
+| 4 | M5 x 12 button head screw, washer, T-nut | the flanges onto the bars' top slots |
 
 The PSU's sizes, its bottom holes (`psu_holes`), its fan (`psu_fan`)
 and the inlet's sizes are MEASURE in `psu.scad`. The build checks that
-the PSU, its pads, the inlet and its nuts, and the clamp fit.
+the PSU, its pads, the inlet and its nuts, the clamps and the flange
+bolts fit.
 
 ## Assembly
 
@@ -137,26 +140,29 @@ the PSU, its pads, the inlet and its nuts, and the clamp fit.
 4. Screw the PSU onto its pads (four M4 x 6 from below), terminals
    towards the inlet's end. Crimp the terminals onto the wires and
    screw L, N and PE onto L, N and FG.
-5. Put the DC cable through its hole, strip it inside the clamp, lay it
-   in the saddle and screw the clamp down (M3 x 16) until it holds the
-   cable firmly. Its wires onto -V and +V.
+5. Put the base's DC cable through the first hole, strip it inside the
+   clamp, lay it in the saddle and screw the clamp down (M3 x 16) until
+   it holds the cable firmly. Its wires onto the first -V and +V. The
+   same for each further output used; put a blank into each hole not
+   used and screw its clamp down on it.
 6. Check with a meter before power: PE to the PSU's case continuous, no
    short between L, N and PE. Set the output to 24.0 V with its trimmer
    (V ADJ), no load.
 7. Screw the lid on (M3 x 10).
-8. Lay the box in the frame's right bay, the flange against the right
-   end crossbar, its back 5 mm in front of the rear rail. Slide two
-   T-nuts into the crossbar's top slot, put the clamps' toes into the
-   flange's pockets and bolt them down (M5 x 10).
+8. Slide two T-nuts into the top slot of the right end crossbar and of
+   the PSU bar. Set the box on the bars, a flange on each, its back flush
+   with the frame's, and bolt the flanges down (M5 x 12 with washers,
+   `psu_bolts` in the frame's echo).
 
 ## Wiring
 
 - **Mains:** cord into the inlet; inlet L (after the fuse and switch)
   to the PSU's L, N to N, PE to FG (the PSU's case).
-- **24 V:** the PSU's -V and +V to the DC cable, through the emergency
+- **24 V:** the PSU's first -V and +V to the base's DC cable, through the emergency
   stop to the controller's PWR terminals in the
   [force feedback base](ffb.md#usb-and-power). With 1.5 mm2 the cable
-  may be a few metres long.
+  may be a few metres long. The other pairs are spare outputs (the PSU
+shares its 15 A between them).
 - **USB:** none. The supply does not touch the powered USB hub
   (see [Connections](../README.md#connections)).
 

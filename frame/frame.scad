@@ -20,7 +20,7 @@
 // - 2020 extrusion, front part (cut to length): bottom bar, 3 uprights
 //   (left end, post, right end), top bar
 // - 2020 extrusion, desk part (stock lengths): front rail, rear rail,
-//   3 crossbars, 3 braces (cut square); 2040: the 2 yoke bars, as long
+//   3 crossbars, the PSU bar (as long), 3 braces (cut square); 2040: the 2 yoke bars, as long
 //   as the crossbars (the force feedback yoke's, yoke/ffb.scad)
 // - 6 45 degree connectors for 2020, one at each brace end
 // - corner brackets, M5 screws and T-nuts (6 mm slot); corner brackets
@@ -42,8 +42,8 @@
 //    side slot (post_brackets), their free legs flush with the post's
 //    front, an M5 nut glued onto each leg's back so the screw comes out
 //    from the front.
-// 3. Desk part: the front rail, the rear rail, the crossbars and the
-//    yoke bars (2040 on edge, ffb_bar_dx either side of the column,
+// 3. Desk part: the front rail, the rear rail, the crossbars, the PSU
+//    bar (psu_bar_x, under the power supply's box) and the yoke bars (2040 on edge, ffb_bar_dx either side of the column,
 //    two corner brackets on each end).
 // 4. Put the desk part on the desk, stand the front part in front of the
 //    desk edge, the uprights' backs against the edge (felt pads), the lower
@@ -63,10 +63,10 @@
 //    bar (two M5 each up into its bottom slot, pedestal_bolts).
 // 7. Bolt the compass stand into T-nuts in the top bar's top slot
 //    (compass_bolts).
-// 8. Lay the force feedback base's power supply box (yoke/psu.md) on the
-//    desk in the right bay, its flange against the right end crossbar,
-//    its inlet's end psu_rear_gap in front of the rear rail, and bolt its
-//    two clamps into T-nuts in the crossbar's top slot (psu_bolts).
+// 8. Set the force feedback base's power supply box (yoke/psu.md) on
+//    the right end crossbar and the PSU bar, its back flush with the
+//    frame's, and bolt its flanges into T-nuts in their top slots
+//    (psu_bolts, M5 with washers).
 
 include <frame.inc.scad>
 
@@ -109,7 +109,7 @@ c_switch = "#1d1f22";
 
 echo(frame = [frame_w, frame_d], top = sheet_h, bottom = sheet_bottom);
 echo(front_part_2020_cut = [["bottom bar", frame_w], ["uprights", [for (u = uprights) u[2] - u[1]]], ["top bar", frame_w]]);
-echo(desk_part_2020 = [["front rail", rail_len], ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len],
+echo(desk_part_2020 = [["front rail", rail_len], ["rear rail", frame_w], [str(len(crossbar_xs), " crossbars"), crossbar_len], ["PSU bar", crossbar_len],
                        [str(len(brace_xs), " braces, cut square"), brace_len]],
      desk_part_2040 = [["2 yoke bars", ffb_bar_len]]);
 echo(sheets = [for (i = [0 : len(sheets) - 1]) [sheet_names[i], sheets[i], len(screws_on(sheet_screws, sheets[i])), sides_held(sheet_screws, sheets[i])]],
@@ -123,8 +123,8 @@ echo(instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]],
 echo(sheet_screws = sheet_screws, throttle_bolts = throttle_bolts, flaps_bolts = flaps_bolts);
 echo(pedestal_face = pedestal_face, pedestal_bolts = pedestal_bolts);
 echo(compass_bolts = compass_bolts);
-echo(psu_box = [psu_x1 - psu_box.y, psu_y0, psu_x1, psu_y0 + psu_box.x], psu_bolts = psu_bolts,
-     hub_room = [crossbar_xs[1] + ext, 2 * ext, crossbar_xs[2], psu_y0]);
+echo(psu_box = [psu_x1 - psu_box.y, psu_y0, psu_x1, psu_y0 + psu_box.x], psu_bar_x = psu_bar_x, psu_bolts = psu_bolts,
+     hub_room = [[crossbar_xs[1] + ext, 2 * ext, psu_bar_x, rear_y], [psu_bar_x + ext, 2 * ext, crossbar_xs[2], psu_y0]]);
 echo(m5 = len(sheet_screws) + 2 + 2 + 2 + 2 + len(compass_bolts) + len(psu_bolts), post_brackets = len(post_brackets), desk_clamps = len(clamp_xs), clamp_y = clamp_y);
 
 // --- Frame ---
@@ -176,7 +176,7 @@ module post_bracket_part(z) {
 module desk_frame_part() {
    bar([rail[0], ext, 0], [rail[1] - rail[0], ext, ext]);
    bar([0, rear_y, 0], [frame_w, ext, ext]);
-   for (x = crossbar_xs)
+   for (x = concat(crossbar_xs, [psu_bar_x]))
       bar([x, 2 * ext, 0], [ext, crossbar_len, ext]);
    for (s = [-1, 1])
       bar([col_x + s * ffb_bar_dx - ffb_bar.x / 2, 2 * ext, 0], [ffb_bar.x, ffb_bar_len, ffb_bar.y]);
@@ -455,7 +455,7 @@ module components() {
 
 // the force feedback base's power supply on the desk, under the radio stack
 module psu_block_part() {
-   color(c_device) translate([psu_x1 - psu_box.y, psu_y0, 0]) cube([psu_box.y, psu_box.x, psu_box.z]);
+   color(c_device) translate([psu_x1 - psu_box.y, psu_y0, psu_z]) cube([psu_box.y, psu_box.x, psu_box.z]);
 }
 
 // --- The complete cockpit, the components' own models ---
@@ -477,9 +477,9 @@ module ffb_at() {
    translate([col_x, 2 * ext, 0]) cockpit_ffb();
 }
 
-// its box turned: the fan end to the pilot, the flange to the right end crossbar
+// its box turned: the fan end to the pilot, on the right end crossbar and the PSU bar
 module psu_at() {
-   translate([psu_x1, psu_y0, 0]) rotate([0, 0, 90]) cockpit_psu();
+   translate([psu_x1, psu_y0, psu_z]) rotate([0, 0, 90]) cockpit_psu();
 }
 
 module compass_at() {
