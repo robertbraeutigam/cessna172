@@ -180,4 +180,4 @@ shares its 15 A between them).
 
 ---
 
-← [Force feedback base](ffb.md) · ↑ [Yoke](README.md) · [Compass](../compass/README.md) →
+← [Force feedback base](ffb.md) · ↑ [Yoke](README.md) · [Control lock](lock.md) →

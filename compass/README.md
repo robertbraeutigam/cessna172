@@ -267,4 +267,4 @@ as they change between versions.
 
 ---
 
-← [Power supply](../yoke/psu.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →
+← [Control lock](../yoke/lock.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →

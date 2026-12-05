@@ -263,6 +263,21 @@ park_pull = 50;              // pull
 park_set_out = 42;           // set_out
 park_handle = 100;           // handle_len, the axis to the tip
 
+// Control lock, from yoke/lock.scad: a collar on the yoke sheet round the
+// column hole (its flange, lock_col_l in front of the sheet), a bracket
+// behind the sheet from above the column down to the desk part's front
+// rail (two M5 into its top slot), a pin on the collar's top with a flag
+// pointing left (its left end and top from the column's axis)
+lock_flange_d = 62;          // flange[0]
+lock_col_l = 20;             // col_l
+lock_br = [80, 30];          // br: the bracket's width, its top over the axis
+lock_flag = [-79, 44.5];     // the flag's left end, its top (x, z from the axis)
+// the HI's knobs stand out of the sheet (instruments/hi.scad: enc_r,
+// enc_a clockwise from 12 o'clock, hi_knob's diameter)
+hi_knob_r = 49;
+hi_knob_a = [225, 135];
+hi_knob_d = 14;
+
 // --- Desk clamps: bought screw clamps with rubber jaws, MEASURE ---
 // One on each front rail end (ear), beside the sheet: the fixed jaw on the
 // rail top, the spine in front of the rail, the screw jaw under the desk.
@@ -409,6 +424,11 @@ park_reach = [park_x - park_handle, park_axis_z - park_handle, park_x + park_fac
 z_seam = 0;
 // yoke column hole
 col_cut = [col_x - yoke_hole_d / 2, col_z - yoke_hole_d / 2, col_x + yoke_hole_d / 2, col_z + yoke_hole_d / 2];
+// the control lock round it: in front of the sheet the flange and the
+// flag, behind it the bracket (down to the desk)
+lock_face = [col_x - lock_flange_d / 2, col_z - lock_flange_d / 2, col_x + lock_flange_d / 2, col_z + lock_flange_d / 2];
+lock_front = [col_x + lock_flag.x, col_z - lock_flange_d / 2, col_x + lock_flange_d / 2, col_z + lock_flag.y];
+lock_back = [col_x - lock_br.x / 2, 0, col_x + lock_br.x / 2, col_z + lock_br.y];
 // instruments, centres [x, z]
 inst_c = concat([for (z = n172_six_dz, i = [-1 : 1]) [six_x + i * six_step, col_z + z]],
                 [for (z = n172_six_dz) [nav_x, col_z + z]],
@@ -492,7 +512,7 @@ function clear_of(p, rects, m) =
 // The screws keep clear of the instruments' screw ears behind the sheet
 // and the AI's bezel in front.
 function circ(c, d) = [c.x - d / 2, c.y - d / 2, c.x + d / 2, c.y + d / 2];
-avoid = concat(cuts, [col_cut, throttle_face, primer_face_r, flaps_face, stack_face],
+avoid = concat(cuts, [col_cut, lock_face, throttle_face, primer_face_r, flaps_face, stack_face],
                [for (c = inst_c) circ(c, max(2 * inst_ear[0] + inst_ear[1], ai_bezel))]);
 sheets = [sheet_switches, sheet_throttle, sheet_yoke, sheet_radio];
 sheet_names = ["switches", "throttle", "yoke", "radio"];
@@ -586,6 +606,12 @@ for (i = [0 : len(inst_c) - 1])
       assert(inside(r, sheet_yoke, sheet_edge) && r[3] <= z_tr - sheet_web + 0.01,
              str(inst_names[i], " off the yoke sheet"));
       assert(apart(r, col_cut, sheet_web), str(inst_names[i], " too close to the yoke column hole"));
+      // the control lock's bracket behind the sheet clear of its case and
+      // its screw ears
+      assert(apart(lock_back, circ(inst_c[i], inst_body_d), 2)
+             && len([for (a = [45, 135, 225, 315]) let(e = inst_c[i] + inst_ear[0] * [cos(a), sin(a)])
+                    if (!apart(lock_back, circ(e, inst_ear[1]), 2)) 1]) == 0,
+             str(inst_names[i], " runs into the control lock's bracket"));
       for (j = [0 : len(inst_c) - 1])
          assert(i == j || norm(inst_c[i] - inst_c[j]) >= max(inst_cut_d + 3, inst_body_d + 1), str(inst_names[i], " runs into another instrument"));
       let(b = circ(inst_c[i], inst_body_d))
@@ -594,6 +620,14 @@ for (i = [0 : len(inst_c) - 1])
       assert(r[2] <= x_seam - sheet_edge, str(inst_names[i], " too close to the post"));
       assert(circ(inst_c[i], inst_body_d)[2] + 3 <= x_br, str(inst_names[i], " case runs into the post's brackets"));
    }
+// the control lock in front of the sheet: clear of the AI's bezel, its
+// bracket on the yoke sheet
+let(i = search(["AI"], inst_names)[0])
+   assert(apart(lock_front, circ(inst_c[i], ai_bezel), 3), "Control lock's flag runs into the AI's bezel");
+let(i = search(["HI"], inst_names)[0])
+   for (a = hi_knob_a) let(k = inst_c[i] + hi_knob_r * [sin(a), cos(a)])
+      assert(apart(lock_front, circ(k, hi_knob_d), 2), "Control lock's flag runs into the HI's knobs");
+assert(inside(lock_face, sheet_yoke, 0) && lock_back[0] >= ext + 3 && lock_back[2] <= x_p - 3, "Control lock off the yoke sheet, or into an upright");
 let(i = search(["AI"], inst_names)[0])
    for (j = [0 : len(inst_c) - 1]) if (j != i)
       let(d = [abs(inst_c[j].x - inst_c[i].x), abs(inst_c[j].y - inst_c[i].y)])

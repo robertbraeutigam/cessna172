@@ -117,6 +117,7 @@ two 2040 bars of the frame's desk part (see
   turns, pitch 2.1 turns). The controller only knows the position from
   where it starts. Centre the wheel (roll level, pitch in the middle)
   before powering on, or set the centre in the VPforce configurator.
+  The [control lock](lock.md) holds it there while the rig is off.
 
 ### Electronics and cables
 

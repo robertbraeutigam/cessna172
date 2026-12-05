@@ -84,6 +84,7 @@ use <../../ignition/ignition.scad>
 use <../../yoke/yoke.scad>
 use <../../yoke/ffb.scad>
 use <../../yoke/psu.scad>
+use <../../yoke/lock.scad>
 use <../../compass/compass.scad>
 use <../../radio/kma26.scad>
 use <../../radio/kx155.scad>
@@ -466,6 +467,7 @@ module psu_block_part() {
 module ffb_yoke_part() {
    wheel_at();
    ffb_at();
+   lock_at();
 }
 
 module wheel_at() {
@@ -475,6 +477,11 @@ module wheel_at() {
 
 module ffb_at() {
    translate([col_x, 2 * ext, 0]) cockpit_ffb();
+}
+
+// the control lock on the yoke sheet, in
+module lock_at() {
+   translate([col_x, -sheet_t, col_z]) cockpit_lock();
 }
 
 // its box turned: the fan end to the pilot, on the right end crossbar and the PSU bar
