@@ -55,9 +55,10 @@
 // on the right bar's top behind the rail's end, behind the roll motor's
 // reach and right of the pitch motor's plugs; a printed bay (bay) between
 // the bars on the right bar's inner side: its back panel is the case's
-// back wall there, with the three cables that come in (the kit's USB-B
-// socket for the board, the PSU's cable, the yoke's USB cable, each tied
-// to an anchor), its front holds the drag chain's fixed end. The moving
+// back wall there, with the three cables that come in (the board's USB
+// through a USB isolator, whose USB-B socket is in the panel, the PSU's
+// cable, the yoke's USB cable, each tied to an anchor), its front holds
+// the drag chain's fixed end. The moving
 // cables (the roll motor's power and data, the roll fan's lead, the
 // yoke's USB) go through a drag chain lying on its side on the desk
 // under the carriage, bending in
@@ -110,6 +111,9 @@
 //   rubber pads
 // - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 8x M3 x 20 button head
 //   (the fans, self tapping into their plates)
+// - USB isolator (iso: ADuM3160 / ADuM4160, USB-B in, USB-A out), a USB-A
+//   plug angled to the left on a short cable, a JST PH 4 pin housing and
+//   crimps (its lead to the board)
 // - drag chain 7 x 7 mm inside (chain_*), chain_links links with its end
 //   links; M3 screws (carrier, chain ends), M2.5 (board), cable ties
 // - a high-flex mini USB cable for the wheel (it bends in the chain)
@@ -266,7 +270,20 @@ chain_end_holes = [5, 11];   // its two M3 holes (through its mounting face) fro
 // behind the tube, out of the tube and into the chain
 usb_r = [16, 12];
 psu_d = 6.5;                 // the PSU's DC cable
-usbb = [12.2, 11, 16.5];     // the kit's USB-B socket: width, height, length
+// the USB isolator (ADuM3160 / ADuM4160 type, full speed, an isolated
+// 5 V for the board's side; VPforce: "strongly recommended"): a module
+// or a small case, a USB-B socket in at its back end, a USB-A socket out
+// at its front, lying on the bay's floor, its USB-B socket in the panel
+// (it replaces the kit's USB-B socket, whose cable ends in the board's
+// JST PH plug); a short lead from its USB-A to the board's USB (a USB-A
+// plug angled up, a JST PH 4 pin crimped on)
+iso = [30, 50, 16];          // its outline: width, length (the sockets' ends), height
+iso_sz = 3;                  // its USB-B socket's underside over its own
+usbb = [12.2, 11, 16.5];     // its USB-B socket: width, height, length
+usbb_plug = [16, 15];        // a USB-B plug's moulding: width, height (the panel thinned round it)
+usba_plug = [16, 8, 13, 22]; // the angled USB-A plug: width, thickness, out of the socket, its cable to the left (-x) from the socket's middle
+iso_a_z = 8;                 // the USB-A socket's middle over the isolator's underside
+iso_ledge = [1.5, 3];        // it rests on two ledges along its long edges (the solder under a bare module free): wide, high
 tie = [4.5, 2];              // slots for 3.6 mm cable ties: long, wide
 tie_t = 1.3;                 // a tie's strap: thickness
 tie_anchor_h = 7;            // a printed tie anchor's height
@@ -490,13 +507,20 @@ bay_y0 = stop_r + 20;                        // the floor's front: behind the ca
 ce_y = [chain_yf - 24, bay_y0];              // the chain end's floor
 bay_fl = 4;                                  // the flange's thickness
 ce_tie = [chain_xf + 8, stop_r + 27];         // the tie anchor
-bay_x = [18, ce_bar - 0.5];                  // the panel: from its left end to the bar
+bay_x = [4, ce_bar - 0.5];                   // the panel: from its left end to the bar
 bay_floor_t = 3;
 bay_panel_h = 39;
-ub_x = 58;                                   // the USB-B socket
-ub_z0 = bay_floor_t + 3;                     // its underside
-psu_x = 41;                                  // the PSU's cable
-yu_x = 28;                                   // the yoke's USB cable
+iso_cw = 2;                                  // the isolator's cradle: its side walls
+iso_cradle_h = 6;                            // their height over its underside
+iso_post = [6, 3];                           // its front posts: in across its front (beside the USB-A socket), high (under the plug)
+iso_x = ce_bar - bay_fl - tie.y - 2 - iso_cw - iso.x / 2;   // the isolator's middle (its USB-B socket's), a tie's room right of the cradle
+iso_z = bay_floor_t + iso_ledge[1];          // its underside
+iso_y = case_back - wall - iso.y;            // its front (the USB-A socket's end), its back on the panel
+ub_x = iso_x;                                // the USB-B socket in the panel
+ub_z0 = iso_z + iso_sz;                      // its underside
+iso_panel = 1;                               // the panel round the socket, thinned for the plug
+psu_x = 25.5;                                // the PSU's cable
+yu_x = 13;                                   // the yoke's USB cable
 // the shelf on the right bar's top behind the rail's end (two M5
 // into its top slot, their heads under the board), the board on
 // standoffs, turned round: its terminals towards the pitch motor's back
@@ -658,7 +682,7 @@ chain_way = chain_links * chain_pitch + 2 * chain_end_l + path_len(roll_fixed_pt
 echo(cable_lengths = [str("roll motor's, motor to board ", round(path_len(roll_cable_pts()) + chain_way), " mm"),
                       str("pitch motor's ", round(path_len(pitch_cable_pts())), " mm"),
                       str("roll fan's lead ", round(path_len(roll_fan_pts()) + chain_way), " mm"), str("pitch fan's lead ", round(path_len(pitch_fan_pts())), " mm"),
-                      str("the kit's USB-B cable ", round(path_len(usbb_pts())), " mm")]);
+                      str("the isolator's lead to the board ", round(path_len(iso_pts())), " mm")]);
 echo(tube_len = tube_len, car_y = [car_y0, car_y1], rails = [stop_f, stop_r], pm_y = pm_y, roll_motor = [rm_x, rm_z]);
 
 // --- Checks ---
@@ -828,8 +852,19 @@ assert(ce_tie.x + 3 <= ce_bar - bay_fl && ce_tie.y - 4 >= bay_y0, "Chain end's t
 assert(bay_y0 >= car_y1 + c_back + 2, "Bay in the carrier's way");
 assert(bay_panel_h <= pb_z - mot_sq / 2 - 2, "Bay's panel runs into the pitch motor's plugs");
 assert(yu_x - cable_d / 2 - 6.5 >= bay_x[0] && psu_x - psu_d / 2 - 6.5 >= yu_x + cable_d / 2 + 0.5
-       && ub_x - usbb.x / 2 - 2 >= psu_x + psu_d / 2 + 1 && ub_x + usbb.x / 2 + 2 <= bay_x[1] - bay_fl - 1, "Cables off the bay's panel");
-assert(ub_z0 + usbb.y + 2 <= bay_panel_h, "USB-B socket off the panel");
+       && iso_x - iso.x / 2 - iso_cw - tie.y - 1 >= psu_x + psu_d / 2 + 1, "Cables off the bay's panel");
+// the isolator: in its cradle on the floor, under the shelf, a tie's room
+// beside the cradle; its USB-B socket in the panel, the plug's moulding
+// in the thinned panel; its front posts under its angled plug, which
+// clears the cables on the floor
+assert(iso_x + iso.x / 2 + iso_cw + tie.y + 1 <= ce_bar - bay_fl, "Isolator's cradle runs into the bay's flange");
+assert(yu_x + 6 + cable_d / 2 + 1 <= iso_x - iso.x / 2 - iso_cw - tie.y, "The wheel's USB cable runs into the isolator's cradle");
+assert(iso_y - usba_plug.z - 2 >= bay_y0 + 10, "Isolator's plug off the bay's floor");
+assert(iso_z + iso.z <= shelf_z - 1 && iso_plug().z + usba_plug.y / 2 <= shelf_z - 3, "Isolator or its plug under the shelf");
+assert(ub_z0 + usbb.y / 2 + usbb_plug.y / 2 + 2 <= bay_panel_h && ub_x + usbb_plug.x / 2 + 1 <= bay_x[1] - bay_fl, "USB-B plug's moulding off the panel");
+assert(iso_z + iso_post.y <= iso_plug().z - usba_plug.y / 2 - 0.5 && iso_post.x <= (iso.x - usba_plug.x) / 2, "Isolator's front posts in its plug's way");
+assert(iso_plug().z - usba_plug.y / 2 >= bay_floor_t + cable_d + 1 && iso_plug().z - 3.5 / 2 >= bay_floor_t + psu_d + 1, "Isolator's plug or lead on the cables on the floor");
+assert(iso_panel >= 1 && wall - iso_panel + usbb.z >= 15, "USB-B plug reaches too little into the socket");
 // the shelf: behind the rail's end, in the case; the board on it
 // clear of the roll motor's reach (all in, with its plugs), its wires
 // clear of the pitch motor's plugs; the cables' way up between the
@@ -1305,16 +1340,18 @@ module bay() {
          // behind the carrier: the floor, the tie anchor
          translate([bay_x[0], bay_y0, 0]) cube([fx - bay_x[0] + 0.01, yb - bay_y0, bay_floor_t]);
          translate([ce_tie.x, ce_tie.y, 0]) tie_anchor();
-         // panel, the USB-B socket's cradle, tie anchors
+         // panel, the isolator's cradle, tie anchors
          translate([bay_x[0], yb, 0]) cube([bay_x[1] - bay_x[0], wall, bay_panel_h]);
-         translate([ub_x - usbb.x / 2 - 2, yb - usbb.z - 2, 0]) cube([usbb.x + 4, usbb.z + 2, ub_z0 + usbb.y - 2]);
+         iso_cradle();
          translate([psu_x - psu_d / 2 - 3.5, yb - 12, 0]) tie_anchor();
          translate([yu_x - cable_d / 2 - 3.5, yb - 12, 0]) tie_anchor();
       }
-      // the socket: through the panel, its body in the cradle, open at the
-      // top, a tie under it round the cradle
-      translate([ub_x - usbb.x / 2 - 0.2, yb - usbb.z, ub_z0]) cube([usbb.x + 0.4, usbb.z + wall + 1, usbb.y + 20]);
-      translate([ub_x - usbb.x / 2 - 3, yb - usbb.z / 2 - tie.x / 2, ub_z0 - 2.2]) cube([usbb.x + 6, tie.x, tie.y]);
+      // the isolator's USB-B socket: its opening in the panel, the panel
+      // thinned round it from outside to iso_panel for the plug's moulding
+      translate([ub_x - usbb.x / 2 - 0.3, yb - 1, ub_z0 - 0.3]) cube([usbb.x + 0.6, wall + 2, usbb.y + 0.6]);
+      translate([ub_x - usbb_plug.x / 2 - 0.5, yb + iso_panel, ub_z0 + usbb.y / 2 - usbb_plug.y / 2 - 0.5]) cube([usbb_plug.x + 1, wall, usbb_plug.y + 1]);
+      // the isolator's tie under it, through the floor's top
+      translate([iso_x - iso.x / 2 - iso_cw - 1, iso_y + iso.y / 2 - tie.x / 2, bay_floor_t - 1.5]) cube([iso.x + 2 * iso_cw + 2, tie.x, tie.y]);
       // the cables' slots, open at the bottom (laid in from below)
       translate([psu_x - psu_d / 2 - 0.3, yb - 1, -1]) cube([psu_d + 0.6, wall + 2, bay_floor_t + psu_d + 1.5]);
       translate([yu_x - cable_d / 2 - 0.3, yb - 1, -1]) cube([cable_d + 0.6, wall + 2, bay_floor_t + cable_d + 1.5]);
@@ -1324,6 +1361,21 @@ module bay() {
       for (y = [ce_y[0] + 7, ce_y[1] - 7, bay_y0 + 20, yb - 26]) translate([fx - 1, y, bar.y / 4]) rotate([0, 90, 0]) cylinder(d = m5, h = 10);
       // the end link's screws
       for (h = chain_end_holes) translate([tx - 1, chain_yf + chain_end_l - h, chain_z]) rotate([0, 90, 0]) cylinder(d = m3, h = 10);
+   }
+}
+
+// the isolator's cradle on the bay's floor: two side walls with the
+// ledges it rests on, posts at its front corners (beside its USB-A
+// socket) that take a plug pushed in; the panel takes it pulled out. A
+// tie goes round it and under it, through the walls and the ledges
+module iso_cradle() {
+   x0 = iso_x - iso.x / 2;
+   for (s = [0, 1]) {
+      // side wall and ledge
+      translate([s == 0 ? x0 - iso_cw : x0 + iso.x, iso_y - 0.3, 0]) cube([iso_cw, iso.y + 0.31, iso_z + iso_cradle_h]);
+      translate([s == 0 ? x0 - 0.01 : x0 + iso.x - iso_ledge[0], iso_y, 0]) cube([iso_ledge[0] + 0.01, iso.y + 0.01, iso_z]);
+      // front post beside the USB-A socket
+      translate([s == 0 ? x0 - iso_cw : x0 + iso.x - iso_post.x, iso_y - 0.3 - iso_cw, 0]) cube([iso_cw + iso_post.x, iso_cw + 0.01, iso_z + iso_post.y]);
    }
 }
 
@@ -1545,16 +1597,19 @@ function up_pts(dx) = [[cable_up.x + dx, cable_up.y + 2, 5], [cable_up.x + dx, c
 function roll_fixed_pts() = concat([[chain_xf - 1, chain_yf + chain_end_l - 2, chain_z], [chain_xf - 3, stop_r + 12, 4], [ce_tie.x - 5, ce_tie.y, 4]],
    up_pts(2), [[cable_up.x + 2, terminals().y - 12, board_z + 4], terminals()]);
 function usb_fixed_pts() = [[chain_xf + 1, chain_yf + chain_end_l - 2, chain_z], [chain_xf + 1, stop_r + 12, cable_d / 2],
-   [ce_tie.x - 9, ce_tie.y + 8, bay_floor_t + cable_d / 2], [yu_x + 6, case_back - wall - 40, bay_floor_t + cable_d / 2],
+   [ce_tie.x - 9, ce_tie.y + 8, bay_floor_t + cable_d / 2], [iso_x - iso.x / 2 - iso_cw - tie.y - cable_d, iso_y - 6, bay_floor_t + cable_d / 2], [yu_x + 6, case_back - wall - 40, bay_floor_t + cable_d / 2],
    [yu_x, case_back - wall - 25, bay_floor_t + cable_d / 2], [yu_x, case_back - wall - 12, bay_floor_t + cable_d / 2], each over_rail(yu_x, cable_d)];
-// the kit's USB-B cable: from the socket up through the shelf's corner,
-// along its front and right edges to the board's USB
-function usbb_pts() = let(yf = (shelf_y[0] + board_at.y) / 2, z = shelf_z + shelf_t + 2, yb = case_back - wall)
-   concat([[ub_x, yb - usbb.z, ub_z0 + usbb.y / 2], [ub_x, yb - usbb.z - 10, ub_z0 + usbb.y / 2], [cable_up.x - 2, cable_up.y + 8, 4]],
-      up_pts(-2), [[cable_up.x + 4, yf, z], [shelf_x[1] - 6, yf, z], [shelf_x[1] - 6, board_usb().y, z], board_usb()]);
-// the PSU's cable: from its slot up through the shelf's corner to PWR
+// the isolator's lead: out of its angled USB-A plug to the left, forward
+// under the shelf to its corner, up, along its front and right edges to
+// the board's USB
+function iso_plug() = [iso_x, iso_y - usba_plug.z / 2, iso_z + iso_a_z];   // the plug's middle over the socket
+function iso_pts() = let(yf = (shelf_y[0] + board_at.y) / 2, z = shelf_z + shelf_t + 2, p = iso_plug())
+   [[p.x - usba_plug[3], p.y, p.z], [cable_up.x - 2, cable_up.y + 4, p.z], [cable_up.x - 2, cable_up.y, p.z + 6], [cable_up.x - 2, cable_up.y, shelf_z + shelf_t + 3],
+      [cable_up.x + 4, yf, z], [shelf_x[1] - 6, yf, z], [shelf_x[1] - 6, board_usb().y, z], board_usb()];
+// the PSU's cable: from its slot forward past the isolator, up through
+// the shelf's corner to PWR
 function psu_pts() = let(yb = case_back - wall)
-   concat([[psu_x, yb - 20, bay_floor_t + psu_d / 2], [cable_up.x, cable_up.y + 8, 5]], up_pts(0), [[cable_up.x, terminals().y - 25, board_z + 4], terminals() + [0, -18, 0]]);
+   concat([[psu_x, yb - 20, bay_floor_t + psu_d / 2], [psu_x, cable_up.y + 8, bay_floor_t + psu_d / 2], [cable_up.x, cable_up.y + 4, 5]], up_pts(0), [[cable_up.x, terminals().y - 25, board_z + 4], terminals() + [0, -18, 0]]);
 // out of the back wall at the floor, up over the frame's rear rail (a 2020
 // across behind the bars' ends)
 function over_rail(x, d) = [[x, case_back + 6, d / 2], [x, bar_len - 3, bar.x + d / 2 + 1], [x, bar_len + bar.x + 20, bar.x + d / 2 + 1]];
@@ -1596,11 +1651,22 @@ module fixed_cables_part() {
    color("#222") {
       cable(concat([[psu_x, case_back - wall - 20, bay_floor_t + psu_d / 2]], over_rail(psu_x, psu_d)), psu_d);
       cable(psu_pts(), psu_d);
-      cable(usbb_pts(), 3.5);
-      translate([ub_x, case_back + 15, ub_z0 + usbb.y / 2]) cube([usbb.x - 0.5, 30, usbb.y - 1.5], center = true);
+      cable(iso_pts(), 3.5);
+      // the USB cable's plug in the panel, the cable up over the rear rail
+      translate([ub_x - usbb_plug.x / 2, case_back - wall + iso_panel, ub_z0 + usbb.y / 2 - usbb_plug.y / 2]) cube([usbb_plug.x, 30, usbb_plug.y]);
       cable(concat([[ub_x, case_back + 30, ub_z0 + usbb.y / 2]], [for (p = over_rail(ub_x, 4)) if (p.y > case_back + 30) p]), 4);
    }
-   color(c_steel) translate([ub_x - usbb.x / 2, case_back - wall - usbb.z, ub_z0]) cube([usbb.x, usbb.z + wall, usbb.y]);
+   iso_part();
+}
+// the USB isolator in its cradle, its angled USB-A plug
+module iso_part() {
+   p = iso_plug();
+   color("#2f6f4f") translate([iso_x - iso.x / 2, iso_y, iso_z]) cube(iso);
+   color(c_steel) translate([ub_x - usbb.x / 2, case_back - wall - usbb.z, ub_z0]) cube(usbb);
+   color("#222") {
+      translate([p.x - usba_plug.x / 2, iso_y - usba_plug.z, p.z - usba_plug.y / 2]) cube([usba_plug.x, usba_plug.z, usba_plug.y]);
+      translate([p.x - usba_plug[3], iso_y - usba_plug.z, p.z - usba_plug.y / 2]) cube([usba_plug[3] - usba_plug.x / 2 + 0.01, usba_plug.z, usba_plug.y]);
+   }
 }
 
 // ===== Assemblies =====

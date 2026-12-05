@@ -123,8 +123,8 @@ two 2040 bars of the frame's desk part (see
 The VPforce board and every cable are inside the case, all at the back
 right, so no cable crosses the base. Three cables go in at the back,
 through a printed panel that is the back wall between the middle and
-the right bar: a USB cable into the kit's USB-B socket (the board's
-USB), the PSU's DC cable and the wheel's USB cable. Nothing that moves
+the right bar: a USB cable into the USB isolator's USB-B socket (the
+board's USB), the PSU's DC cable and the wheel's USB cable. Nothing that moves
 touches a cable, and every cable is tied down where it could reach
 something that moves:
 
@@ -143,10 +143,26 @@ something that moves:
   carrier's reach it has a floor with a tie anchor and the panel, which
   is the case's back wall
   there (the back hood has a cut-out open at the bottom over it, so the
-  hood lifts off without touching it). In the panel are the kit's USB-B
-  socket (in a cradle, a cable tie round it) and two slots open at the
-  bottom for the PSU's and the wheel's cables, each tied to an anchor
-  on the floor inside (strain relief).
+  hood lifts off without touching it). In the panel are the USB
+  isolator's USB-B socket and two slots open at the bottom for the
+  PSU's and the wheel's cables, each tied to an anchor on the floor
+  inside (strain relief).
+- **USB isolator:** the board's USB goes through a USB isolator
+  (ADuM3160 or ADuM4160 type, full speed, with an isolated 5 V for the
+  board's side). VPforce "strongly recommends" one: the board's ground
+  is also the 24 V supply's, so without it the motors' current pulses
+  can flow back to the PC through the USB cable's thin ground wire and
+  shift the ground of every port on the same hub (USB dropouts), and if
+  the DC ground were missing, all of it would go that way and destroy
+  the board or the port. The isolator lies in a cradle on the bay's
+  floor, under the shelf, its USB-B socket in the panel in place of the
+  kit's socket (the panel is thinned to 1 mm round it from outside, so
+  the plug reaches far enough in). The panel takes the plug's pull, two
+  posts at its front corners its push, and a cable tie goes round it and
+  under it through the cradle. A short lead runs from its USB-A socket to
+  the board's USB: a USB-A plug angled sideways (its cable towards the
+  PSU's slot), cut short, and a JST PH 4 pin housing crimped on. The
+  kit's own USB-B socket and its cable are not used.
 - **Moving cables:** the roll motor's power and data cables (two 2 wire
   cables), the roll fan's lead and the wheel's USB cable move with the
   carriage. They run in a
@@ -184,9 +200,9 @@ something that moves:
   motor's cables and the roll fan's lead go up through the shelf's
   front left corner (`cable_up`, between the carrier and the shelf)
   to the terminals and FAN2, with the PSU's
-  cable (from its slot) to PWR and the USB-B socket's cable, which runs
-  on along the shelf's front and right edges to the board's USB (ties
-  through the shelf). The pitch motor's cables go from its back straight
+  cable (from its slot) to PWR and the isolator's lead (from its plug
+  under the shelf), which runs on along the shelf's front and right
+  edges to the board's USB (ties through the shelf). The pitch motor's cables go from its back straight
   to the terminals, the pitch fan's lead from its corner to FAN1:
   nothing moves behind the roll motor's reach.
 - **Outside:** the three cables leave the back wall at the floor; the
@@ -197,8 +213,8 @@ something that moves:
   (61 cm, through the chain): JST VH 2 pin for
   power, PH 2 pin for data, crimped onto new wire (power 0.75 mm² or
   thicker and fine stranded, silicone insulated, the data pair twisted:
-  the roll motor's bend in the chain). The kit's USB-B cable (30 cm)
-  reaches the board (24 cm). The fans' leads must reach about 70 cm
+  the roll motor's bend in the chain). The isolator's lead is about
+  18 cm from its plug to the board's USB (make it 22 cm). The fans' leads must reach about 70 cm
   (roll fan, 68 cm through the chain: a new lead and JST XH plug) and
   10 cm (pitch fan).
 
@@ -462,6 +478,8 @@ The control tube, which the base shares with the wheel, is on the
 | 1 | 24 V PSU, 15 A (360 W), in its printed box: [Power supply](psu.md) | the controller |
 | 1 | emergency stop switch, rated for the motor current | motor power |
 | 2 | 60 mm fan, 12 V, about 0.1 A, 15 mm thick, JST XH 2 pin plug | cooling, on the controller's FAN1 and FAN2 |
+| 1 | USB isolator, ADuM3160 or ADuM4160 type, full speed (12 Mbit/s), isolated 5 V on its device side, USB-B socket in, USB-A socket out, about 30 x 50 x 16 mm | the board's USB, in the back panel |
+| 1 | short USB-A cable with a plug angled 90° sideways, JST PH 4 pin housing and crimps | the isolator's lead to the board's USB (22 cm) |
 | 8 | M3 x 20 button head screw, self tapping | the fans onto their plates on the motor mounts |
 | 2 | MGN12 rail, 300 mm, with 2 MGN12C blocks each | the carriage's rails |
 | 2 | 2040 extrusion, 500 mm (frame's cut list) | the yoke bars |
@@ -509,7 +527,11 @@ board (`board`, `board_hole_pitch`, `board_plug_h`, `board_plug_wire`: no publis
 drag chain (`chain_in`, `chain_out`, `chain_r`, `chain_pitch`,
 `chain_end_l`, `chain_end_holes`; with R18 instead of R28 the build
 fails: the USB cable would bend too tightly), the roll motor's wires
-(`mot_wire_d`) and the roll fan's lead (`fan_lead_d`), the kit's USB-B socket (`usbb`), the PSU's cable
+(`mot_wire_d`) and the roll fan's lead (`fan_lead_d`), the USB isolator
+(`iso`, `iso_sz`, `iso_a_z`: its outline, where its sockets are; its
+USB-B socket `usbb`), the plugs (`usbb_plug`, `usba_plug`: which way the
+angled plug's cable leaves depends on how the isolator's USB-A socket
+is turned, left and right angled ones are sold), the PSU's cable
 (`psu_d`), the room for a motor's plugs behind it (`mot_plug`), what
 the PETG under an M5's washer holds for good and its friction on the
 bars (`petg_hold`, `mu_bar`), and PETG on PETG (`mu_petg`).
@@ -576,7 +598,9 @@ bars (`petg_hold`, `mu_bar`), and PETG on PETG (`mu_petg`).
    evenly. After re-tensioning a belt, nothing else needs setting.
 9. Screw the bay onto the right bar's inner side (four M5, T-nuts in the
    bar's lower inner slot), its panel's back face 107 mm behind the
-   rail's end (in the case's back wall), and the kit's USB-B socket into its cradle (a cable tie). Screw
+   rail's end (in the case's back wall). Lay the USB isolator into its
+   cradle, its USB-B socket in the panel's opening, plug its lead in and
+   tie it down (the tie under it through the cradle). Screw
    the shelf onto the right bar's top behind the rail's end (two M5,
    T-nuts in its top slot), then the board onto it (four
    M2.5), its terminals towards the pitch motor.
@@ -594,8 +618,8 @@ bars (`petg_hold`, `mu_bar`), and PETG on PETG (`mu_petg`).
 11. From the chain's fixed end lead the cables back under the carrier
     (tie them to the anchor on the bay's floor): the wheel's cable along
     the bay's floor into its slot in the panel (tied); the roll motor's
-    and the roll fan's, the PSU's (tied at its slot) and the USB-B
-    socket's up through the shelf's front left corner, the USB-B cable on
+    and the roll fan's, the PSU's (tied at its slot) and the isolator's
+    lead up through the shelf's front left corner, the isolator's lead on
     along the shelf's front and right edges to the board's USB (ties
     through the shelf); the pitch motor's from its back straight to the
     terminals. Outside, lead the three cables up over the frame's rear
@@ -613,15 +637,20 @@ bars (`petg_hold`, `mu_bar`), and PETG on PETG (`mu_petg`).
 
 - **USB:** the VPforce controller is one more port on the powered USB hub
   (see [Connections](../README.md#connections)), a USB-B cable into the
-  socket in the case's back. It is a USB HID device
+  isolator's socket in the case's back. It is a USB HID device
   that powers its logic from its own 24 V supply, so it takes little
-  current from the hub. The wheel's Nano is the yoke's second port.
+  current from the hub (the isolator about 0.05 A). VPforce advises
+  against cheap hubs: take a multi-TT hub (one transaction translator a
+  port), or plug the controller into the PC. The wheel's Nano is the
+  yoke's second port. With the isolator the order of plugging in does
+  not matter: no current from the 24 V side can reach the USB cable.
 - **Power:** a 24 V PSU of its own for the controller, in a printed box
   ([Power supply](psu.md); VPforce: 15 A for two axes; the controller
   also feeds the two 12 V fans, about 0.2 A together), with a cut-off
   switch (an emergency stop) on the motor power within the pilot's
   reach, on the desk or the panel, not on the case: in the PSU's cable,
-  which goes into the case's back to the board's PWR terminals.
+  which goes into the case's back to the board's PWR terminals. The
+  switch breaks the +24 V only; the ground stays connected.
 
 ## Views
 

@@ -163,6 +163,10 @@ as boards resetting and needles losing their home):
   boards or the servo from the USB 5 V before the diode. Put a 470 uF
   capacitor across a servo's supply at the servo.
 - Short cables of a decent gauge (thin ones drop voltage).
+- Multi-TT (a transaction translator for each port): the Nanos and the
+  VPforce controller are full speed (12 Mbit/s) devices, and behind a
+  single-TT hub they all share one 12 Mbit/s link. VPforce advises
+  against other hubs; its controller can also go straight into the PC.
 
 ## Power (later)
 
