@@ -40,47 +40,49 @@
 // bars take it into the desk and the frame (ffb.md).
 //
 // Cooling: two 60 mm 12 V fans on the controller's FAN1 and FAN2 (JST XH
-// 2 pin; the Rhino's fans start at 50 C motor temperature): the pitch fan
-// under the back hood's top over the pitch motor, blowing down onto it;
-// the roll fan on the roll motor's mount, on the motor's right side
-// (rf_*), riding with it and blowing onto it, its lead in the drag chain
-// with the motor's cables. The air comes in through the top's grille and
-// slots in the case's right side and leaves through slots in the bay's
-// panel and the front hood's sides. Fan values MEASURE.
+// 2 pin; the Rhino's fans start at 50 C motor temperature), each on its
+// motor's mount, blowing onto the motor: the pitch fan under a plate over
+// the pitch motor (pf_*), the roll fan on the motor's right side (rf_*),
+// riding with it, its lead in the drag chain with the motor's cables. The
+// hoods carry nothing: they lift off with nothing to unplug. The air comes
+// in through the top's grille and slots in the case's right side and
+// leaves through slots in the bay's panel and the front hood's sides. Fan
+// values MEASURE.
 //
-// Electronics and cables, all inside the case: the VPforce board on a
-// printed shelf (shelf) at the back left, over the pitch belt and clear
-// of everything that moves; a printed bay (bay) between the bars at the
-// back, on the left bar: its back panel is the case's back wall there,
-// with the three cables that come in (the kit's USB-B socket for the
-// board, the PSU's cable, the yoke's USB cable, each tied to an anchor),
-// and a riser up to the shelf behind the rear stops. The moving cables
+// Electronics and cables, all inside the case, all at the back right, so
+// no cable crosses the base: the VPforce board on a printed shelf (shelf)
+// on the right bar's top behind the rear stop, behind the roll motor's
+// reach and right of the pitch motor's plugs; a printed bay (bay) between
+// the bars on the right bar's inner side: its back panel is the case's
+// back wall there, with the three cables that come in (the kit's USB-B
+// socket for the board, the PSU's cable, the yoke's USB cable, each tied
+// to an anchor), its front holds the drag chain's fixed end, and its
+// flange backs the right rear stop block. The moving cables
 // (the roll motor's power and data, the roll fan's lead, the yoke's USB)
 // go through a
 // drag chain lying on its side on the desk under the carriage, bending in
 // a U in the desk's plane (chain_*, MEASURE; its bend chain_usb_k times
 // the USB cable), the moving run under the tube's axis, the fixed run
-// right of it, its fixed end on a printed mount (chain_end) on the right
-// bar; from there the fixed cables run back under the carrier and across
-// under the pitch motor. A printed carrier (carrier) on the rear bridge's
+// right of it, its fixed end on the bay's front; from there the fixed
+// cables run back under the carrier and up to the shelf (cable_up). A
+// printed carrier (carrier) on the rear bridge's
 // back takes the USB cable out of the tube's end over a saddle (usb_r)
 // down into the chain's moving end and the roll motor's cables from its
 // back; it stays within the gap (cable_gap) between the carriage, all in,
 // and the pitch motor, its underside sloping up over the chain's fixed
 // run. A printed bushing (cable_bush) in the tube's back end keeps the
-// USB cable on the axis there; the 60T is held by two screws in the
-// tube's wall, so nothing crosses the bore and the tube turns round the
-// cable. The pitch motor's cables go over its top (a tie round it) to the
-// shelf; the pitch fan's lead hangs on tie anchors under the back hood's
-// top (fan_ties), clear of the roll motor. The pitch fan stays on the back
-// hood: unplug it before lifting it.
+// USB cable on the axis there; the 60T is held by screws in the tube's
+// wall, so nothing crosses the bore and the tube turns round the cable.
+// The pitch motor's cables go from its back straight to the board, the
+// pitch fan's lead from its plate's end.
 //
 // Everything stays under the instruments: the case (two printed hoods,
 // open at the bottom) is case_h high, as wide as the bed and as deep as
 // the pitch motor behind the roll motor's reach needs (the frame's desk
 // part is as long as that), the tube at the frame's column height
 // (shaft_z). Stops: the idler block and the pitch motor mount on the left
-// bar, two stop blocks on the right one (rubber pads, bump), the roll stops
+// bar, two stop blocks on the right one (rubber pads, bump; the rear one
+// backed by the bay), the roll stops
 // an M6's head on the 60T pulley against two lugs on the carriage (+-95
 // degrees; VPforce's software range +-90).
 //
@@ -94,7 +96,8 @@
 // - 2x VPforce 57BLF03 motor, the VPforce controller, 24 V PSU (15 A)
 // - 2x MGN12 rail 300 mm with 2x MGN12C block each (4 blocks)
 // - 2x 2040 extrusion (bar_len, the frame's crossbar length), 4 corner
-//   brackets 2020, M5 screws and T-nuts; M3 T-nuts for the rails
+//   brackets 2020, M5 screws and T-nuts, a DIN 125 washer under each M5
+//   into the bars (m5_slip); M3 T-nuts for the rails
 // - aluminium round tube 25 x 5 (tube_len; any 6060/6063, the wheel's
 //   control tube)
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
@@ -105,10 +108,10 @@
 // - 4x M5 x 16 (the 60T, into threads in the tube's wall), M6 x 20 and a
 //   thin M6 nut (the roll stop), M3, M4 and M5 screws (ffb.md), 3 mm
 //   rubber pads
-// - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 4x M3 x 25 + nut (pitch
-//   fan), 4x M3 x 20 button head (roll fan, self tapping into its plate)
+// - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 8x M3 x 20 button head
+//   (the fans, self tapping into their plates)
 // - drag chain 7 x 7 mm inside (chain_*), chain_links links with its end
-//   links; M3 screws (carrier, shelf, chain ends), M2.5 (board), cable ties
+//   links; M3 screws (carrier, chain ends), M2.5 (board), cable ties
 // - a high-flex mini USB cable for the wheel (it bends in the chain)
 
 include <usb.inc.scad>
@@ -140,6 +143,7 @@ roll_max = 95;               // mechanical roll stops, +- degrees (software +-90
 f_lean = 300;                // N down on the wheel, the tube all out
 t_stop = 20;                 // N.m by hand against the roll stops
 f_stop = 300;                // N by hand against the pitch stops
+f_plug = 30;                 // N pressing a plug onto the board
 
 // --- HTD 5M belts and pulleys, 15 mm belts, MEASURE the bought pulleys ---
 htd = 5;                     // pitch
@@ -175,6 +179,11 @@ bar_len = 500;               // the frame's crossbar_len
 bar_i = 46000;               // 2040's moment of inertia on edge, mm^4
 alu_e = 70000;
 print_allow = 15;            // MPa, printed PETG (4 walls, 40 %) in bending, short loads
+// the printed blocks on the bars (the stop blocks, the idler block, the
+// pitch tensioning block, the bay) hold by friction, M5 into T-nuts: an
+// M5 keeps only the clamp the PETG under its washer carries for good
+petg_hold = 10;              // MPa, PETG under a washer for good (the clamp creeps down to it), MEASURE: tighten again after a week
+mu_bar = 0.25;               // PETG on the bars' aluminium, MEASURE
 
 // --- Tube (the wheel's control tube, yoke.scad), bearings, MEASURE ---
 tube_od = 25;
@@ -272,7 +281,7 @@ case_back = case_front + case_d;
 wheel_y = -95.5;             // the wheel's middle, the tube all in (frame: yoke_reach)
 yoke_hub = 20;               // the wheel's hub front from its middle (yoke.scad yoke_d / 2)
 bump = 3;                    // rubber pads on the stops
-cable_gap = 16;              // behind the rear stops: room for the carrier and the riser
+cable_gap = 16;              // behind the rear stops: room for the carrier
 mot_plug = 15;               // a motor's plugs and its wires' bend behind its back, MEASURE
 // bars and rails
 z_rail = bar.y;
@@ -309,6 +318,7 @@ rp_flange = [2, 2.8];        // thickness, over the OD
 rp_hub_d = 58;               // round the screws' heads
 rp_hub = [rp_y - rp_teeth / 2 - rp_flange[0], rp_y + 19];   // hub's front (the front flange's face) and back
 rp_bolt_y = rp_y + 14.5;     // the four M5 screws into the tube
+rp_sleeve = car_l - br_t;    // its sleeve behind the hub reaches bearing B's inner ring (the back spacer)
 screw_tip = tube_od / 2 - tube_wall + screw_short;   // their ends from the axis
 screw_seat = screw_tip + tube_screw[1];              // their heads' seats
 rp_flange_r = od(z_roll[1]) / 2 + rp_flange[1];
@@ -362,7 +372,7 @@ idl_y = case_front + wall + 1 + 15;      // the idler's axis
 fan = [60, 15];              // size, thickness
 fan_holes = 50;              // its screw holes, square
 fan_i = 0.1;                 // A at 12 V, each
-fan_screw = 25;              // M3 through the wall and the fan, nut inside
+fan_screw = 20;              // M3 button head from the fan's motor side through it, self tapping into its plate
 fan_grille = 56;             // the grille's diameter
 fan_gap = 5;                 // air between a fan and its motor, at least
 // The roll mount (carriage coordinates): its front arm on the front
@@ -403,7 +413,7 @@ pm_y1 = pm_y + dv_hw + 3;    // its back
 // into the bar's slots), the screw against a pad on the mount's front
 pt = [-bar_dx - bar.x / 2 - 12.5, -bar_dx - bar.x / 2];   // x
 pt_y = [stop_r - 21, stop_r - 1];
-pt_z = [5, 38];
+pt_z = [4, 38];
 pts = [-bar_dx - bar.x / 2 - 6, 20];    // the screw's axis (x, z)
 // the idler block reaches in over the free space between the bars, so its
 // two 608s are far apart and the rod's overhang to the pulley short
@@ -425,18 +435,17 @@ clamp_bolt_x = arm_x + 4.5;
 // case
 case_split = case_front + case_d / 2;
 tab = [8, 8];                // seam tabs: out of the wall, along y
-pf = [pm_face + mot_len / 2, pm_y + 2];         // pitch fan's middle (x, y), under the top, behind the roll motor's plugs
-pf_z = case_h - wall - fan.y;                   // its underside
+// the pitch fan on the pitch motor mount: under a plate reaching from
+// the mount's plate over the motor, blowing down onto it
+pf = [pm_face + mot_len / 2, pm_y + 2];         // its middle (x, y)
+pf_z = pb_z + mot_sq / 2 + fan_gap;             // its underside
+pf_t = 3;                                       // the plate over it
+pf_knee = pf.x - fan.x / 2 - 2;                 // the knee under the plate, from the mount's plate to here (x)
 vent = [3, 6];               // side slots: width, pitch
 vent_z = [60, 115];
 vent_y = [case_front + wall + 30, case_split - 20];   // the front hood's sides, clear of the seam tabs
 vent_yb = [case_split + 20, case_back - 40];          // the back hood's right side (in for the roll fan)
-// the pitch fan's lead: tie anchors under the back hood's top (x, y, the
-// tie's tunnel along x: 0, along y: 90), from the fan forward left of the
-// roll motor's reach to the board (the roll fan's lead is in the chain)
-fan_ties = [[-30, 380, 90], [-30, 320, 90]];
 fan_lead_d = 2;              // the roll fan's lead (2 wires) in the chain, MEASURE
-fan_lead_z = case_h - wall - 3;              // the leads under the top
 // the carrier on the rear bridge's back (carriage coordinates): its plate,
 // the USB cable's saddle, the chain's moving end
 c_t = 4;                     // plate
@@ -469,42 +478,41 @@ chain_len = travel + PI * chain_r;           // between the end links
 chain_links = ceil(chain_len / chain_pitch);
 function chain_ym(pos) = car_y(pos) + mov_end;
 function chain_yc(pos) = (chain_yf + chain_ym(pos) - travel) / 2;   // the bend's centre
-// the fixed end's mount (chain_end) on the right bar's inner side, in
-// front of the rear stop block: a flange on the bar (two M5 into its lower
-// slot), a floor, the end link's tab, a tongue back under the carrier with
-// a tie anchor for the fixed cables (x, y)
+// the bay on the right bar's inner side, its front against the rear stop
+// block's back (it backs the stop): a flange on the bar (two M5 into its
+// lower slot), a floor, the panel in the back wall with the cables; in
+// front of the stop block it holds the chain's fixed end: a flange on the
+// bar (two M5), a floor, the end link's tab, joined to the rest by a
+// tongue under the carrier left of the stop block's flange, with a tie
+// anchor for the fixed cables
 ce_bar = bar_dx - bar.x / 2;                 // the bar's inner side
-ce_y = [chain_yf - 24, stop_r - 1];
-ce_tongue = [[chain_xf - 9, ce_bar - 7], [ce_y[1], stop_r + 34]];   // x, y: left of the stop block's flange
-ce_tie = [chain_xf + 8, stop_r + 27];         // the tie anchor// the bay: floor, a flange on the left bar, the riser up to the shelf (a
-// channel open at the back, in front of the pitch motor), the chain's
-// fixed end and the panel in the back wall with the cables
-bay_x = [-bar_dx + bar.x / 2 + 0.5, -20];    // from the left bar to the panel's right end
+ce_y = [chain_yf - 24, stop_r - 1];          // the chain end's flange
+bay_y0 = stop_r + 20;                        // the flange's front: the rear stop block's back
+bay_fl = 4;                                  // the flange's thickness
+ce_tongue = [[chain_xf - 9, ce_bar - 7], [ce_y[1], bay_y0 + 14]];   // x, y: left of the stop block's flange
+ce_tie = [chain_xf + 8, stop_r + 27];         // the tie anchor
+bay_x = [18, ce_bar - 0.5];                  // the panel: from its left end to the bar
 bay_floor_t = 3;
 bay_panel_h = 39;
-riser = [[-73, -50], [stop_r, stop_r + cable_gap - 3]];   // x, y
-riser_t = 5;                                 // its side walls
-riser_groove = 1.5;                          // the tie straps' grooves in its front (3 mm in front of the carriage, all in)
-riser_ties = [25, 55];                       // the ties up its front (z)
-riser_tie_w = riser[0][1] - riser[0][0] - 2 * riser_t - 2;   // round the cables in it
-ub_x = -62;                                  // the USB-B socket
+ub_x = 58;                                   // the USB-B socket
 ub_z0 = bay_floor_t + 3;                     // its underside
-psu_x = -42;                                 // the PSU's cable
-yu_x = -29;                                  // the yoke's USB cable
-fixed_y = stop_r + 30;                       // the fixed cables run across behind the rear stops here
-// the shelf over the pitch belt, in front of the pitch motor mount
-shelf_z = 88;                                // its underside
-shelf_t = 3;
-shelf_wall = [3, 15];                        // its walls: thickness, height over the floor
-shelf_x = [case_x[0] + wall + 2, -55];
-shelf_y = [case_split + tab.y + 3, stop_r - 1];
-shelf_tab = [pm_plate[0] + 0.5, pm_plate[0] + pm_plate[1] - 0.5];   // its tab up the pitch motor plate's front (x)
-shelf_pin = [20, 8];                         // M3 grub screw into the plate's front, through the tab (the mount slides): length, in the plate
-shelf_screw_z = shelf_z + shelf_t + 5;
-standoff = 4;
-board_at = [shelf_x[1] - shelf_wall[0] - board_wire - board.x, shelf_y[1] - 3 - board.y];   // its corner (x, y)
+psu_x = 41;                                  // the PSU's cable
+yu_x = 28;                                   // the yoke's USB cable
+// the shelf on the right bar's top behind the rear stop block (two M5
+// into its top slot, their heads under the board), the board on
+// standoffs, turned round: its terminals towards the pitch motor's back
+// (the wires in from -x), its USB to the case's side, the fan headers to
+// the front; the fixed cables come up through its front left corner
+// (cable_up) and run on it round the board
+shelf_z = bar.y;                             // its underside: on the bar
+shelf_t = 4;
+shelf_y = [bay_y0 + 1, case_back - wall - 1];
+standoff = m5_head[1] + board_under + 1;     // the screws' heads under the board
+board_at = [pm_face + mot_len + mot_plug + 2 + board_wire, shelf_y[1] - board.y];   // its corner (x, y): right of the pitch motor's plugs
 board_z = shelf_z + shelf_t + standoff;      // its underside
-
+shelf_x = [board_at.x - board_wire, board_at.x + board.x + 13];
+shelf_screws = [shelf_y[0] + 8, shelf_y[1] - 10];   // the M5 (y), at bar_dx
+cable_up = [(shelf_x[0] + board_at.x) / 2, (shelf_y[0] + board_at.y) / 2];   // the fixed cables up to the shelf (x, y)
 // --- Derived numbers, echoed (ffb.md) ---
 r_rm = pd(z_roll[0]) / 2;
 r_pp = pd(z_pitch) / 2;
@@ -588,6 +596,18 @@ ts_bear = ts_force / ts_area;
 // friction not counted)
 rm_block_sigma = dv_pull[2] * ((dv_front + mot_a) / 2 - (fa[0] - rp_y)) / ((rm_z + dv_hw - z_beam) * pow(rw_x1 - rw_x, 2) / 6);
 fa_post_tau = ts_force[1] / ((fa_post[1] - fa_post[0]) * (fa_post_z[1] - fa_post_z[0]));   // the post on the bridge's face, in shear
+// the blocks on the bars hold by friction, m5_slip an M5's (its clamp
+// crept down to petg_hold under its washer): [load, M5s] for the pitch
+// tensioning block (the pitch belt's pull for good), the idler block (the
+// belt's pull with the pilot's, or the stop by hand; it is also the left
+// front stop), the rear stop (the right stop block and the bay behind it)
+m5_slip = mu_bar * petg_hold * PI / 4 * (m5_washer[0] * m5_washer[0] - m5 * m5);
+bar_holds = [[ts_force[0], 2], [max(idl_load, f_stop), 4], [f_stop, 2 + 2]];
+bay_bear = f_stop / (bay_fl * (bar.y * 0.6 - 5));   // the bay's flange's front on the stop block's flange (from z 5)
+// the 60T's sleeve and the front spacer: the tube's thrust, the stop by hand
+sleeve_sigma = f_stop / (PI / 4 * (brg_ring * brg_ring - pow(tube_od + 0.4, 2)));
+// the shelf, a plug pressed at its edge left of the bar
+shelf_sigma = 6 * f_plug * (ce_bar - shelf_x[0]) / ((shelf_y[1] - shelf_y[0]) * shelf_t * shelf_t);
 echo(roll = [str("ratio ", roll_ratio, ":1"), str("peak ", roll_peak, " N.m"), str(roll_peak / grip_r * 1000, " N at the grips"),
              str("hold ", roll_hold, " N.m: ", i_roll_hold, " A"), str("motor turns ", 2 * 90 * roll_ratio / 360),
              str("belt centres ", rm_c), str(z_roll[0], "T wrap ", wrap_m, " deg, ", teeth_m, " teeth"), str("belt peak ", roll_belt_peak, " N")]);
@@ -599,6 +619,10 @@ echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MP
 echo(idler = [str(idl_load, " N on the idler"), str("608s ", idl_out, " / ", idl_in, " N"), str("wall behind the outer seat ", idl_tear, " MPa in shear")],
      idler_rod = idl_rod[1] - idl_rod[0]);
 echo(tensioning_screws = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa"), str("roll ", ts_force[1], " N, ", ts_bear[1], " MPa, its post ", fa_post_tau, " MPa in shear")]);
+echo(bar_blocks = [str("an M5 holds ", m5_slip, " N"), str("pitch tensioning block ", bar_holds[0][0], " of ", bar_holds[0][1] * m5_slip, " N"),
+                   str("idler block ", bar_holds[1][0], " of ", bar_holds[1][1] * m5_slip, " N"), str("rear stop ", bar_holds[2][0], " of ", bar_holds[2][1] * m5_slip, " N"),
+                   str("the bay's flange on the stop block ", bay_bear, " MPa")]);
+echo(printed = [str("the 60T's sleeve ", sleeve_sigma, " MPa"), str("shelf ", shelf_sigma, " MPa")]);
 echo(stops = [str("roll stop ", lug_force, " N: lug ", lug_sigma, " MPa, the screw in the 60T ", stop_bear, " MPa, bending ", stop_sigma, " MPa"),
               str("60T screws ", screw_force, " N each, ", seat_bear, " MPa on the hub")]);
 echo(motor_drives = [str("pull on a motor's shaft: at rest ", dv_pull[2], " / ", dv_pull[3], " N (roll / pitch), at the peak ", dv_pull[0], " / ", dv_pull[1], " N"),
@@ -607,11 +631,12 @@ echo(motor_drives = [str("pull on a motor's shaft: at rest ", dv_pull[2], " / ",
                      str("motor face from the pulley's middle ", mot_a, " mm")]);
 echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(cables = [str("drag chain ", chain_links, " links (", chain_len, " mm) and two end links"),
-               str("bend centre ", chain_yc(1), " to ", chain_yc(0)), str("riser ", riser), str("board ", board_at, " z ", board_z)]);
+               str("bend centre ", chain_yc(1), " to ", chain_yc(0)), str("shelf ", shelf_x, " ", shelf_y), str("board ", board_at, " z ", board_z)]);
 chain_way = chain_links * chain_pitch + 2 * chain_end_l + path_len(roll_fixed_pts());   // into the chain's moving end to the board
 echo(cable_lengths = [str("roll motor's, motor to board ", round(path_len(roll_cable_pts()) + chain_way), " mm"),
                       str("pitch motor's ", round(path_len(pitch_cable_pts())), " mm"),
-                      str("roll fan's lead ", round(path_len(roll_fan_pts()) + chain_way), " mm"), str("pitch fan's lead ", round(path_len(pitch_fan_pts())), " mm")]);
+                      str("roll fan's lead ", round(path_len(roll_fan_pts()) + chain_way), " mm"), str("pitch fan's lead ", round(path_len(pitch_fan_pts())), " mm"),
+                      str("the kit's USB-B cable ", round(path_len(usbb_pts())), " mm")]);
 echo(tube_len = tube_len, car_y = [car_y0, car_y1], rails = [stop_f, stop_r], pm_y = pm_y, roll_motor = [rm_x, rm_z]);
 
 // --- Checks ---
@@ -635,7 +660,7 @@ assert(max(pul_flange_d) + 2 <= mot_boss[0] - 2, "Housing's bore wider than the 
 // the roll mount: on the bridge, clear of the 60T, the stop screw and the belt
 assert(abs(rp_y + dv_arm_out - br_t) < 0.01, "Roll's front arm not on the front bridge");
 assert(rp_y + dv_front >= rp_hub[1] + 0.5 || rm_x - dv_hw - slot >= rp_hub_d / 2 + 2, "Roll motor housing runs into the 60T's hub");
-assert(rm_x - dv_hw - slot >= brg_ring / 2 + 3, "Roll motor housing runs into the back spacer");
+assert(rm_x - dv_hw - slot >= brg_ring / 2 + 3, "Roll motor housing runs into the 60T's sleeve");
 assert(rp_y + dv_front - 0.5 >= rp_hub[0] + rp_teeth + 2 * rp_flange[0] || rm_x - dv_hw >= rp_flange_r + 2, "Roll motor housing runs into the 60T");
 assert(rm_z + dv_hw <= case_h - wall - 1, "Roll motor housing hits the case's top");
 assert(rm_z - dv_hw >= z_beam, "Roll motor housing in the right beam");
@@ -679,22 +704,25 @@ assert(rf_y - fan.x / 2 >= rm_face && rf_y + fan.x / 2 <= rm_face + mot_len, "Ro
 assert(rm_z + fan.x / 2 <= case_h - wall - 1, "Roll fan hits the case's top");
 assert(rw_x1 + slot + 1 <= case_x[1] - wall, "Roll fan's plate runs into the case's side");
 assert(rf_gap >= 1.65 + 0.5, "No room for the roll fan's screw heads");
-// the pitch mount: off the rail, clear of the case and the riser
+// the pitch mount: off the rail, clear of the case
 assert(pm_y1 + slot <= case_back - wall - 1, "Pitch mount hits the case's back");
 assert(pb_x - pul_w / 2 - 1 >= case_x[0] + wall + 3, "Pitch pulley runs into the case's side");
-assert(pb_z + dv_hw <= pf_z - 2 && pb_z - dv_hw >= z_rail, "Pitch motor housing: in the pitch fan, or under the bar's top");
-assert(pm_y - dv_hw - slot >= riser[1][1] + 1, "Pitch motor housing runs into the riser");
+assert(pb_z - dv_hw >= z_rail, "Pitch motor housing under the bar's top");
 assert(ts[1] >= pm_y0 + slot - pt_y[0] + ts_jam + 1, "Pitch tensioning screw too short");
 assert(pt_y[1] - pt_y[0] - ts_pocket[1] - ts_washer[1] >= 8, "Pitch tensioning block too thin behind the nut");
 assert(pts[0] + ts_pocket[0] / cos(30) / 2 + 0.5 <= -bar_dx - bar.x / 2 && pts[0] - ts_pocket[0] / cos(30) / 2 - 1 >= pt[0], "Pitch tensioning nut's pocket off its block");
-assert(shelf_pin[0] - shelf_pin[1] - 2 * slot - 0.2 >= 4.8 / 2, "Shelf's pin out of its tab");
 assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the wheel");
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
 assert(bridge_sigma <= print_allow, "Carriage bridges too weak where they reach the blocks");
 assert(idl_out <= b608_c0 / 1.5, "Idler bearings overloaded");
 assert(idl_tear <= print_allow / 3, "Idler block's bearing seats too weak");   // shear, along the layers
-assert(max(ts_bear) <= print_allow, "Tensioning nuts press too hard on their pockets");   // compression
+assert(max(ts_bear) <= print_allow / 3, "Tensioning nuts press too hard on their pockets");   // compression, the pretension, all the time
+assert(fa_post_tau <= print_allow / 3, "Roll tensioning post too weak");   // shear, all the time
+for (h = bar_holds) assert(h[0] <= h[1] * m5_slip, "A block on the bars slips");
+assert(bay_bear <= print_allow, "The bay's flange too thin to back the rear stop");
+assert(sleeve_sigma <= print_allow, "The 60T's sleeve or the front spacer too thin for the tube's thrust");
+assert(shelf_sigma <= print_allow, "Shelf too thin for a plug pressed on");
 assert(idl_xo <= -bar_dx - bar.x / 2 && idl_xi - b608[2] >= -bar_dx + bar.x / 2, "Idler block does not span the bar");
 assert(idl_xi + collar.y <= -(tube_od + 9) / 2 - 10, "Idler rod's collar near the tube");
 assert(z_web >= 10, "Bridge webs too close to the desk");
@@ -734,34 +762,26 @@ assert(case_x[1] - wall - tab.x >= bar_dx + bar.x / 2 + 1, "Right seam tab runs 
 assert(shaft_z + rp_flange_r + 2 <= case_h - wall - 10, "Roll pulley hits the case's top seam tabs");
 assert(pm_y + dv_hw + slot + 2 <= case_back - wall, "Pitch motor runs into the case's back");
 assert(case_back + 12 <= bar_len, "Case's back tabs off the bars");
-// fans: the pitch fan over its motor, in the back hood, behind the roll
-// motor's reach (all in, with its plugs)
-assert(pf_z - fan_gap >= pb_z + mot_sq / 2 && pf_z - fan_gap >= pb_z + dv_hw, "Pitch fan sits on its motor");
-assert(pf.y - fan.x / 2 >= case_split && pf.y + fan.x / 2 <= case_back - wall, "Pitch fan off the back hood's top");
-assert(pf.x + fan.x / 2 + 2 <= rm_cable.x - 2.5 - slot || pf.y - fan.x / 2 >= car_y1 + rm_face + mot_len + mot_plug + 1, "Pitch fan runs into the roll motor");
-assert(pf.y - fan.x / 2 >= car_y1 + car_l + 2, "Pitch fan runs into the carriage");
-assert(fan_screw >= wall + fan.y + 3, "Fan screws too short");
-// the pitch fan lead's tie anchors: in the back hood, clear of the roll
-// motor (all in, with its plugs and cables), the pitch fan, the board and
-// the shelf
-for (t = fan_ties) let(hx = t[2] == 0 ? 3 : 4, hy = t[2] == 0 ? 4 : 3) {
-   assert(t.y - hy >= case_split + tab.y + 2, "Fan lead's tie anchor off the back hood");
-   assert(t.x + hx + 3 <= rm_cable.x - 2.5 - slot || t.y - hy >= car_y1 + rm_face + mot_len + mot_plug + 3, "Fan lead's tie anchor in the roll motor's way");
-   assert(t.y + hy + 2 <= pf.y - fan.x / 2 || t.x - hx >= pf.x + fan.x / 2 + 2 || t.x + hx <= pf.x - fan.x / 2 - 2, "Fan lead's tie anchor runs into the pitch fan");
-   assert(t.x - hx >= board_at.x + board.x + board_wire || t.y - hy >= board_at.y + board.y + 2 || case_h - wall - tie_anchor_h >= board_z + board.z + board_up + 2,
-          "Fan lead's tie anchor over the board");
-}
+// fans: the pitch fan under its plate over its motor, clear of the roll
+// motor (all in, with its cables) and the carriage, its plate under the
+// case's top; the screws self tap into the plates, their heads in the gap
+assert(pf_z - fan_gap >= pb_z + mot_sq / 2, "Pitch fan sits on its motor");
+assert(pf.y - fan.x / 2 >= pm_y0 && pf.y + fan.x / 2 <= pm_y1, "Pitch fan's plate off its mount");
+assert(pf_knee >= pm_plate[0] + pm_plate[1] + 5, "Pitch fan's plate has no knee");
+assert(pf_z + fan_screw <= case_h - wall - 1 && pf_z + fan.y + pf_t <= case_h - wall - 2, "Pitch fan's plate or screws hit the case's top");
+assert(pf.x + fan.x / 2 + 2 <= rm_cable.x - 2.5 - slot || pf.y - fan.x / 2 - slot >= car_y1 + rm_face + mot_len + mot_plug + 1, "Pitch fan runs into the roll motor");
+assert(pf.y - fan.x / 2 - slot >= car_y1 + car_l + 2, "Pitch fan runs into the carriage");
+assert(fan_screw >= fan.y + min(pf_t, rf_t) && fan_screw <= fan.y + max(pf_t, rf_t) + 3 && min(fan_gap, rf_gap) >= 1.65 + 0.5, "Fan screws: too short or too long, or no room for their heads");
 assert(vent_y[0] < vent_y[1] && vent_yb[0] < vent_yb[1] && vent_z[1] <= case_h - wall - 10, "Side vents do not fit");
-// the roll motor's cables up its left side, over the pitch motor and its cables
-assert(rm_cable.y - 2.5 >= pb_z + mot_sq / 2 + 3 + 2.5 + 2 && rm_cable.y + 2.5 <= case_h - wall - 2, "Roll motor's cables run into the pitch motor's or the case's top");
+// the roll motor's cables up its left side, over the pitch motor
+assert(rm_cable.y - 2.5 >= pb_z + mot_sq / 2 + 2 && rm_cable.y + 2.5 <= case_h - wall - 2, "Roll motor's cables run into the pitch motor or the case's top");
 // electronics and cables: the carrier between the carriage (all in) and
-// the pitch motor, clear of the rear stop block, the riser and the
-// chain's fixed end
-assert(car_y1 + c_back <= pm_y - mot_sq / 2 - 3, "Carrier runs into the pitch motor");
+// the pitch motor, within the gap behind the rear stops, clear of the
+// rear stop block and the chain's fixed end
+assert(car_y1 + c_back <= pm_y - mot_sq / 2 - 3 && car_y1 + c_back <= stop_r + cable_gap, "Carrier runs into the pitch motor, or out of its gap");
 assert(c_x[1] <= bar_dx - bar.x / 2 - 6 - 3, "Carrier runs into the rear stop block");
-assert(c_x[0] >= riser[0][1] + 3, "Carrier runs into the riser");
 assert(c_bottom(chain_xf - chain_out.y / 2) >= chain_out.x + 3, "Carrier runs over the chain's fixed run and its cables");
-assert(c_bottom(ce_tongue[0][0]) >= tie_anchor_h + 3, "Carrier runs over the chain end's tongue");
+assert(c_bottom(ce_tongue[0][0]) >= tie_anchor_h + 3, "Carrier runs over the bay's tongue");
 assert(usb_ties[0] + tie.x / 2 + 3 <= usb_ties[1] - tie.x / 2 && usb_ties[1] + tie.x / 2 <= usb_c.y, "USB cable's ties off the saddle");
 for (t = rm_ties) assert(t.y - tie.x / 2 - 3 >= c_bottom(t.x + 1 + tie.y + 5), "Roll motor cables' ties off the carrier");
 assert(c_x[1] >= rm_x - mot_sq / 2 + 10, "The roll motor's cables do not reach the carrier");
@@ -778,32 +798,32 @@ assert(chain_r >= chain_usb_k * cable_d, "Drag chain bends the USB cable too tig
 assert(PI / 4 * (cable_d * cable_d + 2 * mot_wire_d[0] * mot_wire_d[0] + 2 * mot_wire_d[1] * mot_wire_d[1] + fan_lead_d * fan_lead_d) <= chain_fill * chain_in.x * chain_in.y
        && cable_d + mot_wire_d[0] + 0.5 <= min(chain_in), "Cables do not fit the drag chain");
 // its fixed run right of the moving one, under the carriage (the keels'
-// and webs' bottoms over it), its end's mount on the right bar
+// and webs' bottoms over it), its end on the bay's front on the right bar
 assert(chain_xf + chain_out.y / 2 + 0.2 + 3 + 2 <= ce_bar - 3, "Chain's fixed end off its mount");
 assert(ce_tongue[0][1] <= bar_dx - bar.x / 2 - 6 - 1 && ce_tie.x + 3 <= ce_tongue[0][1] && ce_tie.y + 4 <= ce_tongue[1][1], "Chain end's tongue runs into the rear stop block");
 assert(ce_y[1] <= stop_r - 1, "Chain end's flange runs into the rear stop block");
-assert(fixed_y - 6 >= car_y1 + c_back && fixed_y + 6 <= case_back - wall - 15, "The fixed cables' way across under the pitch motor");
-// the bay and the riser: behind the carriage, in front of the pitch motor,
-// under it at the back
-assert(riser[1][0] >= car_y1 + car_l + 2, "Riser in the carriage's way");
-assert(riser_groove >= tie_t + 0.2 && riser_groove <= 3 - 1.2, "Riser's tie grooves do not take the straps");
-assert(riser[1][1] <= pm_y - mot_sq / 2 - 1, "Riser runs into the pitch motor");
-assert(riser[0][0] >= bay_x[0] + 1 && riser[0][1] - riser[0][0] - 2 * riser_t >= 10, "Riser does not fit");
-assert(bay_panel_h <= pb_z - mot_sq / 2 - 2, "Bay's panel runs into the pitch motor");
-assert(ub_x - usbb.x / 2 - 2 >= bay_x[0] + 3 && yu_x + cable_d / 2 + 6.5 <= bay_x[1], "Cables off the bay's panel");
+// the bay: behind the carrier (all in), against the rear stop block, its
+// panel under the pitch motor's plugs, the cables and the socket on it
+assert(bay_y0 >= car_y1 + c_back + 2, "Bay in the carrier's way");
+assert(bay_panel_h <= pb_z - mot_sq / 2 - 2, "Bay's panel runs into the pitch motor's plugs");
+assert(yu_x - cable_d / 2 - 6.5 >= bay_x[0] && psu_x - psu_d / 2 - 6.5 >= yu_x + cable_d / 2 + 0.5
+       && ub_x - usbb.x / 2 - 2 >= psu_x + psu_d / 2 + 1 && ub_x + usbb.x / 2 + 2 <= bay_x[1] - bay_fl - 1, "Cables off the bay's panel");
 assert(ub_z0 + usbb.y + 2 <= bay_panel_h, "USB-B socket off the panel");
-// the shelf: over the pitch belt, clear of the roll pulley and the
-// bridges (45: their tops' half width), in the case, under its top
-assert(shelf_z >= pb_z + r_pp + belt_t - pld + 2 && shelf_z >= pb_z + pul_flange_d[1] / 2 + 2, "Shelf sits on the pitch belt");
-assert(-shelf_x[1] >= rp_flange_r + 3 && -shelf_x[1] >= 45 + 3, "Shelf runs into the roll pulley or the bridges");
-assert(shelf_x[0] >= case_x[0] + wall + 1 && shelf_y[0] >= case_split + tab.y + 3, "Shelf runs into the case or its seam tabs");
-assert(shelf_tab[0] >= pm_plate[0] && shelf_tab[1] <= pm_plate[0] + pm_plate[1], "Shelf's tab off the pitch motor plate");
-assert(board_at.x >= shelf_x[0] + shelf_wall[0] + 1 && board_at.y >= shelf_y[0] + shelf_wall[0] + 1, "Board off the shelf");
-assert(standoff >= board_under + 1, "Board's solder on the shelf");
+// the shelf: behind the rear stop block, in the case; the board on it
+// clear of the roll motor's reach (all in, with its plugs), its wires
+// clear of the pitch motor's plugs; the cables' way up between the
+// carrier (all in) and the shelf, left of the stop block
+assert(shelf_y[0] >= stop_r + 20 + 0.5 && shelf_y[1] <= case_back - wall - 0.5 && shelf_x[1] <= case_x[1] - wall - 1, "Shelf runs into the rear stop block or the case");
+assert(board_at.y >= car_y1 + rm_face + mot_len + mot_plug + 2, "Board in the roll motor's reach");
+assert(board_at.x - board_wire >= pm_face + mot_len + mot_plug + 2, "Board's wires in the pitch motor's plugs");
+assert(board_at.x + board.x + 7 <= shelf_x[1] && board_at.y >= shelf_y[0] + 10, "Board off the shelf, or no room for the cables round it");
+assert(standoff >= m5_head[1] + board_under, "Board's solder on the shelf's screws");
+for (y = shelf_screws) assert(y - m5_head[0] / 2 >= shelf_y[0] + 1 && y + m5_head[0] / 2 <= shelf_y[1] - 1, "Shelf's screws off it");
 assert(board_z + board.z + board_up <= case_h - wall - 3, "Board's parts hit the case's top");
-assert(pf.y - fan.x / 2 >= riser[1][1] + 0.5, "Pitch fan over the shelf");
+assert(cable_up.x - 6 >= pm_face + mot_len + mot_plug + 1 && cable_up.y - 7 >= car_y1 + c_back + 2 && cable_up.x + 6 <= ce_tongue[0][1], "The cables' way up to the shelf");
 // tube and wheel
 assert(rp_hub_d / 2 + 2 <= od(z_roll[1]) / 2 - tooth_h, "Hub wider than the 60T's teeth' roots");
+assert(rp_sleeve > rp_hub[1] && abs(rp_sleeve - (brg_b - brg.z / 2)) < 0.01, "The 60T's sleeve does not reach bearing B");
 assert(car_y0 - (case_front + wall) >= 30, "Front blocks do not fit");
 // the 60T's screws: their heads' seats in the hub, their ends in the tube's
 // wall (none in the bore); the bushing's flange in front of the saddle
@@ -813,8 +833,9 @@ assert(tube_end + bush_flange + 1 <= usb_y0, "Cable bushing runs into the saddle
 // bed
 assert(case_x[1] - case_x[0] <= bed.x && case_d / 2 <= bed.y && case_h <= 255, "Case piece too big for the bed");
 assert(bar_dx + blk.x / 2 - arm_x <= bed.x && car_l <= bed.y, "Carriage too big for the bed");
-assert(shelf_x[1] - shelf_x[0] <= bed.x && riser[1][1] - shelf_y[0] <= bed.y, "Shelf too big for the bed");
-assert(bay_x[1] - bay_x[0] <= bed.x && case_back - riser[1][0] + 1 <= bed.y, "Bay too big for the bed");
+assert(shelf_x[1] - shelf_x[0] <= bed.x && shelf_y[1] - shelf_y[0] <= bed.y, "Shelf too big for the bed");
+assert(ce_bar - bay_x[0] <= bed.x && case_back - ce_y[0] <= bed.y, "Bay too big for the bed");
+assert(rp_sleeve - rp_hub[0] <= 255, "The 60T too tall for the printer");
 
 // --- Colours (views) ---
 c_print = "#e07b39";
@@ -956,8 +977,9 @@ module roll_pulley() {
             cylinder(r1 = od(z_roll[1]) / 2 - tooth_h, r2 = rp_flange_r, h = rp_flange[0], $fn = 120);
          translate([0, rp_y - rp_teeth / 2, shaft_z]) rotate([-90, 0, 0]) linear_extrude(rp_teeth) htd_pulley_2d(z_roll[1]);
          along_y(rp_hub_d, rp_hub[0], rp_hub[1]);
+         along_y(brg_ring, rp_hub[1] - 0.01, rp_sleeve);   // the sleeve to bearing B's inner ring
       }
-      along_y(tube_od + 0.3, rp_hub[0] - 1, rp_hub[1] + 1);
+      along_y(tube_od + 0.3, rp_hub[0] - 1, rp_sleeve + 1);
       // four M5 x 16 90° apart, into threads in the tube's wall, heads
       // sunk (each hole guides the 4.2 mm drill through both walls);
       // nothing crosses the bore; the stop screw passes in front of the
@@ -994,9 +1016,9 @@ module cable_bush() {
    }
 }
 
-// between the 60T's hub and the bearings' inner rings: the tube's axial
-// load both ways
-spacers = [[br_t, rp_hub[0]], [rp_hub[1], car_l - br_t]];
+// between bearing A's inner ring and the 60T's hub (its sleeve reaches
+// bearing B's): the tube's axial load both ways
+spacers = [[br_t, rp_hub[0]]];
 module spacer(s) {
    difference() {
       along_y(brg_ring, s[0], s[1]);
@@ -1094,13 +1116,7 @@ module roll_motor_mount() {
          hull() for (s = [-slot, slot]) translate([bar_dx + i * blk_holes.x / 2 + s, y + blk.y / 2 + j * blk_holes.y / 2, z_beam - 1])
             cylinder(d = m3_head[0] + 1, h = m3_head[1] + 1.5);
       // the roll fan's grille and its screws' pilots in the plate
-      translate([rw_x1 + 1, rf_y, rm_z]) rotate([0, -90, 0]) linear_extrude(rf_t + 2) {
-         intersection() {
-            circle(d = fan_grille);
-            for (x = [-fan_grille / 2 : 5 : fan_grille / 2]) translate([x - 1.5, -fan_grille / 2]) square([3, fan_grille]);
-         }
-         for (i = [-1, 1], j = [-1, 1]) translate([i, j] * fan_holes / 2) circle(d = m3_pilot);
-      }
+      translate([rw_x1 + 1, rf_y, rm_z]) rotate([0, -90, 0]) linear_extrude(rf_t + 2) fan_grille_2d(m3_pilot);
    }
 }
 
@@ -1117,7 +1133,7 @@ module pitch_tension_block() {
          cylinder(d = ts_washer[0], h = ts_washer[1] + 0.01);
       for (z = [10, 30]) {
          along_x(m5, pt[0] - 1, pt[1] + 1, pt_y[0] + 6, z);
-         along_x(m5_head[0] + 0.5, pt[0] - 1, pt[1] - 6, pt_y[0] + 6, z);
+         along_x(m5_washer[0] + 0.3, pt[0] - 1, pt[1] - 6, pt_y[0] + 6, z);   // the head on a washer
       }
    }
 }
@@ -1128,7 +1144,9 @@ module pitch_tension_block() {
 // bar, the housing (the pulley's hub in its bore, the motor on its inner
 // side, screwed on from outside), a flange down the bar's side (4 M5 into its side slots, slotted along y: the
 // mount slides along the bar, pushed back by the tensioning screw on its
-// pad); its front is the left rear stop. Printed on its front
+// pad); its front is the left rear stop. The pitch fan hangs under a
+// plate from its top over the motor (a knee under it beside the fan), so
+// it slides with it. Printed on its front
 module pitch_motor_mount() {
    bx = -bar_dx - bar.x / 2;              // the bar's outer side
    y0 = pm_y0;
@@ -1145,15 +1163,21 @@ module pitch_motor_mount() {
          for (y = [y0, y1 - 6]) translate([bx - 6, y, z_rail + 6])
             rotate([90, 0, 0]) translate([0, 0, -6]) linear_extrude(6)
                polygon([[0, 0], [pm_plate[0] - bx + 6, 0], [pm_plate[0] - bx + 6, 45]]);
+         // the pitch fan's plate over the motor, up from the plate, a knee
+         // under it beside the fan (over the motor's top); from the front,
+         // so they print on it
+         fy = pf.y + fan.x / 2 - y0;
+         translate([pm_plate[0], y0, pb_z]) cube([pm_plate[1], fy, pf_z + fan.y + pf_t - pb_z]);
+         translate([pm_plate[0], y0, pf_z + fan.y]) cube([pf.x + fan.x / 2 - pm_plate[0], fy, pf_t]);
+         translate([pm_plate[0], y0, pb_z + mot_sq / 2 + 2]) cube([pf_knee - pm_plate[0], fy, pf_z + fan.y - pb_z - mot_sq / 2 - 1.99]);
       }
+      translate([pf.x, pf.y, pf_z + fan.y - 1]) linear_extrude(pf_t + 2) fan_grille_2d(m3_pilot);
       dv_pitch() {
          dv_inner_cut(pul_flange_d[1]);
          dv_pulley_cut(pul_flange_d[1]);
       }
       for (y = [y0 + 18, y1 - 12], z = [10, 30])
          hull() for (s = [-slot, slot]) translate([bx - 7, y + s, z]) rotate([0, 90, 0]) cylinder(d = m5, h = 10);
-      // the shelf's pin: an M3 grub screw into the plate's front
-      translate([(shelf_tab[0] + shelf_tab[1]) / 2, y0 - 1, shelf_screw_z]) rotate([-90, 0, 0]) cylinder(d = m3_pilot, h = shelf_pin[1] + 1);
    }
 }
 
@@ -1274,26 +1298,29 @@ module carrier() {
    }
 }
 
-// --- Bay: between the bars at the back, on the left bar ---
+// --- Bay: between the bars at the back, on the right bar ---
 
 module bay() {
    yb = case_back - wall;                          // the panel's inside
+   fx = ce_bar - 0.5 - bay_fl;                     // the flange's inner side
+   tx = chain_xf + chain_out.y / 2 + 0.2;          // the chain's fixed run's outer side, the tab
    difference() {
       union() {
-         // floor: under the riser, along the left bar, along the panel
-         translate([bay_x[0], riser[1][0], 0]) cube([riser[0][1] + 4 - bay_x[0], yb - riser[1][0], bay_floor_t]);
-         translate([bay_x[0], yb - 24, 0]) cube([bay_x[1] - bay_x[0], 24, bay_floor_t]);
-         // flange on the left bar's inner side
-         translate([bay_x[0], riser[1][0], 0]) cube([3, yb - 2 - riser[1][0], 24]);
-         // riser: a channel open at the back (the pitch motor closes it)
-         translate([riser[0][0], riser[1][0], 0]) cube([riser[0][1] - riser[0][0], 3, shelf_z]);
-         for (x = [riser[0][0], riser[0][1] - riser_t]) translate([x, riser[1][0], 0]) cube([riser_t, riser[1][1] - riser[1][0], shelf_z]);
+         // the chain's end: flange on the bar's inner side, floor, the end
+         // link's tab; the tongue back under the carrier to the floor
+         translate([ce_bar - 3, ce_y[0], 0]) cube([3, ce_y[1] - ce_y[0], bar.y / 2]);
+         translate([tx, ce_y[0], 0]) cube([ce_bar - tx, ce_y[1] - ce_y[0], 3]);
+         translate([tx, chain_yf - 1, 0]) cube([3, chain_end_l + 2, chain_out.x - 0.5]);
+         translate([ce_tongue[0][0], ce_tongue[1][0] - 1, 0]) cube([ce_tongue[0][1] - ce_tongue[0][0], ce_tongue[1][1] - ce_tongue[1][0] + 1, 3]);
+         translate([ce_tie.x, ce_tie.y, 0]) tie_anchor();
+         // behind the stop block: the floor, the flange against its back
+         translate([bay_x[0], bay_y0, 0]) cube([fx - bay_x[0] + 0.01, yb - bay_y0, bay_floor_t]);
+         translate([fx, bay_y0, 0]) cube([bay_fl, yb - bay_y0, bar.y * 0.6]);
          // panel, the USB-B socket's cradle, tie anchors
          translate([bay_x[0], yb, 0]) cube([bay_x[1] - bay_x[0], wall, bay_panel_h]);
          translate([ub_x - usbb.x / 2 - 2, yb - usbb.z - 2, 0]) cube([usbb.x + 4, usbb.z + 2, ub_z0 + usbb.y - 2]);
-         translate([psu_x + psu_d / 2 + 3.5, yb - 12, 0]) tie_anchor();
-         translate([yu_x + cable_d / 2 + 3.5, yb - 12, 0]) tie_anchor();
-         translate([riser[0][1] - riser_t - 4, riser[1][1] + 14, 0]) tie_anchor();
+         translate([psu_x - psu_d / 2 - 3.5, yb - 12, 0]) tie_anchor();
+         translate([yu_x - cable_d / 2 - 3.5, yb - 12, 0]) tie_anchor();
       }
       // the socket: through the panel, its body in the cradle, open at the
       // top, a tie under it round the cradle
@@ -1302,73 +1329,35 @@ module bay() {
       // the cables' slots, open at the bottom (laid in from below)
       translate([psu_x - psu_d / 2 - 0.3, yb - 1, -1]) cube([psu_d + 0.6, wall + 2, bay_floor_t + psu_d + 1.5]);
       translate([yu_x - cable_d / 2 - 0.3, yb - 1, -1]) cube([cable_d + 0.6, wall + 2, bay_floor_t + cable_d + 1.5]);
-      // air out over the cables
-      for (x = [psu_x - 8 : 6 : yu_x + 4]) translate([x - 1.5, yb - 1, 20]) cube([3, wall + 2, bay_panel_h - 24]);
-      // M5 into T-nuts in the bar's lower inner slot
-      for (y = [riser[1][0] + 25, yb - 15]) translate([bay_x[0] - 1, y, 10]) rotate([0, 90, 0]) cylinder(d = m5, h = 10);
-      // the shelf's M3 into the riser's walls
-      for (x = [riser[0][0], riser[0][1] - riser_t]) translate([x + riser_t / 2, (riser[1][0] + 3 + riser[1][1]) / 2, shelf_z - 12]) cylinder(d = m3_pilot, h = 13);
-      // ties up the riser's front: their straps in grooves in its face
-      // (the carriage comes within 3 mm of it), their heads inside
-      for (z = riser_ties) {
-         translate([0, riser[1][0] - 1, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(5)
-            tie_slots_2d((riser[0][0] + riser[0][1]) / 2, z, riser_tie_w);
-         translate([(riser[0][0] + riser[0][1]) / 2 - riser_tie_w / 2 - 2 - tie.y, riser[1][0] - 1, z - tie.x / 2])
-            cube([riser_tie_w + 4 + 2 * tie.y, 1 + riser_groove, tie.x]);
-      }
-   }
-}
-
-// --- Chain end: the drag chain's fixed end on the right bar ---
-
-module chain_end() {
-   tx = chain_xf + chain_out.y / 2 + 0.2;          // the fixed run's outer side, the tab
-   difference() {
-      union() {
-         // flange on the bar's inner side, floor, the end link's tab
-         translate([ce_bar - 3, ce_y[0], 0]) cube([3, ce_y[1] - ce_y[0], bar.y / 2]);
-         translate([tx, ce_y[0], 0]) cube([ce_bar - tx, ce_y[1] - ce_y[0], 3]);
-         translate([tx, chain_yf - 1, 0]) cube([3, chain_end_l + 2, chain_out.x - 0.5]);
-         // the tongue back under the carrier, the fixed cables' tie anchor
-         translate([ce_tongue[0][0], ce_tongue[1][0] - 1, 0]) cube([ce_tongue[0][1] - ce_tongue[0][0], ce_tongue[1][1] - ce_tongue[1][0] + 1, 3]);
-         translate([ce_tie.x, ce_tie.y, 0]) tie_anchor();
-      }
+      // air out over the cables and the socket
+      for (x = [yu_x - 4 : 6 : ub_x + 4]) translate([x - 1.5, yb - 1, 20]) cube([3, wall + 2, bay_panel_h - 24]);
       // M5 into T-nuts in the bar's lower inner slot
       for (y = [ce_y[0] + 7, ce_y[1] - 7]) translate([ce_bar - 4, y, bar.y / 4]) rotate([0, 90, 0]) cylinder(d = m5, h = 10);
+      for (y = [bay_y0 + 20, yb - 26]) translate([fx - 1, y, bar.y / 4]) rotate([0, 90, 0]) cylinder(d = m5, h = 10);
       // the end link's screws
       for (h = chain_end_holes) translate([tx - 1, chain_yf + chain_end_l - h, chain_z]) rotate([0, 90, 0]) cylinder(d = m3, h = 10);
    }
 }
 
-// --- Shelf: the board, over the pitch belt, on the riser and the pitch
-// motor mount ---
+// --- Shelf: the board, on the right bar's top behind the rear stop ---
 
 module shelf() {
    z1 = shelf_z + shelf_t;
    difference() {
       union() {
          translate([shelf_x[0], shelf_y[0], shelf_z]) cube([shelf_x[1] - shelf_x[0], shelf_y[1] - shelf_y[0], shelf_t]);
-         // over the riser
-         translate([riser[0][0], shelf_y[1] - 10, shelf_z]) cube([riser[0][1] - riser[0][0], riser[1][1] - shelf_y[1] + 10, shelf_t]);
-         // walls: left, right, front
-         translate([shelf_x[0], shelf_y[0], z1]) cube([shelf_wall[0], shelf_y[1] - shelf_y[0], shelf_wall[1]]);
-         translate([shelf_x[1] - shelf_wall[0], shelf_y[0], z1]) cube([shelf_wall[0], shelf_y[1] - shelf_y[0], shelf_wall[1]]);
-         translate([shelf_x[0], shelf_y[0], z1]) cube([shelf_x[1] - shelf_x[0], shelf_wall[0], shelf_wall[1]]);
-         // tab up the pitch motor plate's front
-         translate([shelf_tab[0], stop_r - 5, shelf_z]) cube([shelf_tab[1] - shelf_tab[0], 4.8, shelf_screw_z + 5 - shelf_z]);
          // standoffs
          for (p = board_holes()) translate([p.x, p.y, z1 - 0.01]) cylinder(d = 7, h = standoff + 0.01);
       }
       for (p = board_holes()) translate([p.x, p.y, z1 + 1]) cylinder(d = m25_pilot, h = standoff);
-      // the cables up out of the riser
-      translate([riser[0][0] + riser_t, riser[1][0] + 3, shelf_z - 1]) cube([riser[0][1] - riser[0][0] - 2 * riser_t, 20, shelf_t + 2]);
-      for (x = [riser[0][0], riser[0][1] - riser_t]) translate([x + riser_t / 2, (riser[1][0] + 3 + riser[1][1]) / 2, shelf_z - 1]) cylinder(d = m3, h = shelf_t + 2);
-      translate([(shelf_tab[0] + shelf_tab[1]) / 2, stop_r - 6, shelf_screw_z]) rotate([-90, 0, 0]) cylinder(d = m3 + 0.1, h = 10);   // the pin
-      // ties along the walls
-      for (y = [shelf_y[0] + 20, shelf_y[0] + 50]) translate([shelf_x[0] + shelf_wall[0] + 3, y, shelf_z - 1]) {
-         cube([tie.y, tie.x, shelf_t + 2]);
-         translate([0, 0, 0]) translate([8, 0, 0]) cube([tie.y, tie.x, shelf_t + 2]);
-      }
+      // the cables' way up: its front left corner cut away
+      translate([shelf_x[0] - 1, shelf_y[0] - 1, shelf_z - 1]) cube([board_at.x - shelf_x[0], board_at.y - shelf_y[0] - 1, shelf_t + 2]);
+      // M5 into T-nuts in the bar's top slot
+      for (y = shelf_screws) translate([bar_dx, y, shelf_z - 1]) cylinder(d = m5, h = shelf_t + 2);
+      // ties: the cables along its left edge and its front and right edges
+      for (y = [board_at.y + 12, board_at.y + 40]) translate([shelf_x[0] + 2, y, shelf_z - 1]) for (dx = [0, 8]) translate([dx, 0, 0]) cube([tie.y, tie.x, shelf_t + 2]);
+      for (x = [board_at.x + 10, board_at.x + 32]) translate([x, shelf_y[0] + 1.5, shelf_z - 1]) for (dy = [0, 7]) translate([0, dy, 0]) cube([tie.x, tie.y, shelf_t + 2]);
+      for (y = [board_at.y + 12, board_at.y + 40]) translate([shelf_x[1] - 11, y, shelf_z - 1]) for (dx = [0, 7]) translate([dx, 0, 0]) cube([tie.y, tie.x, shelf_t + 2]);
    }
 }
 // the board's holes on the shelf (x, y)
@@ -1379,12 +1368,12 @@ function board_holes() = [for (i = [-1, 1], j = [-1, 1])
 
 // a fan's grille and screw holes (2D, its middle at the origin): slots
 // along the local y
-module fan_grille_2d() {
+module fan_grille_2d(holes = 0) {
    intersection() {
       circle(d = fan_grille);
       for (x = [-fan_grille / 2 : 5 : fan_grille / 2]) translate([x - 1.5, -fan_grille / 2]) square([3, fan_grille]);
    }
-   for (i = [-1, 1], j = [-1, 1]) translate([i, j] * fan_holes / 2) circle(d = m3);
+   if (holes > 0) for (i = [-1, 1], j = [-1, 1]) translate([i, j] * fan_holes / 2) circle(d = holes);
 }
 // the side slots (2D in y, z)
 module vents_2d(yr = vent_y) {
@@ -1448,16 +1437,14 @@ module case_back_hood() {
          case_box(case_split, case_back);
          translate([case_x[0], case_back - wall, 0]) cube([case_x[1] - case_x[0], wall, case_h]);
          case_seam_tabs(1);
-         // tie anchors for the fans' leads, hanging from the top
-         for (t = fan_ties) translate([t.x, t.y, case_h - wall + 0.01]) mirror([0, 0, 1]) rotate(t[2]) tie_anchor();
          case_bar_tabs(case_back, 1);
       }
       case_notches(case_back - wall, case_back);
       // the bay's panel (the cables in)
       translate([bay_x[0] - 0.5, case_back - wall - 1, -1]) cube([bay_x[1] - bay_x[0] + 1, wall + 2, bay_panel_h + 1.5]);
-      // the pitch fan's grille in the top; air in for the roll fan through
-      // the right side (slots along z: printed upright)
-      translate([pf.x, pf.y, case_h - wall - 1]) linear_extrude(wall + 2) fan_grille_2d();
+      // the grille in the top over the pitch fan; air in for the roll fan
+      // through the right side (slots along z: printed upright)
+      translate([pf.x, pf.y, case_h - wall - 1]) linear_extrude(wall + 2) fan_grille_2d();   // over the pitch fan
       translate([case_x[1] - wall - 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(wall + 2) vents_2d(vent_yb);
       case_seam_holes();
    }
@@ -1519,13 +1506,14 @@ module tube_part(cy) {
    }
 }
 
-// the VPforce board on the shelf, its terminal block on the +x edge,
-// the fan headers on the +y edge
+// the VPforce board on the shelf, turned round: its terminal block on
+// its +x edge (to -x), the fan headers on its +y edge (to -y), its USB
+// on its -x edge (to +x)
 module board_part() {
-   translate([board_at.x, board_at.y, board_z]) {
+   translate([board_at.x + board.x, board_at.y + board.y, board_z]) rotate(180) {
       color("#2f4a2c") difference() {
          cube(board);
-         for (p = board_holes()) translate([p.x - board_at.x, p.y - board_at.y, -1]) cylinder(d = m25, h = 5);
+         for (i = [-1, 1], j = [-1, 1]) translate([(board.x + i * board_hole_pitch.x) / 2, (board.y + j * board_hole_pitch.y) / 2, -1]) cylinder(d = m25, h = 5);
       }
       color("#1f6b3a") translate([board.x - 10, 10, board.z]) cube([9, board.y - 20, board_plug_h]);
       color("#eeeeee") for (x = [14, 26]) translate([x, board.y - 7, board.z]) cube([8, 6, board_plug_h - 2]);
@@ -1556,36 +1544,45 @@ function path_len(p) = len(p) < 2 ? 0 : sum_list([for (i = [0 : len(p) - 2]) nor
 function sum_list(v, i = 0) = i >= len(v) ? 0 : v[i] + sum_list(v, i + 1);
 // the cables' ways (they draw the views and give the lengths): the roll
 // motor's from its back down the carrier into the chain (carriage
-// coordinates), from the chain's fixed end back under the carrier, across
-// under the pitch motor, up the riser to the terminals; the wheel's USB
-// cable from the fixed end to its slot, over the frame's rear rail
-function riser_x() = (riser[0][0] + riser[0][1]) / 2;
-function riser_y() = (riser[1][0] + 3 + riser[1][1]) / 2;
-function terminals() = [board_at.x + board.x + 6, board_at.y + 30, board_z + 6];
+// coordinates), from the chain's fixed end back under the carrier past
+// the bay's tie anchor, up through the shelf's corner (cable_up) to the
+// terminals; the wheel's USB cable from the fixed end to its slot, over
+// the frame's rear rail
+function terminals() = [board_at.x - 6, board_at.y + 30, board_z + 6];
+function board_usb() = [board_at.x + board.x - 4, board_at.y + board.y - 16.5, board_z + board.z + 8];
 function roll_cable_pts() = [[rm_x - 12, rm_face + mot_len + 4, rm_z + 8], [rm_cable.x, rm_face + mot_len + 4, rm_cable.y],
    [rm_cable.x, car_l + c_t + 8, rm_cable.y], [rm_ties[0].x, car_l + c_t + 3, rm_ties[0].y], [rm_ties[1].x, car_l + c_t + 3, rm_ties[1].y], [rm_ties[2].x, car_l + c_t + 3, rm_ties[2].y],
    [3, car_l + c_t + 3, usb_z1], [2, car_l - 2, chain_z], [2, mov_end, chain_z]];
-function roll_fixed_pts() = [[chain_xf - 1, chain_yf + chain_end_l - 2, chain_z], [chain_xf - 3, fixed_y - 12, 4], [chain_xf - 15, fixed_y, 4],
-   [-40, fixed_y, 6], [riser_x(), riser[1][1] + 6, 6], [riser_x(), riser_y(), 10], [riser_x(), riser_y(), shelf_z + 8],
-   [riser_x(), shelf_y[1] - 4, board_z + 6], terminals()];
-function usb_fixed_pts() = [[chain_xf + 1, chain_yf + chain_end_l - 2, chain_z], [chain_xf + 1, fixed_y - 10, cable_d / 2],
-   [chain_xf - 12, fixed_y + 4, cable_d / 2], [yu_x + 12, fixed_y + 6, cable_d / 2], [yu_x, fixed_y + 20, bay_floor_t + cable_d / 2],
-   [yu_x, case_back - wall - 12, bay_floor_t + cable_d / 2], each over_rail(yu_x, cable_d)];
+function up_pts(dx) = [[cable_up.x + dx, cable_up.y + 2, 5], [cable_up.x + dx, cable_up.y, 10], [cable_up.x + dx, cable_up.y, shelf_z + shelf_t + 3]];
+function roll_fixed_pts() = concat([[chain_xf - 1, chain_yf + chain_end_l - 2, chain_z], [chain_xf - 3, stop_r + 12, 4], [ce_tie.x - 5, ce_tie.y, 4]],
+   up_pts(2), [[cable_up.x + 2, terminals().y - 12, board_z + 4], terminals()]);
+function usb_fixed_pts() = [[chain_xf + 1, chain_yf + chain_end_l - 2, chain_z], [chain_xf + 1, stop_r + 12, cable_d / 2],
+   [ce_tie.x - 9, ce_tie.y + 8, bay_floor_t + cable_d / 2], [yu_x + 6, case_back - wall - 40, bay_floor_t + cable_d / 2],
+   [yu_x, case_back - wall - 25, bay_floor_t + cable_d / 2], [yu_x, case_back - wall - 12, bay_floor_t + cable_d / 2], each over_rail(yu_x, cable_d)];
+// the kit's USB-B cable: from the socket up through the shelf's corner,
+// along its front and right edges to the board's USB
+function usbb_pts() = let(yf = (shelf_y[0] + board_at.y) / 2, z = shelf_z + shelf_t + 2, yb = case_back - wall)
+   concat([[ub_x, yb - usbb.z, ub_z0 + usbb.y / 2], [ub_x, yb - usbb.z - 10, ub_z0 + usbb.y / 2], [cable_up.x - 2, cable_up.y + 8, 4]],
+      up_pts(-2), [[cable_up.x + 4, yf, z], [shelf_x[1] - 6, yf, z], [shelf_x[1] - 6, board_usb().y, z], board_usb()]);
+// the PSU's cable: from its slot up through the shelf's corner to PWR
+function psu_pts() = let(yb = case_back - wall)
+   concat([[psu_x, yb - 20, bay_floor_t + psu_d / 2], [cable_up.x, cable_up.y + 8, 5]], up_pts(0), [[cable_up.x, terminals().y - 25, board_z + 4], terminals() + [0, -18, 0]]);
 // out of the back wall at the floor, up over the frame's rear rail (a 2020
 // across behind the bars' ends)
 function over_rail(x, d) = [[x, case_back + 6, d / 2], [x, bar_len - 3, bar.x + d / 2 + 1], [x, bar_len + bar.x + 20, bar.x + d / 2 + 1]];
-// the fans' leads, past the tie anchors to FAN1 and FAN2 on the board
-function fan_header(i) = [board_at.x + [18, 30][i], board_at.y + board.y - 4, board_z + board.z + board_plug_h];
+// the fans' leads to FAN1 and FAN2 on the board
+function fan_header(i) = [board_at.x + board.x - [18, 30][i], board_at.y + 4, board_z + board.z + board_plug_h];
 // (the roll fan's from the fan over the motor's back, with its cables
 // into the chain: carriage coordinates)
 function roll_fan_pts() = concat([[rf_x + fan.y / 2, rf_y + fan.x / 2 - 4, rm_z + fan.x / 2 - 4], [rf_x - 2, rm_face + mot_len + 4, rm_z + fan.x / 2 - 4]],
    [for (i = [1 : len(roll_cable_pts()) - 1]) roll_cable_pts()[i]]);
-function pitch_fan_pts() = [[pf.x + fan.x / 2 - 4, pf.y - fan.x / 2 + 4, pf_z - 1], [fan_ties[0].x + 5, fan_ties[0].y + 8, fan_lead_z],
-   [fan_ties[0].x + 5, fan_ties[1].y - 5, fan_lead_z], fan_header(0)];
-// the pitch motor's from its back over its top to the terminals
-function pitch_cable_pts() = let(top = pb_z + dv_hw + 3)
-   [[pm_face + mot_len + 4, pm_y, pb_z], [pm_face + mot_len + 4, pm_y, top], [pm_face + mot_len - 20, pm_y, top],
-    [riser_x(), stop_r + 8, top], [riser_x(), shelf_y[1] - 6, board_z + 8], terminals()];
+// the pitch fan's from its corner past the pitch motor's plugs, behind the
+// roll motor's reach
+function pitch_fan_pts() = [[pf.x + fan.x / 2 - 4, pf.y - fan.x / 2 + 8, pf_z + fan.y - 3], [pf.x + fan.x / 2 + 3, pf.y - fan.x / 2 + 8, pf_z + fan.y - 3],
+   [pm_face + mot_len + mot_plug + 4, fan_header(0).y + 8, pf_z + 2], [fan_header(0).x, fan_header(0).y + 3, fan_header(0).z + 12], fan_header(0)];
+// the pitch motor's from its back straight to the terminals
+function pitch_cable_pts() = [[pm_face + mot_len + 4, pm_y, pb_z], [pm_face + mot_len + mot_plug, pm_y, pb_z - 6],
+   [terminals().x - 6, terminals().y + 6, terminals().z], terminals() + [0, 6, 0]];
 
 // the yoke's USB cable out of the tube's end over the saddle into the
 // chain, and the roll motor's cables from its back (carriage coordinates)
@@ -1599,34 +1596,23 @@ module moving_cables_part() {
    color("#c22") cable(roll_fan_pts(), fan_lead_d);
 }
 // the fixed cables: out of the chain's fixed end back under the carrier
-// and across under the pitch motor to the panel (USB) and up the riser,
-// the pitch motor's over its top (a tie round it), the panel's in, all to
+// and up to the shelf, the wheel's USB cable back to its slot in the
+// panel, the pitch motor's straight to the board, the panel's in, up to
 // the board; the three cables outside the back wall, over the rear rail
 module fixed_cables_part() {
-   yb = case_back - wall;
-   rx = riser_x();
-   ry = riser_y();
-   tb = terminals();
    color("#8a8f96") cable(usb_fixed_pts());
    color("#b03a2e") {
       cable(roll_fixed_pts(), 5);
       cable(pitch_cable_pts(), 5);
    }
-   // the tie round the pitch motor, near its back
-   color("#222") translate([pm_face + mot_len - 12, pm_y, pb_z]) rotate([0, 90, 0]) linear_extrude(3.6, center = true) difference() {
-      square([mot_sq + 2 * tie_t + 5.5, mot_sq + 2 * tie_t], center = true);
-      square([mot_sq, mot_sq], center = true);
-   }
    color("#222") {
-      cable(concat([[psu_x, yb - 20, bay_floor_t + psu_d / 2]], over_rail(psu_x, psu_d)), psu_d);
-      cable([[psu_x, yb - 20, bay_floor_t + psu_d / 2], [rx + 3, riser[1][1] + 10, 5],
-         [rx + 3, ry, 10], [rx + 3, ry, shelf_z + 8], [tb.x, tb.y - 25, tb.z]], psu_d);
-      cable([[ub_x, yb - usbb.z, ub_z0 + usbb.y / 2], [ub_x, yb - usbb.z - 10, ub_z0 + usbb.y / 2], [rx - 3, riser[1][1] + 6, 5],
-         [rx - 3, ry, 10], [rx - 3, ry, shelf_z + 8], [board_at.x - 3, board_at.y + 20, board_z + 5]], 3.5);
+      cable(concat([[psu_x, case_back - wall - 20, bay_floor_t + psu_d / 2]], over_rail(psu_x, psu_d)), psu_d);
+      cable(psu_pts(), psu_d);
+      cable(usbb_pts(), 3.5);
       translate([ub_x, case_back + 15, ub_z0 + usbb.y / 2]) cube([usbb.x - 0.5, 30, usbb.y - 1.5], center = true);
       cable(concat([[ub_x, case_back + 30, ub_z0 + usbb.y / 2]], [for (p = over_rail(ub_x, 4)) if (p.y > case_back + 30) p]), 4);
    }
-   color(c_steel) translate([ub_x - usbb.x / 2, yb - usbb.z, ub_z0]) cube([usbb.x, usbb.z + wall, usbb.y]);
+   color(c_steel) translate([ub_x - usbb.x / 2, case_back - wall - usbb.z, ub_z0]) cube([usbb.x, usbb.z + wall, usbb.y]);
 }
 
 // ===== Assemblies =====
@@ -1675,7 +1661,7 @@ module roll_belt_part(cy) {
       color(c_belt) translate([0, rp_y - belt_w / 2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(belt_w)
          belt_loop_2d([0, shaft_z], pd(z_roll[1]) / 2, [rm_x, rm_z], r_rm);
 }
-// what turns with the tube: the 60T with its stop screw, the spacers, the bush
+// what turns with the tube: the 60T with its stop screw, the spacer, the bush
 module rolled(cy, a) {
    translate([0, cy, 0]) translate([0, 0, shaft_z]) rotate([0, a, 0]) translate([0, 0, -shaft_z]) children();
 }
@@ -1695,12 +1681,12 @@ module fixed_part(bars = true) {
    idler_block_part();
    stops_part();
    pitch_motor_part();
+   pitch_fan_part();
    pitch_tension_block_part();
    idler_part();
    // electronics
    bay_part();
    shelf_part();
-   chain_end_part();
    board_part();
    fixed_cables_part();
 }
@@ -1709,7 +1695,6 @@ module idler_block_part() { color(c_print2) idler_block(); }
 module pitch_tension_block_part() { color(c_print) pitch_tension_block(); }
 module bay_part() { color(c_print) bay(); }
 module shelf_part() { color(c_print2) shelf(); }
-module chain_end_part() { color(c_print) chain_end(); }
 // the stop blocks and the rubber bumpers
 module stops_part() {
    color(c_print2) for (y = [stop_f - 20, stop_r]) translate([bar_dx, y, 0]) stop_block();
@@ -1766,17 +1751,15 @@ module fan_part() {
    }
    color("#505358") cylinder(d = 24, h = fan.y);
 }
-module fans_part() {
+module pitch_fan_part() {
    translate([pf.x, pf.y, pf_z]) fan_part();
+   color("#c22") cable(pitch_fan_pts(), 2);
 }
 
 module case_part() {
-   fans_part();
-   fan_leads_part();
    case_front_part();
    case_back_part();
 }
-module fan_leads_part() { color("#c22") cable(pitch_fan_pts(), 2); }
 module case_front_part() { color(c_case) case_front_hood(); }
 module case_back_part() { color(c_case) case_back_hood(); }
 
@@ -1817,8 +1800,7 @@ module exploded_view(e = 40) {
 // --- Printed parts, on the bed ---
 rotate([90, 0, 0]) carriage(); // Make module carriage
 translate([0, 0, -rp_hub[0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) roll_pulley(); // Make module roll_pulley
-translate([0, 0, -spacers[0][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[0]); // Make module spacer_front
-translate([0, 0, -spacers[1][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[1]); // Make module spacer_back
+translate([0, 0, -spacers[0][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[0]); // Make module spacer
 translate([0, 0, rw_x1]) rotate([0, 90, 0]) roll_motor_mount(); // Make module roll_motor_mount
 translate([0, 0, -pm_y0]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
 translate([0, 0, idl_top]) mirror([0, 0, 1]) idler_block(); // Make module idler_block
@@ -1830,7 +1812,6 @@ translate([0, 0, case_h]) mirror([0, 0, 1]) case_back_hood(); // Make module cas
 translate([0, 0, -c_z0]) carrier(); // Make module carrier
 bay(); // Make module bay
 translate([0, 0, -shelf_z]) shelf(); // Make module shelf
-chain_end(); // Make module chain_end
 translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -shaft_z]) cable_bush(); // Make module cable_bush
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
@@ -1849,7 +1830,6 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 //bay_part(); // Make part bay 0,60,0
 //shelf_part(); // Make part shelf 0,0,40
 //board_part(); // Make part vpforce_board 0,0,60
-//chain_end_part(); // Make part chain_end 40,0,0
 //chain_part(0.5); // Make part drag_chain 40,0,0
 //fixed_cables_part(); // Make part fixed_cables 0,0,0
 //blocks_part(car_y(0.5)); // Make part rail_blocks 0,0,50
@@ -1861,14 +1841,13 @@ translate([0, 0, tube_end + bush_flange]) rotate([-90, 0, 0]) translate([0, 0, -
 //translate([0, car_y(0.5), 0]) bearings_part(0); // Make part bearings 0,0,80
 //tube_part(car_y(0.5)); // Make part tube 0,-80,80
 //roll_pulley_part(car_y(0.5)); // Make part roll_pulley 0,0,110
-//spacers_part(car_y(0.5)); // Make part spacers 0,-30,80
+//spacers_part(car_y(0.5)); // Make part spacer 0,-30,80
 //cable_bush_part(car_y(0.5)); // Make part cable_bush 0,40,80
 //carrier_part(car_y(0.5)); // Make part carrier 0,30,110
 //translate([0, car_y(0.5), 0]) moving_cables_part(); // Make part moving_cables 0,0,80
 //case_front_part(); // Make part case_front 0,-40,200
 //case_back_part(); // Make part case_back 0,40,200
-//fans_part(); // Make part fans 0,40,200
-//fan_leads_part(); // Make part fan_leads 0,40,200
+//pitch_fan_part(); // Make part pitch_fan 0,0,40
 
 //assembled_view(0.5, 0); // Make view main 62,0,-35
 //assembled_view(0.5, 0, case = true); // Make view case 62,0,-35
