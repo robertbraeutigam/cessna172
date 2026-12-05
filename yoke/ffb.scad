@@ -81,7 +81,7 @@
 // part is as long as that), the tube at the frame's column height
 // (shaft_z). Stops: the idler block and the pitch motor mount on the left
 // bar, two stop blocks on the right one (rubber pads, bump), the roll stops
-// a screw in the 60T pulley against two lugs on the carriage (+-95
+// an M6's head on the 60T pulley against two lugs on the carriage (+-95
 // degrees; VPforce's software range +-90).
 //
 // Coordinates: x to the pilot's right (0 the tube's axis, the frame's
@@ -102,8 +102,9 @@
 // - 8x M4 x mot_screw (the motors onto their housings)
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
-// - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
-//   pin), M3, M4 and M5 screws (ffb.md), 3 mm rubber pads
+// - 2x M5 x 16 (the 60T, into threads in the tube's wall), M6 x 20 and a
+//   thin M6 nut (the roll stop), M3, M4 and M5 screws (ffb.md), 3 mm
+//   rubber pads
 // - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 4x M3 x 25 + nut (pitch
 //   fan), 4x M3 x 20 button head (roll fan, self tapping into its plate)
 // - drag chain 7 x 7 mm inside (chain_*), chain_links links with its end
@@ -209,7 +210,7 @@ dv_win = 7;                  // the window over the pulley's grub screws: wide
 // the 60T on the tube: two M5 screws from opposite sides, each in a thread
 // tapped in the tube's near wall (4.2 mm drill, M5 tap), their ends just
 // short of the bore, so nothing crosses it (the wheel's USB cable)
-tube_screw = [5, 10];        // M5 x 10
+tube_screw = [5, 16];        // M5 x 16: long, so the hub's PETG round it takes the stop's torque (seat_bear)
 screw_short = 0.3;           // its end short of the bore
 // the bushing pressed into the tube's back end: the USB cable on the axis
 bush_l = 12;                 // in the tube
@@ -304,15 +305,24 @@ function car_y(pos) = car_y1 - pos * travel;   // pos 0 in, 1 out
 rp_y = br_t - dv_arm_out;
 rp_teeth = 16;
 rp_flange = [2, 2.8];        // thickness, over the OD
-rp_hub_d = 45;
+rp_hub_d = 58;               // round the screws' heads
 rp_hub = [rp_y - rp_teeth / 2 - rp_flange[0], rp_y + 19];   // hub's front (the front flange's face) and back
 rp_bolt_y = rp_y + 14.5;     // the two M5 screws into the tube
 screw_tip = tube_od / 2 - tube_wall + screw_short;   // their ends from the axis
 screw_seat = screw_tip + tube_screw[1];              // their heads' seats
 rp_flange_r = od(z_roll[1]) / 2 + rp_flange[1];
+// the roll stops: an M6 through the 60T's flanges and teeth from the
+// front, a thin nut sunk in its back; its head stands in front of the
+// front flange against two lugs on the front bridge's back, blocks wide
+// across the force (the carriage prints standing on its front bridge, so
+// they bend across their layers)
 stop_pin_r = 38;             // the stop screw's radius
-lug = [10, rp_hub[0] - 1 - br_t];   // stop lugs: diameter, standing out of the bridge (under the stop screw's head)
-lug_a = roll_max + asin(m5_head[0] / 2 / stop_pin_r) + asin(lug[0] / 2 / stop_pin_r);   // from the bottom
+stop_bolt = [6, 20];         // M6 x 20 socket head: through the 60T (front flange, teeth, back flange)
+stop_head = [10, 6];         // its head: diameter, height
+stop_nut = [10, 3.2];        // thin M6 nut (DIN 439): across flats, thickness
+m6 = 6.4;
+lug = [20, 12, rp_hub[0] - 1 - br_t];   // stop lugs: across the force (tangential), radial, standing out of the bridge
+lug_a = roll_max + asin(stop_head[0] / 2 / stop_pin_r) + asin(lug[0] / 2 / stop_pin_r);   // their middles from the bottom
 brg_a = br_t - brg.z / 2;    // bearing A's middle
 brg_b = car_l - br_t + brg.z / 2;
 tube_end = brg_b + brg.z / 2;   // the tube's back end: flush with bearing B's back
@@ -534,6 +544,19 @@ idl_wall = (stop_f - (case_front + wall + 1) - b608[1] - 0.1) / 2;
 idl_tear = idl_out / (idl_wall * (2 * b608[2] + b608[1]));
 lug_force = t_stop / (stop_pin_r / 1000);
 screw_force = t_stop / (tube_od / 2000) / 2;     // each of the 60T's two screws, in shear
+// the stop's torque by hand: the lug bends out of the bridge (across its
+// layers) with the head's force where they overlap; the stop screw in the
+// 60T, pressed into the PETG round it over its length (the nut's pocket
+// not counted), most at the front face (the force e in front of it); the
+// screw bends at the face; the 60T's two screws press the hub's PETG
+// round them from the tube to their heads' seats
+lug_e = rp_hub[0] - (stop_head[1] - 1) / 2 - 1 - br_t;   // the overlap's middle from the bridge's back
+lug_sigma = 6 * lug_force * lug_e / (lug[1] * lug[0] * lug[0]);
+stop_l = stop_bolt[1] - stop_nut[1] - 0.3;       // the screw in the PETG
+stop_e = (stop_head[1] - 1) / 2 + 1;              // the force in front of the front face
+stop_bear = lug_force / (stop_bolt[0] * stop_l) * (1 + 6 * stop_e / stop_l);
+stop_sigma = 32 * lug_force * stop_e / (PI * pow(0.8 * stop_bolt[0], 3));   // at its core
+seat_bear = screw_force / (tube_screw[0] * (screw_seat - (tube_od + 0.3) / 2));
 tube_len = car_y1 + tube_end - (wheel_y + yoke_hub);
 pitch_belt_len = 2 * (pm_y - idl_y) + PI * pd(z_pitch) - (cl[1] - cl[0]) + 2 * clamp_l;
 // the motor pulleys' bearings: a pulley's pull on its shaft (the two
@@ -575,7 +598,8 @@ echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MP
 echo(idler = [str(idl_load, " N on the idler"), str("608s ", idl_out, " / ", idl_in, " N"), str("wall behind the outer seat ", idl_tear, " MPa in shear")],
      idler_rod = idl_rod[1] - idl_rod[0]);
 echo(tensioning_screws = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa"), str("roll ", ts_force[1], " N, ", ts_bear[1], " MPa, its post ", fa_post_tau, " MPa in shear")]);
-echo(stops = [str("roll lug ", lug_force, " N"), str("60T screws ", screw_force, " N each")]);
+echo(stops = [str("roll stop ", lug_force, " N: lug ", lug_sigma, " MPa, the screw in the 60T ", stop_bear, " MPa, bending ", stop_sigma, " MPa"),
+              str("60T screws ", screw_force, " N each, ", seat_bear, " MPa on the hub")]);
 echo(motor_drives = [str("pull on a motor's shaft: at rest ", dv_pull[2], " / ", dv_pull[3], " N (roll / pitch), at the peak ", dv_pull[0], " / ", dv_pull[1], " N"),
                      str("motor's bearings front/rear: at rest ", dv_rest, " N, roll's peak ", dv_roll, " N, pitch's peak ", dv_pitch, " N"),
                      str("shaft at its front bearing ", dv_sigma, " MPa (lever ", dv_l, " mm)"),
@@ -620,7 +644,19 @@ assert(fa_push[0] - slot >= fa_post[1] + 2, "Roll's push lug runs into its post"
 assert(ts[0] >= fa_push[0] + slot - fa_post[0] + ts_jam + 1, "Roll tensioning screw too short");
 // the screw's head: in front of the 60T's front flange, out of the stop screw's sweep
 assert(fa_push[2] + m5_head[0] / 2 <= rp_y - rp_teeth / 2 - rp_flange[0] - 0.2, "Roll tensioning screw's head hits the 60T");
-assert(atan2(fa_push[0] - ts[0] - slot, -(fa_push[1] - shaft_z)) >= lug_a + 15 || norm([fa_push[0] - ts[0] - slot, fa_push[1] - shaft_z]) - m5_head[0] / 2 >= stop_pin_r + m5_head[0] / 2 + 1, "Roll tensioning screw's head in the stop screw's way");
+assert(let(h = [fa_push[0] - ts[0] - slot, fa_push[1] - shaft_z]) atan2(h.x, -h.y) - asin(m5_head[0] / 2 / norm(h)) >= lug_a + asin(lug[0] / 2 / stop_pin_r) + 2
+       || norm(h) - m5_head[0] / 2 >= stop_pin_r + max(lug[1], stop_head[0]) / 2 + 1, "Roll tensioning screw's head on a stop lug or in the stop screw's way");
+// the stop lugs: under the post, left of the front arm (the right one)
+let(c = -cos(lug_a), sn = sin(lug_a)) {
+   assert(shaft_z + (stop_pin_r + lug[1] / 2) * c + lug[0] / 2 * sn <= fa_post_z[0] - 2, "Stop lug runs into the roll tensioning post");
+   assert((stop_pin_r + lug[1] / 2) * sn + lug[0] / 2 * abs(c) <= rm_x - fa_r - slot - 2, "Stop lug runs into the roll mount's front arm");
+}
+// the stops, the stop's torque by hand
+assert(lug_sigma <= print_allow / 3, "Stop lugs bend too much (across their layers)");
+assert(stop_bear <= print_allow && stop_sigma <= 400, "Stop screw too weak in the 60T");
+assert(seat_bear <= print_allow, "The 60T's screws press its hub too hard");
+assert(abs(stop_bolt[1] - (rp_teeth + 2 * rp_flange[0])) <= 0.5, "Stop screw not as long as the 60T");
+assert(stop_pin_r + stop_head[0] / 2 <= od(z_roll[1]) / 2 - tooth_h - 1 && stop_pin_r - stop_head[0] / 2 >= brg_ring / 2 + 2, "Stop screw's head off the 60T's front flange");
 assert(fa_post[1] - fa_post[0] - ts_pocket[1] - ts_washer[1] >= 8, "Roll tensioning post too thin behind the nut");
 assert(fa_post_y >= fa_push[2] + ts_pocket[0] / cos(30) / 2 + 1, "Roll tensioning nut's pocket off its post");
 assert(rw_x >= rm_x + r_rm + belt_t - pld + 1 && rw_x >= rm_x + pul_flange_d[0] / 2 + 1.5, "Roll mount's right block rubs on the belt or the pulley");
@@ -763,7 +799,7 @@ assert(standoff >= board_under + 1, "Board's solder on the shelf");
 assert(board_z + board.z + board_up <= case_h - wall - 3, "Board's parts hit the case's top");
 assert(pf.y - fan.x / 2 >= riser[1][1] + 0.5, "Pitch fan over the shelf");
 // tube and wheel
-assert(shaft_z + rp_hub_d / 2 < br_top, "Hub over the bridge");
+assert(rp_hub_d / 2 + 2 <= od(z_roll[1]) / 2 - tooth_h, "Hub wider than the 60T's teeth' roots");
 assert(car_y0 - (case_front + wall) >= 30, "Front blocks do not fit");
 // the 60T's screws: their heads' seats in the hub, their ends in the tube's
 // wall (none in the bore); the bushing's flange in front of the saddle
@@ -859,7 +895,8 @@ module carriage() {
          // the roll mount's tensioning post on the front bridge's back
          translate([fa_post[0], br_t - 0.01, fa_post_z[0]]) cube([fa_post[1] - fa_post[0], fa_post_y - br_t + 0.01, fa_post_z[1] - fa_post_z[0]]);
          // roll stop lugs on the front bridge's back, either side
-         for (s = [-1, 1]) along_y(lug[0], br_t - 1, br_t + lug[1], s * stop_pin_r * sin(lug_a), shaft_z - stop_pin_r * cos(lug_a));
+         for (s = [-1, 1]) translate([0, 0, shaft_z]) rotate([0, -s * lug_a, 0])
+            translate([-lug[0] / 2, br_t - 1, -stop_pin_r - lug[1] / 2]) cube([lug[0], lug[2] + 1, lug[1]]);
          // clamp arm on the left, under the beam to the rail
          // (between the blocks; over the rail it stays clear of it)
          translate([arm_x, cl[0], arm_z]) cube([arm_in - arm_x, cl[1] - cl[0], pb_back - arm_z]);
@@ -922,11 +959,13 @@ module roll_pulley() {
       // walls); nothing crosses the bore
       along_x(m5, -30, 30, rp_bolt_y, shaft_z);
       for (m = [0, 1]) mirror([m, 0, 0]) along_x(m5_head[0] + 0.5, screw_seat, 30, rp_bolt_y, shaft_z);
-      // stop pin: M5 x 16 into the front flange, at the bottom
-      along_y(m5_pilot, rp_y - rp_teeth / 2 - rp_flange[0] - 1, rp_y + 4, 0, shaft_z - stop_pin_r);
+      // the stop screw: M6 from the front through it, at the bottom, the
+      // thin nut's pocket in its back
+      along_y(m6, rp_hub[0] - 1, rp_y + rp_teeth / 2 + rp_flange[0] + 1, 0, shaft_z - stop_pin_r);
+      translate([0, rp_y + rp_teeth / 2 + rp_flange[0] - stop_nut[1] - 0.3, shaft_z - stop_pin_r]) rotate([-90, 0, 0]) rotate(30) nut_trap_z(stop_nut[0] + 0.3, stop_nut[1] + 1);
       // lightening
       for (a = [45 : 90 : 359]) translate([0, 0, shaft_z]) rotate([0, a, 0])
-         along_y(12, rp_y - 20, rp_y + 20, 33, 0);
+         along_y(12, rp_y - 20, rp_y + 20, 37, 0);   // clear of the hub and the stop screw
    }
 }
 
@@ -1636,7 +1675,7 @@ module rolled(cy, a) {
 module roll_pulley_part(cy, a = 0) {
    rolled(cy, a) {
       color(c_print2) roll_pulley();
-      color(c_steel) along_y(m5_head[0], rp_hub[0] - 4, rp_hub[0], 0, shaft_z - stop_pin_r);
+      color(c_steel) along_y(stop_head[0], rp_hub[0] - stop_head[1], rp_hub[0], 0, shaft_z - stop_pin_r);
    }
 }
 module spacers_part(cy, a = 0) { rolled(cy, a) color(c_print2) for (s = spacers) spacer(s); }
