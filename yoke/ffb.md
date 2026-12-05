@@ -41,17 +41,26 @@ two 2040 bars of the frame's desk part (see
   pretension alone pulls 160-180 N all the time: more than a motor's
   own bearings are meant for (a 57 mm motor of this kind allows about
   75 N, 20 mm from its flange). So no motor carries its belt. Each motor
-  pulley sits on its own 8 mm steel shaft (h6, 67 mm) in two 608
+  pulley sits on its own 8 mm steel shaft (h6, 56 mm) in two 608
   bearings fixed in its mount, one either side of the pulley, and a
-  bellows coupling (8 to 8 mm) joins that shaft to the motor's. The
+  jaw coupling (8 to 8 mm, clamp hubs, a hard spider) joins that shaft
+  to the motor's. The
   belt's whole pull goes into the 608s; the coupling passes the torque
   and nothing else. The motor is screwed to its mount, like any motor:
   four M4 through the housing round the coupling into its flange holes,
   their heads in pockets, so nothing floats and nothing needs setting.
-  The coupling takes up what a printed mount is out of line (a few
-  tenths of a mm, a degree or so). A bellows coupling has no play and is
-  stiff in torsion; a jaw coupling with a rubber spider would have a
-  little, which a force feedback yoke shows as a knock on reversals. The
+  The coupling takes an angle (0.9 degrees) but only 0.09 mm across,
+  so the motor is aligned onto the shaft through it before its screws
+  are tightened (its centring boss has 0.5 mm of play). Each shaft
+  reaches only into its own hub, not into the spider. The spider must
+  sit in the jaws without play: a loose one would show in a force
+  feedback yoke as a knock on reversals. A jaw coupling is softer in
+  torsion than a bellows one (49 N·m/rad: 2.3 degrees at the motor's
+  peak, 0.5 degrees at the wheel, 0.5 mm at the carriage), which is not
+  felt, but it is a spring between the motor and what it moves: if a
+  drive buzzes at strong spring or damper settings, a harder spider
+  (64D) or lower gains cure it. A bellows coupling of the strength
+  needed costs many times more. The
   pulley's stack (a printed ring either side) lies between the two
   608s' inner rings, each 608 against a lip on its far side, so the
   shaft cannot walk. A window in the housing's top reaches the
@@ -198,7 +207,7 @@ reach something that moves:
   thicker and fine stranded, silicone insulated, the data pair twisted:
   the roll motor's bend in the chain). The kit's USB-B cable (30 cm)
   reaches the board. The fans' leads must reach about 90 cm (roll fan,
-  88 cm through the chain: a new lead and JST XH plug) and 18 cm (pitch
+  88 cm through the chain: a new lead and JST XH plug) and 17 cm (pitch
   fan); **unplug the pitch fan from the board before lifting the back
   hood**.
 
@@ -264,7 +273,7 @@ would come within 7 mm of the desk. If the belt still skips, a 16T (3.75:1,
 | holding 50 N | 10.0 A |
 | motor turns over 160 mm | 2.1 |
 | belt peak | 149 N + 90 N pretension = 239 N |
-| open belt | 926 mm (1 m roll) |
+| open belt | 920 mm (1 m roll) |
 
 Pretension, 90 N, at least half the belt's peak pull at the motor (178 N
 roll, 166 N pitch; checked), so the slack strand never goes slack.
@@ -287,10 +296,12 @@ coupling carries no load across.
 
 The 608's static rating is 1370 N (`b608_c0`), checked at half of it:
 far from it. The shaft bends at the pulley at 33 MPa (steel; checked at
-most 150 MPa). The coupling is rated 6.8 N·m (`cpl_t`, MEASURE), 3.4
-times the motor's peak (checked at least twice). The motor's face is
-70.5 mm behind the pulley's middle; its shaft and the pulley's shaft
-each reach half way into the coupling. Less pretension would lower the
+most 150 MPa). The coupling is rated 5 N·m (`cpl_t`; 10 N·m at most),
+2.5 times the motor's peak (checked at least twice); it twists 2.3
+degrees at the peak (`cpl_k`, echoed). The motor's face is 67.5 mm
+behind the pulley's middle; its shaft and the pulley's shaft each reach
+into their own hub, past its clamp screw and short of the spider
+(checked). Less pretension would lower the
 608s' load, but under 89 N the roll belt's slack strand goes slack at
 the peak.
 
@@ -353,7 +364,7 @@ bolted to it, so the belt's pull does not tip it.
 | roll tensioning post on the front bridge (179 N) | 1.0 MPa in shear | printed: 5 MPa allowed | |
 | the motor pulleys' 608s, at the peak (outer / inner) | 108 N / 72 N | static 1370 N | |
 | the motor pulleys' shafts, 8 mm, bending at the pulley (108 N) | 33 MPa | steel | |
-| the couplings, the motor's peak (1.98 N·m) | 3.4 x | rated 6.8 N·m | |
+| the couplings, the motor's peak (1.98 N·m) | 2.5 x | rated 5 N·m | |
 
 The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
@@ -410,14 +421,14 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
 | 6 | 608-2RS bearing, 8 x 22 x 7 | idler (2), the motor pulleys' shafts (2 each) |
 | 1 | 8 mm steel rod, 85 mm, and an 8 mm shaft collar | idler axle |
-| 2 | 8 mm steel rod, h6, ends chamfered, 67.2 mm, a flat ground where the pulley's grub screws bear | the motor pulleys' shafts |
-| 2 | bellows coupling, 8 to 8 mm bore, clamp hubs, at most 26 mm across and 40 mm long, rated 4 N·m or more (e.g. Ruland's aluminium bellows coupling 25.4 x 38.7 mm, 6.8 N·m) | motor to pulley shaft |
+| 2 | 8 mm steel rod, h6, ends chamfered, 55.7 mm, a flat ground where the pulley's grub screws bear | the motor pulleys' shafts |
+| 2 | jaw (plum) coupling RC20-25-8-8, 8 to 8 mm bore, clamp hubs, 20 mm across, 25 mm long, rated 5 N·m (10 N·m at most), no play between spider and jaws | motor to pulley shaft |
 | 8 | M4 x 10 socket head screw | the motors onto their housings |
 | 1 | M3 x 20 grub screw | the shelf's pin in the pitch motor plate |
 | 1 | HTD 5M pulley, 14T, 15 mm belt, 8 mm bore | roll motor |
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 350 mm (70 T), 15 mm | roll |
-| 1 | HTD 5M open belt, 15 mm, 1 m | pitch (926 mm) |
+| 1 | HTD 5M open belt, 15 mm, 1 m | pitch (920 mm) |
 | 2 | M5 x 10 socket head screw | the 60T onto the tube (threads tapped in its wall) |
 | 1 | M5 x 16 screw | roll stop pin |
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
@@ -443,8 +454,9 @@ The control tube, which the base shares with the wheel, is on the
 **MEASURE:** the motor (`mot_*`: flange holes, centring boss, shaft,
 length; its continuous current and winding resistance, for the holding
 currents; how deep its flange holes are threaded, for the M4 x 10,
-`mot_thread`), the coupling (`cpl`: diameter and length, `cpl_t`: its
-rated torque, `cpl_hub`: where its clamp screws are), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
+`mot_thread`), the coupling (`cpl`: diameter and length, `cpl_bore`:
+how deep a shaft goes into a hub before the spider, `cpl_hub`: where
+its clamp screws are), the pulleys (`pul_*`: flange-to-flange width, flange diameter,
 hub), the belt's allowable tension (`belt_ta`, the supplier's table), the
 rails and blocks (`rail`, `blk`, `blk_holes`, the load rating `blk_c0`),
 the bearings (`brg`, `brg_c0`), the tube (`tube_od`, `tube_wall`,
@@ -482,8 +494,11 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    (no play along the shaft, the pulley still turning freely), turn the
    shaft's flat under the 14T's grub screw and tighten it
    (threadlocker); a grub screw on the round would work loose under the
-   force's reversals. Slide the coupling onto
-   the shaft's end from behind, its clamp screws up, and tighten the
+   force's reversals. Check the coupling first: with the spider in, twist
+   the hubs against each other by hand; if they click, the spider is
+   loose: fit a new or harder one. Slide the coupling onto
+   the shaft's end from behind, its clamp screws up, the shaft's end
+   just short of the spider (`cpl_bore`), and tighten the
    near one through the window in the housing's top. Push the motor's
    shaft into the coupling, its face onto the housing's back, and screw
    it on with four M4 x 10 from the front, each through its hole in the
@@ -491,8 +506,8 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    snug: the motor must still slide on the housing's back. Tighten the
    coupling's other clamp screw through the window, turn the pulley a few
    times (the coupling pulls the motor onto the shaft's line: its
-   centring boss has 0.5 mm of play in its recess, more than the bellows
-   take across), then tighten the four M4. Screw
+   centring boss has 0.5 mm of play in its recess, the coupling takes
+   0.09 mm across), then tighten the four M4. Screw
    the roll fan onto the plate (four M3 x 20, its air towards the
    motor).
 5. Set the mount on the right beam, the front arm on the front bridge's
@@ -532,8 +547,7 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    with the pitch tensioning screw, which pushes the whole mount back,
    then tighten the mount's four M5 and the jam nut.
    Turn each motor by hand through its pulley: it should turn freely and
-   evenly, with no tight spot once a turn, and the coupling's bellows
-   should not look bent. If they do, loosen the motor's four M4, turn
+   evenly, with no tight spot once a turn. If it does not, loosen the motor's four M4, turn
    the pulley a few times and tighten them again. After re-tensioning a belt,
    nothing else needs setting.
 9. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower

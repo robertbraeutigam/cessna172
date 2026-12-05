@@ -11,8 +11,8 @@
 //   loop over a 15T idler at the front; the carriage is clamped into the
 //   loop's lower strand (direct drive, effective radius pd(15) / 2).
 // - Coupled motors: each motor pulley sits on its own 8 mm shaft in two
-//   608s in its mount (dv_*), one either side of the pulley, and a
-//   bellows coupling joins that shaft to the motor's: the belt's whole
+//   608s in its mount (dv_*), one either side of the pulley, and a jaw
+//   coupling (a hard spider) joins that shaft to the motor's: the belt's whole
 //   pull, at rest and at the peak, goes into the 608s, none into the
 //   motor's bearings. The motor is screwed to its mount (four M4 through
 //   the housing round the coupling into its flange, from the front
@@ -20,7 +20,8 @@
 //   pockets; the roll drive is put together before its mount goes on the
 //   carriage, whose front bridge covers the arm), so nothing on it
 //   floats; the coupling takes what the printed mount is out of line
-//   (cpl_*, MEASURE). The pulley's stack (a printed ring on either side)
+//   (cpl_*, MEASURE), once the motor is aligned onto the shaft through
+//   it. Each shaft reaches only into its own hub, not into the spider. The pulley's stack (a printed ring on either side)
 //   lies between the two 608s' inner rings, each 608 against a lip on its
 //   far side, so the shaft cannot walk. A window in the housing's top
 //   reaches the coupling's clamp screws. The belts are tensioned by
@@ -101,8 +102,9 @@
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
 //   8 mm shaft collar
 // - the motor pulleys' shafts: 4x 608-2RS, 2x 8 mm steel rod (h6) dv_len
-//   long with a flat for the pulley's grub screws, 2x bellows coupling
-//   8 to 8 mm (cpl), 8x M4 x mot_screw (the motors onto their housings)
+//   long with a flat for the pulley's grub screws, 2x jaw coupling 8 to
+//   8 mm, clamp hubs (cpl), 8x M4 x mot_screw (the motors onto their
+//   housings)
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
@@ -194,9 +196,11 @@ collar = [16, 8];            // 8 mm shaft collar: diameter, width
 // its pulley's middle, + towards the motor (a); the same for roll and
 // pitch: the outer 608, the pulley (its hub towards the motor), the inner
 // 608 in the housing's front, the coupling in the housing, the motor
-cpl = [26, 40];              // bellows coupling, 8 to 8 mm bores: diameter, length (at most), MEASURE
-cpl_t = 6.8;                 // its rated torque, N.m (Ruland's 25.4 x 38.7 mm), MEASURE
-cpl_hub = 8;                 // its clamp screws from its ends (the window over them)
+cpl = [20, 25];              // jaw coupling RC20-25-8-8, clamp hubs, 8 to 8 mm bores: diameter, length, MEASURE
+cpl_bore = 8.5;              // a hub's bore: a shaft goes in at most this deep (the spider beyond), MEASURE
+cpl_t = 5;                   // its rated torque, N.m (10 at most)
+cpl_k = 49;                  // its static stiffness in torsion, N.m/rad (with its red spider)
+cpl_hub = 4;                 // its clamp screws from its ends (the window over them), MEASURE
 dv_ring = [8.3, 11, 1];      // printed ring between the pulley and a 608's inner ring: bore, outside, length
 dv_play = 0.2;               // the pulley's stack between the 608s: axial play
 dv_lip = 2;                  // the seats' lips behind the 608s' outer rings
@@ -206,8 +210,8 @@ dv_arm_out = dv_out[0] - dv_lip;                 // the outer seat's far face (t
 dv_in = [pul_w / 2 + pul_hub.y + dv_ring[2], pul_w / 2 + pul_hub.y + dv_ring[2] + b608[2]];   // the inner 608
 dv_cav = dv_in[1] + dv_lip;                      // the coupling's cavity begins
 cpl_a = [dv_cav + 1, dv_cav + 1 + cpl[1]];       // the coupling
-mot_a = cpl_a[1] + 1;                            // the motor's face
-dv_shaft = [dv_out[0] + 0.5, (cpl_a[0] + cpl_a[1]) / 2 - 0.5];   // the pulley's shaft: just inside the outer 608's far face, to the coupling's middle
+mot_a = cpl_a[1] + max(1, mot_shaft[1] - cpl_bore + 0.5);   // the motor's face: its shaft just short of the spider
+dv_shaft = [dv_out[0] + 0.5, cpl_a[0] + cpl_bore - 0.5];       // the pulley's shaft: just inside the outer 608's far face, to just short of the spider
 dv_len = dv_shaft[1] - dv_shaft[0];
 mot_thread = 6;              // the motor's flange holes' M4 thread, deep, MEASURE
 mot_screw = 10;              // M4 from the housing's front, its head in a pocket, into the flange
@@ -563,6 +567,9 @@ function dv_loads(p) = let(s = dv_a[1] - dv_a[0]) [p * dv_a[1] / s, -p * dv_a[0]
 dv_roll = dv_loads(norm(pulls(roll_f, wrap_m)));
 dv_pitch = dv_loads(norm(pulls(pitch_f, 180)));
 dv_rest = dv_loads(norm(pulls(0, wrap_m)));
+// the coupling's twist at the motor's peak: at the motor, at the wheel
+// (roll), at the carriage (pitch)
+cpl_twist = t_peak / cpl_k;
 dv_sigma = 32 * max(dv_roll[0], dv_pitch[0]) * -dv_a[0] / (PI * pow(rod_d, 3));   // the shaft at the pulley
 // the tensioning screws carry the belt's whole pull along their mount's
 // slide (pitch: both strands, along y; roll: at most all of it, along x)
@@ -588,6 +595,7 @@ echo(tensioning_screws = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa")
 echo(stops = [str("roll lug ", lug_force, " N"), str("60T screws ", screw_force, " N each")]);
 echo(motor_drives = [str("608s outer/inner: at rest ", dv_rest, " N, roll's peak ", dv_roll, " N, pitch's peak ", dv_pitch, " N"),
                      str("shafts ", dv_len, " mm, ", dv_sigma, " MPa"), str("coupling ", cpl_t, " N.m rated, ", cpl_t / t_peak, " x the peak"),
+                     str("coupling's twist at the peak ", cpl_twist * 180 / PI, " deg: roll ", cpl_twist * 180 / PI / roll_ratio, " deg at the wheel, pitch ", cpl_twist * r_pp, " mm"),
                      str("motor face from the pulley's middle ", mot_a, " mm")]);
 echo(fans = [str("2 x ", fan.x, " mm, 12 V, ", 2 * fan_i, " A")]);
 echo(cables = [str("drag chain ", chain_links, " links (", chain_len, " mm) and two end links"),
@@ -608,9 +616,10 @@ assert(belt_t0 >= max(roll_f, pitch_f) / 2, "A belt's slack strand goes slack: m
 assert(max(concat(dv_roll, dv_pitch)) <= b608_c0 / 2, "Motor pulley's 608s overloaded");
 assert(dv_sigma <= 150, "Pulley shaft bends too much");
 assert(cpl_t >= 2 * t_peak, "Coupling too weak for the motor's peak");
-assert(dv_shaft[1] - cpl_a[0] >= cpl[1] / 2 - 2 && cpl_a[1] - (mot_a - mot_shaft[1]) >= cpl[1] / 2 - 2, "A shaft too short in the coupling");
-assert(mot_a - mot_shaft[1] - dv_shaft[1] >= 0.5, "The shafts' ends touch in the coupling");
-assert(mot_shaft[1] <= mot_a - cpl_a[0] - 1, "Motor shaft runs through the coupling");
+// each shaft past its hub's clamp screw, short of the spider
+assert(dv_shaft[1] - cpl_a[0] >= cpl_hub + 3 && mot_shaft[1] - (mot_a - cpl_a[1]) >= cpl_hub + 3, "A shaft too short in the coupling's hub");
+assert(dv_shaft[1] - cpl_a[0] <= cpl_bore && mot_shaft[1] - (mot_a - cpl_a[1]) <= cpl_bore, "A shaft runs into the coupling's spider");
+assert(2 * cpl_bore < cpl[1], "Coupling's hubs longer than the coupling");
 assert(dv_lip >= 2 && dv_lip_d < b608[1] - 4 && dv_lip_d > 12.5 + 1, "608 seats: their lips too thin, or the inner rings not free");
 assert(dv_ring[1] < 12.5 && dv_ring[0] > rod_d, "Bearing rings touch the 608s' seals or do not slide on the shaft");
 assert(mot_screw <= dv_floor + mot_thread - 0.5 && mot_screw >= dv_floor + 3, "Motor screws: too long for the flange's thread, or too short");
