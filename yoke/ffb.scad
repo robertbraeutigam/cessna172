@@ -102,7 +102,7 @@
 // - 8x M4 x mot_screw (the motors onto their housings)
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
-// - 2x M5 x 16 (the 60T, into threads in the tube's wall), M6 x 20 and a
+// - 4x M5 x 16 (the 60T, into threads in the tube's wall), M6 x 20 and a
 //   thin M6 nut (the roll stop), M3, M4 and M5 screws (ffb.md), 3 mm
 //   rubber pads
 // - 2x 60 mm 12 V fan (fan), JST XH 2 pin plug, 4x M3 x 25 + nut (pitch
@@ -207,9 +207,10 @@ dv_floor = 6;                // the housing under the screw heads
 dv_hr = 6;                   // the housing's corners round the screws
 dv_hw = mot_holes / 2 + dv_hr;                   // its half width
 dv_win = 7;                  // the window over the pulley's grub screws: wide
-// the 60T on the tube: two M5 screws from opposite sides, each in a thread
+// the 60T on the tube: four M5 screws, 90° apart, each in a thread
 // tapped in the tube's near wall (4.2 mm drill, M5 tap), their ends just
 // short of the bore, so nothing crosses it (the wheel's USB cable)
+tube_screws = 4;             // round the tube, 90° apart
 tube_screw = [5, 16];        // M5 x 16: long, so the hub's PETG round it takes the stop's torque (seat_bear)
 screw_short = 0.3;           // its end short of the bore
 // the bushing pressed into the tube's back end: the USB cable on the axis
@@ -307,7 +308,7 @@ rp_teeth = 16;
 rp_flange = [2, 2.8];        // thickness, over the OD
 rp_hub_d = 58;               // round the screws' heads
 rp_hub = [rp_y - rp_teeth / 2 - rp_flange[0], rp_y + 19];   // hub's front (the front flange's face) and back
-rp_bolt_y = rp_y + 14.5;     // the two M5 screws into the tube
+rp_bolt_y = rp_y + 14.5;     // the four M5 screws into the tube
 screw_tip = tube_od / 2 - tube_wall + screw_short;   // their ends from the axis
 screw_seat = screw_tip + tube_screw[1];              // their heads' seats
 rp_flange_r = od(z_roll[1]) / 2 + rp_flange[1];
@@ -543,12 +544,12 @@ idl_in = idl_out - idl_load;
 idl_wall = (stop_f - (case_front + wall + 1) - b608[1] - 0.1) / 2;
 idl_tear = idl_out / (idl_wall * (2 * b608[2] + b608[1]));
 lug_force = t_stop / (stop_pin_r / 1000);
-screw_force = t_stop / (tube_od / 2000) / 2;     // each of the 60T's two screws, in shear
+screw_force = t_stop / (tube_od / 2000) / tube_screws;     // each of the 60T's screws, in shear
 // the stop's torque by hand: the lug bends out of the bridge (across its
 // layers) with the head's force where they overlap; the stop screw in the
 // 60T, pressed into the PETG round it over its length (the nut's pocket
 // not counted), most at the front face (the force e in front of it); the
-// screw bends at the face; the 60T's two screws press the hub's PETG
+// screw bends at the face; the 60T's four screws press the hub's PETG
 // round them from the tube to their heads' seats
 lug_e = rp_hub[0] - (stop_head[1] - 1) / 2 - 1 - br_t;   // the overlap's middle from the bridge's back
 lug_sigma = 6 * lug_force * lug_e / (lug[1] * lug[0] * lug[0]);
@@ -655,6 +656,9 @@ let(c = -cos(lug_a), sn = sin(lug_a)) {
 assert(lug_sigma <= print_allow / 3, "Stop lugs bend too much (across their layers)");
 assert(stop_bear <= print_allow && stop_sigma <= 400, "Stop screw too weak in the 60T");
 assert(seat_bear <= print_allow, "The 60T's screws press its hub too hard");
+assert(tube_screws % 4 == 0, "The 60T's screws: one must sit at the bottom, under the stop screw");
+assert(30 <= stop_pin_r - (stop_nut[0] + 0.3) / cos(30) / 2 - 1
+       || rp_bolt_y - (m5_head[0] + 0.5) / 2 >= rp_y + rp_teeth / 2 + rp_flange[0] + 1.7, "The bottom 60T screw's head hole runs into the stop nut's pocket");
 assert(abs(stop_bolt[1] - (rp_teeth + 2 * rp_flange[0])) <= 0.5, "Stop screw not as long as the 60T");
 assert(stop_pin_r + stop_head[0] / 2 <= od(z_roll[1]) / 2 - tooth_h - 1 && stop_pin_r - stop_head[0] / 2 >= brg_ring / 2 + 2, "Stop screw's head off the 60T's front flange");
 assert(fa_post[1] - fa_post[0] - ts_pocket[1] - ts_washer[1] >= 8, "Roll tensioning post too thin behind the nut");
@@ -954,11 +958,14 @@ module roll_pulley() {
          along_y(rp_hub_d, rp_hub[0], rp_hub[1]);
       }
       along_y(tube_od + 0.3, rp_hub[0] - 1, rp_hub[1] + 1);
-      // two M5 x 10 along x from either side, into threads in the tube's
-      // wall, heads sunk (the hole guides the 4.2 mm drill through both
-      // walls); nothing crosses the bore
-      along_x(m5, -30, 30, rp_bolt_y, shaft_z);
-      for (m = [0, 1]) mirror([m, 0, 0]) along_x(m5_head[0] + 0.5, screw_seat, 30, rp_bolt_y, shaft_z);
+      // four M5 x 16 90° apart, into threads in the tube's wall, heads
+      // sunk (each hole guides the 4.2 mm drill through both walls);
+      // nothing crosses the bore; the stop screw passes in front of the
+      // bottom one
+      for (i = [0 : tube_screws / 2 - 1]) translate([0, 0, shaft_z]) rotate([0, i * 360 / tube_screws, 0]) translate([0, 0, -shaft_z]) {
+         along_x(m5, -30, 30, rp_bolt_y, shaft_z);
+         for (m = [0, 1]) mirror([m, 0, 0]) along_x(m5_head[0] + 0.5, screw_seat, 30, rp_bolt_y, shaft_z);
+      }
       // the stop screw: M6 from the front through it, at the bottom, the
       // thin nut's pocket in its back
       along_y(m6, rp_hub[0] - 1, rp_y + rp_teeth / 2 + rp_flange[0] + 1, 0, shaft_z - stop_pin_r);

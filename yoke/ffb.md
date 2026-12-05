@@ -25,7 +25,7 @@ two 2040 bars of the frame's desk part (see
 - **Roll:** the roll motor rides on the carriage, right of the tube. A
   bought 14T pulley on its shaft drives a printed 60T pulley on the tube
   (4.3:1) over a closed 350 mm belt (70 teeth). The 60T pulley is held on
-  the tube by two M5 x 16 screws from opposite sides, each in a thread
+  the tube by four M5 x 16 screws 90° apart, each in a thread
   tapped in the tube's near wall, its end just short of the bore, so
   nothing crosses the bore (the wheel's USB cable runs through it).
   Printed spacers sit on the tube between its hub and the bearings' inner
@@ -325,7 +325,7 @@ layers: they are blocks 20 mm wide across the force and 12 mm deep
 through the whole 60T (20 mm), so the PETG round it carries the force
 over 16.5 mm (`stop_bear`, at most `print_allow`, with the force 3.5 mm
 in front of the face). The same torque goes from the tube into the 60T
-through its two M5, 800 N each; they are M5 x 16, so each bears on the
+through its four M5, 400 N each; they are M5 x 16, so each bears on the
 hub's PETG over 11 mm from the tube to its head's seat (`seat_bear`, at
 most `print_allow`; the hub is 58 mm across round their heads).
 
@@ -355,7 +355,7 @@ bolted to it, so the belt's pull does not tip it.
 | carriage bridge where its web ends (669 N, 15 mm out, 41 mm deep) | 2.2 MPa | printed: 15 MPa allowed | keels and beams not counted |
 | roll stop lugs, 20 x 12 mm, the head 7 mm out of the bridge (526 N) | 4.6 MPa | printed: 5 MPa allowed | across the layers |
 | the stop screw, M6 through the 60T (526 N) | 12.1 MPa on the PETG, 170 MPa bending | printed: 15 MPa allowed; steel | |
-| the 60T's two M5 x 16 (20 N·m on the tube) | 800 N each; 14.3 MPa on the hub's PETG | printed: 15 MPa allowed | in shear, in a thread in the tube's 5 mm wall |
+| the 60T's four M5 x 16 (20 N·m on the tube) | 400 N each; 7.2 MPa on the hub's PETG | printed: 15 MPa allowed | in shear, in a thread in the tube's 5 mm wall |
 | pitch stops (300 N) | rubber pads | M5 into the bars' slots | |
 | idler, the pilot pulling (2 x 90 N pretension + 149 N) | 329 N | | the outer 608 487 N, the inner 157 N (static 1370 N) |
 | idler block, the wall behind the outer 608 (4 mm) | 3.4 MPa in shear | printed: 5 MPa allowed | along the layers |
@@ -426,7 +426,7 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | HTD 5M pulley, 15T, 15 mm belt, 8 mm bore | pitch motor, idler |
 | 1 | HTD 5M closed belt, 350 mm (70 T), 15 mm | roll |
 | 1 | HTD 5M open belt, 15 mm, 1 m | pitch (827 mm) |
-| 2 | M5 x 16 socket head screw | the 60T onto the tube (threads tapped in its wall) |
+| 4 | M5 x 16 socket head screw | the 60T onto the tube (threads tapped in its wall) |
 | 1 | M6 x 20 socket head screw, thin M6 nut (DIN 439) | roll stop, through the 60T |
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
@@ -500,9 +500,9 @@ fails: the USB cable would bend too tightly), the roll motor's wires
 6. Push the tube through the front bearing, the front spacer, the 60T,
    the back spacer and the back bearing.
    Push it in until its end is flush with the back bearing's back (`tube_end`), drill
-   it through the 60T's screw holes (4.2 mm, straight through both
-   walls), tap both holes M5 through the hub's holes and screw the two
-   M5 x 16 in (their ends stay just short of the bore). Blow the chips out
+   it through the 60T's two pairs of screw holes (4.2 mm, straight
+   through both walls), tap the four holes M5 through the hub's holes
+   and screw the four M5 x 16 in (their ends stay just short of the bore). Blow the chips out
    of the tube and deburr its back end inside. Set the wheel on the
    tube level first, so the stop screw hangs at the bottom.
    Tension the roll belt: a washer and a nut into the post's pocket
