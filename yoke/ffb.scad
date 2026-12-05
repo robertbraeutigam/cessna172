@@ -101,8 +101,8 @@
 // - 2x 6805-2RS bearing (25 x 37 x 7), 2x 608-2RS, 8 mm steel rod 85 mm,
 //   8 mm shaft collar
 // - the motor pulleys' shafts: 4x 608-2RS, 2x 8 mm steel rod (h6) dv_len
-//   long, 2x bellows coupling 8 to 8 mm (cpl), 8x M4 x mot_screw (the
-//   motors onto their housings)
+//   long with a flat for the pulley's grub screws, 2x bellows coupling
+//   8 to 8 mm (cpl), 8x M4 x mot_screw (the motors onto their housings)
 // - HTD 5M pulleys for 15 mm belts, bore 8: 1x 14T, 2x 15T; a closed
 //   HTD 5M belt roll_belt long (15 mm), 1 m open HTD 5M belt (15 mm)
 // - 2x M5 x 10 (the 60T, into threads in the tube's wall), M5 x 16 (stop
@@ -202,7 +202,7 @@ dv_play = 0.2;               // the pulley's stack between the 608s: axial play
 dv_lip = 2;                  // the seats' lips behind the 608s' outer rings
 dv_lip_d = 15;               // their holes: the inner rings free
 dv_out = [-(pul_w / 2 + dv_ring[2] + dv_play + b608[2]), -(pul_w / 2 + dv_ring[2] + dv_play)];   // the outer 608
-dv_arm_out = dv_out[0] - dv_lip;                 // the outer seat's far face (open: the shaft goes in from there)
+dv_arm_out = dv_out[0] - dv_lip;                 // the outer seat's far face (the lip; the shaft goes in from the motor's side)
 dv_in = [pul_w / 2 + pul_hub.y + dv_ring[2], pul_w / 2 + pul_hub.y + dv_ring[2] + b608[2]];   // the inner 608
 dv_cav = dv_in[1] + dv_lip;                      // the coupling's cavity begins
 cpl_a = [dv_cav + 1, dv_cav + 1 + cpl[1]];       // the coupling

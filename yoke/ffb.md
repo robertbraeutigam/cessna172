@@ -410,7 +410,7 @@ The control tube, which the base shares with the wheel, is on the
 | 2 | 6805-2RS bearing, 25 x 37 x 7 | the tube in the carriage |
 | 6 | 608-2RS bearing, 8 x 22 x 7 | idler (2), the motor pulleys' shafts (2 each) |
 | 1 | 8 mm steel rod, 85 mm, and an 8 mm shaft collar | idler axle |
-| 2 | 8 mm steel rod, h6, ends chamfered, 67.2 mm | the motor pulleys' shafts |
+| 2 | 8 mm steel rod, h6, ends chamfered, 67.2 mm, a flat ground where the pulley's grub screws bear | the motor pulleys' shafts |
 | 2 | bellows coupling, 8 to 8 mm bore, clamp hubs, at most 26 mm across and 40 mm long, rated 4 N·m or more (e.g. Ruland's aluminium bellows coupling 25.4 x 38.7 mm, 6.8 N·m) | motor to pulley shaft |
 | 8 | M4 x 10 socket head screw | the motors onto their housings |
 | 1 | M3 x 20 grub screw | the shelf's pin in the pitch motor plate |
@@ -479,14 +479,20 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    the ring into the outer 608, its end 0.5 mm inside the 608's far face
    (it should slide through the bore by hand and not rattle: if it does,
    the bore is oversize, try another pulley). Press the stack together
-   (no play along the shaft, the pulley still turning freely) and
-   tighten the 14T's grub screw (threadlocker). Slide the coupling onto
+   (no play along the shaft, the pulley still turning freely), turn the
+   shaft's flat under the 14T's grub screw and tighten it
+   (threadlocker); a grub screw on the round would work loose under the
+   force's reversals. Slide the coupling onto
    the shaft's end from behind, its clamp screws up, and tighten the
    near one through the window in the housing's top. Push the motor's
    shaft into the coupling, its face onto the housing's back, and screw
-   it on with four M4 x 10 from the front: each through its hole in the
-   arm, past the pulley into its pocket (a long 3 mm ball-end key).
-   Tighten the coupling's other clamp screw through the window. Screw
+   it on with four M4 x 10 from the front, each through its hole in the
+   arm, past the pulley into its pocket (a long 3 mm ball-end key), only
+   snug: the motor must still slide on the housing's back. Tighten the
+   coupling's other clamp screw through the window, turn the pulley a few
+   times (the coupling pulls the motor onto the shaft's line: its
+   centring boss has 0.5 mm of play in its recess, more than the bellows
+   take across), then tighten the four M4. Screw
    the roll fan onto the plate (four M3 x 20, its air towards the
    motor).
 5. Set the mount on the right beam, the front arm on the front bridge's
@@ -514,7 +520,9 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    goes together like the roll drive, here in place (with the case off,
    nothing covers the outer wall): the 608s into the outer wall and the
    housing, the 15T and the rings in between, the shaft from behind, the
-   coupling, the motor (its four M4 x 10 through the outer wall's holes).
+   coupling, the motor (its four M4 x 10 through the outer wall's holes),
+   in the same order: the 15T's grub screw on the shaft's flat, the motor's
+   screws snug, both clamp screws, a few turns, then the motor's screws.
    The belt goes on in step 8: slip it over the 15T
    between the wall and the housing. The mount's four M5 stay loose; the tensioning block
    (two M5, T-nuts in the bar's outer slots) goes in front of it, with
@@ -525,9 +533,8 @@ fails: the USB cable would bend too tightly), the roll motor's wires
    then tighten the mount's four M5 and the jam nut.
    Turn each motor by hand through its pulley: it should turn freely and
    evenly, with no tight spot once a turn, and the coupling's bellows
-   should not look bent. If they do, loosen the motor's four M4 (the
-   centring boss has 0.5 mm of play in its recess), turn the pulley a
-   few times and tighten them again. After re-tensioning a belt,
+   should not look bent. If they do, loosen the motor's four M4, turn
+   the pulley a few times and tighten them again. After re-tensioning a belt,
    nothing else needs setting.
 9. Screw the bay onto the left bar (two M5, T-nuts in the bar's lower
    inner slot), the kit's USB-B socket into its cradle (a cable tie), and
