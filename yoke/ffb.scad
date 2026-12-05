@@ -184,6 +184,7 @@ print_allow = 15;            // MPa, printed PETG (4 walls, 40 %) in bending, sh
 // M5 keeps only the clamp the PETG under its washer carries for good
 petg_hold = 10;              // MPa, PETG under a washer for good (the clamp creeps down to it), MEASURE: tighten again after a week
 mu_bar = 0.25;               // PETG on the bars' aluminium, MEASURE
+mu_petg = 0.25;              // PETG on PETG, MEASURE
 
 // --- Tube (the wheel's control tube, yoke.scad), bearings, MEASURE ---
 tube_od = 25;
@@ -377,25 +378,21 @@ fan_grille = 56;             // the grille's diameter
 fan_gap = 5;                 // air between a fan and its motor, at least
 // The roll mount (carriage coordinates): its front arm on the front
 // bridge's back, the housing (the motor on its back), joined right of
-// the pulley and the belt by a block on the right beam, which carries the
-// roll fan's plate back along the motor; it slides along x on the beam
-// (two M4 through the bridge hold the arm on it, one through the block's
-// floor into the beam)
+// the pulley and the belt by a block resting on the right beam, which
+// carries the roll fan's plate back along the motor; it slides along x
+// on the beam (two M4 through the bridge hold the arm on it)
 fa = [br_t, br_t + fa_t];               // the front arm (y)
 fa_r = 15;                   // round the axis
 fa_pad = 10;                 // its foot on the beam: height
 fa_bolts = [[rm_x - 4, rm_z + 18], [rm_x + 10, rm_z - 18]];   // M4 from the bridge's front into nuts in the arm's back (x, z)
 fa_bolt = 20;                // their length
-fa_cb = 5.5;                 // their heads sunk in the bridge's front
+fa_cb = 6.3;                 // their heads, on a washer, sunk in the bridge's front
 fa_bridge_r = 23;            // the front bridge round the roll motor's axis (behind the arm)
 fa_push = [rm_x - fa_r, rm_z + 12, br_t + 2.5];   // the tensioning screw's end on the arm (x), its axis (z, y)
 fa_post = [fa_push[0] - slot - 17, fa_push[0] - slot - 2];   // the post on the front bridge for it (x)
 fa_post_z = [fa_push[1] - 6, fa_push[1] + 6];
 fa_post_y = br_t + 13;       // its back
 rw_x = rm_x + 16;            // the right block's inner side, outside the belt round the 14T
-rs_floor = 11;               // the block's floor under the bolt's head (over the motor screws' way)
-rm_bolt = [rm_x + 17.5, rp_y + 6];    // the block's M4 into the beam (x, y): slotted in the beam, reached from the top beside the belt
-rm_bolt_l = 25;              // its length
 // the roll fan on the plate (rf_*): on the motor's right side, its
 // middle at the motor's, blowing onto it; the plate is the mount's right
 // face (printed on it), screws from the fan's inside (button heads in the
@@ -592,9 +589,16 @@ ts_area = PI / 4 * (m5_washer[0] * m5_washer[0] - m5 * m5);   // under the washe
 ts_force = [pulls(pitch_f, 180)[0], norm(pulls(roll_f, wrap_m))];
 ts_bear = ts_force / ts_area;
 // the belt's whole pull at rest, on the housing, along x, carried to the
-// front arm by the right block, bent about z (the block's bolt's
-// friction not counted)
+// front arm by the right block, bent about z
 rm_block_sigma = dv_pull[2] * ((dv_front + mot_a) / 2 - (fa[0] - rp_y)) / ((rm_z + dv_hw - z_beam) * pow(rw_x1 - rw_x, 2) / 6);
+// the motor's torque reaction, in the way that lifts the right block off
+// the beam, held by the front arm's two M4 alone (their clamp crept down
+// to petg_hold under the nut, the smaller face; the tensioning screw and
+// the motor's weight not counted): a couple of the bolts' friction
+m4_head_area = PI / 4 * (m4_washer[0] * m4_washer[0] - m4 * m4);   // a washer under the head
+m4_nut_area = sqrt(3) / 2 * m4_nut[0] * m4_nut[0] - PI / 4 * m4 * m4;
+fa_slip = mu_petg * petg_hold * min(m4_head_area, m4_nut_area);
+fa_hold = fa_slip * norm(fa_bolts[0] - fa_bolts[1]) / 1000;
 fa_post_tau = ts_force[1] / ((fa_post[1] - fa_post[0]) * (fa_post_z[1] - fa_post_z[0]));   // the post on the bridge's face, in shear
 // the blocks on the bars hold by friction, m5_slip an M5's (its clamp
 // crept down to petg_hold under its washer): [load, M5s] for the pitch
@@ -618,7 +622,8 @@ echo(lean = [str(f_lean, " N at ", lean_l, " mm"), str("tube ", tube_sigma, " MP
              str("bar up ", bar_defl, " mm"), str("bridge ", bridge_sigma, " MPa")]);
 echo(idler = [str(idl_load, " N on the idler"), str("608s ", idl_out, " / ", idl_in, " N"), str("wall behind the outer seat ", idl_tear, " MPa in shear")],
      idler_rod = idl_rod[1] - idl_rod[0]);
-echo(tensioning_screws = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa"), str("roll ", ts_force[1], " N, ", ts_bear[1], " MPa, its post ", fa_post_tau, " MPa in shear")]);
+echo(tensioning_screws = [str("pitch ", ts_force[0], " N, ", ts_bear[0], " MPa"), str("roll ", ts_force[1], " N, ", ts_bear[1], " MPa, its post ", fa_post_tau, " MPa in shear"),
+                             str("roll mount's front arm holds ", fa_hold, " N.m of the motor's ", t_peak)]);
 echo(bar_blocks = [str("an M5 holds ", m5_slip, " N"), str("pitch tensioning block ", bar_holds[0][0], " of ", bar_holds[0][1] * m5_slip, " N"),
                    str("idler block ", bar_holds[1][0], " of ", bar_holds[1][1] * m5_slip, " N"), str("rear stop ", bar_holds[2][0], " of ", bar_holds[2][1] * m5_slip, " N"),
                    str("the bay's flange on the stop block ", bay_bear, " MPa")]);
@@ -689,15 +694,9 @@ assert(stop_pin_r + stop_head[0] / 2 <= od(z_roll[1]) / 2 - tooth_h - 1 && stop_
 assert(fa_post[1] - fa_post[0] - ts_pocket[1] - ts_washer[1] >= 8, "Roll tensioning post too thin behind the nut");
 assert(fa_post_y >= fa_push[2] + ts_pocket[0] / cos(30) / 2 + 1, "Roll tensioning nut's pocket off its post");
 assert(rw_x >= rm_x + r_rm + belt_t - pld + 1 && rw_x >= rm_x + pul_flange_d[0] / 2 + 1.5, "Roll mount's right block rubs on the belt or the pulley");
-assert(fa_cb + fa_bolt >= fa[1] - 0.5 && fa_cb + fa_bolt <= fa[1] + 1 && fa_cb <= br_t - 8, "Roll front arm's bolts: through their nuts, or too long");
+assert(fa_cb - m4_washer[1] + fa_bolt >= fa[1] - 0.5 && fa_cb - m4_washer[1] + fa_bolt <= fa[1] + 1 && fa_cb <= br_t - 8, "Roll front arm's bolts: through their nuts, or too long");
+assert(fa_hold >= t_peak, "Roll mount's front arm turns under the motor's torque");
 for (b = fa_bolts) assert(norm(b - [rm_x, rm_z]) >= pul_flange_d[0] / 2 + m4_nut[0] / cos(30) / 2 + 1 && b.x + m4_nut[0] / cos(30) / 2 + 0.5 <= rw_x, "Roll front arm's bolts hit the pulley, or their nuts' pockets are in the right block");
-assert(rm_bolt.y - m4_nut[0] / cos(30) / 2 >= blk_ys[0] + blk.y + 1 && rm_bolt.y + m4_nut[0] / cos(30) / 2 <= blk_ys[1] - 1, "Roll mount's foot bolt over a block");
-// the block's bolt: its head over the motor screws' way and in front of
-// their heads, reached from the top beside the belt; through its nut
-assert(z_beam + rs_floor >= rm_z - mot_holes / 2 + (m4_head[0] + 1) / 2 + 0.5 && rm_bolt.y + (m4_head[0] + 1) / 2 <= rp_y + mot_a - dv_floor - m4_head[1] - 0.5, "Roll mount's bolt's head in the motor screws' way");
-assert(rm_bolt.x - 1.5 >= rm_x + r_rm + belt_t - pld + 1 && z_beam + rs_floor + 3 <= rm_z - r_rm - belt_t, "Roll mount's bolt can't be reached past the belt, or its floor under the belt");
-assert(rm_bolt_l >= rs_floor + beam_h - 1 && rm_bolt_l <= rs_floor + beam_h + 3, "Roll mount's bolt: not through its nut, or too long");
-assert(rm_bolt.x - slot - m4_nut[0] / cos(30) / 2 >= bar_dx - blk.x / 2 + 1 && rm_bolt.x + slot + m4_nut[0] / cos(30) / 2 <= bar_dx + blk.x / 2 - 0.3, "Roll mount's bolt's slot off the beam");
 assert(rm_block_sigma <= print_allow / 3, "Roll mount's right block bends too much under the housing's pull");   // the pretension, all the time
 // the roll fan on the mount: beside the motor, under the top, in the case
 assert(rf_y - fan.x / 2 >= rm_face && rf_y + fan.x / 2 <= rm_face + mot_len, "Roll fan not beside its motor");
@@ -948,14 +947,11 @@ module carriage() {
             cylinder(d = m4, h = 30);
             nut_trap_z(m4_nut[0], m4_nut[1] + 1);
          }
-      // the roll mount: its strip's M4 through the right beam (a nut trap
-      // from below), its front arm's two M4 through the front bridge (heads
-      // sunk in its front)
-      hull() for (s = [-slot, slot]) translate([rm_bolt.x + s, rm_bolt.y, z_blk - 1]) cylinder(d = m4, h = 30);
-      hull() for (s = [-slot, slot]) translate([rm_bolt.x + s, rm_bolt.y, z_blk - 1]) nut_trap_z(m4_nut[0], m4_nut[1] + 1);
+      // the roll mount: its front arm's two M4 through the front bridge
+      // (heads on washers, sunk in its front)
       for (b = fa_bolts) {
          along_y(m4, -1, br_t + 1, b.x, b.y);
-         along_y(m4_head[0] + 1, -1, fa_cb, b.x, b.y);
+         along_y(m4_washer[0] + 1, -1, fa_cb, b.x, b.y);
       }
       // the tensioning screw through the post, its nut's pocket in the
       // post's right side, the washer's seat under it
@@ -1083,9 +1079,8 @@ module fa_2d() {
 // The roll motor mount: the front arm on the front bridge's back (two M4
 // through the bridge into nuts in its back, slotted along x), the housing
 // (the pulley's hub in its bore, the motor on its back), the right block
-// on the beam joining them right of the pulley and the belt (one M4
-// through its floor into a nut in the beam, slotted), and the roll fan's
-// plate along the motor. It slides along x (the belt's
+// resting on the beam, joining them right of the pulley and the belt, and
+// the roll fan's plate along the motor. It slides along x (the belt's
 // tension): the screw in the bridge's post pushes its lug, the bolts clamp
 // it. Printed lying on its right side (the plate)
 module roll_motor_mount() {
@@ -1094,8 +1089,6 @@ module roll_motor_mount() {
          dv_roll() translate([0, 0, dv_arm_out]) linear_extrude(fa_t) fa_2d();
          dv_roll() dv_housing();
          translate([rw_x, fa[0], z_beam]) cube([rw_x1 - rw_x, rm_face - fa[0], rm_z + dv_hw - z_beam]);
-         // the floor round the bolt reaching out of the block
-         translate([rm_bolt.x - 6, rm_bolt.y - 6, z_beam]) cube([rw_x - rm_bolt.x + 6.01, 12, rs_floor]);
          translate([rw_x1 - rf_t, rm_face - 0.01, rm_z - fan.x / 2]) cube([rf_t, rf_y + fan.x / 2 - rm_face + 0.01, fan.x]);
       }
       dv_roll() {
@@ -1108,9 +1101,6 @@ module roll_motor_mount() {
          hull() for (s = [-slot, slot]) along_y(m4, fa[0] - 1, fa[1] + 1, b.x + s, b.y);
          hull() for (s = [-slot, slot]) along_y(m4_nut[0] / cos(30) + 0.3, fa[1] - m4_nut[1] - 0.3, fa[1] + 1, b.x + s, b.y, 6);
       }
-      // the block's bolt into the beam, its head sunk, reached from the top
-      translate([rm_bolt.x, rm_bolt.y, z_beam - 1]) cylinder(d = m4, h = rs_floor + 2);
-      translate([rm_bolt.x, rm_bolt.y, z_beam + rs_floor]) cylinder(d = m4_head[0] + 1, h = case_h);
       // the blocks' screw heads on the beam under it (it slides)
       for (y = blk_ys, i = [-1, 1], j = [-1, 1])
          hull() for (s = [-slot, slot]) translate([bar_dx + i * blk_holes.x / 2 + s, y + blk.y / 2 + j * blk_holes.y / 2, z_beam - 1])

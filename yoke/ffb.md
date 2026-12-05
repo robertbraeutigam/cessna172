@@ -67,9 +67,9 @@ two 2040 bars of the frame's desk part (see
   motor's mount (a front arm on the front bridge's back, the housing
   with the motor on its back, a block on the right beam joining them
   right of the pulley and the belt, which also carries the roll fan)
-  slides along the beam: two M4 through the front bridge hold the arm and
-  one M4 through the block's floor into the beam, all slotted, and an M5 in a post on
-  the front bridge pushes a lug on the arm away from the tube. The pitch
+  slides along the beam: two M4 through the front bridge hold the arm,
+  in slots, the block rests on the beam, and an M5 in a post on the
+  front bridge pushes a lug on the arm away from the tube. The pitch
   motor's mount slides along the left bar (its four M5 in slots), pushed
   back by an M5 in a printed block on the bar in front of it. Each
   screw turns in a nut sitting in a pocket on the post's or block's
@@ -340,9 +340,14 @@ The roll motor's mount is pulled towards the tube by the belt all the
 time; the tensioning screw takes it along the slide. The housing carries
 the belt's pull forward to the front arm through the right block on the
 beam, which bends about the vertical (`rm_block_sigma`, at most a third
-of `print_allow`: the pretension is always there; the block's bolt's
-grip not counted). The front arm lies flat on the front bridge's back and is
-bolted to it, so the belt's pull does not tip it.
+of `print_allow`: the pretension is always there). The front arm lies
+flat on the front bridge's back and is bolted to it, so the belt's pull
+does not tip it, and the block only rests on the beam. The motor's
+torque, one way, would lift the block off the beam: the front arm's two
+M4 hold it by their grip alone (`fa_hold`, the clamp crept down to
+`petg_hold` under their nuts, a friction of 0.25 PETG on PETG,
+`mu_petg`; the tensioning screw and the motor's weight, which help, not
+counted), 2.6 N·m against the motor's 1.98 N·m.
 
 The printed blocks on the bars (the stop blocks, the idler block, the
 pitch tensioning block, the bay) hold by friction: M5 into T-nuts, a
@@ -378,6 +383,7 @@ its edge (30 N, `f_plug`) bends it there (`shelf_sigma`).
 | roll motor mount's right block, the belt's pull at rest (156 N) | 0.6 MPa | printed: 5 MPa allowed | all the time |
 | tensioning nuts' washers on their pockets' floors (pitch 180 N, roll 179 N) | 3.2 / 3.2 MPa | printed: 5 MPa allowed | in compression, all the time |
 | roll tensioning post on the front bridge (179 N) | 1.0 MPa in shear | printed: 5 MPa allowed | all the time |
+| roll mount's front arm, the motor's torque (1.98 N·m) | 2 M4 | they hold 2.6 N·m | by friction |
 | pitch tensioning block on the left bar (180 N) | 2 M5 | they hold 282 N | by friction, all the time |
 | idler block on the left bar (329 N) | 4 M5 | they hold 565 N | by friction |
 | rear stop: the stop block and the bay behind it (300 N) | 2 + 2 M5 | they hold 565 N | by friction; the bay's flange on the stop block 3.9 MPa, 15 MPa allowed |
@@ -451,8 +457,7 @@ The control tube, which the base shares with the wheel, is on the
 | 24 | M3 x 8 socket head screw | blocks onto the carriage (16), spares |
 | 24 | M3 x 10 screw, M3 T-nut (6 mm slot) | rails onto the bars |
 | 8 | M4 x 25 screw, nut | clamps |
-| 2 | M4 x 20 screw, nut | the roll motor mount's front arm through the front bridge |
-| 1 | M4 x 25 screw, nut, M4 washer | the roll motor mount's block into the right beam |
+| 2 | M4 x 20 screw, nut, M4 washer (DIN 125) | the roll motor mount's front arm through the front bridge |
 | 2 | M5 fully threaded screw, 30 mm (roll), 35 mm (pitch), 2 M5 nuts, M5 washer (DIN 125, 10 x 1) each | belt tensioning screws (washer and nut in the pocket, a jam nut) |
 | 2 | M5 x 12 button head screw, M5 T-nut | the pitch tensioning block onto the left bar |
 | ~20 | M5 x 10 button head screw, M5 T-nut | idler block, pitch motor mount, stops, case tabs |
@@ -486,7 +491,7 @@ fails: the USB cable would bend too tightly), the roll motor's wires
 (`mot_wire_d`) and the roll fan's lead (`fan_lead_d`), the kit's USB-B socket (`usbb`), the PSU's cable
 (`psu_d`), the room for a motor's plugs behind it (`mot_plug`), what
 the PETG under an M5's washer holds for good and its friction on the
-bars (`petg_hold`, `mu_bar`).
+bars (`petg_hold`, `mu_bar`), and PETG on PETG (`mu_petg`).
 
 ## Assembly
 
@@ -513,11 +518,9 @@ bars (`petg_hold`, `mu_bar`).
    the roll fan onto the plate (four M3 x 20, its air towards the
    motor).
 5. Set the mount on the right beam, the front arm on the front bridge's
-   back, the belt hanging towards the tube: two M4 x 20 through the
-   bridge from its front into the nuts in the arm's back, an M4 x 25
-   with a washer through the block's floor into the nut under the beam
-   (its head reached through the hole in the mount's top, beside the
-   belt), all loose. Put the 60T pulley
+   back, the belt hanging towards the tube, the block on the right
+   beam: two M4 x 20 with washers through the bridge from its front into
+   the nuts in the arm's back, loose. Put the 60T pulley
    (the stop screw through it from the front, its nut in the back) into the belt's other end and lay it in
    between the bridges.
 6. Push the tube through the front bearing, the spacer, the 60T (its
@@ -530,7 +533,7 @@ bars (`petg_hold`, `mu_bar`).
    tube level first, so the stop screw hangs at the bottom.
    Tension the roll belt: a washer and a nut into the post's pocket
    (from the arm's side), the tensioning screw with its jam nut through
-   the post into it; turn it until the belt is tight, tighten the three
+   the post into it; turn it until the belt is tight, tighten the two
    M4, then the jam nut against the post.
 7. Bolt the idler block (with the rod, the 608s and the 15T) onto the left
    bar's front and the pitch motor mount onto its back; the stop blocks
