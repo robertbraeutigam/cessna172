@@ -65,7 +65,9 @@ braking for steering on the ground).
   tower (an M5 up from below into its tapped end) and carries the
   printed hinge bracket (an M5 down into the other end). The bracket's
   two ears carry the pad's hinge: an M5 bolt through the pad's cheeks,
-  the ears and the pad's horn, 130 mm over the floor. The pads lean
+  the ears and the pad's horn, 130 mm over the floor. The ears reach out
+  to the cheeks (0.5 mm each side, `ear_play`), so they hold the pad
+  sideways; the cylinder's eyes take no side load. The pads lean
   30 degrees forward at rest (`lean0`), the ledge nearly level. The build
   checks the post's sockets (12 MPa each) and the pad's plate at its stop
   and at the notch (under 2 MPa,
@@ -178,6 +180,7 @@ The build also checks the following:
 - The horn stands on the pad's bottom, the ledge's front clears the side
   plates' feet, and the hinge bolt has wall enough under and behind it.
 - The ears, the ribs, the horn and the cheeks clear each other, the
+  ears guide the cheeks with little play, the
   cheeks clear the carriage fully pressed, the pads clear the rails and
   each other.
 - The rod end's boss stays on the carriage, clear of the tower. The
@@ -287,7 +290,8 @@ solder tabs go at the box's bottom, the wires bent along the pot.
 5. Bolt the cylinder's bottom eye into the carriage's clevis (M4), then
    put the pad over the bracket, its cheeks outside the ears, and push
    the M5 hinge bolt through (cheek, ear, horn, ear, cheek), nyloc nut
-   snug but free. Bolt the top eye between the horn's plates (the M4 in
+   snug but free; the pad must not slide on it (a thin nylon washer
+   either side if the ears rub). Bolt the top eye between the horn's plates (the M4 in
    from the side, behind the side plates). The
    pad must stand at its lean (30 degrees) with the piston on the cap:
    set the rod's length so it does.

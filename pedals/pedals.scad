@@ -28,7 +28,9 @@
 // - Pedal: a 2020 post stands in a socket on the carriage (an M5 up into
 //   its tapped end), the printed hinge bracket on its top (an M5 down into
 //   the other end). The bracket's two ears carry the pad's hinge, an M5
-//   bolt through the pad's cheeks, the ears and the pad's horn.
+//   bolt through the pad's cheeks, the ears and the pad's horn. The ears
+//   reach out to the cheeks (ear_play): they hold the pad sideways, not
+//   the cylinder's eyes.
 // - Toe brakes: the pad's horn reaches forward from the hinge to the master
 //   cylinder's top eye; pitching the pad forward pushes the eye down and the
 //   cylinder's rod in. The cylinder stands in front of the carriage (its
@@ -173,7 +175,8 @@ hinge_r = 8;                 // the boss round the hinge bolt
 rubber = 1.5;                // on the ears' tops (the brake's stop)
 
 // --- Hinge bracket ---
-ear_x = [38, 46];            // its ears inside the cheeks
+ear_play = 0.5;              // each ear to its cheek: the ears hold the pad sideways
+ear_x = [38, pad_w / 2 - cheek_t - ear_play];   // its ears, out to the cheeks
 ear_top = 27;                // the ears' tops (the stop) over the hinge
 bp_t = 6;                    // its plate under the ears
 bp_drop = 21;                // the plate's top under the hinge (clear of the pad)
@@ -467,7 +470,7 @@ for (lam = [lean0, lean_f], q = [[brk_y[0], bp_top], hinge + ear_e])
    assert(pad_rot(q - hinge, -lam)[0] >= face_v[1] + 1, "Hinge bracket's ears run into the ledge");
 assert(ear_e[0] * cos(lean0) - ear_e[1] * sin(lean0) >= face_v[1] + rubber + 2,
        "Pad lies on the ears at rest");
-assert(ear_x[1] + 1 <= pad_w / 2 - cheek_t, "Ears run into the cheeks");
+assert(ear_play >= 0.3 && ear_play <= 0.8, "Ears too tight or too loose in the cheeks: the pad binds or slides sideways");
 assert(rib_x + rib[0] / 2 + 2 <= ear_x[0] && rib_x - rib[0] / 2 >= horn_x + horn_t + 2, "Pad's ribs run into the ears or the horn");
 assert(pedal_dx + pad_w / 2 + 10 <= rail_x - ext / 2, "Pad over the rail");
 assert(2 * (pedal_dx - pad_w / 2) >= 25, "Pads too close together");
