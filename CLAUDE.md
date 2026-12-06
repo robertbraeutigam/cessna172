@@ -36,8 +36,8 @@ Directories:
 - `pedals/` — rudder pedals on the floor under the desk: each slides
   fore and aft on two 10 mm rods, linked by a rocker with centring
   springs; toe brakes pitch the pad onto a printed master cylinder with a
-  slide pot. Its Pro Micro is a USB game
-  controller (`pedals.ino`: rudder, left and right brake), not
+  slide pot. Its ESP32 is a Bluetooth (BLE) game controller
+  (`pedals.ino`: rudder, left and right brake; USB only powers it), not
   MobiFlight.
 - `yoke/` — `yoke.scad` control wheel, `ffb.scad` force feedback base
   (VPforce), `psu.scad` its 24 V supply box.

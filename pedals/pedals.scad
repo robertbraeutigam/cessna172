@@ -61,10 +61,10 @@
 // - Rudder sensor: a gear sector under the rocker's hub turns a 10k rotary
 //   pot on the post (gear_ratio up), the rocker's turn becomes most of the
 //   pot's.
-// - Board: an Arduino Pro Micro (ATmega32U4) in a box on the right rail,
-//   a USB game controller (pedals.ino): rudder, left brake, right brake as
-//   three axes, which X-Plane takes as yaw and the toe brakes directly. It
-//   is not a MobiFlight board (README.md says why).
+// - Board: an ESP32 DevKit in a box on the right rail, a Bluetooth (BLE)
+//   game controller (pedals.ino): rudder, left brake, right brake as three
+//   axes, which X-Plane takes as yaw and the toe brakes directly. It is not
+//   a MobiFlight board (README.md says why). USB only powers it.
 // - Base: a ladder of 2020 on the floor (two rails, the heel bar, the rear
 //   and front slide bars, the rocker bar, the bungee's bar), rubber pads
 //   under the rails, a
@@ -88,7 +88,7 @@
 // 8x LM10UU, 2x M5 hinge bolts (hinge_bolt), 2x 608 bearings, M8 x 60 bolt
 // and nut, 4x M5 rod ends with M5 threaded rod, the bungee's 2x compression
 // springs (bungee_*), 2x brake compression springs (bspring_*), 2x 75 mm
-// slide pots (60 mm travel), a 10k rotary pot, a Pro Micro, M3/M4/M5 screws and T-nuts.
+// slide pots (60 mm travel), a 10k rotary pot, an ESP32 DevKit, M3/M4/M5 screws and T-nuts.
 
 $fn = 48;
 
@@ -247,11 +247,17 @@ pot_shaft = [6, 15];         // its D shaft over the bushing
 pot_turn = 270;
 bracket_t = 5;
 
-// --- Pro Micro and its box ---
-pm_board = [18, 33, 1.6];    // MEASURE
-pm_usb = [8, 3];             // micro USB jack at the -y end, width, height
-box_in = [24, 48, 14];
+// --- ESP32 and its box ---
+// ESP32 DevKit (ESP32-WROOM-32, 30 pins), MEASURE: the board along y, its
+// micro USB jack at the -y end, the module's antenna at the +y end, the
+// header pins down (the wires soldered onto them)
+esp_board = [28.3, 51.5, 1.6];
+esp_usb = [8, 3];            // micro USB jack: width, height over the board
+esp_under = 11;              // the header pins under the board, with the wires on them
+esp_over = 5;                // the module, the jack and the buttons over it
+esp_ledge = 3;               // the board rests on ledges under its two ends (no pins there)
 box_wall = 2;
+box_in = [esp_board.x + 0.6, esp_board.y + 0.6, esp_under + esp_board.z + esp_over];
 pilot_d = 2.8;               // M3 self tapping
 
 print_allow = 15;            // MPa: printed PETG, bending and bearing (as yoke/ffb.scad)
@@ -338,7 +344,7 @@ fork_z = z_bungee + bungee_d / 2 + 1;         // the fork's underside
 fork_slide = bungee_r * (1 / cos(phi_max) - 1);
 pin_len = ceil(fork_z + fork_t + 1.6 + 8 - (z_bungee + pin_head[1] / 2));
 lever_t = 20;                                 // the lever's arm, square
-pm_box_at = [rail_x, 120, bar_top];
+esp_box_at = [rail_x, 120, bar_top];
 rod_m6_len = round(cyl_rest - cyl_eye[0] / 2 - piston0);   // M6: from the piston's nut to the top eye's
 // forces
 // the rudder: the bungee's force on the lever over the rocker (the cosines cancel)
@@ -501,7 +507,7 @@ assert(z_bungee + bungee_d / 2 <= z_rocker - 2, "Bungee runs into the rocker's e
 assert(y_bbar - ext / 2 - 3 >= y_bungee + bungee_d / 2 - ext / 2 && y_bbar - m5_head[0] / 2 - 1 >= y_bungee + bungee_d / 2,
        "Bungee's foot screws under its tube");
 assert(lever_sig <= print_allow, "Bungee's lever too weak");
-assert(box_in.x >= pm_board.x + 2 && box_in.y >= pm_board.y + 6, "Pro Micro does not fit its box");
+assert(esp_box_at.x - box_in.x / 2 - box_wall >= pedal_dx + rod_dx + sk[0] / 2 + 3, "ESP32's box runs into the right pedal's rod supports");
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
 assert(pad_w + 2 * web_proud <= bed.x && pad_flat_size[0] <= bed.y, "Pad does not fit the printer");
 assert(ledge_b[1] >= foot_u + 6, "Ledge's front edge runs into the side plates' feet");
@@ -921,31 +927,52 @@ module bungee_cap() {
    }
 }
 
-// The Pro Micro's box: the board on edge rails, its jack at the back (-y)
-module pm_box() {
+// The ESP32's box: the board on ledges under its ends, the header pins
+// down, its USB jack in the back wall (-y), the pots' wires in at the front
+// (+y); the lid holds the board down on the ledges, screwed into two lugs
+// outside the long walls (the board fills the box, its buttons at its corners)
+function esp_lug(s) = [s * (box_in.x / 2 + box_wall + 2.5), s * (box_in.y / 2 + box_wall - 5)];
+module esp_box() {
    o = box_in + 2 * [box_wall, box_wall, 0] + [0, 0, box_wall];
+   board_z = box_wall + esp_under;           // the board's underside
    difference() {
       union() {
          translate([-o.x / 2, -o.y / 2, 0]) cube(o);
          translate([-o.x / 2 - 8, -10, 0]) cube([o.x + 16, 20, 4]);
+         for (s = [-1, 1]) hull() {
+            translate([esp_lug(s).x - 2.5, esp_lug(s).y - 2.5, o.z - 8]) cube([5, 5, 8]);
+            translate([s > 0 ? o.x / 2 - 1 : -o.x / 2, esp_lug(s).y - 2.5, o.z - 14]) cube([1, 5, 14]);
+         }
       }
       translate([-box_in.x / 2, -box_in.y / 2, box_wall]) cube(box_in + [0, 0, 1]);
-      // the board's rails
-      for (s = [-1, 1]) translate([s * (pm_board.x / 2 + 0.1) - (s > 0 ? 0 : 1.2), -box_in.y / 2 - 1, box_wall + 3]) cube([1.2, pm_board.y + 1, pm_board.z + 0.3]);
       // the USB jack and plug, the wires in at the front
-      translate([0, -o.y / 2 - 1, box_wall + 3 + pm_board.z + pm_usb[1] / 2]) rotate([-90, 0, 0]) hull()
+      translate([0, -o.y / 2 - 1, board_z + esp_board.z + esp_usb[1] / 2]) rotate([-90, 0, 0]) hull()
          for (s = [-1, 1]) translate([s * 3, 0, 0]) cylinder(d = 7, h = box_wall + 2);
       translate([-4, o.y / 2 - box_wall - 1, o.z - 6]) cube([8, box_wall + 2, 7]);
       for (s = [-1, 1]) translate([s * (o.x / 2 + 4), 0, 4]) m5_cb(5);
-      for (s = [-1, 1]) translate([s * (box_in.x / 2 + box_wall / 2), s * (box_in.y / 2 - 3), o.z - 8]) cylinder(d = pilot_d, h = 9);
+      // the lid's screws, into the lugs
+      for (s = [-1, 1]) translate([esp_lug(s).x, esp_lug(s).y, o.z - 8]) cylinder(d = pilot_d, h = 9);
    }
+   // the ledges under the board's ends
+   for (s = [-1, 1]) translate([-box_in.x / 2, s > 0 ? box_in.y / 2 - esp_ledge : -box_in.y / 2, box_wall - 0.01])
+      cube([box_in.x, esp_ledge, esp_under + 0.01]);
 }
 
-module pm_lid() {
+module esp_lid() {
    o = box_in + 2 * [box_wall, box_wall, 0];
    difference() {
-      translate([-o.x / 2, -o.y / 2, 0]) cube([o.x, o.y, 1.6]);
-      for (s = [-1, 1]) translate([s * (box_in.x / 2 + box_wall / 2), s * (box_in.y / 2 - 3), -1]) cylinder(d = 3.3, h = 4);
+      union() {
+         translate([-o.x / 2, -o.y / 2, 0]) cube([o.x, o.y, 1.6]);
+         for (s = [-1, 1]) hull() {
+            translate([esp_lug(s).x - 2.5, esp_lug(s).y - 2.5, 0]) cube([5, 5, 1.6]);
+            translate([-1, esp_lug(s).y - 2.5, 0]) cube([2, 5, 1.6]);
+         }
+         // two ribs press the board's ends onto the ledges (the -y one clear of the jack)
+         for (s = [-1, 1]) translate([-box_in.x / 2 + 5, s > 0 ? box_in.y / 2 - esp_ledge : -box_in.y / 2 + 0.5, -esp_over + 0.2])
+            cube([box_in.x - 10, esp_ledge - 0.5, esp_over - 0.2]);
+      }
+      for (s = [-1, 1]) translate([esp_lug(s).x, esp_lug(s).y, -1]) cylinder(d = 3.3, h = 4);
+      translate([-esp_usb[0] / 2 - 1, -box_in.y / 2 - 1, -esp_over]) cube([esp_usb[0] + 2, 10, esp_over]);
    }
 }
 
@@ -1093,11 +1120,11 @@ module bungee_part(phi = 0) {
    }
 }
 
-module pm_part() {
-   translate(pm_box_at) {
-      color(c_print) pm_box();
-      color(c_board) translate([-pm_board.x / 2, -box_in.y / 2, box_wall + 3]) cube(pm_board);
-      color(c_print) translate([0, 0, box_in.z + box_wall]) pm_lid();
+module esp_part() {
+   translate(esp_box_at) {
+      color(c_print) esp_box();
+      color(c_board) translate([-esp_board.x / 2, -esp_board.y / 2, box_wall + esp_under]) cube(esp_board);
+      color(c_print) translate([0, 0, box_in.z + box_wall]) esp_lid();
    }
 }
 
@@ -1112,7 +1139,7 @@ module assembled(s = view_s, b = view_brake) {
    rocker_part(phi);
    rods_part(s);
    bungee_part(phi);
-   pm_part();
+   esp_part();
 }
 
 // The mechanism alone, from above (under the pads): the left pedal at its stop
@@ -1158,7 +1185,7 @@ module exploded_view(e = explode) {
    translate([0, 0, 2 * e]) rocker_part();
    translate([0, 0, 2 * e]) rods_part();
    translate([0, e, e]) bungee_part();
-   translate([e, 0, 2 * e]) pm_part();
+   translate([e, 0, 2 * e]) esp_part();
 }
 
 // The frame's complete cockpit (frame/frame.scad) takes the pedals from here
@@ -1186,8 +1213,8 @@ pinion(); // Make module pinion
 translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // Make module bungee_lever
 translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube
 translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap
-pm_box(); // Make module board_box
-pm_lid(); // Make module board_lid
+esp_box(); // Make module board_box
+translate([0, 0, 1.6]) rotate([180, 0, 0]) esp_lid(); // Make module board_lid
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when exploded
 //base_part(); // Make part base 0,0,0
@@ -1198,7 +1225,7 @@ pm_lid(); // Make module board_lid
 //rocker_part(); // Make part rocker 0,0,80
 //rods_part(); // Make part links 0,0,80
 //bungee_part(); // Make part bungee 0,40,40
-//pm_part(); // Make part board 60,0,80
+//esp_part(); // Make part board 60,0,80
 
 //assembled(); // Make view main 62,0,-35
 //assembled(travel, [0, 0]); // Make view rudder 62,0,-35

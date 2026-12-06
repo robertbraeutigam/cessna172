@@ -13,12 +13,12 @@ centres them, so they only move past a breakout force. The pads have the
 airplane's shape and toe brakes: press the top with the toes and the pad
 pitches forward onto its own spring loaded master cylinder with a slide
 pot inside; the press stays under the breakout, so it does not move the
-rudder. A Pro Micro sends rudder and both
-brakes to X-Plane as a USB game controller.
+rudder. An ESP32 sends rudder and both
+brakes to X-Plane as a Bluetooth game controller.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Pro Micro, own (USB game controller, not MobiFlight) | 1 port, about 30 mA | none |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | ESP32 DevKit, own (Bluetooth game controller, not MobiFlight) | 1 port, power only, about 0.15 A | none |
 
 ## How it works
 
@@ -128,13 +128,13 @@ braking for steering on the ground).
   is read on the rocker: a gear sector under its hub turns a 10k rotary
   pot on the post through a 20 tooth pinion, 2.4:1. The rocker's
   33 degrees each way become 78 degrees of the pot's 270.
-- **Board**: an Arduino Pro Micro in a printed box on the right rail
-  reads the three pots and is a USB game controller
-  ([`pedals.ino`](pedals.ino)): rudder, left brake and right brake as
-  three axes, 0..1023 each.
+- **Board**: an ESP32 DevKit (the one the throttle quadrant had) in a
+  printed box on the right rail reads the three pots and is a Bluetooth
+  (BLE) game controller ([`pedals.ino`](pedals.ino)): rudder, left brake
+  and right brake as three axes, 0..32767 each. Its USB cable only
+  powers it, so no data cable runs from the floor to the PC.
 
-**Why not MobiFlight**: MobiFlight runs on the Pro Micro too, and its
-analog inputs could write X-Plane's datarefs
+**Why not MobiFlight**: MobiFlight's analog inputs could write X-Plane's datarefs
 (`sim/cockpit2/controls/left_brake_ratio` and `right_brake_ratio`
 directly; the rudder only by taking it over from X-Plane's own axes with
 `sim/operation/override/override_joystick_heading` and writing
@@ -143,9 +143,9 @@ changed by its *sensitivity* step, through the MobiFlight Connector,
 which must be running. As a game controller the pedals are an X-Plane
 axis like any other: X-Plane's own calibration, null zone and response
 curve, its nosewheel steering and brakes, no override that stays on when
-the Connector is closed, and they also work in another simulator. The
-ATmega32U4 does USB itself, so the Pro Micro can do this and a Nano
-cannot.
+the Connector is closed, and they also work in another simulator. A
+Nano cannot be a game controller; the ESP32 is one over Bluetooth
+(the classic ESP32 has no USB of its own, only a serial chip).
 
 The [frame](../frame/README.md) places them (`pedals_*` in
 `frame/frame.inc.scad` repeats their size): on the floor, centred on the
@@ -189,8 +189,8 @@ The build also checks the following:
   its lever and the M8 hold the full rudder force.
 - The rudder uses between 25 and 45 % of the rotary pot's turn each way,
   and the pot clears the floor, the front bar and the rocker bar.
-- The Pro Micro fits its box, and the pad and the carriage fit the
-  printer.
+- The ESP32's box clears the right pedal's rod supports, and the pad
+  and the carriage fit the printer.
 
 ## Print
 
@@ -240,7 +240,7 @@ and brackets grey, the cylinders light grey.
 | 2 | M6 threaded rod, 38 mm (`rod_m6_len`), 2x M6 nut each | cylinder rod: piston to top eye |
 | 2 | slide potentiometer, linear, 60 mm travel, 75 x 10 x 6 mm body, solder tabs at one end (`spot_*`, MEASURE; the carb heat's, `throttle/`) | brake sensors |
 | 1 | rotary potentiometer, 16 mm, 10k linear, 6 mm D shaft, 7 mm bushing (`pot_*`, MEASURE) | rudder sensor |
-| 1 | Arduino Pro Micro, ATmega32U4, 5 V / 16 MHz, micro USB | the board |
+| 1 | ESP32 DevKit, ESP32-WROOM-32, 30 pins, micro USB, header pins down (`esp_*`, MEASURE; the throttle quadrant's old one) | the board |
 | 4 | M4 x 30 bolt, nyloc nut | cylinder eyes: in the carriages' clevis, in the pads' horns |
 | 10 | M3 x 8 self tapping | the cylinders' and the bungee's caps (two each, radial), the board's box's lid |
 | 20 | M5 x 12 button head + T-nut | rod supports (16), rocker post (2), the board's box (2) |
@@ -320,34 +320,41 @@ solder tabs go at the box's bottom, the wires bent along the pot.
 ## Wiring
 
 **USB**: one port on the powered USB hub (see
-[Connections](../README.md#connections)), about 30 mA: the Pro Micro and
-three 10k pots (0.5 mA each).
+[Connections](../README.md#connections)), or any 5 V phone charger: it
+only powers the ESP32, about 0.15 A with Bluetooth on (the pots take
+1 mA). The data goes over Bluetooth.
 
-All three pots get 5 V and GND from the Pro Micro on their end tabs and
-give their wiper to an analog pin. The brake pots' cables leave their
+All three pots get 3.3 V and GND from the ESP32 on their end tabs, never
+5 V (its pins take 3.3 V at most), and give their wiper to an analog
+pin on ADC1 (ADC2 does not work while the radio is on). Solder the wires
+onto the header pins under the board. The brake pots' cables leave their
 box at the cylinder's bottom, are tied to the carriage and run to the
 board's box in a slack loop: the carriage travels 120 mm under it. The
 left one runs along the front bar, under the right pedal's cylinder.
 
-| Pot | Pro Micro |
-|-----|-----------|
-| Rudder (rotary, on the rocker post), wiper | A0 |
-| Left brake (slide pot, left cylinder), wiper | A1 |
-| Right brake (slide pot, right cylinder), wiper | A2 |
-| All three, one end tab | VCC (5 V) |
+| Pot | ESP32 |
+|-----|-------|
+| Rudder (rotary, on the rocker post), wiper | GPIO34 (D34) |
+| Left brake (slide pot, left cylinder), wiper | GPIO35 (D35) |
+| Right brake (slide pot, right cylinder), wiper | GPIO32 (D32) |
+| All three, one end tab | 3V3 |
 | All three, the other end tab | GND |
 
 Wire the brake pots so that the value rises as the pad is pressed (the
-end tab at the cylinder's bottom to 5 V), and the rudder pot so that it
+end tab at the cylinder's bottom to 3V3), and the rudder pot so that it
 rises with the right pedal forward. A wrong way round one is turned in
 `pedals.ino` (`REVERSE_*`) or in X-Plane.
 
 ## In X-Plane
 
-Install the Arduino Joystick library (Matthew Heironimus's, version 2)
-and flash [`pedals.ino`](pedals.ino) onto the Pro Micro (board: Arduino
-Leonardo, or SparkFun Pro Micro 5V/16MHz). It shows up as a USB game
-controller with X, Y and Z axes. In X-Plane's Settings, Joystick:
+Add Espressif's ESP32 boards in the Arduino IDE's Boards Manager and
+the ESP32-BLE-Gamepad library (lemmingDev's, version 0.7 or later, with
+NimBLE-Arduino) in its Library Manager, and flash
+[`pedals.ino`](pedals.ino) onto the ESP32 over its USB cable (board:
+*ESP32 Dev Module*). Then, with it powered, pair *C172 Rudder Pedals*
+once in Windows' Bluetooth settings; it reconnects by itself after that.
+It shows up as a game controller with X, Y and Z axes. In X-Plane's
+Settings, Joystick:
 
 - X: *Yaw* (rudder). Y: *Left toe brake*. Z: *Right toe brake*.
 - Calibrate: move the pedals to both stops and press both pads fully.

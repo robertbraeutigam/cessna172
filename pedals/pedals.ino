@@ -1,58 +1,74 @@
-// Rudder pedals: a USB game controller with three axes, on an Arduino Pro
-// Micro (ATmega32U4, 5 V, 16 MHz), see README.md.
+// Rudder pedals: a Bluetooth (BLE) game controller with three axes, on an
+// ESP32 DevKit (ESP32-WROOM-32, the one the throttle quadrant had), see
+// README.md.
 //
-// X axis: rudder (the rocker's rotary pot, A0), Y axis: left toe brake
-// (A1), Z axis: right toe brake (A2). Each is 0..1023; X-Plane calibrates
-// them (Settings, Joystick: move each to both ends) and takes X as yaw,
-// Y and Z as the left and right toe brakes.
+// X axis: rudder (the rocker's rotary pot, GPIO34), Y axis: left toe brake
+// (GPIO35), Z axis: right toe brake (GPIO32). Each is 0..32767; X-Plane
+// calibrates them (Settings, Joystick: move each to both ends) and takes X
+// as yaw, Y and Z as the left and right toe brakes.
 //
-// Needs the Joystick library by Matthew Heironimus
-// (https://github.com/MHeironimus/ArduinoJoystickLibrary, version 2.x; in
-// the Arduino IDE: Sketch, Include Library, Add .ZIP Library). Board:
-// "Arduino Leonardo" or the SparkFun Pro Micro 5V/16MHz entry.
+// The pots run on the ESP32's 3.3 V (never 5 V: its pins take 3.3 V at
+// most) and sit on ADC1 pins (ADC2 does not work while the radio is on).
+//
+// Needs the ESP32 boards in the Arduino IDE (Espressif's "esp32" in the
+// Boards Manager; board: "ESP32 Dev Module") and the ESP32-BLE-Gamepad
+// library by lemmingDev (https://github.com/lemmingDev/ESP32-BLE-Gamepad,
+// version 0.7 or later) with NimBLE-Arduino, both in the Library Manager.
+// Pair "C172 Rudder Pedals" in Windows' Bluetooth settings once; it
+// reconnects by itself when powered.
 
-#include <Joystick.h>
+#include <BleGamepad.h>
 
-const uint8_t PIN_RUDDER = A0;
-const uint8_t PIN_BRAKE_L = A1;
-const uint8_t PIN_BRAKE_R = A2;
+const uint8_t PIN_RUDDER = 34;
+const uint8_t PIN_BRAKE_L = 35;
+const uint8_t PIN_BRAKE_R = 32;
 
-// Readings averaged per report (the pots' noise; 16 x 10 bit = 14 bit)
-const uint8_t SAMPLES = 16;
-// Only send when an axis moved by more than this (of 1023), so a pedal at
-// rest does not flood the PC with reports
-const int DEADBAND = 1;
+// Readings averaged per report (the ESP32's ADC is noisy)
+const uint8_t SAMPLES = 32;
+// Only send when an axis moved by more than this (of 32767), so a pedal at
+// rest does not flood the link with reports
+const int DEADBAND = 24;
 
-// One reversed axis is a pot wired the other way round: swap its 5V and
+// One reversed axis is a pot wired the other way round: swap its 3V3 and
 // GND wires, or set its flag here
 const bool REVERSE_RUDDER = false;
 const bool REVERSE_BRAKE_L = false;
 const bool REVERSE_BRAKE_R = false;
 
-Joystick_ joystick(JOYSTICK_DEFAULT_REPORT_ID, JOYSTICK_TYPE_JOYSTICK,
-                   0, 0,                   // no buttons, no hat
-                   true, true, true,       // X, Y, Z
-                   false, false, false,    // no Rx, Ry, Rz
-                   false, false,           // no rudder, throttle usage
-                   false, false, false);   // no accelerator, brake, steering
+BleGamepad gamepad("C172 Rudder Pedals", "cessna172", 100);
 
-int last[3] = {-100, -100, -100};
+int last[3] = {-1000, -1000, -1000};
 
+// 0..32767 from the pot's wiper; analogReadMilliVolts uses the chip's
+// calibration, so the ends come out near 0 and 3.3 V (X-Plane takes the
+// rest out in its calibration)
 int readAxis(uint8_t pin, bool reverse) {
   long sum = 0;
-  for (uint8_t i = 0; i < SAMPLES; i++) sum += analogRead(pin);
-  int v = sum / SAMPLES;
-  return reverse ? 1023 - v : v;
+  for (uint8_t i = 0; i < SAMPLES; i++) sum += analogReadMilliVolts(pin);
+  long v = constrain(sum / SAMPLES * 32767L / 3300, 0L, 32767L);
+  return reverse ? 32767 - v : v;
 }
 
 void setup() {
-  joystick.setXAxisRange(0, 1023);
-  joystick.setYAxisRange(0, 1023);
-  joystick.setZAxisRange(0, 1023);
-  joystick.begin(false);                   // send only on sendState()
+  analogSetAttenuation(ADC_11db);          // the whole 0..3.3 V
+  BleGamepadConfiguration config;
+  config.setAutoReport(false);             // send only on sendReport()
+  config.setControllerType(CONTROLLER_TYPE_JOYSTICK);
+  config.setButtonCount(0);
+  config.setHatSwitchCount(0);
+  config.setWhichAxes(true, true, true,    // X, Y, Z
+                      false, false, false, // no Rx, Ry, Rz
+                      false, false);       // no sliders
+  config.setAxesMin(0);
+  config.setAxesMax(32767);
+  gamepad.begin(&config);
 }
 
 void loop() {
+  if (!gamepad.isConnected()) {
+    delay(100);
+    return;
+  }
   int v[3] = {readAxis(PIN_RUDDER, REVERSE_RUDDER),
               readAxis(PIN_BRAKE_L, REVERSE_BRAKE_L),
               readAxis(PIN_BRAKE_R, REVERSE_BRAKE_R)};
@@ -63,10 +79,10 @@ void loop() {
       changed = true;
     }
   if (changed) {
-    joystick.setXAxis(last[0]);
-    joystick.setYAxis(last[1]);
-    joystick.setZAxis(last[2]);
-    joystick.sendState();
+    gamepad.setX(last[0]);
+    gamepad.setY(last[1]);
+    gamepad.setZ(last[2]);
+    gamepad.sendReport();
   }
-  delay(2);                                // about 250 reports a second at most
+  delay(5);                                // about 100 reports a second at most
 }
