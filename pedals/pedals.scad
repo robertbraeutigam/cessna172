@@ -6,8 +6,9 @@
 // is the airplane's, measured off photos of a real one: straight sided, 4 x 3
 // pockets in a raised lattice on its upper face, a grooved ledge bent out
 // nearly level toward the pilot at its bottom between the side plates
-// (cheeks). Each cheek is a rim along the face and over the ledge, a foot
-// down from the ledge's front, a web standing out of the rim behind and
+// (cheeks). Each cheek is a rim along the face and over the ledge (on past
+// the ledge's front edge, which it hides from the side), a foot down from
+// there, a web standing out of the rim behind and
 // under it (a notch between the face's back and the lug) out to the lug
 // round the brake's eye, its bottom straight from the lug to the foot. It
 // turns on a pin near the cheeks' bottom, behind the face. A push on the
@@ -141,7 +142,8 @@ grid_u = [20, 122];          // ... from, to up the pad
 grid_rib = 4;                // the lattice between the pockets
 grid_raise = 2.5;            // the lattice stands out of the face (the pockets' depth)
 ledge_u = 17;                // where the ledge's top leaves the face
-ledge_len = 62;              // its top, out toward the pilot
+ledge_len = 51;              // its top, out toward the pilot
+ledge_ahead = 11;            // the side plates reach on past its front edge (along it)
 ledge_ang = 56;              // its top from straight down the face (the pad's bend: 180 - this)
 flange = 7;                  // the side plates stand out of the ledge
 groove = 1.4;                // three round grooves across the ledge's front (radius)
@@ -317,12 +319,12 @@ function ledge_t(f) = ledge_mid[1] * f[0] - ledge_mid[0] * f[1];
 ledge_sq = ledge_t(-ledge_n);
 f_ledge = bspring_rate * (bspring_free - bspring_rest) * (lug(lean0)[0] - hinge[0])
         / ledge_t(-ledge_n + mu * (ledge_a - ledge_b) / norm(ledge_a - ledge_b));
-// the pad's outline (its frame): the side plates' front top over the ledge's
-// front edge and where they meet the face's front (the lattice), the foot's
+// the pad's outline (its frame): the side plates' front top (past the ledge's
+// front edge) and where they meet the face's front (the lattice), the foot's
 // front and back on its bottom, the bottom's point under the lug (the
 // bottom level at pad_flat, pad_low under the hinge)
 face_f = face_v[0] - grid_raise;
-pad_a = ledge_b + flange * ledge_n;
+pad_a = ledge_b + ledge_ahead * (ledge_b - ledge_a) / ledge_len + flange * ledge_n;
 pad_b = let(d = (ledge_b - ledge_a) / ledge_len, o = ledge_a + flange * ledge_n) o + (face_f - o[0]) / d[0] * d;
 pad_g = [pad_a[0], foot_u];
 function bot_v(u) = (u * cos(pad_flat) + pad_low) / sin(pad_flat);   // the bottom at u

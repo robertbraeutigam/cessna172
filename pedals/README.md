@@ -25,10 +25,11 @@ and aft and keep their angle: push one forward and the other comes back
 by the same amount (the rudder). The pad is the airplane's, measured
 off photos of a real one: 110 mm wide with straight sides, 4 x 3
 pockets sunk in a raised lattice on its upper face, and at its bottom a
-ledge bent 124 degrees out of the face toward the pilot, 62 mm deep and
+ledge bent 124 degrees out of the face toward the pilot, 51 mm deep and
 nearly level, three grooves across its front. Side plates (the cheeks)
 close it, as on the airplane: a rim along the face and standing 7 mm
-over the ledge, a foot down from the ledge's front, and a web standing
+over the ledge, reaching 11 mm on past its front edge (which they hide
+from the side), a foot down from there, and a web standing
 out of the rim behind and under it, round the hinge and back to a lug
 round the brake's eye, with a notch between the face's back and the lug.
 Their bottom runs straight from the lug to the foot (`pad_*`,
