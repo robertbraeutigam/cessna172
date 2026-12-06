@@ -71,8 +71,10 @@
 //   a MobiFlight board (README.md says why). USB only powers it.
 // - Base: a ladder of 2020 on the floor (two rails, the heel bar, the rear
 //   and front slide bars, the rocker bar, the bungee's bar), rubber pads
-//   under the rails, a
-//   18 mm plywood heel board on the rails behind the rear bar for the heels.
+//   under the rails, a 12 mm plywood heel board for the heels on printed
+//   risers on the rails, over the rear rod supports: with the pedal fully
+//   forward the heel comes up to the rear bar, where those stand
+//   (echo heel_y: a small foot's heel then, heel_ball).
 //
 // Coordinates: x to the pilot's right, y forward (away from the pilot), z
 // up; 0 on the floor, on the rear slide bar's middle, in the middle between
@@ -113,7 +115,11 @@ ext = 20;
 feet_h = 4;                  // rubber pads under the rails
 base_w = 340;                // outside the rails (the pads and the rod supports inside them)
 y_heel = -260;               // the heel bar's middle
-heel_t = 18;                 // plywood heel board
+heel_t = 12;                 // plywood heel board
+riser = [20, 40, 36];        // printed blocks on the rails under it: across, along, height (it clears the rear supports)
+riser_y = [-215, -125, -45]; // their middles along each rail (clear of the bars' joints)
+riser_floor = 6;             // under the M5's head
+heel_ball = 185;             // a small foot, heel to ball (MEASURE yours): its heel stays on the board
 m5_d = 5.3;
 m5_head = [9.5, 2.8];        // button head
 m5_nut = 8.1;                // across flats (+ play)
@@ -272,6 +278,8 @@ gitrev_depth = 0.4;
 rod_z = bar_top + sk[3];
 y_front = 2 * (travel + car_len / 2 + bumper + sk[1] / 2);   // the front slide bar: the stops at +-travel
 y_c0 = y_front / 2;                           // the carriages' middles, centred
+heel_z = bar_top + riser[2];                  // the heel board's underside
+heel_front = sk[1] / 2;                       // its front edge: over the rear supports, behind the carriage at its stop
 rod_len = y_front + sk[1];
 y_rocker = y_front + rocker_ahead;            // the rocker's post on the rocker bar
 y_bungee = y_rocker + bungee_r;               // the bungee's tube across, centred under the lever's fork
@@ -424,6 +432,11 @@ pad_hi = max([for (p = [[face_f, pad_top], cheek_top]) pad_pt(p, lean0)[1]]);
 pad_flat_size = [pad_rot(lug_p, pad_flat)[0] + horn_r - pad_rot(pad_g, pad_flat)[0],
                  pad_rot([face_f, pad_top], pad_flat)[1] + pad_low];
 
+// a small foot fully forward: its ball on the ledge's middle, its heel on the board
+ball = (pad_pt(ledge_a, lean0) + pad_pt(ledge_b, lean0)) / 2 + [y_c0 + travel, 0];
+heel_y = ball[0] - sqrt(heel_ball * heel_ball - pow(ball[1] - heel_z - heel_t, 2));
+
+echo(heel_y = heel_y, heel_rise = ball[1] - heel_z - heel_t);
 echo(pedals_size = [base_w, rail_y[1] - rail_y[0], pad_hi], pedals_dx = pedal_dx,
      pedals_back = -rail_y[0], pedals_pad_y = y_c0 + hinge[0], other_pedal = s_back,
      rocker_phi = phi_max, pot_turn = 2 * pot_max, brake_stroke = stroke,
@@ -513,6 +526,10 @@ assert(y_bbar - ext / 2 - 3 >= y_bungee + bungee_d / 2 - ext / 2 && y_bbar - m5_
 assert(lever_sig <= print_allow, "Bungee's lever too weak");
 assert(esp_box_at.x - box_in.x / 2 - box_wall >= pedal_dx + rod_dx + sk[0] / 2 + 3, "ESP32's box runs into the right pedal's rod supports");
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
+assert(heel_z >= bar_top + sk[2] + 2, "Heel board runs into the rear rod supports");
+assert(heel_front <= y_c0 - travel - car_len / 2 - 2, "Heel board runs into the carriages at their stop");
+assert(heel_y <= heel_front - 10, "A small foot's heel comes off the heel board with the pedal fully forward (heel_ball)");
+assert(riser_y[2] + riser[1] / 2 <= -ext / 2 - 15 && riser_y[0] - riser[1] / 2 >= y_heel + ext / 2 + 15, "Heel board's risers on the bars' joints");
 assert(pad_w + 2 * web_proud <= bed.x && pad_flat_size[0] <= bed.y, "Pad does not fit the printer");
 assert(ledge_b[1] >= foot_u + 6, "Ledge's front edge runs into the side plates' feet");
 assert(pad_rot(lug_p, pad_flat)[1] - horn_r >= -pad_low - 1, "Pad's horn below its bottom");
@@ -1042,7 +1059,18 @@ module base_part() {
 }
 
 module heel_part() {
-   color(c_wood) translate([-base_w / 2, rail_y[0], bar_top]) cube([base_w, -ext / 2 - rail_y[0] - 1, heel_t]);
+   color(c_wood) translate([-base_w / 2, rail_y[0], heel_z]) cube([base_w, heel_front - rail_y[0], heel_t]);
+   color(c_print) for (s = [-1, 1], y = riser_y) translate([s * rail_x, y, bar_top]) riser();
+}
+
+// A heel board's riser on a rail (z 0 on the rail): an M5 down into the
+// rail's T-nut (its head sunk from the top), the board's M3 screw from above
+module riser() {
+   difference() {
+      translate([-riser[0] / 2, -riser[1] / 2, 0]) cube(riser);
+      translate([0, -riser[1] / 4, riser_floor]) m5_cb(riser_floor + 1);
+      translate([0, riser[1] / 4, riser[2] - 16]) cylinder(d = 2.8, h = 17, $fn = 16);
+   }
 }
 
 // an SK10 rod support at x, y (its foot on the bar)
@@ -1214,6 +1242,7 @@ translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // M
 translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube
 translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap
 esp_box(); // Make module board_box
+riser(); // Make module heel_riser
 translate([0, 0, 1.6]) rotate([180, 0, 0]) esp_lid(); // Make module board_lid
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when exploded

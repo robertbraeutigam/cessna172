@@ -48,8 +48,11 @@ braking for steering on the ground).
   narrow as the pads and the rod supports allow: two rails along it, and
   between them the heel bar, the rear and front slide bars, the rocker
   bar and the bungee's bar, with rubber pads under the rails. A
-  18 mm plywood heel board on the rails behind the rear slide bar takes
-  the heels.
+  12 mm plywood heel board takes the heels. It stands on six printed
+  risers on the rails, 36 mm high, and reaches forward over the rear rod
+  supports to just behind the carriages at their stop: with a pedal
+  fully forward the heel comes up to the rear bar, where the supports
+  stand. The heel then sits about 78 mm under the ledge.
 - **Slides**: each pedal's carriage runs on two 10 mm steel rods, 76 mm
   apart, on four LM10UU linear bearings pressed into its bores. The rods
   sit in bought SK10 supports bolted onto the two slide bars, 250 mm
@@ -194,6 +197,10 @@ The build also checks the following:
   its lever and the M8 hold the full rudder force.
 - The rudder uses between 25 and 45 % of the rotary pot's turn each way,
   and the pot clears the floor, the front bar and the rocker bar.
+- The heel board clears the rear rod supports and the carriages at their
+  stop, its risers clear the bars' joints, and a small foot (185 mm heel
+  to ball, `heel_ball`) keeps its heel on the board with its pedal fully
+  forward.
 - The ESP32's box clears the right pedal's rod supports, and the pad
   and the carriage fit the printer.
 
@@ -201,7 +208,7 @@ The build also checks the following:
 
 | File | Parts |
 |------|-------|
-| `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, bungee lever, tube and 2 caps, the board's box and lid |
+| `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, bungee lever, tube and 2 caps, the board's box and lid, 6 heel board risers |
 
 Print in PETG. The pads stand on their bottoms (the side plates, the
 solid block under the ledge and the horn on the bed, the face leaning
@@ -211,7 +218,7 @@ up), the brackets on their skirts (45 degrees out to the plate). The
 cylinders stand on their top end (the bore round), the posts on their
 feet, the rocker hub on its sector, the bungee's tube standing on an end
 (its foot a fin along it), its caps on their end walls and its lever on
-its plate. Print the pads black, the carriages
+its plate, the heel board's risers on their bottoms. Print the pads black, the carriages
 and brackets grey, the cylinders light grey.
 
 ## Hardware
@@ -223,7 +230,8 @@ and brackets grey, the cylinders light grey.
 | 1 | 2020 extrusion, 244 mm | rocker |
 | 2 | 2020 extrusion, 64 mm (`post_len`), both ends tapped M5 | pedal posts |
 | 10 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
-| 1 | 18 mm plywood, 340 x 259 mm | heel board (4 M5 x 25 countersunk, T-nuts in the rails) |
+| 1 | 12 mm plywood, 340 x 277 mm | heel board |
+| 6 | M3 x 20 countersunk self tapping | heel board onto its risers |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
 | 4 | 10 mm steel rod (linear shaft), 264 mm (`rod_len`) | slides |
 | 8 | SK10 rod support (`sk`, MEASURE) | the rods' ends on the slide bars |
@@ -248,7 +256,7 @@ and brackets grey, the cylinders light grey.
 | 1 | ESP32 DevKit, ESP32-WROOM-32, 30 pins, micro USB, header pins down (`esp_*`, MEASURE; the throttle quadrant's old one) | the board |
 | 4 | M4 x 30 bolt, nyloc nut | cylinder eyes: in the carriages' clevis, in the pads' horns |
 | 10 | M3 x 8 self tapping | the cylinders' and the bungee's caps (two each, radial), the board's box's lid |
-| 20 | M5 x 12 button head + T-nut | rod supports (16), rocker post (2), the board's box (2) |
+| 26 | M5 x 12 button head + T-nut | rod supports (16), rocker post (2), the board's box (2), heel board risers (6) |
 | 2 | M5 x 16 button head + T-nut | the bungee's tube onto its bar |
 | 4 | M5 x 12 button head + T-nut | the rocker hub onto the rocker (2), the bungee's lever onto its front slot (2) |
 | - | rubber strip 1.5 mm, 4 wire and 3 wire cable, USB cable (micro USB) | brake stops, wiring |
@@ -320,8 +328,10 @@ solder tabs go at the box's bottom, the wires bent along the pot.
    in the fork, a washer and the nyloc nut on it, snug but free.
 9. Wire the pots to the board (*Wiring*), screw the board's box onto the
    right rail, flash `pedals.ino` and check the axes (*In X-Plane*).
-10. Put the heel board on the rails, stand the pedals under the desk
-    and brace their front.
+10. Bolt the six risers onto the rails (an M5 down through each into a
+    T-nut), put the heel board on them, flush with the rails' back ends,
+    and screw it down (an M3 into each riser). Stand the pedals under
+    the desk and brace their front.
 
 ## Wiring
 
