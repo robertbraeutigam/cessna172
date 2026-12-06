@@ -23,10 +23,13 @@ brakes to X-Plane as a USB game controller.
 The pilot's pedals of the 172. As in the airplane, the pedals move fore
 and aft and keep their angle: push one forward and the other comes back
 by the same amount (the rudder). The pad is the airplane's: 110 mm wide
-with straight sides, a raised grid of 4 x 3 blocks on its upper face,
-and a prominent ledge at its bottom jutting 38 mm out toward the pilot,
-three grooves across its top between two side flanges (`pad_w`,
-`pad_top`, MEASURE). It turns on a bolt at its bottom rear. Pushing on the ledge with
+with straight sides, 4 x 3 pockets sunk in a raised lattice on its
+upper face, and at its bottom a long ledge bent 127 degrees out of the
+face toward the pilot, 70 mm deep and nearly level, three grooves across
+its front between two side flanges. Side plates (the cheeks) close it: from the
+face's top they widen down and back to a lug round the brake's eye, as
+on the airplane, and hide the horn and the hinge (`pad_w`, `pad_top`,
+`ledge_*`, MEASURE). It turns on a bolt low in the side plates. Pushing on the ledge with
 the ball of the foot only moves the rudder; pressing the top with the
 toes pitches the pad forward and brakes that side only (differential
 braking for steering on the ground).
@@ -52,7 +55,8 @@ braking for steering on the ground).
   two ears carry the pad's hinge: an M5 bolt through the pad's cheeks,
   the ears and the pad's horn, 158 mm over the floor. The pads lean
   18 degrees forward at rest (`lean0`). The build checks the post's
-  sockets (11 and 13 MPa) and the pad's plate at its stop (5 MPa) for
+  sockets (12 and 13 MPa) and the pad's plate at its stop (under 1 MPa,
+  the side plates stiffen it) for
   the stomp, against 15 MPa allowed for printed PETG.
 - **Linking the pedals**: an M5 rod end on a boss on each carriage
   (inboard) and an M5 threaded rod forward to a second rod end on the
@@ -83,11 +87,11 @@ braking for steering on the ground).
   cap. Fully pressed, the pad's back lies on the ears' tops, on a strip
   of rubber, so the bracket takes a stomp, not the cylinder.
 - **Ledge**: the hinge is low and 16 mm behind the plate, so a push on
-  the ledge has little lever about it. A push square onto the ledge's
-  top turns the pad back, against the cylinder's cap. Pushing forward,
-  the sole's friction tilts the push up the ledge; the brake spring's
-  preload holds the pad against that up to about 340 N on the ledge's
-  middle (`ledge_force_N`, friction 0.5).
+  the ledge has little lever about it, and the ledge reaches far
+  toward the pilot nearly level. A push square onto the ledge's top
+  turns the pad back, against the cylinder's cap, and so does one
+  tilted up the ledge by the sole's friction (0.5) when pushing forward
+  (`ledge_force_N` is negative: no such push brakes).
 - **Sensors**: in a box on the front of each cylinder (where the real
   one has its reservoir) a 30 mm slide pot. Its lever reaches through a
   slot in the tube into a notch in the piston, so the pot reads the
@@ -130,7 +134,7 @@ The build also checks the following:
 - The cylinder, its pot's box and its clevis pass between the front
   supports and over the front bar at the stop.
 - A push on the ledge does not brake: square onto it, or tilted by the
-  sole's friction up to 150 N.
+  sole's friction (or only above 150 N).
 - The brake stroke suits the slide pot, the brake spring fits the bore,
   has preload and does not go solid, the cylinder's eyes clear its cap
   and bore, the pot's box ends inside the tube's length, and the pot's
@@ -138,8 +142,9 @@ The build also checks the following:
 - The pad's horn clears the cylinder's top fully pressed, the bracket's
   plate clears the horn and the pad at rest and pressed, and the pad
   does not lie on the ears at rest.
-- The ears, the ribs, the horn and the cheeks clear each other, the pads
-  clear the rails and each other.
+- The ears, the ribs, the horn and the cheeks clear each other, the
+  cheeks clear the carriage fully pressed, the pads clear the rails and
+  each other.
 - The rod end's boss stays on the carriage, clear of the tower. The
   rocker clears the front supports and the cylinders, the springs' eye
   bolts clear the rod ends. The springs keep their preload at full
@@ -233,7 +238,8 @@ slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
 5. Bolt the cylinder's bottom eye into the carriage's clevis (M4), then
    put the pad over the bracket, its cheeks outside the ears, and push
    the M5 hinge bolt through (cheek, ear, horn, ear, cheek), nyloc nut
-   snug but free. Bolt the top eye between the horn's plates (M4). The
+   snug but free. Bolt the top eye between the horn's plates (the M4 in
+   through the hole in a side plate's lug). The
    pad must stand at its lean (18 degrees) with the piston on the cap:
    set the rod's length so it does.
 6. Put the M8 up through the rocker post's foot (its head in the pocket
