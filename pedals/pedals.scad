@@ -9,9 +9,11 @@
 // (cheeks). Each cheek is a rim along the face and over the ledge (on past
 // the ledge's front edge, which it hides from the side), a foot down from
 // there, a web standing out of the rim behind and
-// under it (a notch between the face's back and the lug) out to the lug
-// round the brake's eye, its bottom straight from the lug to the foot. It
-// turns on a pin near the cheeks' bottom, behind the face. A push on the
+// under it (a notch at the face's back edge) round the hinge, its back
+// straight from the notch down to its bottom behind the hinge (the
+// airplane's lug round the brake's eye is left off: it carries nothing
+// here, the horn takes the brake), its bottom straight from there to the
+// foot. It turns on a pin near the cheeks' bottom, behind the face. A push on the
 // ledge (the ball of the foot) only moves the rudder; pressing the top with
 // the toes pitches the pad forward onto its master cylinder: that wheel's
 // toe brake.
@@ -157,12 +159,11 @@ pad_low = 7;                 // its bottom under the hinge
 foot_u = -56;                // the side plates' feet under the ledge's front: their bottom
 cheek_t = 5;                 // the side plates' thickness
 cheek_top = [-21, 117];      // their top's back corner (just behind the face's)
-notch = [1, 51];             // the notch between the face's back edge and the lug
+notch = [1, 51];             // the notch at the face's back edge
+cheek_back = 12;             // the side plates' back on their bottom: past the hinge (along the bottom)
 rim_in = [[-46, -24], [-18, -3.5], [-5, 60]];   // the web's edge: the rim round the face and the ledge in front of it
-web_proud = 1.2;             // the web (round the hinge, out to the lug) stands out of the rim
-lug_p = [40, 33];            // the side plates' lug: the horn's eye
-lug_r = 10;
-lug_hole = 9;                // in it: to put the horn's M4 in
+web_proud = 1.2;             // the web (round the hinge) stands out of the rim
+lug_p = [40, 33];            // the horn's eye (the cylinder's top eye's M4)
 rib = [4, 10];               // two ribs up the plate's back: thickness, depth
 rib_x = 25;
 horn_x = 5.5;                // the horn's two plates from the middle (the cylinder's top eye between)
@@ -379,21 +380,21 @@ f_ledge = bspring_rate * (bspring_free - bspring_rest) * (lug(lean0)[0] - hinge[
         / ledge_t(-ledge_n + mu * (ledge_a - ledge_b) / norm(ledge_a - ledge_b));
 // the pad's outline (its frame): the side plates' front top (past the ledge's
 // front edge) and where they meet the face's front (the lattice), the foot's
-// front and back on its bottom, the bottom's point under the lug (the
-// bottom level at pad_flat, pad_low under the hinge)
+// front and back on its bottom, the side plates' back on it (the bottom
+// level at pad_flat, pad_low under the hinge)
 face_f = face_v[0] - grid_raise;
 pad_a = ledge_b + ledge_ahead * (ledge_b - ledge_a) / ledge_len + flange * ledge_n;
 pad_b = let(d = (ledge_b - ledge_a) / ledge_len, o = ledge_a + flange * ledge_n) o + (face_f - o[0]) / d[0] * d;
 pad_g = [pad_a[0], foot_u];
 function bot_v(u) = (u * cos(pad_flat) + pad_low) / sin(pad_flat);   // the bottom at u
 pad_f = [bot_v(foot_u), foot_u];
-lug_b = pad_rot([pad_rot(lug_p, pad_flat)[0], -pad_low], -pad_flat);
-pad_bottom = [pad_g, pad_f, lug_b];
+cheek_b = pad_rot([cheek_back, -pad_low], -pad_flat);
+pad_bottom = [pad_g, pad_f, cheek_b];
 // the pad's lowest point over the floor at lean lam
-function pad_low_z(lam) = min(concat([for (p = pad_bottom) pad_pt(p, lam)[1]], [lug(lam)[1] - lug_r]));
-// the side plates' back at u (straight from the notch to the bottom under the lug: less than they are)
+function pad_low_z(lam) = min(concat([for (p = pad_bottom) pad_pt(p, lam)[1]], [lug(lam)[1] - horn_r]));
+// the side plates' back at u (straight from the notch to their bottom: less than they are)
 function lerp_v(a, b, u) = a[0] + (b[0] - a[0]) * (u - a[1]) / (b[1] - a[1]);
-function back_v(u) = u >= notch[1] ? lerp_v(notch, cheek_top, u) : u >= lug_b[1] ? lerp_v(notch, lug_b, u) : bot_v(u);
+function back_v(u) = u >= notch[1] ? lerp_v(notch, cheek_top, u) : u >= cheek_b[1] ? lerp_v(notch, cheek_b, u) : bot_v(u);
 u_mid = (ledge_u + pad_top) / 2;
 z_mid = pad_pt([face_v[0], u_mid], lean0)[1];   // the pad's middle over the floor
 // the stomp: the bearings (the moment over the carriage's two bearing pairs), the post in its sockets
@@ -417,7 +418,7 @@ function pad_sig(u) = let(
 pad_stress = max(pad_sig(stop_u), pad_sig(notch[1]));
 pad_hi = max([for (p = [[face_f, pad_top], cheek_top]) pad_pt(p, lean0)[1]]);
 // the pad standing on its bottom (as it prints): its length, height
-pad_flat_size = [pad_rot(lug_p, pad_flat)[0] + lug_r - pad_rot(pad_g, pad_flat)[0],
+pad_flat_size = [pad_rot(lug_p, pad_flat)[0] + horn_r - pad_rot(pad_g, pad_flat)[0],
                  pad_rot([face_f, pad_top], pad_flat)[1] + pad_low];
 
 echo(pedals_size = [base_w, rail_y[1] - rail_y[0], pad_hi], pedals_dx = pedal_dx,
@@ -511,8 +512,10 @@ assert(esp_box_at.x - box_in.x / 2 - box_wall >= pedal_dx + rod_dx + sk[0] / 2 +
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
 assert(pad_w + 2 * web_proud <= bed.x && pad_flat_size[0] <= bed.y, "Pad does not fit the printer");
 assert(ledge_b[1] >= foot_u + 6, "Ledge's front edge runs into the side plates' feet");
-assert(pad_rot(lug_p, pad_flat)[1] - lug_r >= -pad_low - 1, "Side plates' lug below their bottom");
+assert(pad_rot(lug_p, pad_flat)[1] - horn_r >= -pad_low - 1, "Pad's horn below its bottom");
 assert(pad_low >= m5_d / 2 + 4, "Hinge bolt too near the side plates' bottom");
+// the side plates' back (notch to cheek_b) behind the hinge bolt
+assert(cross(-notch, cheek_b - notch) / norm(cheek_b - notch) >= m5_d / 2 + 6, "Hinge bolt too near the side plates' back");
 // the side plates (outboard over the carriage's bearing bosses) clear them at full brake
 assert(pad_low_z(lean_f) >= rod_z + boss_r + 10, "Pad's side plates run into the carriage");
 assert(2 * (rod_dx + boss_r) <= bed.x, "Carriage does not fit the printer");
@@ -655,16 +658,11 @@ module pad_2d() {
 module pad_slab(v0, v1) { translate([0, v1, 0]) rotate([90, 0, 0]) linear_extrude(v1 - v0) children(); }
 
 // A side plate's outline [v, u]: the rim along the face and over the ledge,
-// down the face's back to the notch, out to the lug, the bottom straight from
-// the lug to the foot under the ledge's front
+// down the face's back to the notch, straight down behind the hinge to the
+// bottom, the bottom straight to the foot under the ledge's front
 module cheek_2d() {
-   offset(r = 2) offset(delta = -2) offset(r = -4) offset(delta = 4) union() {
-      polygon([pad_a, pad_b, [face_f, pad_top], cheek_top, notch, lug_p, lug_b, pad_f, pad_g]);
-      hull() {
-         polygon([notch, lug_p, lug_b]);
-         translate(lug_p) circle(r = lug_r, $fn = 48);
-      }
-   }
+   offset(r = 2) offset(delta = -2) offset(r = -4) offset(delta = 4)
+      polygon([pad_a, pad_b, [face_f, pad_top], cheek_top, notch, cheek_b, pad_f, pad_g]);
 }
 
 // the web: the side plate behind and under its rim (round the hinge, out to the lug)
@@ -704,27 +702,26 @@ module pad() {
          }
          // the ribs
          for (s = [-1, 1]) translate([s * rib_x - rib[0] / 2, face_v[1] - 0.01, 0]) cube([rib[0], rib[1], pad_top - 40]);
-         // the horn's two plates
+         // the horn's two plates, over the pad's bottom
          for (s = [-1, 1]) xprof(s > 0 ? horn_x : -horn_x - horn_t, s > 0 ? horn_x + horn_t : -horn_x) intersection() {
             hull() {
                translate([face_v[1] - 1, 0]) square([1, 40]);
                circle(r = hinge_r);
                translate(lug_p) circle(r = horn_r);
             }
-            cheek_2d();
+            rotate(pad_flat) translate([-200, -pad_low]) square(400);
          }
       }
       // the top corners rounded through the cheeks
-      pad_slab(pad_a[0] - 1, lug_p[0] + lug_r + 1) difference() {
+      pad_slab(pad_a[0] - 1, lug_p[0] + horn_r + 1) difference() {
          translate([-pad_w, pad_top - 2 * pad_r]) square([2 * pad_w, 3 * pad_r]);
          pad_2d();
       }
       // the ledge's grooves, toward its front
       for (t = [0.6, 0.75, 0.9]) xcyl(ledge_pt(t), -pad_w / 2 + cheek_t, pad_w / 2 - cheek_t, 2 * groove);
-      // the hinge bolt; the cylinder's top eye's M4, put in through the lug's hole
+      // the hinge bolt; the cylinder's top eye's M4
       xcyl([0, 0], -100, 100, m5_d);
       xcyl(lug_p, -horn_x - horn_t - 1, horn_x + horn_t + 1, m4_hole);
-      xcyl(lug_p, -100, 100, lug_hole);
    }
 }
 

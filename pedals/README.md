@@ -32,10 +32,12 @@ nearly level, three grooves across its front. Side plates (the cheeks)
 close it, as on the airplane: a rim along the face and standing 7 mm
 over the ledge, reaching 11 mm on past its front edge (which they hide
 from the side), a foot down from there, and a web standing
-out of the rim behind and under it, round the hinge and back to a lug
-round the brake's eye, with a notch between the face's back and the lug.
-Their bottom runs straight from the lug to the foot (`pad_*`,
-`ledge_*`, `cheek_top`, `notch`, `lug_p`, MEASURE). The pad turns on a
+out of the rim behind and under it, round the hinge, with a notch at
+the face's back edge. Their back runs straight from the notch down to
+their bottom just behind the hinge, and the bottom on to the foot
+(`pad_*`, `ledge_*`, `cheek_top`, `notch`, MEASURE). The airplane's lug
+round the brake's eye is left off: here the horn alone carries the
+brake, so the lug would be plastic for nothing. The pad turns on a
 bolt near the side plates' bottom, 7 mm over it and well behind the
 face, where the airplane's has its pin. Pushing on the ledge with
 the ball of the foot only moves the rudder; pressing the top with the
@@ -173,8 +175,8 @@ The build also checks the following:
   plate clears the horn and the pad at rest and pressed, the ears clear
   the block under the ledge, and the pad does not lie on the ears at
   rest.
-- The side plates' lug stands on their bottom, the ledge's front clears
-  their feet, and the hinge bolt has wall enough under it.
+- The horn stands on the pad's bottom, the ledge's front clears the side
+  plates' feet, and the hinge bolt has wall enough under and behind it.
 - The ears, the ribs, the horn and the cheeks clear each other, the
   cheeks clear the carriage fully pressed, the pads clear the rails and
   each other.
@@ -286,7 +288,7 @@ solder tabs go at the box's bottom, the wires bent along the pot.
    put the pad over the bracket, its cheeks outside the ears, and push
    the M5 hinge bolt through (cheek, ear, horn, ear, cheek), nyloc nut
    snug but free. Bolt the top eye between the horn's plates (the M4 in
-   through the hole in a side plate's lug). The
+   from the side, behind the side plates). The
    pad must stand at its lean (30 degrees) with the piston on the cap:
    set the rod's length so it does.
 6. Put the M8 up through the rocker post's foot (its head in the pocket
