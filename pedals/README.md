@@ -42,9 +42,10 @@ the ball of the foot only moves the rudder; pressing the top with the
 toes pitches the pad forward and brakes that side only (differential
 braking for steering on the ground).
 
-- **Base**: a ladder of 2020 extrusion on the floor, 500 x 665 mm: two
-  rails along it, and between them the heel bar, the rear and front
-  slide bars and the rocker bar, with rubber pads under the rails. A
+- **Base**: a ladder of 2020 extrusion on the floor, 340 x 672 mm, as
+  narrow as the pads and the rod supports allow: two rails along it, and
+  between them the heel bar, the rear and front slide bars, the rocker
+  bar and the bungee's bar, with rubber pads under the rails. A
   18 mm plywood heel board on the rails behind the rear slide bar takes
   the heels.
 - **Slides**: each pedal's carriage runs on two 10 mm steel rods, 76 mm
@@ -79,18 +80,20 @@ braking for steering on the ground).
   ends, with their lock nuts, set both pedals level. With one pedal at
   its stop the other is 58 mm back, short of its own stop.
 - **Centring (the rudder's feel)**: a bungee, as the airplane's nosewheel
-  steering bungees. A printed lever reaches 60 mm forward from the
-  rocker's middle (`bungee_r`, two M5 into its front slot) and down under
-  it. A cartridge runs across from a rod end under its tip to a rod end on
-  a post on the right rail: a printed tube with a compression spring in
-  it between two washers. Each washer lies against its end of the tube
-  (a lip at one end, the screwed in cap at the other). An M5 rod runs
-  through both, two jammed nuts outside each: the lever pushing the rod
-  in pushes one washer, pulling it out drags the other, so the spring is
-  compressed either way and the pedals have no play in the middle. The
-  spring's preload is the breakout: the pedals do not move until a foot
-  pushes about 44 N (`breakout_N`), and take about 97 N at full travel
-  (`rudder_force_N`). The build keeps the breakout between 30 and 70 N.
+  steering bungees. A printed tube, 197 mm, lies across the base's front
+  on the bungee's bar, centred (two M5 through its foot). In each half a
+  compression spring, between an end cap and a washer, presses the
+  washer inward onto two M3 stop screws either side of the middle. Between
+  the two washers rides the head of an M8 bolt, its shank up through a
+  slot in the tube's top into a fork on a printed lever that reaches
+  60 mm forward from the rocker's middle (`bungee_r`, two M5 into its
+  front slot). Turning the rocker moves the bolt across: it pushes one
+  washer out, the other stays on its stops, so one spring is compressed
+  either way and the pedals have no play in the middle (the shank slides
+  along the fork's slot as the lever turns). The springs' preload is the
+  breakout: the pedals do not move until a foot pushes about 44 N
+  (`breakout_N`), and take about 107 N at full travel (`rudder_force_N`).
+  The build keeps the breakout between 30 and 70 N.
 - **Toe press against the rudder**: the slides take whatever the foot
   pushes forward, a toe press too: square onto the face, the pad leaning
   30 to 46 degrees, most of it is forward. In the airplane the rudder is
@@ -174,11 +177,11 @@ The build also checks the following:
   rocker clears the front supports, the rails and both cylinders at every
   travel; the links and their rod ends clear the cylinders. The inner rod
   supports of the two pedals clear each other.
-- A toe press stays under the bungee's breakout. The bungee's spring does
-  not go solid, fits the tube with its washers, the washers stop on the
-  lip and the nuts pass it; the cartridge fits between the lever and the
-  rail and passes under the rocker's ends; its lever holds the full
-  rudder force.
+- A toe press stays under the bungee's breakout. The bungee's springs do
+  not go solid and fit the tube with their washers, the stop screws hold
+  the washers and let the bolt's head pass; the tube fits between the
+  rails, passes under the rocker's ends, and its foot's screws clear it;
+  its lever and the M8 hold the full rudder force.
 - The rudder uses between 25 and 45 % of the rotary pot's turn each way,
   and the pot clears the floor, the front bar and the rocker bar.
 - The Pro Micro fits its box, and the pad and the carriage fit the
@@ -188,7 +191,7 @@ The build also checks the following:
 
 | File | Parts |
 |------|-------|
-| `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, bungee lever, tube, cap and post, the board's box and lid |
+| `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, bungee lever, tube and 2 caps, the board's box and lid |
 
 Print in PETG. The pads stand on their bottoms (the side plates, the
 solid block under the ledge and the horn on the bed, the face leaning
@@ -196,20 +199,21 @@ solid block under the ledge and the horn on the bed, the face leaning
 `carriage_right` lie: the bearing bores upright and round, the clevis
 up), the brackets on their skirts (45 degrees out to the plate). The
 cylinders stand on their top end (the bore round), the posts on their
-feet, the rocker hub on its sector, the bungee's tube on its lip end, its
-cap on its end wall and its lever on its plate. Print the pads black, the carriages
+feet, the rocker hub on its sector, the bungee's tube standing on an end
+(its foot a fin along it), its caps on their end walls and its lever on
+its plate. Print the pads black, the carriages
 and brackets grey, the cylinders light grey.
 
 ## Hardware
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 2 | 2020 extrusion, 670 mm | rails |
-| 4 | 2020 extrusion, 460 mm | heel bar, rear and front slide bars, rocker bar |
+| 2 | 2020 extrusion, 672 mm | rails |
+| 5 | 2020 extrusion, 300 mm | heel bar, rear and front slide bars, rocker bar, bungee's bar |
 | 1 | 2020 extrusion, 244 mm | rocker |
 | 2 | 2020 extrusion, 64 mm (`post_len`), both ends tapped M5 | pedal posts |
-| 8 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
-| 1 | 18 mm plywood, 500 x 259 mm | heel board (4 M5 x 25 countersunk, T-nuts in the rails) |
+| 10 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
+| 1 | 18 mm plywood, 340 x 259 mm | heel board (4 M5 x 25 countersunk, T-nuts in the rails) |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
 | 4 | 10 mm steel rod (linear shaft), 264 mm (`rod_len`) | slides |
 | 8 | SK10 rod support (`sk`, MEASURE) | the rods' ends on the slide bars |
@@ -218,16 +222,14 @@ and brackets grey, the cylinders light grey.
 | 2 | M5 x 140 bolt, nyloc nut, 4 washers (`hinge_bolt`) | pad hinges |
 | 2 | 608 bearing (8 x 22 x 7) | the rocker's hub |
 | 1 | M8 x 60 hex head bolt, M8 nylon lock nut, 2 M8 washers | the rocker's pivot |
-| 6 | M5 rod end (female, 5 mm ball bore, `re_body` 27 mm eye to body end, MEASURE) with lock nuts | carriages to rocker (4), the bungee (2) |
+| 4 | M5 rod end (female, 5 mm ball bore) with lock nuts | carriages to rocker |
 | 2 | M5 threaded rod, 157 mm (`link_rod`) | between the rod ends |
 | 2 | M5 x 25 bolt, nut, washer | rod ends on the carriages (the nut pushed into the boss) |
 | 2 | M5 x 20 bolt, washer, T-nut | rod ends on the rocker |
-| 1 | M5 x 40 bolt, washer, nyloc nut | the bungee's rod end under the lever's tip |
-| 1 | M5 x 40 bolt, washer, T-nut | the bungee's rod end on its post (into the rail's top slot) |
-| 1 | M5 threaded rod, 139 mm (`bungee_plunger`), 5 M5 nuts | the bungee's rod: its rod end's lock nut, two jammed nuts each side of the washers |
-| 1 | M5 threaded rod, 35 mm (`bungee_stud`), 2 M5 nuts | the bungee's stud: the nut in its cap, the rod end's lock nut |
+| 1 | M8 x 30 hex bolt (`bungee_pin`), washer, nyloc nut | the bungee's pin: its head in the tube, the shank in the lever's fork |
+| 4 | M3 x 5 self tapping | the bungee's stop screws (2 mm into the bore) |
 | 2 | M5 fender washer, 20 mm OD, 1.6 mm (`washer`) | the bungee's spring seats |
-| 1 | compression spring, 19 mm OD, 2.2 mm wire, 102 mm free, about 40 mm solid, about 3 N/mm (`bungee_*`, MEASURE) | centring (the breakout is its preload) |
+| 2 | compression spring, 19 mm OD, 2.2 mm wire, 107 mm free, about 40 mm solid, about 3 N/mm (`bungee_*`, MEASURE) | centring (the breakout is their preload) |
 | 4 | M5 x 20 button head | posts: up into them from the carriages, down from the brackets |
 | 2 | compression spring, 14 mm OD, 1.4 mm wire, 49 mm free, about 14 mm solid, about 2.5 N/mm (`bspring_*`, MEASURE) | brake feel |
 | 2 | M6 threaded rod, 50 mm (`rod_m6_len`), 2x M6 nut each | cylinder rod: piston to top eye |
@@ -235,8 +237,9 @@ and brackets grey, the cylinders light grey.
 | 1 | rotary potentiometer, 16 mm, 10k linear, 6 mm D shaft, 7 mm bushing (`pot_*`, MEASURE) | rudder sensor |
 | 1 | Arduino Pro Micro, ATmega32U4, 5 V / 16 MHz, micro USB | the board |
 | 4 | M4 x 30 bolt, nyloc nut | cylinder eyes: in the carriages' clevis, in the pads' horns |
-| 8 | M3 x 8 self tapping | the cylinders' caps and the bungee's cap (two each, radial), the board's box's lid |
-| 22 | M5 x 12 button head + T-nut | rod supports (16), rocker post (2), bungee post (2), the board's box (2) |
+| 10 | M3 x 8 self tapping | the cylinders' and the bungee's caps (two each, radial), the board's box's lid |
+| 20 | M5 x 12 button head + T-nut | rod supports (16), rocker post (2), the board's box (2) |
+| 2 | M5 x 16 button head + T-nut | the bungee's tube onto its bar |
 | 4 | M5 x 12 button head + T-nut | the rocker hub onto the rocker (2), the bungee's lever onto its front slot (2) |
 | - | rubber strip 1.5 mm, 4 wire and 3 wire cable, USB cable (micro USB) | brake stops, wiring |
 
@@ -254,8 +257,8 @@ slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
 
 1. Build the base: the rails and the four bars with corner brackets,
    square. Slide the T-nuts in first: 8 on each slide bar for the
-   supports, 2 for the rocker post on the rocker bar, 3 for the bungee's
-   post and 2 for the board's box on the right rail.
+   supports, 2 for the rocker post on the rocker bar, 2 for the bungee's
+   tube on its bar, 2 for the board's box on the right rail.
 2. Carriages: press two LM10UU into each bore from its ends (a vice, a
    drop of glue if loose). Push the rods through, a rubber washer and a
    support on each end. Bolt the supports onto the slide bars (two M5
@@ -295,15 +298,14 @@ slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
    the middle), the threaded rods between them. Set the rods' lengths so
    that, with the rocker square, both carriages are in the middle of
    their rods (both pads level), and lock the nuts.
-8. Bungee: screw a rod end and its lock nut onto the rod, then two nuts
-   jammed together. Push the rod through the tube's lip, put on a
-   washer, the spring, the other washer, and screw two nuts after it,
-   compressing the spring until the washers lie on the lip and in the
-   cap's place; jam them. Push the cap in over them (the stud's nut in
-   its end, the stud screwed in, a lock nut and the other rod end on it)
-   and screw its two M3 in through the tube. Bolt the post onto the
-   right rail, a rod end on it and one under the lever's tip, and set
-   the stud's rod end so the cartridge fits with the rocker square.
+8. Bungee: push the M8's head into the tube from an end and its shank
+   up through the slot, then a washer in from each end to the middle.
+   Screw in the four stop screws outside the washers' middle sides (two
+   each side of the middle, from the tube's sides). A spring in from each
+   end, then press the caps in over them (the springs' preload) and
+   screw in each cap's two M3. Bolt the tube onto its bar (two M5
+   through the foot), the slot up and under the lever's fork, the shank
+   in the fork, a washer and the nyloc nut on it, snug but free.
 9. Wire the pots to the board (*Wiring*), screw the board's box onto the
    right rail, flash `pedals.ino` and check the axes (*In X-Plane*).
 10. Put the heel board on the rails, stand the pedals under the desk

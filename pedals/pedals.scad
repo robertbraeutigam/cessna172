@@ -49,12 +49,13 @@
 //   forward = its right end back = the right pedal back. The threaded rods
 //   set the pedals level (both rod ends' lock nuts).
 // - Centring (the rudder's feel): a bungee, as the airplane's steering
-//   bungees: a printed tube across from a lever forward on the rocker's
-//   middle to a post on the right rail, a compression spring in it between
-//   two washers, each held against its end of the tube. The lever's rod
-//   pulls one washer in or pushes the other, so the spring is compressed
-//   either way: its preload is the breakout, the pedals do not move under
-//   it. So a toe press, whose forward push the slides pass on to the
+//   bungees: a printed tube across the base's front bar, centred, a
+//   compression spring in each half, each pressing a washer inward onto
+//   two stop screws in the middle. An M8's head between the washers rides
+//   in the tube, its shank up through a slot in the tube's top into a fork
+//   on a lever forward on the rocker's middle: turning the rocker pushes
+//   one washer out, the other stays on its stops. The springs' preload is
+//   the breakout, the pedals do not move under it. So a toe press, whose forward push the slides pass on to the
 //   rudder, stays under the breakout and does not move the rudder
 //   (echo toe_push_N against breakout_N); a push on the ledge does.
 // - Rudder sensor: a gear sector under the rocker's hub turns a 10k rotary
@@ -65,7 +66,8 @@
 //   three axes, which X-Plane takes as yaw and the toe brakes directly. It
 //   is not a MobiFlight board (README.md says why).
 // - Base: a ladder of 2020 on the floor (two rails, the heel bar, the rear
-//   and front slide bars, the rocker bar), rubber pads under the rails, a
+//   and front slide bars, the rocker bar, the bungee's bar), rubber pads
+//   under the rails, a
 //   18 mm plywood heel board on the rails behind the rear bar for the heels.
 //
 // Coordinates: x to the pilot's right, y forward (away from the pilot), z
@@ -84,8 +86,8 @@
 //
 // Parts to buy (README.md): 2020 extrusion, 10 mm rod (rod_len), 8x SK10,
 // 8x LM10UU, 2x M5 hinge bolts (hinge_bolt), 2x 608 bearings, M8 x 60 bolt
-// and nut, 6x M5 rod ends with M5 threaded rod, the bungee's compression
-// spring (bungee_*), 2x brake compression springs (bspring_*), 2x 30 mm
+// and nut, 4x M5 rod ends with M5 threaded rod, the bungee's 2x compression
+// springs (bungee_*), 2x brake compression springs (bspring_*), 2x 30 mm
 // slide pots, a 10k rotary pot, a Pro Micro, M3/M4/M5 screws and T-nuts.
 
 $fn = 48;
@@ -105,7 +107,7 @@ design_load = 300;           // N: a stomp on a pad's middle at the stop
 // --- Base: 2020, M5 T-nuts ---
 ext = 20;
 feet_h = 4;                  // rubber pads under the rails
-base_w = 500;                // outside the rails
+base_w = 340;                // outside the rails (the pads and the rod supports inside them)
 y_heel = -260;               // the heel bar's middle
 heel_t = 18;                 // plywood heel board
 m5_d = 5.3;
@@ -207,27 +209,26 @@ rocker_hub = [70, 28];       // along x, along y
 re_w = 8;                    // rod end: the ball's width
 re_d = [5, 16];              // its bolt, the eye's diameter
 re_up = 5;                   // the ball's middle over the rocker's top (washer, half ball)
-re_body = 27;                // its eye's middle to its body's end, MEASURE
-re_thread = 10;              // the threaded rod in its body
 rocker_ahead = 60;           // the rocker bar ahead of the front slide bar (clear of the cylinders)
 
-// --- Centring: the bungee, a preloaded spring cartridge ---
-bungee_r = 60;               // the lever's tip ahead of the rocker's pivot
-// Compression spring, MEASURE
+// --- Centring: the bungee, a centred double spring tube ---
+bungee_r = 60;               // the lever's fork ahead of the rocker's pivot
+// Compression springs (two), MEASURE
 bungee_od = 19;
 bungee_wire = 2.2;
-bungee_free = 102;
+bungee_free = 107;
 bungee_solid = 40;
-bungee_rest = 75;            // its length between the washers (the preload: free - rest)
+bungee_rest = 80;            // its length in the tube (the preload: free - rest)
 bungee_rate = 3;             // N/mm (about: wire 2.2, mean diameter 17, 16 coils)
 bungee_bore = 21;
 bungee_wall = 3;
 washer = [20, 1.6];          // M5 fender washer: OD, thickness
-lip = [11, 4];               // the tube's end: its hole (the nuts pass through), thickness
-jam = 8;                     // two M5 nuts jammed on the rod, each side of the washers
-nut_ac = 9.2;                // M5 nut across corners
-cap_in = 10;                 // the cap's spigot in the tube
-cap_end = 8;                 // the cap's end wall (the stud's nut in it)
+pin_head = [13, 5.3, 15];    // M8 hex head: across flats, thickness, across corners
+pin_d = 8;
+stop_in = 2;                 // the stop screws (M3 x 5) into the bore
+cap_in = 10;                 // an end cap's spigot in the tube
+cap_end = 4;                 // its end wall
+fork_t = 8;                  // the lever's fork plate
 
 // --- Gear sector and pot ---
 gear_m = 1;
@@ -258,8 +259,9 @@ y_front = 2 * (travel + car_len / 2 + bumper + sk[1] / 2);   // the front slide 
 y_c0 = y_front / 2;                           // the carriages' middles, centred
 rod_len = y_front + sk[1];
 y_rocker = y_front + rocker_ahead;            // the rocker's post on the rocker bar
-y_bungee = y_rocker + bungee_r;               // the bungee across, from the lever's tip to the right rail
-rail_y = [y_heel - ext / 2, y_bungee + 25];
+y_bungee = y_rocker + bungee_r;               // the bungee's tube across, centred under the lever's fork
+y_bbar = y_bungee + 22;                       // its bar, ahead of it (the tube's foot's screws clear it)
+rail_y = [y_heel - ext / 2, y_bbar + ext / 2];
 lean_f = lean0 + brake;
 // the cylinder's bottom eye, on the carriage's front (pedal frame [y, z])
 anchor = [car_len / 2 + cyl_od / 2 + 2, anchor_z];
@@ -311,21 +313,19 @@ hub_h = 2 * 7 + 2 + 7;                        // the rocker's hub: two 608, a sh
 z_hub = z_rocker - hub_h;
 post_top = z_hub - 1;                         // a washer between
 z_bracket = z_hub - 3 - bracket_t;            // the pot's bracket's underside
-// the bungee (along x, its frame from the lever's eye): under the rocker,
-// the post's eye bolt in the right rail's top slot
+// the bungee (along x from its middle): under the rocker, on its bar.
+// The pin keeps its y, so it slides out along the fork's slot (to
+// bungee_r / cos) and travels bungee_r * tan across
 z_bungee = bar_top + 20;
-bungee_len = rail_x;                          // eye to eye at rest
-bungee_stroke = bungee_r * sin(phi_max);
+bungee_stroke = bungee_r * tan(phi_max);
 bungee_d = bungee_bore + 2 * bungee_wall;
-tube_x0 = re_body + bungee_stroke + 4;        // the rod end clears the tube at full stroke
-tube_len = lip[1] + 2 * washer[1] + bungee_rest + cap_in;
-wash_a = tube_x0 + lip[1];                    // washer A's outer face (on the lip)
-wash_b = wash_a + washer[1] + bungee_rest;    // washer B's inner face (its outer one on the cap)
-cap_x0 = tube_x0 + tube_len - cap_in;         // the cap's inner face
-cap_len = jam + bungee_stroke + 2 + cap_end;  // its chamber takes B's nuts at full stroke
-stud_gap = bungee_len - re_body - (cap_x0 + cap_len);
-plunger_len = ceil(wash_b + washer[1] + jam + 2 - (re_body - re_thread));
-stud_len = ceil(bungee_len - re_body + re_thread - (cap_x0 + cap_len - cap_end + 1));
+wash_x = pin_head[0] / 2 + 0.3;               // the washers' inner faces at rest (on the stops)
+stop_x = wash_x - 1.6;                        // the stop screws (M3) just inside them
+spring_x = wash_x + washer[1];
+tube_half = spring_x + bungee_rest + cap_in;  // the tube from its middle to an end
+fork_z = z_bungee + bungee_d / 2 + 1;         // the fork's underside
+fork_slide = bungee_r * (1 / cos(phi_max) - 1);
+pin_len = ceil(fork_z + fork_t + 1.6 + 8 - (z_bungee + pin_head[1] / 2));
 lever_t = 20;                                 // the lever's arm, square
 pm_box_at = [rail_x, 120, bar_top];
 rod_m6_len = round(cyl_rest - cyl_eye[0] / 2 - piston0);   // M6: from the piston's nut to the top eye's
@@ -334,6 +334,8 @@ rod_m6_len = round(cyl_rest - cyl_eye[0] / 2 - piston0);   // M6: from the pisto
 f_breakout = bungee_rate * (bungee_free - bungee_rest) * bungee_r / rocker_r;
 f_pedal = bungee_rate * (bungee_free - bungee_rest + bungee_stroke) * bungee_r / rocker_r;
 lever_sig = 6 * bungee_rate * (bungee_free - bungee_rest + bungee_stroke) * (bungee_r - ext / 2) / pow(lever_t, 3);
+// the M8's shank: the full force from the head to the fork's middle (its core 6.5 mm)
+pin_sig = bungee_rate * (bungee_free - bungee_rest + bungee_stroke) * (fork_z + fork_t / 2 - z_bungee) / (PI * pow(6.5, 3) / 32);
 u_toe = pad_top - 35;                                  // the toes on the pad
 // the toes' push to hold the pad at lean lam, square onto the face; its
 // forward part goes through the slides into the rudder
@@ -408,7 +410,7 @@ echo(pedals_size = [base_w, rail_y[1] - rail_y[0], pad_hi], pedals_dx = pedal_dx
      ledge_force_N = f_ledge, ledge_square_Nmm_per_N = ledge_sq, lever_MPa = lever_sig,
      bearing_load_N = lm_load, socket_MPa = sock_p, pad_MPa = pad_stress,
      rod_len = rod_len, post_len = post_len, link_rod = link0 - 2 * 14, hinge_bolt = hinge_bolt,
-     bungee_plunger = plunger_len, bungee_stud = stud_len, cylinder_rod = rod_m6_len);
+     bungee_tube = 2 * tube_half, bungee_pin = pin_len, cylinder_rod = rod_m6_len);
 
 // --- Checks ---
 assert(lm_load <= lm_c0, "Linear bearings overloaded by the stomp (car_len, rod height)");
@@ -474,10 +476,14 @@ assert(f_pedal >= 70 && f_pedal <= 150, "Rudder force at full travel out of the 
 assert(f_brake >= 25 && f_brake <= 120, "Brake force out of the usual range (bspring_*)");
 assert(bungee_rest - bungee_stroke >= bungee_solid + 1, "Bungee's spring goes solid before the pedal's stop");
 assert(bungee_od <= bungee_bore - 1 && washer[0] <= bungee_bore - 0.5, "Bungee's spring or washers do not fit the tube");
-assert(washer[0] >= lip[0] + 3 && lip[0] >= nut_ac + 1, "Bungee's washers pass the lip, or its nuts do not");
-assert(stud_gap >= 6, "Bungee too long for the right rail");
+// the stop screws' tips hold the washers but let the M8's head pass
+assert(bungee_bore / 2 - stop_in >= pin_head[2] / 2 + 0.7, "Bungee's pin head runs into the stop screws");
+assert(bungee_bore / 2 - stop_in <= washer[0] / 2 - 1.5, "Bungee's washers pass the stop screws");
+assert(tube_half + cap_end <= rail_x - ext / 2 - 5, "Bungee too long for the base");
+assert(pin_sig <= 300, "Bungee's M8 bends");
 assert(z_bungee + bungee_d / 2 <= z_rocker - 2, "Bungee runs into the rocker's end swinging forward");
-assert(z_bungee - bungee_d / 2 >= bar_top + 2, "Bungee runs into the rail");
+assert(y_bbar - ext / 2 - 3 >= y_bungee + bungee_d / 2 - ext / 2 && y_bbar - m5_head[0] / 2 - 1 >= y_bungee + bungee_d / 2,
+       "Bungee's foot screws under its tube");
 assert(lever_sig <= print_allow, "Bungee's lever too weak");
 assert(box_in.x >= pm_board.x + 2 && box_in.y >= pm_board.y + 6, "Pro Micro does not fit its box");
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
@@ -841,59 +847,62 @@ module pinion() {
 }
 
 // The bungee's lever: a plate against the rocker's front face (two M5
-// into its front slot), an arm forward and down to the tip under the
-// rocker's height, the rod end under the tip on an M5. Prints on the
+// into its front slot), an arm forward and down to the fork over the
+// tube, its slot along the lever for the M8's shank. Prints on the
 // plate's back.
 module bungee_lever() {
-   tip_z = z_bungee + re_w / 2 + 1;
+   y0 = y_bungee - pin_d / 2 - 1;
+   y1 = y_bungee + fork_slide + pin_d / 2 + 1;
    difference() {
       union() {
          translate([-27, y_rocker + ext / 2, z_rocker]) cube([54, 8, ext]);
          hull() {
             translate([-lever_t / 2, y_rocker + ext / 2, z_rocker]) cube([lever_t, 8, lever_t]);
-            translate([0, y_bungee, tip_z]) cylinder(d = 16, h = z_rocker + lever_t - tip_z - 4);
+            translate([-lever_t / 2, y1 + 6 - 1, fork_z]) cube([lever_t, 1, fork_t]);
+            translate([-lever_t / 2, y0 - 8, fork_z]) cube([lever_t, 1, fork_t]);
          }
       }
       for (s = [-1, 1]) translate([s * 19, y_rocker + ext / 2 + 8, z_rocker + ext / 2]) rotate([-90, 0, 0]) m5_cb(10);
-      translate([0, y_bungee, tip_z - 1]) cylinder(d = m5_d, h = 60, $fn = 20);
+      hull() for (y = [y0 + pin_d / 2, y1 - pin_d / 2]) translate([0, y, fork_z - 1]) cylinder(d = pin_d + 0.6, h = 40, $fn = 24);
    }
 }
 
-// The bungee's tube along z from its lip (z = 0, it prints on it): the
-// bore, the cap's spigot in its other end, its two M3 radial
+// The bungee's tube along z from its middle (it prints standing on an
+// end, the foot a fin along it): the bore, the M8's slot in its top (+x
+// here is up, the foot toward +y), two stop screws each side of the
+// middle, the caps' M3, the foot's two M5 down into the bar
 module bungee_tube() {
+   foot = y_bbar + ext / 2 - y_bungee;
    difference() {
-      cylinder(d = bungee_d, h = tube_len, $fn = 64);
-      translate([0, 0, -1]) cylinder(d = lip[0], h = lip[1] + 2);
-      translate([0, 0, lip[1]]) cylinder(d = bungee_bore + 0.3, h = tube_len, $fn = 64);
-      for (s = [-1, 1]) translate([0, 0, tube_len - cap_in / 2]) rotate([0, s * 90, 0]) cylinder(d = 3.3, h = bungee_d);
+      union() {
+         translate([0, 0, -tube_half]) cylinder(d = bungee_d, h = 2 * tube_half, $fn = 64);
+         // the foot: down (-x) to the bar's top, forward over it
+         translate([-(z_bungee - bar_top), 0, -tube_half]) cube([z_bungee - bar_top, foot, 2 * tube_half]);
+      }
+      translate([0, 0, -tube_half - 1]) cylinder(d = bungee_bore + 0.3, h = 2 * tube_half + 2, $fn = 64);
+      // the slot, up
+      hull() for (z = [-1, 1]) translate([0, 0, z * (bungee_stroke + 1)]) rotate([0, 90, 0]) cylinder(d = pin_d + 0.6, h = bungee_d, $fn = 24);
+      // stop screws (M3 x 5 self tapping, sideways), the caps' M3
+      for (z = [-stop_x, stop_x], s = [-1, 1]) translate([0, 0, z]) rotate([s * 90, 0, 0]) cylinder(d = pilot_d, h = bungee_d);
+      for (z = [-1, 1], s = [-1, 1]) translate([0, 0, z * (tube_half - cap_in / 2)]) rotate([s * 90, 0, 0]) cylinder(d = 3.3, h = bungee_d);
+      // the foot's M5, down into the bar's top slot
+      for (z = [-1, 1]) translate([0, y_bbar - y_bungee, z * (tube_half - 20)]) rotate([0, -90, 0]) translate([0, 0, -1]) {
+         cylinder(d = m5_d, h = 60, $fn = 20);
+         translate([0, 0, -40]) cylinder(d = m5_head[0] + 0.8, h = 40 + 1 + z_bungee - bar_top - 8, $fn = 24);
+      }
    }
 }
 
-// The bungee's cap along z from its inner face (washer B's stop): the
-// spigot, the chamber for B's nuts, the stud's nut in its end wall (it
-// prints on that end)
+// An end cap (along z from its inner face, the spring's seat): the spigot,
+// its end wall; it prints on that end
 module bungee_cap() {
    difference() {
       union() {
          cylinder(d = bungee_bore - 0.4, h = cap_in, $fn = 64);
-         translate([0, 0, cap_in]) cylinder(d = bungee_d, h = cap_len - cap_in, $fn = 64);
+         translate([0, 0, cap_in]) cylinder(d = bungee_d, h = cap_end, $fn = 64);
       }
-      translate([0, 0, -1]) cylinder(d = lip[0], h = cap_len - cap_end + 1);
-      translate([0, 0, -1]) cylinder(d = m5_d, h = cap_len + 2, $fn = 20);
-      translate([0, 0, cap_len - 4.2]) cylinder(d = m5_nut / cos(30), h = 5, $fn = 6);
-      for (s = [-1, 1]) translate([0, 0, cap_in / 2]) rotate([0, s * 90, 0]) cylinder(d = pilot_d, h = bungee_d);
-   }
-}
-
-// The bungee's post on the right rail: the rod end on it on an M5 down into
-// a T-nut in the rail's top slot, two more beside it
-module bungee_post() {
-   h = z_bungee - re_w / 2 - 1 - bar_top;
-   translate([rail_x, y_bungee, bar_top]) difference() {
-      translate([-ext / 2, -25, 0]) cube([ext, 50, h]);
-      translate([0, 0, -1]) cylinder(d = m5_d, h = h + 2, $fn = 20);
-      for (s = [-1, 1]) translate([0, s * 18, h]) m5_cb(h);
+      translate([0, 0, -1]) cylinder(d = bungee_bore - 6, h = cap_in - 1);
+      translate([0, 0, cap_in / 2]) rotate([90, 0, 0]) cylinder(d = pilot_d, h = bungee_d, center = true);
    }
 }
 
@@ -986,6 +995,7 @@ module base_part() {
    bar_x(0);
    bar_x(y_front);
    bar_x(y_rocker);
+   bar_x(y_bbar);
    for (s = [-1, 1], y = [rail_y[0] + 15, rail_y[1] - 15]) color(c_rubber) translate([s * rail_x, y, 0]) cylinder(d = 20, h = feet_h);
 }
 
@@ -1026,7 +1036,6 @@ module rocker_part(phi = 0) {
       color(c_alu) translate([-rocker_len / 2, y_rocker - ext / 2, z_rocker]) cube([rocker_len, ext, ext]);
       color(c_steel) for (s = [-1, 1]) translate([s * rocker_r, y_rocker, z_rocker + ext]) cylinder(d = re_d[0], h = re_up + 8);
       color(c_print) bungee_lever();
-      color(c_steel) translate([0, y_bungee, z_bungee - re_w / 2 - 6]) cylinder(d = re_d[0], h = z_rocker + lever_t - z_bungee);
    }
    color(c_steel) translate([0, y_rocker, post_top - 2]) cylinder(d = rocker_bolt[0], h = z_rocker + ext - post_top + 10);
    // the pot under its bracket, the pinion on its shaft, turned with the rocker
@@ -1048,46 +1057,25 @@ module rods_part(s = 0) {
    }
 }
 
-// a rod end in the bungee's frame (along x): its eye at x0, its body toward x0 + d * re_body
-module rod_end_x(x0, d) {
-   translate([x0, 0, -re_w / 2]) cylinder(d = re_d[1], h = re_w);
-   translate([x0 + (d > 0 ? 0 : -re_body), 0, 0]) rotate([0, 90, 0]) cylinder(d = 9, h = re_body);
-}
-
-module xseg(x0, x1, d) { translate([x0, 0, 0]) rotate([0, 90, 0]) cylinder(d = d, h = x1 - x0); }
-
-// The bungee, the rocker turned phi: from the lever's tip to the post, the
-// rod's side (rod end, rod, nuts) moved by the compression c against the
-// tube's side; each washer goes with the rod where its nuts push it
+// The bungee, the rocker turned phi: its tube on its bar, the caps, the
+// springs, the washers (the one the pin pushes out), the M8 at the fork
 module bungee_part(phi = 0) {
-   tip = [bungee_r * sin(phi), y_rocker + bungee_r * cos(phi)];
-   d = [rail_x, y_bungee] - tip;
-   c = bungee_len - norm(d);                  // the rod in (positive) or out
-   wa = c > 0 ? wash_a : wash_a - c;
-   wb = c < 0 ? wash_b : wash_b - c;
-   color(c_print) bungee_post();
-   translate([tip[0], tip[1], z_bungee]) rotate([0, 0, atan2(d[1], d[0])]) {
-      // the rod's side
+   x = bungee_r * tan(phi);                   // the pin across
+   wl = min(-wash_x, x - pin_head[0] / 2 - 0.3);
+   wr = max(wash_x, x + pin_head[0] / 2 + 0.3);
+   translate([0, y_bungee, z_bungee]) {
+      color(c_print) rotate([0, -90, 0]) bungee_tube();
+      color(c_print) for (s = [-1, 1]) translate([s * (tube_half - cap_in), 0, 0]) rotate([0, s * 90, 0]) bungee_cap();
       color(c_steel) {
-         rod_end_x(0, 1);
-         xseg(re_body - re_thread, wash_b + washer[1] + jam + 2, 5);
-         xseg(wash_a - jam, wash_a, nut_ac);
-         xseg(wash_b + washer[1], wash_b + washer[1] + jam, nut_ac);
-         xseg(wa, wa + washer[1], washer[0]);
-         xseg(wb, wb + washer[1], washer[0]);
-         translate([wa + washer[1], 0, 0]) rotate([0, 90, 0]) spring_coil(0, wb - wa - washer[1], bungee_od, bungee_wire, 14);
-      }
-      // the tube's side
-      translate([-c, 0, 0]) {
-         color(c_cyl) translate([tube_x0, 0, 0]) rotate([0, 90, 0]) bungee_tube();
-         color(c_cyl) translate([cap_x0, 0, 0]) rotate([0, 90, 0]) bungee_cap();
-         color(c_steel) {
-            xseg(cap_x0 + cap_len - cap_end + 1, bungee_len - re_body + re_thread, 5);
-            rod_end_x(bungee_len, -1);
+         for (w = [[wl - washer[1], wl], [wr, wr + washer[1]]]) translate([w[0], 0, 0]) rotate([0, 90, 0]) cylinder(d = washer[0], h = washer[1]);
+         translate([wl - washer[1], 0, 0]) rotate([0, -90, 0]) spring_coil(0, tube_half - cap_in + wl - washer[1], bungee_od, bungee_wire, 14);
+         translate([wr + washer[1], 0, 0]) rotate([0, 90, 0]) spring_coil(0, tube_half - cap_in - wr - washer[1], bungee_od, bungee_wire, 14);
+         translate([x, 0, -pin_head[1] / 2]) {
+            cylinder(d = pin_head[2], h = pin_head[1], $fn = 6);
+            cylinder(d = pin_d, h = pin_head[1] + pin_len);
          }
       }
    }
-   color(c_steel) translate([rail_x, y_bungee, z_bungee - re_w / 2 - 1]) cylinder(d = re_d[0], h = re_w + 8);
 }
 
 module pm_part() {
@@ -1181,9 +1169,8 @@ translate([0, -y_rocker, -bar_top]) rocker_post(); // Make module rocker_post
 translate([0, -y_rocker, -z_hub]) rocker_hub(); // Make module rocker_hub
 pinion(); // Make module pinion
 translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // Make module bungee_lever
-bungee_tube(); // Make module bungee_tube
-translate([0, 0, cap_len]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap
-translate([-rail_x, -y_bungee, -bar_top]) bungee_post(); // Make module bungee_post
+translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube
+translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap
 pm_box(); // Make module board_box
 pm_lid(); // Make module board_lid
 
