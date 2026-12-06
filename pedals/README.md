@@ -22,9 +22,10 @@ brakes to X-Plane as a USB game controller.
 
 The pilot's pedals of the 172. As in the airplane, the pedals move fore
 and aft and keep their angle: push one forward and the other comes back
-by the same amount (the rudder). The pad is tall, wider at the top, with
-a raised grid on its face, side cheeks and a prominent ledge at its
-bottom. It turns on a bolt at its bottom rear. Pushing on the ledge with
+by the same amount (the rudder). The pad is the airplane's: 110 mm wide
+with straight sides, a raised grid of 4 x 3 blocks on its upper face,
+and its bottom curving out toward the pilot into a grooved ledge between
+two side flanges (`pad_w`, `pad_top`, MEASURE). It turns on a bolt at its bottom rear. Pushing on the ledge with
 the ball of the foot only moves the rudder; pressing the top with the
 toes pitches the pad forward and brakes that side only (differential
 braking for steering on the ground).
@@ -42,15 +43,15 @@ braking for steering on the ground).
   carriage's end comes against a 3 mm rubber washer on the rod at a
   support: the stop. A stomp goes into the base, not through the rods
   and the rocker. The build checks the bearings for a 300 N stomp on the
-  pad (`design_load`: 381 N each, against the LM10UU's 549 N static
+  pad (`design_load`: 336 N each, against the LM10UU's 549 N static
   rating).
-- **Pedal**: a 2020 post, 70 mm, stands in a socket in the carriage's
+- **Pedal**: a 2020 post, 69 mm, stands in a socket in the carriage's
   tower (an M5 up from below into its tapped end) and carries the
   printed hinge bracket (an M5 down into the other end). The bracket's
   two ears carry the pad's hinge: an M5 bolt through the pad's cheeks,
   the ears and the pad's horn, 158 mm over the floor. The pads lean
   18 degrees forward at rest (`lean0`). The build checks the post's
-  sockets (13 and 15 MPa) and the pad's plate at its stop (8 MPa) for
+  sockets (11 and 13 MPa) and the pad's plate at its stop (5 MPa) for
   the stomp, against 15 MPa allowed for printed PETG.
 - **Linking the pedals**: an M5 rod end on a boss on each carriage
   (inboard) and an M5 threaded rod forward to a second rod end on the
@@ -76,13 +77,13 @@ braking for steering on the ground).
   front of the carriage, its bottom eye in a clevis there, so it moves
   with the pedal and the rudder does not brake. It is a printed tube,
   24 mm round. A compression spring under a piston in it is the brake's
-  feel: about 46 N at the toes fully pressed (`brake_force_N`). With some
+  feel: about 59 N at the toes fully pressed (`brake_force_N`). With some
   preload, it also holds the pad back, the piston against the cylinder's
   cap. Fully pressed, the pad's back lies on the ears' tops, on a strip
   of rubber, so the bracket takes a stomp, not the cylinder.
 - **Ledge**: the hinge is low and 16 mm behind the plate, so a push on
-  the ledge has almost no lever about it, and the brake spring's preload
-  holds the pad. A level push on the ledge's middle needs about 250 N
+  the ledge has little lever about it, and the brake spring's preload
+  holds the pad. A level push on the ledge's middle needs about 160 N
   before the pad starts to pitch (`ledge_force_N`); a push down onto the
   ledge pitches it back, against the cap.
 - **Sensors**: in a box on the front of each cylinder (where the real
@@ -167,7 +168,7 @@ and brackets grey, the cylinders light grey.
 | 2 | 2020 extrusion, 670 mm | rails |
 | 4 | 2020 extrusion, 460 mm | heel bar, rear and front slide bars, spring bar |
 | 1 | 2020 extrusion, 254 mm | rocker |
-| 2 | 2020 extrusion, 70 mm (`post_len`), both ends tapped M5 | pedal posts |
+| 2 | 2020 extrusion, 69 mm (`post_len`), both ends tapped M5 | pedal posts |
 | 8 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
 | 1 | 6 mm plywood, 500 x 259 mm | heel board (4 M5 countersunk into the rails) |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
@@ -175,7 +176,7 @@ and brackets grey, the cylinders light grey.
 | 8 | SK10 rod support (`sk`, MEASURE) | the rods' ends on the slide bars |
 | 8 | LM10UU linear bearing (10 x 19 x 29) | 4 in each carriage |
 | 8 | rubber washer, 10 mm bore, 20 mm OD, 3 mm | stops, on the rods at the supports |
-| 2 | M5 x 120 bolt, nyloc nut, 4 washers (`hinge_bolt`) | pad hinges |
+| 2 | M5 x 130 bolt, nyloc nut, 4 washers (`hinge_bolt`) | pad hinges |
 | 2 | 608 bearing (8 x 22 x 7) | the rocker's hub |
 | 1 | M8 x 60 hex head bolt, M8 nylon lock nut, 2 M8 washers | the rocker's pivot |
 | 4 | M5 rod end (female, 5 mm ball bore) with lock nuts | carriages to rocker |

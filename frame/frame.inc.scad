@@ -269,7 +269,7 @@ park_handle = 100;           // handle_len, the axis to the tip
 // size (width, depth, the pads' top over the floor), its back and the
 // pads' hinges (centred) from its origin. pedals_y is where the pilot's
 // feet reach (MEASURE).
-pedals_size = [500, 670, 356];
+pedals_size = [500, 670, 308];
 pedals_back = 270;
 pedals_pad_y = 137;
 pedals_y = 430;              // the pads' hinges behind the sheet's front

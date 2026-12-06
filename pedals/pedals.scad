@@ -3,8 +3,9 @@
 // The 172's pilot rudder pedals on the floor under the desk. Each pedal
 // slides straight forward and back (the airplane's pedals move fore and aft,
 // keeping their angle), pushing one forward pulls the other back. The pad
-// is the airplane's: tall, wider at the top, a raised grid on its face, side
-// cheeks and a prominent ledge at its bottom; it turns on a pin at its
+// is the airplane's: straight sided, a raised grid of 4 x 3 blocks on its
+// upper face, its bottom curving out toward the pilot into a grooved ledge
+// between two side flanges, cheeks behind; it turns on a pin at its
 // bottom rear. A push on the ledge (the ball of the foot) only moves the
 // rudder; pressing the top with the toes pitches the pad forward onto its
 // master cylinder: that wheel's toe brake.
@@ -123,17 +124,17 @@ clevis_t = 6;                // the cylinder's clevis plates
 
 // --- Pad: the toe brake (in its frame) ---
 pad_u0 = -22;                // its bottom under the hinge
-pad_top = 200;               // its top over the hinge
-pad_w = [104, 124];          // bottom (up to pad_wu), top
-pad_wu = 80;
-pad_r = 18;                  // the top corners
+pad_top = 150;               // its top over the hinge
+pad_w = 110;                 // across (straight sides), MEASURE
+pad_r = 10;                  // the top corners
 face_v = [-22, -16];         // the face plate behind the hinge (toward the pilot)
 grid = [4, 3];               // the raised blocks on the face: columns, rows
-grid_u = [92, 188];          // ... from, to up the pad
+grid_u = [46, 145];          // ... from, to up the pad
 grid_raise = 2;
-ledge_v = -46;               // the ledge out toward the pilot
-ledge_u = 12;                // its top (from the pad's bottom)
-groove = 1.5;                // three V grooves across the ledge's front
+ledge_v = -40;               // the ledge's bottom edge out toward the pilot
+ledge_u = 40;                // where it curves out of the face
+flange = 7;                  // the side flanges stand out of the ledge
+groove = 1.4;                // three round grooves across the ledge (radius)
 cheek = [5, 8];              // the side cheeks: thickness, forward of the hinge
 rib = [4, 10];               // two ribs up the plate's back: thickness, depth
 rib_x = 25;
@@ -167,7 +168,7 @@ bspring_od = 14;
 bspring_wire = 1.8;
 bspring_free = 45;
 bspring_solid = 18;
-bspring_rest = 38;           // its length at rest (preload: free - rest)
+bspring_rest = 37;           // its length at rest (preload: free - rest)
 bspring_rate = 6;            // N/mm (about: wire 1.8, mean diameter 12, 8 coils)
 // Slide pot (30 mm travel, e.g. Bourns PTA30 or the like), MEASURE
 spot_body = [45, 9, 7];      // length (along the axis), width (x), height (forward)
@@ -246,7 +247,7 @@ brk_z0 = bp_top - bp_t - skirt[1];            // the bracket's bottom
 brk_y = [-skirt[0] / 2, hinge[0] + hinge_r];  // its plate along y
 post_z = [tower[1] - car_sock, brk_z0 + brk_sock];   // the 2020 post: bottom, top
 post_len = post_z[1] - post_z[0];
-hinge_bolt = 2 * (pad_w[0] / 2) + 16;         // M5 through both cheeks, washer and nut
+hinge_bolt = pad_w + 16;         // M5 through both cheeks, washer and nut
 // the coupling: the rocker's ends over the carriages' rod ends (along y)
 rocker_r = pedal_dx - link_dx;
 rocker_len = 2 * (rocker_r + 12);
@@ -277,10 +278,12 @@ pm_box_at = [rail_x, 120, bar_top];
 rod_m6_len = round(cyl_rest - cyl_eye[0] / 2 - piston0);   // M6: from the piston's nut to the top eye's
 // forces
 f_pedal = 2 * rspring_rate * spring_r * spring_r * sin(phi_max) / rocker_r;
-u_toe = 140;                                  // the toes on the pad
+u_toe = pad_top - 35;                                  // the toes on the pad
 f_brake = bspring_rate * (bspring_free - bspring_rest + stroke) * (lug(lean_f)[0] - hinge[0]) / u_toe;
-// a level push on the ledge's front, its middle, against the spring's preload about the hinge
-ledge_mid = [ledge_v, (pad_u0 + ledge_u) / 2];
+// the ledge's curve [v, u] at t (0: out of the face, 1: its bottom edge)
+function ledge_pt(t) = [face_v[0] + (ledge_v - face_v[0]) * t * t, ledge_u - t * (ledge_u - pad_u0)];
+// a level push on the ledge's middle, against the spring's preload about the hinge
+ledge_mid = ledge_pt(0.5);
 ledge_arm = pad_pt(ledge_mid, lean0)[1] - hinge[1];
 f_ledge = bspring_rate * (bspring_free - bspring_rest) * (lug(lean0)[0] - hinge[0]) / ledge_arm;
 u_mid = (pad_u0 + pad_top) / 2;
@@ -291,7 +294,7 @@ sock_p = [6 * design_load * (z_mid - tower[1]) / (ext * car_sock * car_sock),
           6 * design_load * (z_mid - brk_z0) / (ext * brk_sock * brk_sock)];
 // the pad's plate at the ears (the stop), its section with the cheeks and the ribs (v from the face)
 stop_u = ear_e[0] * sin(lean_f) + ear_e[1] * cos(lean_f);
-sec = [[pad_w[0] - 2 * cheek[0], face_v[1] - face_v[0], 0],
+sec = [[pad_w - 2 * cheek[0], face_v[1] - face_v[0], 0],
        [2 * cheek[0], cheek[1] - face_v[0], 0],
        [2 * rib[0], rib[1], face_v[1] - face_v[0]]];      // [width, depth, from the face]
 sec_a = [for (r = sec) r[0] * r[1]];
@@ -341,10 +344,10 @@ for (lam = [lean0, lean_f], y = brk_y) {
 }
 assert(ear_e[0] * cos(lean0) - ear_e[1] * sin(lean0) >= face_v[1] + rubber + 2,
        "Pad lies on the ears at rest");
-assert(ear_x[1] + 1 <= pad_w[0] / 2 - cheek[0], "Ears run into the cheeks");
+assert(ear_x[1] + 1 <= pad_w / 2 - cheek[0], "Ears run into the cheeks");
 assert(rib_x + rib[0] / 2 + 2 <= ear_x[0] && rib_x - rib[0] / 2 >= horn_x + horn_t + 2, "Pad's ribs run into the ears or the horn");
-assert(pedal_dx + pad_w[1] / 2 + 10 <= rail_x - ext / 2, "Pad over the rail");
-assert(pedal_dx - pad_w[1] / 2 >= 60, "Pads too close together");
+assert(pedal_dx + pad_w / 2 + 10 <= rail_x - ext / 2, "Pad over the rail");
+assert(pedal_dx - pad_w / 2 >= 60, "Pads too close together");
 assert(link_dx - re_d[1] / 2 >= tower[0] / 2 + 2 && link_dx + 8 <= rod_dx + boss_r, "Rod end's boss off the carriage or into the post's tower");
 assert(z_rocker >= bar_top + sk[2] + 2, "Rocker runs into the front rod supports");
 assert(spring_r + eye_bolt[1] / 2 + 3 <= rocker_r - re_d[1] / 2, "Spring eye bolt runs into the rod end");
@@ -361,7 +364,7 @@ assert(f_pedal >= 25 && f_pedal <= 90, "Rudder force at full travel out of the u
 assert(f_brake >= 30 && f_brake <= 120, "Brake force out of the usual range (bspring_*)");
 assert(box_in.x >= pm_board.x + 2 && box_in.y >= pm_board.y + 6, "Pro Micro does not fit its box");
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
-assert(pad_w[1] <= bed.x && cheek[1] + r_b + horn_r - ledge_v <= bed.y, "Pad does not fit the printer");
+assert(pad_w <= bed.x && cheek[1] + r_b + horn_r - ledge_v + flange <= bed.y, "Pad does not fit the printer");
 assert(2 * (rod_dx + boss_r) <= bed.x, "Carriage does not fit the printer");
 
 // --- Helpers ---
@@ -492,9 +495,8 @@ module bracket() {
 module pad_2d() {
    hull() {
       for (s = [-1, 1]) {
-         translate([s * (pad_w[0] / 2 - 4), pad_u0 + 4]) circle(r = 4);
-         translate([s * (pad_w[0] / 2 - 4), pad_wu]) circle(r = 4);
-         translate([s * (pad_w[1] / 2 - pad_r), pad_top - pad_r]) circle(r = pad_r, $fn = 64);
+         translate([s * (pad_w / 2 - 3), pad_u0 + 3]) circle(r = 3);
+         translate([s * (pad_w / 2 - pad_r), pad_top - pad_r]) circle(r = pad_r, $fn = 64);
       }
    }
 }
@@ -506,30 +508,30 @@ module pad_slab(v0, v1) { translate([0, v1, 0]) rotate([90, 0, 0]) linear_extrud
 // grid, the ledge at its bottom, the cheeks wrapping forward round the
 // hinge, two ribs up its back, the horn forward to the cylinder's top eye
 module pad() {
-   cell = [(pad_w[0] - 14) / grid[0], (grid_u[1] - grid_u[0]) / grid[1]];
+   cell = [(pad_w - 8) / grid[0], (grid_u[1] - grid_u[0]) / grid[1]];
+   curve = [for (i = [0 : 16]) ledge_pt(i / 16)];
    difference() {
       union() {
          pad_slab(face_v[0], face_v[1]) pad_2d();
          // the grid
          for (i = [0 : grid[0] - 1], j = [0 : grid[1] - 1])
             pad_slab(face_v[0] - grid_raise, face_v[0] + 0.01)
-               translate([-(pad_w[0] - 14) / 2 + i * cell[0] + 2, grid_u[0] + j * cell[1] + 2])
-                  offset(r = 2) offset(delta = -2) square(cell - [4, 4]);
-         // the ledge
+               translate([-(pad_w - 8) / 2 + i * cell[0] + 2, grid_u[0] + j * cell[1] + 2])
+                  offset(r = 4) offset(delta = -4) square(cell - [4, 4]);
+         // the ledge: the face curving out toward the pilot, its side flanges standing out of it
          intersection() {
-            pad_slab(ledge_v, face_v[0] + 0.01) pad_2d();
-            xprof(-100, 100) hull() {
-               translate([ledge_v, pad_u0]) square([face_v[0] - ledge_v, 1]);
-               translate([ledge_v + 4, ledge_u - 4]) circle(r = 4);
-               translate([face_v[0] - 1, ledge_u - 1]) square(1);
-            }
+            pad_slab(ledge_v - flange - 1, face_v[0] + 0.01) pad_2d();
+            xprof(-pad_w / 2 + 3, pad_w / 2 - 3) polygon(concat(curve, [[face_v[0] + 0.01, pad_u0], [face_v[0] + 0.01, ledge_u]]));
          }
+         for (s = [-1, 1]) xprof(s > 0 ? pad_w / 2 - 3 : -pad_w / 2, s > 0 ? pad_w / 2 : -pad_w / 2 + 3)
+            polygon(concat([for (i = [0 : 16]) curve[i] - [flange * min(1, 3 * i / 16), 0]],
+                           [[face_v[0] + 0.01, pad_u0], [face_v[0] + 0.01, ledge_u + 4]]));
          // the cheeks: the outline's edge, forward of the plate, tapering to the top
          intersection() {
             pad_slab(face_v[1] - 0.01, cheek[1]) difference() {
                pad_2d();
                offset(-cheek[0]) pad_2d();
-               translate([-pad_w[0] / 2 + cheek[0], pad_u0 - 1]) square([pad_w[0] - 2 * cheek[0], pad_top - 30 - pad_u0]);
+               translate([-pad_w / 2 + cheek[0], pad_u0 - 1]) square([pad_w - 2 * cheek[0], pad_top - 30 - pad_u0]);
             }
             xprof(-100, 100) polygon([[face_v[1] - 1, pad_u0], [cheek[1], pad_u0], [cheek[1], 40],
                                       [face_v[1] + 6, pad_top - 10], [face_v[1] - 1, pad_top]]);
@@ -544,8 +546,7 @@ module pad() {
          }
       }
       // the ledge's grooves
-      for (k = [0 : 2]) translate([0, ledge_v, pad_u0 + 8 + k * 9]) rotate([45, 0, 0])
-         cube([200, groove * sqrt(2), groove * sqrt(2)], center = true);
+      for (t = [0.45, 0.65, 0.85]) xcyl(ledge_pt(t), -pad_w / 2 + 3, pad_w / 2 - 3, 2 * groove);
       // the hinge bolt, the cylinder's top eye's M4
       xcyl([0, 0], -100, 100, m5_d);
       xcyl([r_b, 0], -horn_x - horn_t - 1, horn_x + horn_t + 1, m4_hole);

@@ -126,7 +126,7 @@ stand on the floor under the desk (`desk_h`, 710 mm), centred on the
 yoke column, the pads' hinges 430 mm behind the sheet's front (`pedals_y`,
 MEASURE: where the feet reach with the chair lowered; `pedals_*` repeats
 their size). The build checks that their base stays under the desk
-(500 x 670 mm), within the leg room, and that their pads (356 mm over
+(500 x 670 mm), within the leg room, and that their pads (308 mm over
 the floor) stay well under the knees. The `legs` view shows them from
 the side under the desk and the lower panel, and the 3D view has them;
 the other views show the panel only.
