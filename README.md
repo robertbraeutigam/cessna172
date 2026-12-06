@@ -1,6 +1,6 @@
 # Cessna 172 home cockpit
 
-A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed parts designed in [OpenSCAD](https://openscad.org/), around cheap off-the-shelf switches, potentiometers, steppers and servos. Most components run [MobiFlight](https://www.mobiflight.com/) on an Arduino Nano of their own (a few simple ones share one), and the force feedback yoke runs on a [VPforce](https://docs.vpforce.eu/products/diy-kits/) controller.
+A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed parts designed in [OpenSCAD](https://openscad.org/), around cheap off-the-shelf switches, potentiometers, steppers and servos. Most components run [MobiFlight](https://www.mobiflight.com/) on an Arduino Nano of their own (a few simple ones share one), the force feedback yoke runs on a [VPforce](https://docs.vpforce.eu/products/diy-kits/) controller, and the rudder pedals are a USB game controller of their own.
 
 <a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png"><img alt="The complete cockpit: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png"></picture></a>
 
@@ -24,6 +24,9 @@ A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed p
 <td align="center" width="25%"><a href="yoke/ffb.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/ffb_thumb_dark.png"><img alt="Force feedback base" width="180" src="https://robertbraeutigam.github.io/cessna172/yoke/ffb_thumb.png"></picture></a><br><b><a href="yoke/ffb.md">Force feedback base</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 <td align="center" width="25%"><a href="yoke/psu.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/psu_thumb_dark.png"><img alt="Power supply" width="180" src="https://robertbraeutigam.github.io/cessna172/yoke/psu_thumb.png"></picture></a><br><b><a href="yoke/psu.md">Power supply</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 <td align="center" width="25%"><a href="yoke/lock.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/yoke/lock_thumb_dark.png"><img alt="Control lock" width="180" src="https://robertbraeutigam.github.io/cessna172/yoke/lock_thumb.png"></picture></a><br><b><a href="yoke/lock.md">Control lock</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
+</tr>
+<tr></tr><tr>
+<td align="center" width="25%"><a href="pedals/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedals/pedals_thumb_dark.png"><img alt="Rudder pedals" width="180" src="https://robertbraeutigam.github.io/cessna172/pedals/pedals_thumb.png"></picture></a><br><b><a href="pedals/README.md">Rudder pedals</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 </tr>
 </table>
 
@@ -115,7 +118,10 @@ parking brake's one sensor is on the switch panel's), with one USB
 cable to a powered USB hub on the desk and one cable from there to the
 PC, so each component is tested on the bench with nothing but its
 cable. Switches go to GND on the Nano's internal pull-ups. The Nano sits
-in a printed holder that takes the cable's pull and push.
+in a printed holder that takes the cable's pull and push. The
+[rudder pedals](pedals/README.md) are the exception: their Pro Micro is
+a USB game controller (rudder and the two toe brakes as axes), which
+X-Plane takes directly, not through MobiFlight.
 
 The MobiFlight Connector (Windows only) flashes the boards (give each
 the component's name: it tells identical Nanos apart whatever their COM
@@ -131,7 +137,8 @@ so the ignition's START is held by a FlyWithLua script (see
 It stands on the desk right of the yoke. The six-pack, the NAV
 indicators, the RPM, the compass, the four radio units, the lower panel
 (switch panel, throttle, flaps), the pedestal, the yoke (wheel and
-VPforce controller) and the Saitek devices make about 23 ports: two
+VPforce controller), the rudder pedals and the Saitek devices make
+about 24 ports: two
 hubs, one into the other, or a 16 port hub and a second one.
 
 The current is the limit, and it flows all the time: MobiFlight cannot
@@ -145,7 +152,7 @@ figure in its *USB* paragraph:
 | ASI, VSI, RPM, NAV 1, NAV 2 (1 stepper) | 0.3 A | 1.5 A |
 | AI, altimeter, HI, TC (2 steppers) | 0.55 A | 2.2 A |
 | Radio units | 0.1-0.15 A | 0.5 A |
-| Switch panel, throttle, flaps, pedestal, yoke | under 0.1 A | 0.25 A |
+| Switch panel, throttle, flaps, pedestal, yoke, rudder pedals | under 0.1 A | 0.3 A |
 | **All the time** | | **about 4.7 A** |
 | Servos moving (NAV flags, trim and flaps indicators) | 0.15-0.3 A, 0.7 A stalled | up to 1 A more |
 

@@ -80,6 +80,7 @@ use <../../pedestal/pedestal.scad>
 use <../../switchpanel/switches.scad>
 use <../../switchpanel/primer.scad>
 use <../../parkbrake/parkbrake.scad>
+use <../../pedals/pedals.scad>
 use <../../ignition/ignition.scad>
 use <../../yoke/yoke.scad>
 use <../../yoke/ffb.scad>
@@ -558,6 +559,25 @@ module pedestal_at() { translate([pedestal_x, -sheet_t, pedestal_z]) cockpit_ped
 
 module parkbrake_at() { translate([park_x, -sheet_t, park_axis_z]) cockpit_parkbrake(); }
 
+// the rudder pedals on the floor, centred on the yoke column
+module pedals_at() { translate([col_x, pedals_y, -desk_h]) cockpit_pedals(); }
+
+// From the left, cut at the yoke column: the desk, the yoke, the lower
+// panel and the rudder pedals on the floor under them
+module legs_view() {
+   intersection() {
+      union() {
+         desk_part();
+         frame_part();
+         sheet_part();
+         ffb_yoke_part();
+         lower_panel_part();
+         pedals_at();
+      }
+      translate([col_x - 400, -300, -desk_h - 10]) cube([400 + pedals_size.x / 2 - 60, 1200, desk_h + 500]);
+   }
+}
+
 module complete_view(desk = true) {
    if (desk) desk_part();
    frame_part();
@@ -649,7 +669,7 @@ module throttle_view() {
 }
 
 // The interactive 3D view's parts (viewer/), the complete cockpit as in
-// complete_view(), a part per component: exploded, the panel's components
+// complete_view() and the rudder pedals on the floor, a part per component: exploded, the panel's components
 // come out towards the pilot (the instruments too, which go in from
 // behind, so that they stay in sight), the compass up off the top bar,
 // the pedestal and the parking brake down off the bottom bar, the force
@@ -683,6 +703,7 @@ module throttle_view() {
 //flaps_at(); // Make part flaps 0,-250,0 flaps/flaps
 //pedestal_at(); // Make part pedestal 0,0,-200 pedestal/pedestal
 //parkbrake_at(); // Make part parking_brake 0,0,-200 parkbrake/parkbrake
+//pedals_at(); // Make part rudder_pedals 0,-300,0 pedals/pedals
 
 //complete_view(); // Make view main 62,0,-35
 //complete_view(); // Make view front 90,0,0
@@ -694,4 +715,5 @@ module throttle_view() {
 //throttle_view(); // Make view throttle 55,0,150
 //yoke_view(); // Make view yoke 90,0,90
 //under_view(); // Make view under 80,0,-20
+//legs_view(); // Make view legs 90,0,-90
 //clamp_view(); // Make view clamp 75,0,-50

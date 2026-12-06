@@ -108,4 +108,4 @@ red, front up, with its lettering in white raised 0.6 mm on it.
 
 ---
 
-← [Power supply](psu.md) · ↑ [Yoke](README.md) · [Compass](../compass/README.md) →
+← [Power supply](psu.md) · ↑ [Yoke](README.md) · [Rudder pedals](../pedals/README.md) →

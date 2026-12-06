@@ -267,4 +267,4 @@ as they change between versions.
 
 ---
 
-← [Control lock](../yoke/lock.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →
+← [Rudder pedals](../pedals/README.md) · ↑ [Cockpit](../README.md) · [Airspeed indicator](../instruments/asi.md) →

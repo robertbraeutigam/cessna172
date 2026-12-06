@@ -14,8 +14,8 @@ Cross-file copies (keep in sync):
   `*_parts`) that `frame.scad` places. Keep them when views change; a new
   component gets one.
 - `switchpanel/panel.inc.scad` and `ignition/panel.inc.scad` are identical.
-- `gear_2d` in `flaps/flaps.scad` and `pedestal/pedestal.scad` copies
-  `instruments/instrument.inc.scad`'s.
+- `gear_2d` in `flaps/flaps.scad`, `pedestal/pedestal.scad` and
+  `pedals/pedals.scad` copies `instruments/instrument.inc.scad`'s.
 - `throttle/throttle_box.scad`'s view-only knob, clamp and pin copy
   `carb_heat_knob.scad`, `clamp.scad`, `pin.scad`.
 - `yoke/psu.scad`'s `dc_d` equals `yoke/ffb.scad`'s `psu_d`.
@@ -33,6 +33,11 @@ Directories:
   `ignition.lua` (FlyWithLua starter hold).
 - `parkbrake/` — parking brake handle; its sensor goes to the switch
   panel's Nano.
+- `pedals/` — rudder pedals on the floor under the desk: arms on one
+  axle linked by a rocker with centring springs, toe brakes on printed
+  master cylinders with slide pots. Its Pro Micro is a USB game
+  controller (`pedals.ino`: rudder, left and right brake), not
+  MobiFlight.
 - `yoke/` — `yoke.scad` control wheel, `ffb.scad` force feedback base
   (VPforce), `psu.scad` its 24 V supply box.
 - `radio/` — KMA 26, two KX155, KT 76C in one cut-out, a Nano each.

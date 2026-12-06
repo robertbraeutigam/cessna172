@@ -121,6 +121,16 @@ the handle is almost flush and lies sideways (left). Set, it is pulled
 out 42 mm and points down. It reaches below the knees' height, so the
 build checks it stays in the gap between them (`knee_gap`, MEASURE).
 
+The [**rudder pedals**](../pedals/README.md) are not on the frame: they
+stand on the floor under the desk (`desk_h`, 710 mm), centred on the
+yoke column, their axle 330 mm behind the sheet's front (`pedals_y`,
+MEASURE: where the feet reach with the chair lowered; `pedals_*` repeats
+their size). The build checks that their base stays under the desk
+(500 x 640 mm), within the leg room, and that their pads (253 mm over
+the floor) stay well under the knees. The `legs` view shows them from
+the side under the desk and the lower panel, and the 3D view has them;
+the other views show the panel only.
+
 The [**pedestal**](../pedestal/README.md) with the trim wheel and the
 trim indicator hangs under the bottom bar like the parking brake, under
 the throttle box, right of the leg room (`knee_w`, 460 mm around the
@@ -267,7 +277,7 @@ frame takes 1000 mm of the desk width.
 | `frame.inc.scad` | extrusion and sheet standard, component sizes, 172N layout, layout, checks |
 | `frame.scad` | views (the complete cockpit with the components' own models, and with blocks), cut list |
 
-**MEASURE:** `desk_skirt` if the desk has a frame or drawer under the
+**MEASURE:** where the pilot's feet reach (`pedals_y`), `desk_skirt` if the desk has a frame or drawer under the
 top at the front edge (the desk and the knee height with the chair
 lowered, `desk` and `knee_z`, are measured), the pilot's leg room
 (`knee_w`) and the gap between the knees (`knee_gap`, for the parking
@@ -320,6 +330,7 @@ with the box in place.
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=yoke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_yoke_dark.png"><img alt="yoke" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_yoke.png"></picture></a><br><sub>yoke</sub></td>
 </tr><tr></tr><tr>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=under"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_under_dark.png"><img alt="under" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_under.png"></picture></a><br><sub>under</sub></td>
+<td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=legs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_legs_dark.png"><img alt="legs" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_legs.png"></picture></a><br><sub>legs</sub></td>
 <td align="center"><a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame&v=clamp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_clamp_dark.png"><img alt="clamp" width="200" src="https://robertbraeutigam.github.io/cessna172/frame/frame_clamp.png"></picture></a><br><sub>clamp</sub></td>
 </tr></table>
 

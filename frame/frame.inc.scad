@@ -97,7 +97,8 @@ post_bracket = [20, 20, 4];  // leg length (from the corner), width, thickness
 post_bracket_hole = 10;      // its hole from the corner
 
 // --- Desk and pilot, MEASURE ---
-desk = [1200, 700, 30];      // width, depth, thickness (the top 710 mm over the floor)
+desk = [1200, 700, 30];      // width, depth, thickness
+desk_h = 710;                // the desk top over the floor
 desk_skirt = 0;              // frame or drawer under the top at its front edge, height below the top
 desk_clear = 3;              // anything under the desk to its underside, at least
 knee_w = 460;                // the pilot's leg room, centered on the yoke column
@@ -262,6 +263,14 @@ park_bolt_dx = 17;           // bolts from its center, into the bottom bar's bot
 park_pull = 50;              // pull
 park_set_out = 42;           // set_out
 park_handle = 100;           // handle_len, the axis to the tip
+
+// Rudder pedals, from pedals/pedals.scad: not on the frame, they stand
+// on the floor under the desk, centred on the yoke column; the base's
+// size (width, depth, the pads' top over the floor) and its axle from the
+// base's back. pedals_y is where the pilot's feet reach (MEASURE).
+pedals_size = [500, 640, 253];
+pedals_y_axle = 270;
+pedals_y = 330;              // the axle behind the sheet's front
 
 // Control lock, from yoke/lock.scad: a collar on the yoke sheet round the
 // column hole (its flange, lock_col_l in front of the sheet), a bracket
@@ -677,6 +686,10 @@ assert(clamp_reach >= clamp_y + 2, "Desk clamps do not reach over the rail to th
 assert(clamp_y - clamp_pad_d / 2 >= frame_overhang - 3, "Desk clamp jaw not under the desk");
 assert(clamp_w + 10 <= ear_len, "Desk clamps do not fit on the rail ends beside the sheet");
 assert(park_size.y <= desk.y / 3, "Parking brake body too deep under the desk");
+// the rudder pedals on the floor under the desk, under the knees
+assert(pedals_y - pedals_y_axle + pedals_size.y <= frame_overhang + desk.y, "Rudder pedals reach past the desk's back");
+assert(-desk_h + pedals_size.z <= knee_z - 150, "Rudder pedals' pads too high for the knees");
+assert(pedals_size.x <= knee_w + 60, "Rudder pedals wider than the leg room");
 assert(park_bolt_dx * 2 + m5_head_d <= park_size.x, "Parking brake bolts do not fit");
 // the power supply's box in the right bay, under the radio stack
 assert(psu_bar_x >= crossbar_xs[1] + ext + 50, "PSU bar too near the post's crossbar");
