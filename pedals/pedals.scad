@@ -72,9 +72,11 @@
 // - Base: a ladder of 2020 on the floor (two rails, the heel bar, the rear
 //   and front slide bars, the rocker bar, the bungee's bar), rubber pads
 //   under the rails, a 12 mm plywood heel board for the heels on printed
-//   risers on the rails, over the rear rod supports: with the pedal fully
-//   forward the heel comes up to the rear bar, where those stand
-//   (echo heel_y: a small foot's heel then, heel_ball).
+//   risers on the rails, over the rear rod supports and the carriages'
+//   back ends at their stop (car_under: their tower and boss sloped down
+//   there): with the pedal fully forward the heel comes up to the rear
+//   bar, where those stand (echo heel_y: a small foot's heel then,
+//   heel_ball).
 //
 // Coordinates: x to the pilot's right, y forward (away from the pilot), z
 // up; 0 on the floor, on the rear slide bar's middle, in the middle between
@@ -142,6 +144,7 @@ car_len = 110;               // along y
 boss_r = lm[0] / 2 + 4;      // round the bearings
 tower = [32, 74];            // the post's socket: across x and y, its top
 car_sock = 32;               // the socket's depth
+car_under = 20;              // its back end slides under the heel board at its stop (the tower and boss sloped down there)
 link_dx = 35;                // the rod end's boss inboard of the pedal's middle
 clevis_t = 6;                // the cylinder's clevis plates
 
@@ -279,7 +282,7 @@ rod_z = bar_top + sk[3];
 y_front = 2 * (travel + car_len / 2 + bumper + sk[1] / 2);   // the front slide bar: the stops at +-travel
 y_c0 = y_front / 2;                           // the carriages' middles, centred
 heel_z = bar_top + riser[2];                  // the heel board's underside
-heel_front = sk[1] / 2;                       // its front edge: over the rear supports, behind the carriage at its stop
+heel_front = y_c0 - travel - car_len / 2 + car_under;   // its front edge: over the rear supports and the carriage's back at its stop
 rod_len = y_front + sk[1];
 y_rocker = y_front + rocker_ahead;            // the rocker's post on the rocker bar
 y_bungee = y_rocker + bungee_r;               // the bungee's tube across, centred under the lever's fork
@@ -527,7 +530,8 @@ assert(lever_sig <= print_allow, "Bungee's lever too weak");
 assert(esp_box_at.x - box_in.x / 2 - box_wall >= pedal_dx + rod_dx + sk[0] / 2 + 3, "ESP32's box runs into the right pedal's rod supports");
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
 assert(heel_z >= bar_top + sk[2] + 2, "Heel board runs into the rear rod supports");
-assert(heel_front <= y_c0 - travel - car_len / 2 - 2, "Heel board runs into the carriages at their stop");
+assert(rod_z + boss_r <= heel_z - 2, "Carriage's body runs into the heel board at its stop");
+assert(-car_len / 2 + car_under + 2 + tower[1] - (heel_z - 2) <= -(ext + 0.4) / 2 - 6, "Carriage's back sloped into the post's socket (car_under)");
 assert(heel_y <= heel_front - 10, "A small foot's heel comes off the heel board with the pedal fully forward (heel_ball)");
 assert(riser_y[2] + riser[1] / 2 <= -ext / 2 - 15 && riser_y[0] - riser[1] / 2 >= y_heel + ext / 2 + 15, "Heel board's risers on the bars' joints");
 assert(pad_w + 2 * web_proud <= bed.x && pad_flat_size[0] <= bed.y, "Pad does not fit the printer");
@@ -631,6 +635,8 @@ module carriage() {
       }
       // the clevis's M4
       xcyl(anchor, -20, 20, m4_hole);
+      // its back under the heel board at the stop: the tower and the boss sloped down at 45 degrees
+      xprof(-100, 100) polygon([[yb - 1, heel_z - 2], [yb + car_under + 2, heel_z - 2], [yb + car_under + 102, heel_z + 98], [yb - 1, heel_z + 98]]);
       // version, on the top inboard
       translate([-rod_dx + 4, -car_len / 4, rod_z + boss_r - gitrev_depth]) rotate(90)
          linear_extrude(1) text("{{gitrev}}", size = 4, halign = "center", valign = "center");

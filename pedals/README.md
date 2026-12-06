@@ -50,9 +50,9 @@ braking for steering on the ground).
   bar and the bungee's bar, with rubber pads under the rails. A
   12 mm plywood heel board takes the heels. It stands on six printed
   risers on the rails, 36 mm high, and reaches forward over the rear rod
-  supports to just behind the carriages at their stop: with a pedal
-  fully forward the heel comes up to the rear bar, where the supports
-  stand. The heel then sits about 78 mm under the ledge.
+  supports and 20 mm over the carriages' back ends at their stop (their
+  post's tower and rod end's boss slope down there): with a pedal fully
+  forward the heel comes up to the rear bar, where the supports stand. The heel then sits about 78 mm under the ledge.
 - **Slides**: each pedal's carriage runs on two 10 mm steel rods, 76 mm
   apart, on four LM10UU linear bearings pressed into its bores. The rods
   sit in bought SK10 supports bolted onto the two slide bars, 250 mm
@@ -198,7 +198,7 @@ The build also checks the following:
 - The rudder uses between 25 and 45 % of the rotary pot's turn each way,
   and the pot clears the floor, the front bar and the rocker bar.
 - The heel board clears the rear rod supports and the carriages at their
-  stop, its risers clear the bars' joints, and a small foot (185 mm heel
+  stop, the carriages' sloped backs leave the post's socket its wall, its risers clear the bars' joints, and a small foot (185 mm heel
   to ball, `heel_ball`) keeps its heel on the board with its pedal fully
   forward.
 - The ESP32's box clears the right pedal's rod supports, and the pad
@@ -230,7 +230,7 @@ and brackets grey, the cylinders light grey.
 | 1 | 2020 extrusion, 244 mm | rocker |
 | 2 | 2020 extrusion, 64 mm (`post_len`), both ends tapped M5 | pedal posts |
 | 10 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
-| 1 | 12 mm plywood, 340 x 277 mm | heel board |
+| 1 | 12 mm plywood, 340 x 300 mm | heel board |
 | 6 | M3 x 20 countersunk self tapping | heel board onto its risers |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
 | 4 | 10 mm steel rod (linear shaft), 264 mm (`rod_len`) | slides |
