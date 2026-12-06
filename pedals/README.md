@@ -22,14 +22,19 @@ brakes to X-Plane as a USB game controller.
 
 The pilot's pedals of the 172. As in the airplane, the pedals move fore
 and aft and keep their angle: push one forward and the other comes back
-by the same amount (the rudder). The pad is the airplane's: 110 mm wide
-with straight sides, 4 x 3 pockets sunk in a raised lattice on its
-upper face, and at its bottom a long ledge bent 127 degrees out of the
-face toward the pilot, 70 mm deep and nearly level, three grooves across
-its front between two side flanges. Side plates (the cheeks) close it: from the
-face's top they widen down and back to a lug round the brake's eye, as
-on the airplane, and hide the horn and the hinge (`pad_w`, `pad_top`,
-`ledge_*`, MEASURE). It turns on a bolt low in the side plates. Pushing on the ledge with
+by the same amount (the rudder). The pad is the airplane's, measured
+off photos of a real one: 110 mm wide with straight sides, 4 x 3
+pockets sunk in a raised lattice on its upper face, and at its bottom a
+ledge bent 124 degrees out of the face toward the pilot, 62 mm deep and
+nearly level, three grooves across its front. Side plates (the cheeks)
+close it, as on the airplane: a rim along the face and standing 7 mm
+over the ledge, a foot down from the ledge's front, and a web standing
+out of the rim behind and under it, round the hinge and back to a lug
+round the brake's eye, with a notch between the face's back and the lug.
+Their bottom runs straight from the lug to the foot (`pad_*`,
+`ledge_*`, `cheek_top`, `notch`, `lug_p`, MEASURE). The pad turns on a
+bolt near the side plates' bottom, 7 mm over it and well behind the
+face, where the airplane's has its pin. Pushing on the ledge with
 the ball of the foot only moves the rudder; pressing the top with the
 toes pitches the pad forward and brakes that side only (differential
 braking for steering on the ground).
@@ -49,13 +54,14 @@ braking for steering on the ground).
   and the rocker. The build checks the bearings for a 300 N stomp on the
   pad (`design_load`: 336 N each, against the LM10UU's 549 N static
   rating).
-- **Pedal**: a 2020 post, 69 mm, stands in a socket in the carriage's
+- **Pedal**: a 2020 post, 64 mm, stands in a socket in the carriage's
   tower (an M5 up from below into its tapped end) and carries the
   printed hinge bracket (an M5 down into the other end). The bracket's
   two ears carry the pad's hinge: an M5 bolt through the pad's cheeks,
-  the ears and the pad's horn, 158 mm over the floor. The pads lean
-  18 degrees forward at rest (`lean0`). The build checks the post's
-  sockets (12 and 13 MPa) and the pad's plate at its stop (under 1 MPa,
+  the ears and the pad's horn, 130 mm over the floor. The pads lean
+  30 degrees forward at rest (`lean0`), the ledge nearly level. The build
+  checks the post's sockets (12 MPa each) and the pad's plate at its stop
+  and at the notch (under 2 MPa,
   the side plates stiffen it) for
   the stomp, against 15 MPa allowed for printed PETG.
 - **Linking the pedals**: an M5 rod end on a boss on each carriage
@@ -76,26 +82,25 @@ braking for steering on the ground).
   1.2 N/mm springs at 60 mm, a pedal takes about 39 N at full travel
   (echoed as `rudder_force_N`). The build keeps it between 25 and 90 N.
 - **Toe brakes**: each pad turns 16 degrees on its hinge (`brake`). Its
-  horn, two plates under the pad, reaches 60 mm forward of the hinge to
+  horn, two plates under the pad, reaches 51 mm forward of the hinge to
   the master cylinder's top eye, so pitching the pad forward pushes the
-  eye down and the cylinder's rod in 14.7 mm. The cylinder stands in
+  eye down and the cylinder's rod in 14.4 mm. The cylinder stands in
   front of the carriage, its bottom eye in a clevis there, so it moves
   with the pedal and the rudder does not brake. It is a printed tube,
   24 mm round. A compression spring under a piston in it is the brake's
-  feel: about 59 N at the toes fully pressed (`brake_force_N`). With some
+  feel: about 75 N at the toes fully pressed (`brake_force_N`). With some
   preload, it also holds the pad back, the piston against the cylinder's
   cap. Fully pressed, the pad's back lies on the ears' tops, on a strip
   of rubber, so the bracket takes a stomp, not the cylinder.
-- **Ledge**: the hinge is low and 16 mm behind the plate, so a push on
-  the ledge has little lever about it, and the ledge reaches far
-  toward the pilot nearly level. A push square onto the ledge's top
+- **Ledge**: the hinge is low and behind the plate, so the ledge reaches
+  far toward the pilot of it, nearly level. A push square onto the ledge's top
   turns the pad back, against the cylinder's cap, and so does one
   tilted up the ledge by the sole's friction (0.5) when pushing forward
   (`ledge_force_N` is negative: no such push brakes).
 - **Sensors**: in a box on the front of each cylinder (where the real
   one has its reservoir) a 30 mm slide pot. Its lever reaches through a
   slot in the tube into a notch in the piston, so the pot reads the
-  brake: 49 % of its travel from released to fully pressed. The rudder
+  brake: 48 % of its travel from released to fully pressed. The rudder
   is read on the rocker: a gear sector under its hub turns a 10k rotary
   pot on the post through a 20 tooth pinion, 2.4:1. The rocker's
   31 degrees each way become 74 degrees of the pot's 270.
@@ -140,8 +145,11 @@ The build also checks the following:
   and bore, the pot's box ends inside the tube's length, and the pot's
   lever reaches the piston's notch.
 - The pad's horn clears the cylinder's top fully pressed, the bracket's
-  plate clears the horn and the pad at rest and pressed, and the pad
-  does not lie on the ears at rest.
+  plate clears the horn and the pad at rest and pressed, the ears clear
+  the block under the ledge, and the pad does not lie on the ears at
+  rest.
+- The side plates' lug stands on their bottom, the ledge's front clears
+  their feet, and the hinge bolt has wall enough under it.
 - The ears, the ribs, the horn and the cheeks clear each other, the
   cheeks clear the carriage fully pressed, the pads clear the rails and
   each other.
@@ -160,9 +168,9 @@ The build also checks the following:
 |------|-------|
 | `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, 2 spring posts, the board's box and lid |
 
-Print in PETG. The pads stand on their bottoms (the ledge, the cheeks
-and the horn on the bed, the face upright), with 5 walls and 30 %
-infill. The carriages stand on their back ends (as `carriage_left` and
+Print in PETG. The pads stand on their bottoms (the side plates, the
+solid block under the ledge and the horn on the bed, the face leaning
+34 degrees), with 5 walls and 30 % infill. The carriages stand on their back ends (as `carriage_left` and
 `carriage_right` lie: the bearing bores upright and round, the clevis
 up), the brackets on their skirts (45 degrees out to the plate). The
 cylinders stand on their top end (the bore round), the posts on their
@@ -176,7 +184,7 @@ and brackets grey, the cylinders light grey.
 | 2 | 2020 extrusion, 670 mm | rails |
 | 4 | 2020 extrusion, 460 mm | heel bar, rear and front slide bars, spring bar |
 | 1 | 2020 extrusion, 254 mm | rocker |
-| 2 | 2020 extrusion, 69 mm (`post_len`), both ends tapped M5 | pedal posts |
+| 2 | 2020 extrusion, 64 mm (`post_len`), both ends tapped M5 | pedal posts |
 | 8 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
 | 1 | 6 mm plywood, 500 x 259 mm | heel board (4 M5 countersunk into the rails) |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
@@ -240,7 +248,7 @@ slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
    the M5 hinge bolt through (cheek, ear, horn, ear, cheek), nyloc nut
    snug but free. Bolt the top eye between the horn's plates (the M4 in
    through the hole in a side plate's lug). The
-   pad must stand at its lean (18 degrees) with the piston on the cap:
+   pad must stand at its lean (30 degrees) with the piston on the cap:
    set the rod's length so it does.
 6. Put the M8 up through the rocker post's foot (its head in the pocket
    underneath) and bolt the post onto the front bar. Bolt the rotary
