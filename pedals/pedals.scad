@@ -87,8 +87,8 @@
 // Parts to buy (README.md): 2020 extrusion, 10 mm rod (rod_len), 8x SK10,
 // 8x LM10UU, 2x M5 hinge bolts (hinge_bolt), 2x 608 bearings, M8 x 60 bolt
 // and nut, 4x M5 rod ends with M5 threaded rod, the bungee's 2x compression
-// springs (bungee_*), 2x brake compression springs (bspring_*), 2x 30 mm
-// slide pots, a 10k rotary pot, a Pro Micro, M3/M4/M5 screws and T-nuts.
+// springs (bungee_*), 2x brake compression springs (bspring_*), 2x 75 mm
+// slide pots (60 mm travel), a 10k rotary pot, a Pro Micro, M3/M4/M5 screws and T-nuts.
 
 $fn = 48;
 
@@ -185,7 +185,7 @@ cyl_bore = 16;
 cyl_eye = [12, 10];          // the eyes: diameter, width
 m4_hole = 4.3;
 rod_m6 = 6;                  // M6 threaded rod: piston to top eye
-rod_out = 38;                // the rod out of the cap to the top eye, at rest
+rod_out = 26;                // the rod out of the cap to the top eye, at rest
 cap_t = 6;
 piston_len = 12;
 anchor_z = 36;               // the clevis's eye on the carriage's front
@@ -193,15 +193,20 @@ anchor_z = 36;               // the clevis's eye on the carriage's front
 // rudder's breakout
 bspring_od = 14;
 bspring_wire = 1.4;
-bspring_free = 49;
+bspring_free = 61;
 bspring_solid = 14;
-bspring_rest = 37;           // its length at rest (preload: free - rest)
+bspring_rest = 49;           // its length at rest (preload: free - rest)
 bspring_rate = 2.5;          // N/mm (about: wire 1.4, mean diameter 12.6, 8 coils)
-// Slide pot (30 mm travel, e.g. Bourns PTA30 or the like), MEASURE
-spot_body = [45, 9, 7];      // length (along the axis), width (x), height (forward)
-spot_travel = 30;
-spot_lever = [1.2, 4];       // the lever's section: across (x), along the axis
+// Slide pot: the 75 mm one with 60 mm travel, as the carb heat's and the
+// primer's (small_pot_* in throttle/throttle_box.scad, pot_* in
+// switchpanel/primer.scad), MEASURE. The brake uses the top of its travel,
+// so the box stays inside the tube's top and hangs below its bottom eye.
+spot_body = [75, 10, 6];     // length (along the axis), width (x), height (forward)
+spot_travel = 60;            // centred on the body
+spot_tabs = 5;               // its solder tabs past its bottom end, wires bent along
+spot_lever = [1, 5];         // the lever (ear) section: across (x), along the axis
 spot_lever_cut = 9;          // the lever cut to this over the body
+spot_wall = 2;               // the pot's box's walls
 
 // --- Rocker ---
 rocker_bolt = [8, 60];       // M8 hex head: diameter, length
@@ -282,7 +287,13 @@ bore_top = cyl_top - cap_t;
 piston0 = bore_top - piston_len;              // the piston's bottom at rest
 bore_bottom = piston0 - bspring_rest;
 notch_s = piston0 + piston_len / 2;           // the lever at rest
-spot_s = notch_s - spot_travel / 2 + 1;       // the pot's middle: the rest 1 mm short of its end
+spot_s = cyl_top - spot_wall - 0.2 - spot_body[0] / 2;   // the pot's middle: its box flush with the tube's top
+spot_box = [spot_s - spot_body[0] / 2 - 0.2 - spot_tabs - spot_wall, cyl_top];   // the box along the axis
+spot_back = cyl_od / 2 - 0.5 - spot_wall;     // the box's back, clear of the clevis below the tube
+// the box's lowest point over the floor at lean lam (the cylinder tilts about its bottom eye)
+function cyl_tilt(lam) = let(d = lug(lam) - anchor) atan2(d[0], d[1]);
+function spot_low(lam) = anchor_z + min([for (y = [spot_back, cyl_od / 2 + spot_body[2] + spot_wall + 1.6])
+   -y * sin(cyl_tilt(lam)) + spot_box[0] * cos(cyl_tilt(lam))]);
 // the ears' tops' back corner (the stop), from the hinge [y, z]: the plate's back on it at full brake
 ear_e = [(face_v[1] + rubber + ear_top * sin(lean_f)) / cos(lean_f), ear_top];
 bp_top = hinge[1] - bp_drop;
@@ -410,7 +421,8 @@ echo(pedals_size = [base_w, rail_y[1] - rail_y[0], pad_hi], pedals_dx = pedal_dx
      ledge_force_N = f_ledge, ledge_square_Nmm_per_N = ledge_sq, lever_MPa = lever_sig,
      bearing_load_N = lm_load, socket_MPa = sock_p, pad_MPa = pad_stress,
      rod_len = rod_len, post_len = post_len, link_rod = link0 - 2 * 14, hinge_bolt = hinge_bolt,
-     bungee_tube = 2 * tube_half, bungee_pin = pin_len, cylinder_rod = rod_m6_len);
+     bungee_tube = 2 * tube_half, bungee_pin = pin_len, cylinder_rod = rod_m6_len,
+     brake_pot_pct = stroke / spot_travel * 100);
 
 // --- Checks ---
 assert(lm_load <= lm_c0, "Linear bearings overloaded by the stomp (car_len, rod height)");
@@ -426,7 +438,11 @@ assert(anchor_z - 7 >= bar_top + 3, "Cylinder's clevis runs into the front bar a
 // (negative: such a push turns the pad back, it never brakes)
 assert(f_ledge < 0 || f_ledge >= 150, "A push on the ledge brakes: hinge too low or preload too small");
 assert(ledge_sq <= 0, "A push square onto the ledge brakes");
-assert(stroke >= 0.45 * spot_travel && stroke <= spot_travel - 3, "Brake stroke does not suit the slide pot");
+// the brake in the pot's travel (1 mm short of its ends), at least 200 of its 1023 steps
+assert(notch_s <= spot_s + spot_travel / 2 - 1 && notch_s - stroke >= spot_s - spot_travel / 2 + 1, "Brake stroke out of the slide pot's travel");
+assert(stroke / spot_travel * 1023 >= 200, "Brake stroke too short for the slide pot: too few steps");
+assert(spot_back >= 7 + 2, "Slide pot's box runs into the cylinder's clevis");
+assert(min(spot_low(lean0), spot_low(lean_f)) >= bar_top + 3, "Slide pot's box runs into the front bar at the stop");
 assert(bspring_rest - stroke >= bspring_solid + 1, "Brake spring goes solid before the pad is down");
 assert(bspring_free > bspring_rest + 2, "Brake spring without preload: the pad rattles");
 assert(bspring_od <= cyl_bore - 1, "Brake spring does not fit the bore");
@@ -434,7 +450,7 @@ assert(bore_bottom >= cyl_eye[0] / 2 + 4, "Cylinder's bore runs into its bottom 
 assert(rod_out - stroke >= cyl_eye[0] / 2 + 3, "Cylinder's top eye runs into its cap");
 // the horn's flat bottom under the eye clears the tube's top at full brake
 assert(rod_out - stroke >= horn_r + 3, "Pad's horn runs into the cylinder's top");
-assert(spot_s + spot_body[0] / 2 + 2 <= cyl_top, "Slide pot's box past the tube's top (it prints on that end)");
+assert(spot_s + spot_body[0] / 2 + 0.2 + spot_wall <= cyl_top, "Slide pot's box past the tube's top (it prints on that end)");
 assert(cyl_bore / 2 - 2 >= rod_m6 / 2 + 1.5, "Piston's notch runs into the rod");
 assert(spot_lever_cut >= (cyl_od - cyl_bore) / 2 + 2 + 1, "Slide pot lever too short for the piston's notch");
 // the bracket's plate under the pad (its side plates, the horn, the ledge), rest and pressed
@@ -710,7 +726,7 @@ module pad() {
 // towards the pot, which is forward): bottom eye, barrel, the bore, the
 // pot's box on its front with the lever's slot, cap screws' holes
 module cyl_tube() {
-   wall = 2;
+   wall = spot_wall;
    box = [spot_body[1] + 2 * wall + 0.4, cyl_od / 2 + spot_body[2] + wall];
    difference() {
       union() {
@@ -720,17 +736,17 @@ module cyl_tube() {
          }
          translate([0, 0, cyl_eye[0] / 2 + 2]) cylinder(d = cyl_od, h = cyl_top - cyl_eye[0] / 2 - 2, $fn = 64);
          // the pot's box
-         translate([-box[0] / 2, 0, spot_s - spot_body[0] / 2 - wall]) cube([box[0], box[1], spot_body[0] + 2 * wall]);
+         translate([-box[0] / 2, spot_back, spot_box[0]]) cube([box[0], box[1] - spot_back, spot_box[1] - spot_box[0]]);
       }
       rotate([0, 90, 0]) translate([0, 0, -cyl_eye[1]]) cylinder(d = m4_hole, h = 2 * cyl_eye[1]);
       translate([0, 0, bore_bottom]) cylinder(d = cyl_bore + 0.3, h = cyl_top, $fn = 64);
       // the pot's pocket, open at the front (its cover), the lever's slot into the bore
-      translate([-(spot_body[1] + 0.4) / 2, cyl_od / 2 - 0.5, spot_s - spot_body[0] / 2 - 0.2])
-         cube([spot_body[1] + 0.4, spot_body[2] + 10, spot_body[0] + 0.4]);
+      translate([-(spot_body[1] + 0.4) / 2, cyl_od / 2 - 0.5, spot_box[0] + wall])
+         cube([spot_body[1] + 0.4, spot_body[2] + 10, spot_box[1] - wall - spot_box[0] - wall]);
       translate([-(spot_lever[0] + 1.2) / 2, 0, notch_s - stroke - spot_lever[1] / 2 - 1.5])
          cube([spot_lever[0] + 1.2, cyl_od, stroke + spot_lever[1] + 3]);
       // the pot's wires out at its bottom end
-      translate([-2, cyl_od / 2, spot_s - spot_body[0] / 2 - wall - 1]) cube([4, spot_body[2], wall + 2]);
+      translate([-2, cyl_od / 2, spot_box[0] - 1]) cube([4, spot_body[2], wall + 2]);
       // the cap's two screws, radial (sideways, clear of the box)
       for (s = [-1, 1]) translate([0, 0, cyl_top - cap_t / 2]) rotate([0, s * 90, 0]) cylinder(d = pilot_d, h = cyl_od);
    }
@@ -738,9 +754,8 @@ module cyl_tube() {
 
 // the pot's cover, on the box's front (in the tube's frame)
 module cyl_cover() {
-   wall = 2;
-   box = [spot_body[1] + 2 * wall + 0.4, cyl_od / 2 + spot_body[2] + wall];
-   translate([-box[0] / 2, box[1], spot_s - spot_body[0] / 2 - wall]) cube([box[0], 1.6, spot_body[0] + 2 * wall]);
+   box = [spot_body[1] + 2 * spot_wall + 0.4, cyl_od / 2 + spot_body[2] + spot_wall];
+   translate([-box[0] / 2, box[1], spot_box[0]]) cube([box[0], 1.6, spot_box[1] - spot_box[0]]);
 }
 
 module cyl_cover_print() {

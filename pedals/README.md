@@ -118,9 +118,13 @@ braking for steering on the ground).
   tilted up the ledge by the sole's friction (0.5) when pushing forward
   (`ledge_force_N` is negative: no such push brakes).
 - **Sensors**: in a box on the front of each cylinder (where the real
-  one has its reservoir) a 30 mm slide pot. Its lever reaches through a
-  slot in the tube into a notch in the piston, so the pot reads the
-  brake: 48 % of its travel from released to fully pressed. The rudder
+  one has its reservoir) a slide pot, the 75 mm one with 60 mm travel
+  that the throttle quadrant's carb heat and the primer use. Its lever
+  reaches through a slot in the tube into a notch in the piston, so the
+  pot reads the brake: 24 % of its travel from released to fully pressed
+  (about 245 of its 1023 steps), at the top of its travel. The box ends
+  flush with the tube's top and hangs past the bottom eye, in front of
+  the clevis. The rudder
   is read on the rocker: a gear sector under its hub turns a 10k rotary
   pot on the post through a 20 tooth pinion, 2.4:1. The rocker's
   33 degrees each way become 78 degrees of the pot's 270.
@@ -160,7 +164,8 @@ The build also checks the following:
   supports and over the front bar at the stop.
 - A push on the ledge does not brake: square onto it, or tilted by the
   sole's friction (or only above 150 N).
-- The brake stroke suits the slide pot, the brake spring fits the bore,
+- The brake stays in the slide pot's travel with at least 200 steps,
+  the pot's box clears the clevis and the front bar, the brake spring fits the bore,
   has preload and does not go solid, the cylinder's eyes clear its cap
   and bore, the pot's box ends inside the tube's length, and the pot's
   lever reaches the piston's notch.
@@ -231,9 +236,9 @@ and brackets grey, the cylinders light grey.
 | 2 | M5 fender washer, 20 mm OD, 1.6 mm (`washer`) | the bungee's spring seats |
 | 2 | compression spring, 19 mm OD, 2.2 mm wire, 107 mm free, about 40 mm solid, about 3 N/mm (`bungee_*`, MEASURE) | centring (the breakout is their preload) |
 | 4 | M5 x 20 button head | posts: up into them from the carriages, down from the brackets |
-| 2 | compression spring, 14 mm OD, 1.4 mm wire, 49 mm free, about 14 mm solid, about 2.5 N/mm (`bspring_*`, MEASURE) | brake feel |
-| 2 | M6 threaded rod, 50 mm (`rod_m6_len`), 2x M6 nut each | cylinder rod: piston to top eye |
-| 2 | slide potentiometer, 10k linear, 30 mm travel, 45 x 9 x 7 mm body (`spot_*`, MEASURE) | brake sensors |
+| 2 | compression spring, 14 mm OD, 1.4 mm wire, 61 mm free, about 14 mm solid, about 2.5 N/mm (`bspring_*`, MEASURE) | brake feel |
+| 2 | M6 threaded rod, 38 mm (`rod_m6_len`), 2x M6 nut each | cylinder rod: piston to top eye |
+| 2 | slide potentiometer, linear, 60 mm travel, 75 x 10 x 6 mm body, solder tabs at one end (`spot_*`, MEASURE; the carb heat's, `throttle/`) | brake sensors |
 | 1 | rotary potentiometer, 16 mm, 10k linear, 6 mm D shaft, 7 mm bushing (`pot_*`, MEASURE) | rudder sensor |
 | 1 | Arduino Pro Micro, ATmega32U4, 5 V / 16 MHz, micro USB | the board |
 | 4 | M4 x 30 bolt, nyloc nut | cylinder eyes: in the carriages' clevis, in the pads' horns |
@@ -251,7 +256,8 @@ rate over the 32 mm stroke. A heavier brake is a stiffer brake spring,
 but its forward push must stay under the breakout, or a toe press moves
 the rudder: the build checks it (the forces are echoed: `breakout_N`,
 `rudder_force_N`, `brake_force_N`, `toe_push_N`). The
-slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
+slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`); its
+solder tabs go at the box's bottom, the wires bent along the pot.
 
 ## Assembly
 
