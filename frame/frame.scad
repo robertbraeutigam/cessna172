@@ -560,7 +560,7 @@ module pedestal_at() { translate([pedestal_x, -sheet_t, pedestal_z]) cockpit_ped
 module parkbrake_at() { translate([park_x, -sheet_t, park_axis_z]) cockpit_parkbrake(); }
 
 // the rudder pedals on the floor, centred on the yoke column
-module pedals_at() { translate([col_x, pedals_y, -desk_h]) cockpit_pedals(); }
+module pedals_at() { translate([col_x, pedals_y - pedals_pad_y, -desk_h]) cockpit_pedals(); }
 
 // From the left, cut at the yoke column: the desk, the yoke, the lower
 // panel and the rudder pedals on the floor under them

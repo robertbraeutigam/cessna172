@@ -6,11 +6,13 @@
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=pedals/pedals)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#pedals) · [Source](pedals.scad) · [Firmware](pedals.ino)
 
-The 172's pilot rudder pedals on the floor under the desk. Two arms on
-one axle are linked by a rocker, so one pedal forward pulls the other
-back, and springs centre them. Each toe brake pad works its own spring
-loaded master cylinder with a slide pot inside. A Pro Micro sends
-rudder and both brakes to X-Plane as a USB game controller.
+The 172's pilot rudder pedals on the floor under the desk. Each pedal
+slides straight forward and back on two 10 mm rods, and a rocker links
+them, so one pedal forward pulls the other back; springs centre them.
+The pads have the airplane's shape and toe brakes: press the top with
+the toes and the pad pitches forward onto its own spring loaded master
+cylinder with a slide pot inside. A Pro Micro sends rudder and both
+brakes to X-Plane as a USB game controller.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
@@ -18,65 +20,78 @@ rudder and both brakes to X-Plane as a USB game controller.
 
 ## How it works
 
-The pilot's pedals of the 172. As in the airplane, each pedal is an arm
-standing up from a lateral axle near the floor, leaning forward. The toe
-brake pad is hinged at its bottom on the arm's top, and a brake master
-cylinder stands in front of the arm. Push a pedal forward and the other
-comes back by the same amount (the rudder). Press the top of a pad and
-only that side brakes (differential braking for steering on the
-ground).
+The pilot's pedals of the 172. As in the airplane, the pedals move fore
+and aft and keep their angle: push one forward and the other comes back
+by the same amount (the rudder). The pad is tall, wider at the top, with
+a raised grid on its face, side cheeks and a prominent ledge at its
+bottom. It turns on a bolt at its bottom rear. Pushing on the ledge with
+the ball of the foot only moves the rudder; pressing the top with the
+toes pitches the pad forward and brakes that side only (differential
+braking for steering on the ground).
 
-- **Base**: a ladder of 2020 extrusion on the floor, 500 x 640 mm: two
-  rails along it, and between them the heel bar, the pivot bar (a 2040
-  lying flat), the rocker bar and the spring bar, with rubber pads under
-  the rails. A 6 mm plywood heel board on the rails behind the axle takes
+- **Base**: a ladder of 2020 extrusion on the floor, 500 x 670 mm: two
+  rails along it, and between them the heel bar, the rear and front
+  slide bars and the spring bar, with rubber pads under the rails. A
+  6 mm plywood heel board on the rails behind the rear slide bar takes
   the heels.
-- **Axle and arms**: an 8 mm steel rod, 450 mm, in three printed bearing
-  blocks bolted onto the 2040, the pivot 50 mm over the floor. Each arm
-  turns on it on two 608 bearings in its hub, and printed spacers on the
-  rod keep the hubs in place. The arms are 300 mm apart (`pedal_dx`,
-  MEASURE) and lean 38 degrees forward at the middle (`alpha0`). They
-  travel 18 degrees forward to their stop and 14 degrees back.
-- **Linking the pedals**: an M5 rod end on a bolt through each arm, 80 mm
-  up it (`rod_h`, inboard), and an M5 threaded rod forward to a second
-  rod end on the rocker. The rocker is a 300 mm 2020 turning flat on a
-  vertical M8 bolt (two 608 in its printed hub) on a post in the middle.
-  The left pedal forward pushes the rocker's left end forward, so its
-  right end comes back and pulls the right pedal back. The threaded
-  rods' rod ends, with their lock nuts, set both pedals level.
-- **Stops**: a lug on each hub, forward and down, comes down onto the
-  2040 at full travel forward, with a 3 mm rubber bumper on its tip.
-  Full travel back is the other pedal on its stop. A stomp on a pedal
-  goes through the lug into the bar, not through the rods and the rocker.
-  The build checks the arm at the hub for a 300 N stomp on the pad
-  (`design_load`, 14 MPa against 15 MPa allowed for printed PETG).
+- **Slides**: each pedal's carriage runs on two 10 mm steel rods, 76 mm
+  apart, on four LM10UU linear bearings pressed into its bores. The rods
+  sit in bought SK10 supports bolted onto the two slide bars, 250 mm
+  apart (`y_front`). The pedals are 300 mm apart (`pedal_dx`, MEASURE)
+  and travel 60 mm forward and back (`travel`). At full travel the
+  carriage's end comes against a 3 mm rubber washer on the rod at a
+  support: the stop. A stomp goes into the base, not through the rods
+  and the rocker. The build checks the bearings for a 300 N stomp on the
+  pad (`design_load`: 381 N each, against the LM10UU's 549 N static
+  rating).
+- **Pedal**: a 2020 post, 70 mm, stands in a socket in the carriage's
+  tower (an M5 up from below into its tapped end) and carries the
+  printed hinge bracket (an M5 down into the other end). The bracket's
+  two ears carry the pad's hinge: an M5 bolt through the pad's cheeks,
+  the ears and the pad's horn, 158 mm over the floor. The pads lean
+  18 degrees forward at rest (`lean0`). The build checks the post's
+  sockets (13 and 15 MPa) and the pad's plate at its stop (8 MPa) for
+  the stomp, against 15 MPa allowed for printed PETG.
+- **Linking the pedals**: an M5 rod end on a boss on each carriage
+  (inboard) and an M5 threaded rod forward to a second rod end on the
+  rocker. The rocker is a 254 mm 2020 turning flat on a vertical M8 bolt
+  (two 608 in its printed hub) on a post on the front slide bar. The
+  left pedal forward pushes the rocker's left end forward, so its right
+  end comes back and pulls the right pedal back. The threaded rods' rod
+  ends, with their lock nuts, set both pedals level. With one pedal at
+  its stop the other is 58 mm back, short of its own stop.
 - **Centring (the rudder's feel)**: two extension springs pull the
   rocker's ends forward. They run from M5 eye bolts in the rocker's front
-  slot (120 mm from the middle, `spring_r`) to eye bolts through two
+  slot (60 mm from the middle, `spring_r`) to eye bolts through two
   printed posts on the spring bar. Both springs pull, so the pedals have
   no play in the middle. The nuts on the posts' eye bolts set the
   preload, and sliding the rocker's eye bolts along the slot sets the
-  stiffness: the force grows with the square of `spring_r`. With 5 N/mm
-  springs at 120 mm, a pedal takes about 37 N at full travel (echoed as
-  `rudder_force_N`). The build keeps it between 25 and 90 N.
-- **Toe brakes**: each pad turns 20 degrees on a 4 mm pin at its bottom
-  (`brake`). Its outboard lug reaches 55 mm forward of the hinge to the
-  master cylinder's top eye, so pressing the pad's top pulls the eye
-  down and pushes the cylinder's rod in 18.8 mm. The cylinder's bottom
-  eye is on a horn of the hub, so the cylinder moves with the pedal and
-  the rudder does not brake. The cylinder is a printed tube, 24 mm round.
-  A compression spring under a piston in it is the brake's feel: about
-  80 N on the pad's middle fully pressed (`brake_force_N`). With some
-  preload, it also holds the pad back against the cylinder's cap. Fully
-  pressed, the pad lies on the arm, on a strip of rubber, so the arm
-  takes a stomp, not the cylinder.
+  stiffness: the force grows with the square of `spring_r`. With
+  1.2 N/mm springs at 60 mm, a pedal takes about 39 N at full travel
+  (echoed as `rudder_force_N`). The build keeps it between 25 and 90 N.
+- **Toe brakes**: each pad turns 16 degrees on its hinge (`brake`). Its
+  horn, two plates under the pad, reaches 60 mm forward of the hinge to
+  the master cylinder's top eye, so pitching the pad forward pushes the
+  eye down and the cylinder's rod in 14.7 mm. The cylinder stands in
+  front of the carriage, its bottom eye in a clevis there, so it moves
+  with the pedal and the rudder does not brake. It is a printed tube,
+  24 mm round. A compression spring under a piston in it is the brake's
+  feel: about 46 N at the toes fully pressed (`brake_force_N`). With some
+  preload, it also holds the pad back, the piston against the cylinder's
+  cap. Fully pressed, the pad's back lies on the ears' tops, on a strip
+  of rubber, so the bracket takes a stomp, not the cylinder.
+- **Ledge**: the hinge is low and 16 mm behind the plate, so a push on
+  the ledge has almost no lever about it, and the brake spring's preload
+  holds the pad. A level push on the ledge's middle needs about 250 N
+  before the pad starts to pitch (`ledge_force_N`); a push down onto the
+  ledge pitches it back, against the cap.
 - **Sensors**: in a box on the front of each cylinder (where the real
   one has its reservoir) a 30 mm slide pot. Its lever reaches through a
   slot in the tube into a notch in the piston, so the pot reads the
-  brake: 63 % of its travel from released to fully pressed. The rudder is
-  read on the rocker: a gear sector under its hub turns a 10k rotary pot
-  on the post through a 15 tooth pinion, 11:1. The rocker's 7.7 degrees
-  each way become 84 degrees of the pot's 270.
+  brake: 49 % of its travel from released to fully pressed. The rudder
+  is read on the rocker: a gear sector under its hub turns a 10k rotary
+  pot on the post through a 20 tooth pinion, 2.4:1. The rocker's
+  31 degrees each way become 74 degrees of the pot's 270.
 - **Board**: an Arduino Pro Micro in a printed box on the right rail
   reads the three pots and is a USB game controller
   ([`pedals.ino`](pedals.ino)): rudder, left brake and right brake as
@@ -98,7 +113,7 @@ cannot.
 
 The [frame](../frame/README.md) places them (`pedals_*` in
 `frame/frame.inc.scad` repeats their size): on the floor, centred on the
-yoke column, the axle 330 mm behind the sheet's front (`pedals_y`,
+yoke column, the pads' hinges 430 mm behind the sheet's front (`pedals_y`,
 MEASURE: where the feet reach with the chair lowered). The build checks
 that the base stays under the desk and that the pads stay well under
 the knees. The base stands free: brace its front against the wall or a
@@ -107,68 +122,79 @@ brakes are pressed.
 
 The build also checks the following:
 
-- The hub clears the 2040, and the stop lug lands on it.
-- The other pedal does not lean back past vertical.
-- The rudder uses between 30 and 45 % of the rotary pot's turn each way.
+- The carriage holds its bearings and the post's socket clears them; the
+  hinge bracket clears the carriage's tower.
+- The cylinder, its pot's box and its clevis pass between the front
+  supports and over the front bar at the stop.
+- A push on the ledge does not brake.
 - The brake stroke suits the slide pot, the brake spring fits the bore,
   has preload and does not go solid, the cylinder's eyes clear its cap
   and bore, the pot's box ends inside the tube's length, and the pot's
   lever reaches the piston's notch.
-- The pad's horn clears the cylinder's top fully pressed, and the
-  cylinder's bottom eye clears the 2040 and the floor at the stop.
-- The arms, the cylinders and the blocks stay clear of each other on
-  the axle, and the pads clear the rails.
-- The rod ends clear the arms. The springs' eye bolts stay on the rocker.
-  The springs keep their preload at full travel and reach it with the
-  eye bolts' travel.
-- The rudder pot clears the pivot bar.
-- The Pro Micro fits its box, and the arm fits the printer.
+- The pad's horn clears the cylinder's top fully pressed, the bracket's
+  plate clears the horn and the pad at rest and pressed, and the pad
+  does not lie on the ears at rest.
+- The ears, the ribs, the horn and the cheeks clear each other, the pads
+  clear the rails and each other.
+- The rod end's boss stays on the carriage, clear of the tower. The
+  rocker clears the front supports and the cylinders, the springs' eye
+  bolts clear the rod ends. The springs keep their preload at full
+  travel and reach it with the eye bolts' travel.
+- The rudder uses between 25 and 45 % of the rotary pot's turn each way,
+  and the pot clears the floor and the front bar.
+- The Pro Micro fits its box, and the pad and the carriage fit the
+  printer.
 
 ## Print
 
 | File | Parts |
 |------|-------|
-| `pedals.scad` | left and right arm, left and right pad, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, 3 bearing blocks, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, 2 long and 2 short axle spacers, 2 spring posts, the board's box and lid |
+| `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, 2 spring posts, the board's box and lid |
 
-Print in PETG, the arms on their inboard side (as `arm_left` and
-`arm_right` lie: the hub and the arm flat on the bed, layers along the
-bending) with 5 walls and 40 % infill. The pads go face down, on their
-ribs' tops, the horn and the hinge lugs up. The cylinders stand on their
-top end (the bore round), the bearing blocks and the posts on their
-feet, the rocker hub on its sector. The axle's spacers stand on
-their ends. Print the arms grey, the pads black, the cylinders light
-grey.
+Print in PETG. The pads stand on their bottoms (the ledge, the cheeks
+and the horn on the bed, the face upright), with 5 walls and 30 %
+infill. The carriages stand on their back ends (as `carriage_left` and
+`carriage_right` lie: the bearing bores upright and round, the clevis
+up), the brackets on their skirts (45 degrees out to the plate). The
+cylinders stand on their top end (the bore round), the posts on their
+feet, the rocker hub on its sector. Print the pads black, the carriages
+and brackets grey, the cylinders light grey.
 
 ## Hardware
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 2 | 2020 extrusion, 640 mm | rails |
-| 3 | 2020 extrusion, 460 mm | heel bar, rocker bar, spring bar |
-| 1 | 2040 extrusion, 460 mm | pivot bar (flat) |
-| 1 | 2020 extrusion, 300 mm | rocker |
+| 2 | 2020 extrusion, 670 mm | rails |
+| 4 | 2020 extrusion, 460 mm | heel bar, rear and front slide bars, spring bar |
+| 1 | 2020 extrusion, 254 mm | rocker |
+| 2 | 2020 extrusion, 70 mm (`post_len`), both ends tapped M5 | pedal posts |
 | 8 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
-| 1 | 6 mm plywood, 500 x 249 mm | heel board (4 M5 countersunk into the rails) |
+| 1 | 6 mm plywood, 500 x 259 mm | heel board (4 M5 countersunk into the rails) |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
-| 1 | 8 mm steel rod, 450 mm (`axle_len`) | axle |
-| 2 | 8 mm shaft collar | the axle's ends, outside the outer blocks |
-| 6 | 608 bearing (8 x 22 x 7) | 2 in each arm's hub, 2 in the rocker's hub |
+| 4 | 10 mm steel rod (linear shaft), 264 mm (`rod_len`) | slides |
+| 8 | SK10 rod support (`sk`, MEASURE) | the rods' ends on the slide bars |
+| 8 | LM10UU linear bearing (10 x 19 x 29) | 4 in each carriage |
+| 8 | rubber washer, 10 mm bore, 20 mm OD, 3 mm | stops, on the rods at the supports |
+| 2 | M5 x 120 bolt, nyloc nut, 4 washers (`hinge_bolt`) | pad hinges |
+| 2 | 608 bearing (8 x 22 x 7) | the rocker's hub |
 | 1 | M8 x 60 hex head bolt, M8 nylon lock nut, 2 M8 washers | the rocker's pivot |
-| 4 | M5 rod end (female, 5 mm ball bore) with lock nuts | pedals to rocker |
-| 2 | M5 threaded rod, 153 mm (`rod_len`) | between the rod ends |
-| 4 | M5 x 30 bolt, nyloc nut, washers | rod ends: on the arms (the nut sunk in the arm) and on the rocker (T-nut) |
+| 4 | M5 rod end (female, 5 mm ball bore) with lock nuts | carriages to rocker |
+| 2 | M5 threaded rod, 97 mm (`link_rod`) | between the rod ends |
+| 2 | M5 x 25 bolt, nut, washer | rod ends on the carriages (the nut pushed into the boss) |
+| 2 | M5 x 20 bolt, washer, T-nut | rod ends on the rocker |
+| 4 | M5 x 20 button head | posts: up into them from the carriages, down from the brackets |
 | 4 | M5 eye bolt, 50 mm thread, with nuts | spring ends (2 in the rocker's front slot on T-nuts, 2 through the posts) |
-| 2 | extension spring, 14 mm OD, about 5 N/mm, 45 mm free hook to hook, stretches 45 mm (`rspring_*`, MEASURE) | centring |
-| 2 | compression spring, 14 mm OD, 1.5 mm wire, 45 mm free, about 16 mm solid, about 3.2 N/mm (`bspring_*`, MEASURE) | brake feel |
-| 2 | M6 threaded rod, 44 mm (`rod_m6_len`), 2x M6 nut each | cylinder rod: piston to top eye |
+| 2 | extension spring, 12 mm OD, about 1.2 N/mm, 50 mm free hook to hook, stretches 65 mm (`rspring_*`, MEASURE) | centring |
+| 2 | compression spring, 14 mm OD, 1.8 mm wire, 45 mm free, about 18 mm solid, about 6 N/mm (`bspring_*`, MEASURE) | brake feel |
+| 2 | M6 threaded rod, 50 mm (`rod_m6_len`), 2x M6 nut each | cylinder rod: piston to top eye |
 | 2 | slide potentiometer, 10k linear, 30 mm travel, 45 x 9 x 7 mm body (`spot_*`, MEASURE) | brake sensors |
 | 1 | rotary potentiometer, 16 mm, 10k linear, 6 mm D shaft, 7 mm bushing (`pot_*`, MEASURE) | rudder sensor |
 | 1 | Arduino Pro Micro, ATmega32U4, 5 V / 16 MHz, micro USB | the board |
-| 4 | M4 x 25 bolt, nyloc nut | cylinder eyes onto the horns |
-| 2 | 4 mm steel rod, 60 mm | pad hinges |
+| 4 | M4 x 30 bolt, nyloc nut | cylinder eyes: in the carriages' clevis, in the pads' horns |
 | 6 | M3 x 8 self tapping | the cylinders' caps (two each, radial), the board's box's lid |
-| 16 | M5 x 12 button head + T-nut | bearing blocks (6), rocker post (2), spring posts (4), the rocker hub onto the rocker (2), the board's box (2) |
-| - | rubber strip 1.5 mm, rubber 3 mm, 4 wire and 3 wire cable, USB cable (micro USB) | brake stops, stop bumpers, wiring |
+| 24 | M5 x 12 button head + T-nut | rod supports (16), rocker post (2), spring posts (4), the board's box (2) |
+| 2 | M5 x 12 button head | the rocker hub onto the rocker (T-nuts) |
+| - | rubber strip 1.5 mm, 4 wire and 3 wire cable, USB cable (micro USB) | brake stops, wiring |
 
 The springs are a guess at common ones: the build checks the forces and
 lengths from `rspring_*` and `bspring_*`, so put in the springs you
@@ -180,43 +206,47 @@ slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
 ## Assembly
 
 1. Build the base: the rails and the four bars with corner brackets,
-   square, the 2040 flat. Slide the T-nuts in first: 4 for the blocks on
-   the 2040, 2 for the rocker post, 4 for the spring posts, 2 for the
-   board's box on the right rail.
-2. Press two 608 into each arm's hub and two into the rocker hub.
-3. Brake cylinders: put the slide pot into its box, its lever through
+   square. Slide the T-nuts in first: 8 on each slide bar for the
+   supports, 2 for the rocker post on the front bar, 4 for the spring
+   posts, 2 for the board's box on the right rail.
+2. Carriages: press two LM10UU into each bore from its ends (a vice, a
+   drop of glue if loose). Push the rods through, a rubber washer and a
+   support on each end. Bolt the supports onto the slide bars (two M5
+   each) loosely, slide each carriage end to end, then tighten them
+   where it runs freely.
+3. Tap both ends of the posts M5. Put each into its carriage's socket
+   and bolt it from below, then the hinge bracket onto its top (the M5
+   from above), the ears square to the rods. Glue the rubber strip onto
+   the ears' tops.
+4. Brake cylinders: put the slide pot into its box, its lever through
    the slot, its wires out at the bottom, and glue the cover on (a drop
    of CA at each corner, so it comes off again). Screw
    an M6 nut onto the rod, push the piston's captured nut on from the
    side and screw the rod through it. Drop the spring into the tube, the
    piston after it with the notch on the lever, the cap over the rod into
    the bore. Screw the cap's two M3 in through the tube's sides. Screw
-   the top eye onto the rod. The pad must rest on the cap with the eye on
-   its horn: set the rod's length so it does.
-4. Bolt the cylinder's bottom eye onto the hub's horn and its top eye
-   onto the pad's horn (M4), then pin the pad onto the arm (the 4 mm rod
-   through the inboard lug, the arm's boss and the horn). Glue the rubber
-   strip onto the arm's face behind the pad and the 3 mm bumper onto the
-   stop lug.
-5. Put the middle block on the axle, then on each side a long spacer,
-   an arm (the cylinder outboard), a short spacer, an outer block and a
-   collar. Bolt the three blocks onto the 2040 (two M5 each) and tighten
-   the collars.
+   the top eye onto the rod.
+5. Bolt the cylinder's bottom eye into the carriage's clevis (M4), then
+   put the pad over the bracket, its cheeks outside the ears, and push
+   the M5 hinge bolt through (cheek, ear, horn, ear, cheek), nyloc nut
+   snug but free. Bolt the top eye between the horn's plates (M4). The
+   pad must stand at its lean (18 degrees) with the piston on the cap:
+   set the rod's length so it does.
 6. Put the M8 up through the rocker post's foot (its head in the pocket
-   underneath) and bolt the post onto the rocker bar. Bolt the rotary
+   underneath) and bolt the post onto the front bar. Bolt the rotary
    pot into the bracket (its nut on top), the pinion on its shaft, and
    lower the rocker hub over the M8 with the sector in mesh, the pot at
    the middle of its turn and the sector's middle tooth at the pinion.
    Washer and nyloc nut on the M8 in the hub's top, snug but free. Bolt
    the rocker onto the hub (two M5 up from below into its bottom slot,
    level and square).
-7. Rod ends: one on each arm (the M5 through the arm, its nut sunk in
-   the outboard side), one on each end of the rocker (M5 down into a
-   T-nut in its top slot, 128 mm from the middle), the threaded rods
-   between them. Set the rods' lengths so that, with the rocker square,
-   both arms stand at the same lean (38 degrees, both pads level), and
-   lock the nuts.
-8. Springs: the eye bolts into the rocker's front slot (T-nuts, 120 mm
+7. Rod ends: one on each carriage's boss (the nut pushed into the boss
+   from inboard, the M5 down through the rod end into it), one on each
+   end of the rocker (M5 down into a T-nut in its top slot, 115 mm from
+   the middle), the threaded rods between them. Set the rods' lengths so
+   that, with the rocker square, both carriages are in the middle of
+   their rods (both pads level), and lock the nuts.
+8. Springs: the eye bolts into the rocker's front slot (T-nuts, 60 mm
    from the middle), the others through the spring posts, the springs
    between. Tighten the posts' nuts evenly until there is no play in the
    middle, then more for a firmer feel.
@@ -232,10 +262,10 @@ slide pot's lever is cut to 9 mm over its body (`spot_lever_cut`).
 three 10k pots (0.5 mA each).
 
 All three pots get 5 V and GND from the Pro Micro on their end tabs and
-give their wiper to an analog pin. The brake pots' cables run down the
-arm's front groove, round the hub with a slack loop (the pedal turns
-under it), and along the 2040's front slot to the box. The left one
-crosses under the rocker.
+give their wiper to an analog pin. The brake pots' cables leave their
+box at the cylinder's bottom, are tied to the carriage and run to the
+board's box in a slack loop: the carriage travels 120 mm under it. The
+left one runs along the front bar under the rocker.
 
 | Pot | Pro Micro |
 |-----|-----------|

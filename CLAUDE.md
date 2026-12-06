@@ -33,9 +33,10 @@ Directories:
   `ignition.lua` (FlyWithLua starter hold).
 - `parkbrake/` — parking brake handle; its sensor goes to the switch
   panel's Nano.
-- `pedals/` — rudder pedals on the floor under the desk: arms on one
-  axle linked by a rocker with centring springs, toe brakes on printed
-  master cylinders with slide pots. Its Pro Micro is a USB game
+- `pedals/` — rudder pedals on the floor under the desk: each slides
+  fore and aft on two 10 mm rods, linked by a rocker with centring
+  springs; toe brakes pitch the pad onto a printed master cylinder with a
+  slide pot. Its Pro Micro is a USB game
   controller (`pedals.ino`: rudder, left and right brake), not
   MobiFlight.
 - `yoke/` — `yoke.scad` control wheel, `ffb.scad` force feedback base

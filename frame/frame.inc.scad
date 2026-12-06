@@ -266,11 +266,13 @@ park_handle = 100;           // handle_len, the axis to the tip
 
 // Rudder pedals, from pedals/pedals.scad: not on the frame, they stand
 // on the floor under the desk, centred on the yoke column; the base's
-// size (width, depth, the pads' top over the floor) and its axle from the
-// base's back. pedals_y is where the pilot's feet reach (MEASURE).
-pedals_size = [500, 640, 253];
-pedals_y_axle = 270;
-pedals_y = 330;              // the axle behind the sheet's front
+// size (width, depth, the pads' top over the floor), its back and the
+// pads' hinges (centred) from its origin. pedals_y is where the pilot's
+// feet reach (MEASURE).
+pedals_size = [500, 670, 356];
+pedals_back = 270;
+pedals_pad_y = 137;
+pedals_y = 430;              // the pads' hinges behind the sheet's front
 
 // Control lock, from yoke/lock.scad: a collar on the yoke sheet round the
 // column hole (its flange, lock_col_l in front of the sheet), a bracket
@@ -687,7 +689,7 @@ assert(clamp_y - clamp_pad_d / 2 >= frame_overhang - 3, "Desk clamp jaw not unde
 assert(clamp_w + 10 <= ear_len, "Desk clamps do not fit on the rail ends beside the sheet");
 assert(park_size.y <= desk.y / 3, "Parking brake body too deep under the desk");
 // the rudder pedals on the floor under the desk, under the knees
-assert(pedals_y - pedals_y_axle + pedals_size.y <= frame_overhang + desk.y, "Rudder pedals reach past the desk's back");
+assert(pedals_y - pedals_pad_y - pedals_back + pedals_size.y <= frame_overhang + desk.y, "Rudder pedals reach past the desk's back");
 assert(-desk_h + pedals_size.z <= knee_z - 150, "Rudder pedals' pads too high for the knees");
 assert(pedals_size.x <= knee_w + 60, "Rudder pedals wider than the leg room");
 assert(park_bolt_dx * 2 + m5_head_d <= park_size.x, "Parking brake bolts do not fit");

@@ -1,91 +1,100 @@
-// Rudder pedals: toe brakes on master cylinders, linked by a rocker
+// Rudder pedals: sliding pedals with toe brakes, linked by a rocker
 //
-// The 172's pilot rudder pedals on the floor under the desk: two pedal
-// arms standing up from a lateral axle near the floor, leaning forward,
-// each with a toe brake pad hinged at its bottom on the arm's top and a
-// brake master cylinder in front of the arm, like the airplane's. Pushing
-// a pedal forward pulls the other one back; pressing a pad's top brakes
-// that wheel only.
+// The 172's pilot rudder pedals on the floor under the desk. Each pedal
+// slides straight forward and back (the airplane's pedals move fore and aft,
+// keeping their angle), pushing one forward pulls the other back. The pad
+// is the airplane's: tall, wider at the top, a raised grid on its face, side
+// cheeks and a prominent ledge at its bottom; it turns on a pin at its
+// bottom rear. A push on the ledge (the ball of the foot) only moves the
+// rudder; pressing the top with the toes pitches the pad forward onto its
+// master cylinder: that wheel's toe brake.
 //
 // Mechanism:
-// - Axle: an 8 mm steel rod in three printed blocks on a 2040 bar (flat)
-//   of the base. Each arm turns on it on two 608 bearings in its hub,
-//   printed spacers on the axle keep the hubs in place.
-// - Coupling: an M5 rod end on a bolt through each arm (rod_h up the arm,
-//   inboard), an M5 threaded rod forward to a second rod end on the
-//   rocker, a 2020 bar turning on a vertical M8 bolt (two 608 in its hub)
-//   on a printed post in the middle. Left pedal forward = the rocker's
-//   left end forward = its right end back = the right pedal back. The
-//   threaded rods set the pedals level (both rod ends' lock nuts).
-// - Stops: a lug on each hub, forward and down, comes down onto the 2040
-//   (a rubber bumper on its tip) at full travel forward; full travel back
-//   is the other pedal at its stop. The pilot's push goes lug, bar: not
-//   through the rods and the rocker.
+// - Slides: each pedal's carriage runs on two 10 mm rods (rod_dx either
+//   side of the pedal's middle) on four LM10UU linear bearings pressed into
+//   its bores. The rods sit in bought SK10 supports on two bars of the base
+//   (y = 0 and y_front). The carriage's ends come against rubber washers on
+//   the supports at full travel: the stops, so the pilot's stomp goes into
+//   the base, not into the linkage.
+// - Pedal: a 2020 post stands in a socket on the carriage (an M5 up into
+//   its tapped end), the printed hinge bracket on its top (an M5 down into
+//   the other end). The bracket's two ears carry the pad's hinge, an M5
+//   bolt through the pad's cheeks, the ears and the pad's horn.
+// - Toe brakes: the pad's horn reaches forward from the hinge to the master
+//   cylinder's top eye; pitching the pad forward pushes the eye down and the
+//   cylinder's rod in. The cylinder stands in front of the carriage (its
+//   bottom eye in a clevis there) and moves with it. It is a printed tube:
+//   a compression spring under a piston (the brake's feel; it also holds the
+//   pad back, the piston against the cap) and a slide pot in a box on its
+//   front whose lever reaches through a slot into a notch in the piston:
+//   the brake's position. Fully pressed, the pad's back lies on the ears'
+//   tops (rubber there): the bracket takes the stomp, not the cylinder.
+//   The hinge is low and behind the face, so a push on the ledge has almost
+//   no lever about it: the spring's preload holds the pad (echo
+//   ledge_force_N: a level push on the ledge's middle that starts to brake).
+// - Coupling: an M5 rod end on a boss on each carriage (inboard), an M5
+//   threaded rod forward to a rod end on the rocker, a 2020 bar turning on
+//   a vertical M8 bolt (two 608 in its hub) on a printed post on the front
+//   bar. Left pedal forward = the rocker's left end forward = its right end
+//   back = the right pedal back. The threaded rods set the pedals level
+//   (both rod ends' lock nuts).
 // - Centring (the rudder's feel): two extension springs pull the rocker's
 //   ends forward, from M5 eye bolts in its front slot (spring_r from the
-//   middle) to eye bolts through two posts on the base's front bar. The
+//   middle) to eye bolts through two posts on the base's spring bar. The
 //   eye bolts' nuts set the preload (no slack in the middle); sliding the
-//   rocker's eye bolts out along the slot makes it stiffer (the force
-//   grows with spring_r squared). The echo gives the pedal force.
-// - Rudder sensor: a gear sector under the rocker's hub turns a 10k
-//   rotary pot on the post (gear_ratio up), the rocker's few degrees
-//   become most of the pot's turn.
-// - Toe brakes: each pad turns on a 4 mm pin at its bottom (the hinge on
-//   the arm's top), its outboard lug reaches forward of the hinge to the
-//   master cylinder's top eye; pressing the pad's top pulls the eye down
-//   and pushes the cylinder's rod in. The cylinder (its bottom eye on a
-//   horn of the hub) is a printed tube: a compression spring under a
-//   piston (the brake's feel; it also holds the pad back against the
-//   cap), and a slide pot in a box on its front whose lever reaches
-//   through a slot into a notch in the piston: the brake's position. Fully
-//   pressed, the pad lies on the arm (a rubber pad there): the arm takes
-//   the stomp, not the cylinder.
+//   rocker's eye bolts out along the slot makes it stiffer (the force grows
+//   with spring_r squared). The echo gives the pedal force.
+// - Rudder sensor: a gear sector under the rocker's hub turns a 10k rotary
+//   pot on the post (gear_ratio up), the rocker's turn becomes most of the
+//   pot's.
 // - Board: an Arduino Pro Micro (ATmega32U4) in a box on the right rail,
 //   a USB game controller (pedals.ino): rudder, left brake, right brake as
 //   three axes, which X-Plane takes as yaw and the toe brakes directly. It
 //   is not a MobiFlight board (README.md says why).
-// - Base: a ladder of 2020 on the floor (two rails, the heel bar, the
-//   2040 pivot bar, the rocker bar, the spring bar), rubber pads under the
-//   rails, a 6 mm plywood heel board on the rails behind the axle for the
-//   heels.
+// - Base: a ladder of 2020 on the floor (two rails, the heel bar, the rear
+//   and front slide bars, the spring bar), rubber pads under the rails, a
+//   6 mm plywood heel board on the rails behind the rear bar for the heels.
 //
 // Coordinates: x to the pilot's right, y forward (away from the pilot), z
-// up; 0 on the floor, under the axle, in the middle between the pedals.
-// An arm's own frame (arm()): x as above, u up the arm from the axle,
-// v across it, forward (pedal_frame turns it into place).
-// Angles: a pedal's travel theta, positive forward (its top away from the
-// pilot); a pad's psi, positive forward (pressed), 0 lying on the arm.
+// up; 0 on the floor, on the rear slide bar's middle, in the middle between
+// the pedals. A pedal's own frame (carriage, post, bracket, cylinder): x
+// from the pedal's middle (inboard is -x on the right pedal; the left one
+// is its mirror image), y from the carriage's middle, z as above. The pad's
+// frame (pad()): x as the pedal's, y = v out of its back (forward), z = u
+// up the pad, both from the hinge.
+// Travel: a pedal's s forward from the middle (mm); the pad's lean lam from
+// vertical, its top forward: lean0 at rest, lean0 + brake pressed.
 //
-// Prints (PETG): the arms on their sides (left and right are mirror
-// images), the pads face up, the cylinders' tubes standing, the rest on
-// their flat sides.
+// Prints (PETG): the pads standing on their bottoms, the carriages on their
+// back ends, the brackets on their skirts, the cylinders' tubes standing,
+// the rest on their flat sides.
 //
-// Parts to buy (README.md): 2020 and 2040 extrusion, 8 mm rod (axle_len),
-// 6x 608 bearings, M8 x 60 bolt and nut, 4x M5 rod ends with M5 threaded
-// rod, 2x extension springs (rspring_*), 2x compression springs
-// (bspring_*), 2x 30 mm slide pots, a 10k rotary pot, a Pro Micro, M5
-// eye bolts, M3/M4/M5 screws and T-nuts.
+// Parts to buy (README.md): 2020 extrusion, 10 mm rod (rod_len), 8x SK10,
+// 8x LM10UU, 2x M5 hinge bolts (hinge_bolt), 2x 608 bearings, M8 x 60 bolt
+// and nut, 4x M5 rod ends with M5 threaded rod, 2x extension springs
+// (rspring_*), 2x compression springs (bspring_*), 2x 30 mm slide pots, a
+// 10k rotary pot, a Pro Micro, M5 eye bolts, M3/M4/M5 screws and T-nuts.
 
 $fn = 48;
 
 // Preview: the left pedal's travel (the right one follows), the brakes 0..1
-view_theta = 0;
+view_s = 0;
 view_brake = [0, 0];
 explode = 40;
 
 // --- Pilot and pedals, MEASURE (the frame places them: pedals_y) ---
 pedal_dx = 150;              // a pedal's middle from the middle (frame: pedals_dx)
-alpha0 = 38;                 // the arms' lean forward from vertical, centred (the pads' at rest: alpha0 - brake)
-travel = 18;                 // a pedal's travel forward to its stop (degrees)
+travel = 60;                 // a pedal's travel forward (and back) from the middle
+lean0 = 18;                  // the pad's lean, its top forward, at rest
+brake = 16;                  // the toe brake's travel (degrees)
 design_load = 300;           // N: a stomp on a pad's middle at the stop
 
-// --- Base: 2020 and one 2040 flat, M5 T-nuts ---
+// --- Base: 2020, M5 T-nuts ---
 ext = 20;
 feet_h = 4;                  // rubber pads under the rails
 base_w = 500;                // outside the rails
 y_heel = -260;               // the heel bar's middle
-y_rocker = 230;              // the rocker bar's middle, the rocker's axis
-y_spring = 360;              // the spring bar's middle
+y_spring = 390;              // the spring bar's middle
 heel_t = 6;                  // plywood heel board
 m5_d = 5.3;
 m5_head = [9.5, 2.8];        // button head
@@ -93,48 +102,55 @@ m5_nut = 8.1;                // across flats (+ play)
 bar_top = feet_h + ext;
 rail_x = base_w / 2 - ext / 2;                // the rails' middles
 bar_len = base_w - 2 * ext;                   // the bars between the rails
-rail_y = [y_heel - ext / 2, y_spring + ext / 2];
 
-// --- Axle and bearings ---
-axle_d = 8;
-axle_hole = 8.2;
-bearing = [22, 8, 7];        // 608: OD, bore, width
-bearing_seat = 22.1;
-block_h = 26;                // the axle over the pivot bar's top
-block_t = 16;                // a block's tower, along x
-block_d = 24;                // its tower, along y
-block_foot = [44, 40, 6];    // its foot on the bar
-z_p = bar_top + block_h;     // the axle
-spacer_d = 12;               // on the bearings' inner races only
-collar = [16, 8];            // 8 mm shaft collar: OD, width (at the axle's ends)
+// --- Slides: 10 mm rods in SK10 supports, LM10UU bearings, MEASURE ---
+rod_d = 10;
+rod_dx = 38;                 // the rods either side of the pedal's middle
+sk = [42, 14, 32.8, 20];     // SK10: width (x), thickness (y), height, the rod's axis over its foot
+sk_holes = 32;               // its two M5 holes apart (x)
+lm = [19, 29];               // LM10UU: OD, length
+lm_seat = 19.1;
+lm_c0 = 549;                 // N: its static load rating
+bumper = 3;                  // rubber washer on the rod at each support (the stops)
 
-// --- Arm (right pedal; the left is its mirror) ---
-arm_w = 34;                  // across x, at pedal_dx
-hub_x = [pedal_dx - arm_w / 2, pedal_dx + 27];   // the hub along x, flush with the arm inboard (it prints on that side): bearing, bearing (the outboard end is the cylinder's horn)
-hub_r = 18;
-arm_t = 26;                  // along v
-u_hinge = 125;               // the pad's hinge up the arm
-v_hinge = -arm_t / 2 - 5;    // ... behind the arm's pilot face
-hinge_d = 4;                 // the pin
-hinge_hole = 4.2;
-hinge_boss = 7;
-u_post = 190;                // the arm on up behind the pad (its brake stop)
-rubber = 1.5;                // the brake stop's rubber, the stop lug's bumper 3
-rod_h = 80;                  // the rod end's bolt up the arm
-stop_r = 27;                 // the stop lug's tip from the axle
-stop_bumper = 3;
-stop_w = 20;
-horn_t = 9;                  // the hub's and the pad's horns (the cylinder's eyes beside them)
+// --- Carriage ---
+car_len = 110;               // along y
+boss_r = lm[0] / 2 + 4;      // round the bearings
+tower = [32, 80];            // the post's socket: across x and y, its top
+car_sock = 34;               // the socket's depth
+link_dx = 35;                // the rod end's boss inboard of the pedal's middle
+clevis_t = 6;                // the cylinder's clevis plates
 
-// --- Pad: the toe brake ---
-pad_w = [90, 100];           // bottom, top (x)
-pad_u = [-6, 118];           // along the pad from the hinge
-pad_t = 10;
-pad_r = 10;                  // corners
-rib = [4, 2.5, 10];          // ribs across its face: width, height, pitch
-brake = 20;                  // its travel (degrees): rest at -brake, pressed at 0
-brake_r = 55;                // its horn's eye forward of the hinge
-pad_lug_t = 9;               // inboard hinge lug
+// --- Pad: the toe brake (in its frame) ---
+pad_u0 = -22;                // its bottom under the hinge
+pad_top = 200;               // its top over the hinge
+pad_w = [104, 124];          // bottom (up to pad_wu), top
+pad_wu = 80;
+pad_r = 18;                  // the top corners
+face_v = [-22, -16];         // the face plate behind the hinge (toward the pilot)
+grid = [4, 3];               // the raised blocks on the face: columns, rows
+grid_u = [92, 188];          // ... from, to up the pad
+grid_raise = 2;
+ledge_v = -46;               // the ledge out toward the pilot
+ledge_u = 12;                // its top (from the pad's bottom)
+groove = 1.5;                // three V grooves across the ledge's front
+cheek = [5, 8];              // the side cheeks: thickness, forward of the hinge
+rib = [4, 10];               // two ribs up the plate's back: thickness, depth
+rib_x = 25;
+horn_x = 5.5;                // the horn's two plates from the middle (the cylinder's top eye between)
+horn_t = 6;
+r_b = 60;                    // the horn's eye forward of the hinge
+horn_r = 8;
+hinge_r = 8;                 // the boss round the hinge bolt
+rubber = 1.5;                // on the ears' tops (the brake's stop)
+
+// --- Hinge bracket ---
+ear_x = [38, 46];            // its ears inside the cheeks
+ear_top = 27;                // the ears' tops (the stop) over the hinge
+bp_t = 6;                    // its plate under the ears
+bp_drop = 35;                // the plate's top under the hinge (clear of the horn)
+skirt = [26, 34];            // round the post's top: across, height (45 degrees out to the plate)
+brk_sock = 32;               // the socket's depth
 
 // --- Brake cylinder: a printed tube, piston, spring, slide pot ---
 cyl_od = 24;
@@ -142,45 +158,43 @@ cyl_bore = 16;
 cyl_eye = [12, 10];          // the eyes: diameter, width
 m4_hole = 4.3;
 rod_m6 = 6;                  // M6 threaded rod: piston to top eye
-rod_out = 32;                // the rod out of the cap to the top eye, at rest
+rod_out = 38;                // the rod out of the cap to the top eye, at rest
 cap_t = 6;
 piston_len = 12;
-anchor_u = 12;               // the hub's horn's eye, up the arm
+anchor_z = 36;               // the clevis's eye on the carriage's front
 // Compression spring, MEASURE
 bspring_od = 14;
-bspring_wire = 1.5;
+bspring_wire = 1.8;
 bspring_free = 45;
-bspring_solid = 16;
+bspring_solid = 18;
 bspring_rest = 38;           // its length at rest (preload: free - rest)
-bspring_rate = 3.2;          // N/mm (about: wire 1.5, mean diameter 12.5, 8 coils)
+bspring_rate = 6;            // N/mm (about: wire 1.8, mean diameter 12, 8 coils)
 // Slide pot (30 mm travel, e.g. Bourns PTA30 or the like), MEASURE
-spot_body = [45, 9, 7];      // length (along the axis), width (x), height (v)
+spot_body = [45, 9, 7];      // length (along the axis), width (x), height (forward)
 spot_travel = 30;
 spot_lever = [1.2, 4];       // the lever's section: across (x), along the axis
 spot_lever_cut = 9;          // the lever cut to this over the body
 
 // --- Rocker ---
-rocker_len = 300;            // 2020
-rocker_r = 128;              // its rod ends from its axis
 rocker_bolt = [8, 60];       // M8 hex head: diameter, length
-rocker_hub = [70, 40];       // along x, along y
+rocker_hub = [70, 28];       // along x, along y
 re_w = 8;                    // rod end: the ball's width
 re_d = [5, 16];              // its bolt, the eye's diameter
 re_up = 5;                   // the ball's middle over the rocker's top (washer, half ball)
 // Extension springs, MEASURE
-spring_r = 120;              // their eye bolts from the middle (60..140)
-rspring_rate = 5;            // N/mm
-rspring_od = 14;
-rspring_len = 45;            // free, hook to hook
-rspring_preload = 22;        // stretch at the middle (more than the stroke)
+spring_r = 60;               // their eye bolts from the middle (40..100)
+rspring_rate = 1.2;          // N/mm
+rspring_od = 12;
+rspring_len = 50;            // free, hook to hook
+rspring_preload = 34;        // stretch at the middle (more than the stroke)
 eye_bolt = [5, 12, 50];      // M5 eye bolt: thread, eye OD, thread length
 spring_post_t = 12;          // along y
 
 // --- Gear sector and pot ---
 gear_m = 1;
 gear_play = 0.15;
-sector_z = 165;              // the sector's teeth (a whole gear)
-pinion_z = 15;
+sector_z = 48;               // the sector's teeth (a whole gear)
+pinion_z = 20;
 gear_t = 6;
 pot_d = 17;                  // 16 mm rotary pot (10k linear): body, MEASURE
 pot_bush = [7, 7];           // its bushing: thread, length
@@ -195,28 +209,29 @@ box_in = [24, 48, 14];
 box_wall = 2;
 pilot_d = 2.8;               // M3 self tapping
 
-print_allow = 15;            // MPa: printed PETG, bending (as yoke/ffb.scad)
+print_allow = 15;            // MPa: printed PETG, bending and bearing (as yoke/ffb.scad)
 bed = [255, 255];
 gitrev_depth = 0.4;
 
 // --- Derived ---
-gear_ratio = sector_z / pinion_z;
-gear_a = gear_m * (sector_z + pinion_z) / 2;  // pinion axis from the rocker's
-pinion_y = y_rocker - gear_a;
-alpha_f = alpha0 + travel;
-// The rods are along y: the rocker turns phi (its left end forward)
-function phi_of(a) = asin(rod_h * (sin(a) - sin(alpha0)) / rocker_r);
-// the other pedal's lean, from this one's
-function other(a) = asin(2 * sin(alpha0) - sin(a));
-alpha_b = other(alpha_f);                     // the other pedal at the stop
-phi_max = phi_of(alpha_f);
-pot_max = phi_max * gear_ratio;
-// pad: its lug (the cylinder's top eye) in the arm frame [v, u] at psi
-function lug(psi) = [v_hinge + brake_r * cos(psi), u_hinge - brake_r * sin(psi)];
-anchor = [v_hinge + brake_r * cos(brake / 2), anchor_u];
-function cyl_len(psi) = norm(lug(psi) - anchor);
-cyl_rest = cyl_len(-brake);
-cyl_full = cyl_len(0);
+rod_z = bar_top + sk[3];
+y_front = 2 * (travel + car_len / 2 + bumper + sk[1] / 2);   // the front slide bar: the stops at +-travel
+y_c0 = y_front / 2;                           // the carriages' middles, centred
+rod_len = y_front + sk[1];
+rail_y = [y_heel - ext / 2, y_spring + ext / 2];
+y_rocker = y_front;                           // the rocker's post on the front bar
+lean_f = lean0 + brake;
+// the cylinder's bottom eye, on the carriage's front (pedal frame [y, z])
+anchor = [car_len / 2 + cyl_od / 2 + 2, anchor_z];
+// the cylinder at rest: bottom eye to top eye
+cyl_rest = cyl_eye[0] / 2 + 4 + bspring_rest + piston_len + cap_t + rod_out;
+// the hinge (pedal frame [y, z]): the horn's eye straight over the bottom eye at rest
+hinge = [anchor[0] - r_b * cos(lean0), anchor_z + cyl_rest + r_b * sin(lean0)];
+// a point [v, u] of the pad's frame at lean lam, in the pedal's [y, z]
+function pad_pt(p, lam) = hinge + [p[0] * cos(lam) + p[1] * sin(lam), -p[0] * sin(lam) + p[1] * cos(lam)];
+function lug(lam) = pad_pt([r_b, 0], lam);
+function cyl_len(lam) = norm(lug(lam) - anchor);
+cyl_full = cyl_len(lean_f);
 stroke = cyl_rest - cyl_full;
 cyl_top = cyl_rest - rod_out;                 // the tube's top (the cap's face), from the bottom eye
 bore_top = cyl_top - cap_t;
@@ -224,23 +239,34 @@ piston0 = bore_top - piston_len;              // the piston's bottom at rest
 bore_bottom = piston0 - bspring_rest;
 notch_s = piston0 + piston_len / 2;           // the lever at rest
 spot_s = notch_s - spot_travel / 2 + 1;       // the pot's middle: the rest 1 mm short of its end
-cyl_x = hub_x[1] + 0.5 + cyl_eye[1] / 2;      // the cylinder's axis
-pad_horn_x = [hub_x[1] - horn_t, hub_x[1]];
-v_post = v_hinge - rubber;                    // the arm's face behind the pad (its stop)
-stop_g = asin((z_p - bar_top - stop_bumper) / stop_r) - travel;   // the lug under forward, centred
-H = u_hinge + (pad_u[0] + pad_u[1]) / 2;      // the pad's middle up the arm
-// rudder: the pedal force at full travel (springs at spring_r)
-spring_dy = spring_r * sin(phi_max);
-f_rod = 2 * rspring_rate * spring_dy * spring_r * cos(phi_max) / (rocker_r * cos(phi_max));
-f_pedal = f_rod * rod_h * cos(alpha_f) / H;
-f_brake = bspring_rate * (bspring_free - bspring_rest + stroke) * brake_r / (H - u_hinge);
-// the arm at the hub: the stomp's moment over its section (v thick, x wide)
-arm_stress = design_load * H / (arm_w * arm_t * arm_t / 6);
-axle_len = 2 * (pedal_dx + 27 + 21 + block_t + collar[1] + 3);
-rod_len = y_rocker - rod_h * sin(alpha0) - 2 * 14;   // the M5 rod between the rod ends (14: each one's eye to its thread's end)
-z_rocker = z_p + rod_h * cos(alpha0) - re_up - ext;  // the rocker's underside
-hub_h = 2 * bearing[2] + 2 + 7;               // its hub: two 608, a shoulder between, the M8 nut over them
-z_hub = z_rocker - hub_h;                     // its underside
+// the ears' tops' back corner (the stop), from the hinge [y, z]: the plate's back on it at full brake
+ear_e = [(face_v[1] + rubber + ear_top * sin(lean_f)) / cos(lean_f), ear_top];
+bp_top = hinge[1] - bp_drop;
+brk_z0 = bp_top - bp_t - skirt[1];            // the bracket's bottom
+brk_y = [-skirt[0] / 2, hinge[0] + hinge_r];  // its plate along y
+post_z = [tower[1] - car_sock, brk_z0 + brk_sock];   // the 2020 post: bottom, top
+post_len = post_z[1] - post_z[0];
+hinge_bolt = 2 * (pad_w[0] / 2) + 16;         // M5 through both cheeks, washer and nut
+// the coupling: the rocker's ends over the carriages' rod ends (along y)
+rocker_r = pedal_dx - link_dx;
+rocker_len = 2 * (rocker_r + 12);
+link0 = y_rocker - y_c0;                      // the link between its rod ends' middles
+z_rocker = bar_top + sk[2] + 3;               // the rocker's underside, over the front supports
+z_link = z_rocker + ext + re_up;              // the rod ends' balls
+function lc(phi) = link0 - sqrt(link0 * link0 - pow(rocker_r * (1 - cos(phi)), 2));
+// the rocker's turn (its left end forward) with the left pedal at s
+function phi_of(s, n = 6, p = undef) =
+   n == 0 ? p : phi_of(s, n - 1, asin((s - (p == undef ? 0 : lc(p))) / rocker_r));
+// the right pedal's travel at the rocker's turn phi
+function s_right(phi) = -rocker_r * sin(phi) + lc(phi);
+phi_max = phi_of(travel);
+s_back = s_right(phi_max);                    // the other pedal, the left one at its stop
+gear_ratio = sector_z / pinion_z;
+gear_a = gear_m * (sector_z + pinion_z) / 2;  // pinion axis from the rocker's
+pinion_y = y_rocker - gear_a;
+pot_max = phi_max * gear_ratio;
+hub_h = 2 * 7 + 2 + 7;                        // the rocker's hub: two 608, a shoulder between, the M8 nut over them
+z_hub = z_rocker - hub_h;
 post_top = z_hub - 1;                         // a washer between
 z_bracket = z_hub - 3 - bracket_t;            // the pot's bracket's underside
 z_spring = z_rocker + ext / 2;                // the springs, at the rocker's front slot
@@ -249,77 +275,119 @@ post_y0 = y_spring - ext / 2 - spring_post_t; // the spring posts' back face
 spring_len0 = post_y0 - 6 - spring_eye_y;     // hook to hook, centred (eye bolt nut 6)
 pm_box_at = [rail_x, 120, bar_top];
 rod_m6_len = round(cyl_rest - cyl_eye[0] / 2 - piston0);   // M6: from the piston's nut to the top eye's
+// forces
+f_pedal = 2 * rspring_rate * spring_r * spring_r * sin(phi_max) / rocker_r;
+u_toe = 140;                                  // the toes on the pad
+f_brake = bspring_rate * (bspring_free - bspring_rest + stroke) * (lug(lean_f)[0] - hinge[0]) / u_toe;
+// a level push on the ledge's front, its middle, against the spring's preload about the hinge
+ledge_mid = [ledge_v, (pad_u0 + ledge_u) / 2];
+ledge_arm = pad_pt(ledge_mid, lean0)[1] - hinge[1];
+f_ledge = bspring_rate * (bspring_free - bspring_rest) * (lug(lean0)[0] - hinge[0]) / ledge_arm;
+u_mid = (pad_u0 + pad_top) / 2;
+z_mid = pad_pt([face_v[0], u_mid], lean0)[1];   // the pad's middle over the floor
+// the stomp: the bearings (the moment over the carriage's two bearing pairs), the post in its sockets
+lm_load = design_load * (z_mid - rod_z) / (car_len - lm[1]) / 2;
+sock_p = [6 * design_load * (z_mid - tower[1]) / (ext * car_sock * car_sock),
+          6 * design_load * (z_mid - brk_z0) / (ext * brk_sock * brk_sock)];
+// the pad's plate at the ears (the stop), its section with the cheeks and the ribs (v from the face)
+stop_u = ear_e[0] * sin(lean_f) + ear_e[1] * cos(lean_f);
+sec = [[pad_w[0] - 2 * cheek[0], face_v[1] - face_v[0], 0],
+       [2 * cheek[0], cheek[1] - face_v[0], 0],
+       [2 * rib[0], rib[1], face_v[1] - face_v[0]]];      // [width, depth, from the face]
+sec_a = [for (r = sec) r[0] * r[1]];
+sec_c = (sec_a[0] * (sec[0][1] / 2) + sec_a[1] * (sec[1][1] / 2) + sec_a[2] * (sec[2][2] + sec[2][1] / 2)) / (sec_a[0] + sec_a[1] + sec_a[2]);
+sec_i = sec[0][0] * pow(sec[0][1], 3) / 12 + sec_a[0] * pow(sec[0][1] / 2 - sec_c, 2)
+      + sec[1][0] * pow(sec[1][1], 3) / 12 + sec_a[1] * pow(sec[1][1] / 2 - sec_c, 2)
+      + sec[2][0] * pow(sec[2][1], 3) / 12 + sec_a[2] * pow(sec[2][2] + sec[2][1] / 2 - sec_c, 2);
+pad_stress = design_load * (u_mid - stop_u) * max(sec_c, cheek[1] - face_v[0] - sec_c) / sec_i;
+pad_hi = max([for (v = [face_v[0] - grid_raise, cheek[1]]) pad_pt([v, pad_top], lean0)[1]]);
 
-echo(pedals_size = [base_w, rail_y[1] - rail_y[0], z_p + (u_hinge + pad_u[1]) * cos(alpha0) - v_hinge * sin(alpha0)],
-     pedals_dx = pedal_dx, pedals_y_axle = -rail_y[0], alpha_back = alpha_b - alpha0,
+echo(pedals_size = [base_w, rail_y[1] - rail_y[0], pad_hi], pedals_dx = pedal_dx,
+     pedals_back = -rail_y[0], pedals_pad_y = y_c0 + hinge[0], other_pedal = s_back,
      rocker_phi = phi_max, pot_turn = 2 * pot_max, brake_stroke = stroke,
-     rudder_force_N = f_pedal, brake_force_N = f_brake, arm_stress_MPa = arm_stress,
-     axle_len = axle_len, rod_len = rod_len, spring_len_middle = spring_len0, cylinder_rod = rod_m6_len);
+     rudder_force_N = f_pedal, brake_force_N = f_brake, ledge_force_N = f_ledge,
+     bearing_load_N = lm_load, socket_MPa = sock_p, pad_MPa = pad_stress,
+     rod_len = rod_len, post_len = post_len, link_rod = link0 - 2 * 14, hinge_bolt = hinge_bolt,
+     spring_len_middle = spring_len0, cylinder_rod = rod_m6_len);
 
 // --- Checks ---
-assert(z_p - hub_r >= bar_top + 4, "Hub runs into the pivot bar");
-assert(stop_g >= 15, "Stop lug too far down: it reaches the bar before the stop");
-assert(stop_r * cos(stop_g + travel) <= ext - 4, "Stop lug misses the 2040's top");
-assert(arm_stress <= print_allow, "Arm too weak at the hub for the design load");
-assert(other(alpha_f) > 0, "The other pedal leans back past vertical");
-assert(pot_max <= 0.45 * pot_turn, "The rudder turns the pot past its ends");
-assert(pot_max >= 0.3 * pot_turn, "The rudder uses too little of the pot");
-assert(stroke >= 0.55 * spot_travel && stroke <= spot_travel - 3, "Brake stroke does not suit the slide pot");
+assert(lm_load <= lm_c0, "Linear bearings overloaded by the stomp (car_len, rod height)");
+assert(max(sock_p) <= print_allow, "Post's sockets too shallow for the stomp");
+assert(pad_stress <= print_allow, "Pad's plate too weak at its stop");
+assert(post_z[1] - brk_sock >= tower[1], "Hinge bracket runs into the carriage's tower");
+assert(post_z[0] - (rod_z - boss_r) >= 10, "Carriage's floor under the post too thin");
+assert(car_len - 2 * lm[1] >= 10, "Carriage too short for its bearings");
+assert(tower[0] / 2 + 2 <= rod_dx - lm[0] / 2, "Post's socket runs into the bearings");
+// the cylinder (and its pot's box) between the front supports at the stop
+assert(cyl_od / 2 + 2 <= rod_dx - sk[0] / 2 && spot_body[1] / 2 + 3 <= rod_dx - sk[0] / 2, "Brake cylinder runs into the front rod supports at the stop");
+assert(anchor_z - 7 >= bar_top + 3, "Cylinder's clevis runs into the front bar at the stop");
+assert(f_ledge >= 150, "A push on the ledge brakes: hinge too low or preload too small");
+assert(stroke >= 0.45 * spot_travel && stroke <= spot_travel - 3, "Brake stroke does not suit the slide pot");
 assert(bspring_rest - stroke >= bspring_solid + 1, "Brake spring goes solid before the pad is down");
 assert(bspring_free > bspring_rest + 2, "Brake spring without preload: the pad rattles");
 assert(bspring_od <= cyl_bore - 1, "Brake spring does not fit the bore");
 assert(bore_bottom >= cyl_eye[0] / 2 + 4, "Cylinder's bore runs into its bottom eye");
 assert(rod_out - stroke >= cyl_eye[0] / 2 + 3, "Cylinder's top eye runs into its cap");
+// the horn's flat bottom under the eye clears the tube's top at full brake
+assert(rod_out - stroke >= -pad_u0 * cos(lean_f) + 2, "Pad's horn runs into the cylinder's top");
 assert(spot_s + spot_body[0] / 2 + 2 <= cyl_top, "Slide pot's box past the tube's top (it prints on that end)");
 assert(cyl_bore / 2 - 2 >= rod_m6 / 2 + 1.5, "Piston's notch runs into the rod");
 assert(spot_lever_cut >= (cyl_od - cyl_bore) / 2 + 2 + 1, "Slide pot lever too short for the piston's notch");
-// the pad's horn clears the tube's top at full brake
-assert(lug(0)[1] - cyl_eye[0] / 2 - 1 >= anchor[1] + cyl_top, "Pad's horn runs into the cylinder's top");
-assert(hub_x[0] - spacer_d / 2 >= block_t / 2 + 2, "Hub runs into the middle block");
-assert(pedal_dx + 27 + 21 + block_t <= rail_x - ext / 2 + 2, "Outer blocks off the pivot bar");
-assert(cyl_x + cyl_od / 2 + 2 <= pedal_dx + 27 + 21, "Cylinder runs into the outer block");
+// the bracket's plate (its front and back top corners) under the horn and the plate, rest and pressed
+for (lam = [lean0, lean_f], y = brk_y) {
+   q = [y - hinge[0], bp_top - hinge[1]];
+   assert(q[0] * sin(lam) + q[1] * cos(lam) <= pad_u0 - 2 || q[0] * cos(lam) - q[1] * sin(lam) >= face_v[1] + 2,
+          "Hinge bracket's plate runs into the pad");
+}
+assert(ear_e[0] * cos(lean0) - ear_e[1] * sin(lean0) >= face_v[1] + rubber + 2,
+       "Pad lies on the ears at rest");
+assert(ear_x[1] + 1 <= pad_w[0] / 2 - cheek[0], "Ears run into the cheeks");
+assert(rib_x + rib[0] / 2 + 2 <= ear_x[0] && rib_x - rib[0] / 2 >= horn_x + horn_t + 2, "Pad's ribs run into the ears or the horn");
 assert(pedal_dx + pad_w[1] / 2 + 10 <= rail_x - ext / 2, "Pad over the rail");
-assert(rocker_r <= pedal_dx - arm_w / 2 - re_w / 2 - 1, "Rod end runs into the arm");
-assert(spring_r + eye_bolt[1] / 2 + 3 <= rocker_r - re_d[1] / 2 || spring_r >= 60, "Spring eye bolt runs into the rod end");
-assert(spring_r <= rocker_len / 2 - 10, "Spring eye bolt off the rocker");
-assert(rspring_preload >= spring_dy + 3, "Extension springs go slack: the pedals have play in the middle");
+assert(pedal_dx - pad_w[1] / 2 >= 60, "Pads too close together");
+assert(link_dx - re_d[1] / 2 >= tower[0] / 2 + 2 && link_dx + 8 <= rod_dx + boss_r, "Rod end's boss off the carriage or into the post's tower");
+assert(z_rocker >= bar_top + sk[2] + 2, "Rocker runs into the front rod supports");
+assert(spring_r + eye_bolt[1] / 2 + 3 <= rocker_r - re_d[1] / 2, "Spring eye bolt runs into the rod end");
+assert(rspring_preload >= spring_r * sin(phi_max) + 3, "Extension springs go slack: the pedals have play in the middle");
 assert(spring_len0 >= rspring_len + rspring_preload - 2 && spring_len0 <= rspring_len + rspring_preload + 15,
        "Extension springs do not reach their preload with the eye bolts' travel");
-assert(z_hub - gear_t - 3 - bracket_t - pot_d * 0 >= bar_top + 20, "Pot bracket too low");
-assert(pinion_y - pot_d / 2 >= ext / 2 + 20, "Rudder pot runs into the pivot bar");
+assert(pot_max <= 0.45 * pot_turn, "The rudder turns the pot past its ends");
+assert(pot_max >= 0.25 * pot_turn, "The rudder uses too little of the pot");
+assert(z_bracket - 10 >= 5, "Rudder pot runs into the floor");
+assert(pinion_y + pot_d / 2 + 2 <= y_front - ext / 2, "Rudder pot runs into the front bar");
+// the rocker's ends stay inboard of the carriages and the cylinders
+assert(rocker_r + re_d[1] / 2 + 2 <= pedal_dx - cyl_od / 2, "Rocker's rod end runs into the brake cylinder");
 assert(f_pedal >= 25 && f_pedal <= 90, "Rudder force at full travel out of the usual range (spring_r, rspring_rate)");
 assert(f_brake >= 30 && f_brake <= 120, "Brake force out of the usual range (bspring_*)");
 assert(box_in.x >= pm_board.x + 2 && box_in.y >= pm_board.y + 6, "Pro Micro does not fit its box");
 assert(rail_y[1] - rail_y[0] <= 700, "Base too deep for under the desk");
-assert(u_post * cos(alpha0) + hub_r + arm_t <= bed.x && (u_post + 10) * sin(alpha0) + anchor[0] + hub_r + cyl_eye[0] <= bed.y, "Arm does not fit the printer");
-// the cylinder's bottom (the hub's horn) clears the pivot bar and the floor at the stop
-assert(anchor[1] * sin(alpha_f) + anchor[0] * cos(alpha_f) - cyl_eye[0] / 2 >= ext + 2, "Brake cylinder's bottom eye runs into the pivot bar at the stop");
-assert(z_p + anchor[1] * cos(alpha_f) - anchor[0] * sin(alpha_f) - cyl_eye[0] / 2 >= 5, "Brake cylinder runs into the floor at the stop");
+assert(pad_w[1] <= bed.x && cheek[1] + r_b + horn_r - ledge_v <= bed.y, "Pad does not fit the printer");
+assert(2 * (rod_dx + boss_r) <= bed.x, "Carriage does not fit the printer");
 
 // --- Helpers ---
 
-// the pedal turned forward by theta about the axle (neutral: theta = 0)
-module pedal_frame(theta = 0) {
-   translate([0, 0, z_p]) rotate([-theta, 0, 0]) children();
+// a pedal's frame: s (left: -1, right: 1), its travel t
+module pedal_at(s, t = 0) {
+   translate([s * pedal_dx, y_c0 + t, 0]) mirror([s < 0 ? 1 : 0, 0, 0]) children();
 }
 
-// the arm's frame (x, v, u) in the pedal's
-module arm_frame() { rotate([-alpha0, 0, 0]) children(); }
+// the pad's frame at lean lam, in the pedal's
+module pad_frame(lam) { translate([0, hinge[0], hinge[1]]) rotate([-lam, 0, 0]) children(); }
 
-// a point [v, u] of the arm's frame, x along: (x, v, u)
-module at(p, x = 0) { translate([x, p[0], p[1]]) children(); }
-
-// the pad's frame, turned forward by psi about the hinge
-module pad_frame(psi) { translate([0, v_hinge, u_hinge]) rotate([-psi, 0, 0]) children(); }
-
-// along the cylinder: z from its bottom eye (the anchor) towards the pad's lug at psi
-module cyl_frame(psi) {
-   d = lug(psi) - anchor;
-   translate([cyl_x, anchor[0], anchor[1]]) rotate([-atan2(d[0], d[1]), 0, 0]) children();
+// along the cylinder: z from its bottom eye (the anchor) towards the pad's lug at lam
+module cyl_frame(lam) {
+   d = lug(lam) - anchor;
+   translate([0, anchor[0], anchor[1]]) rotate([-atan2(d[0], d[1]), 0, 0]) children();
 }
 
-// a cylinder along x, from x0 to x1, at [v, u]
+// a cylinder along x, from x0 to x1, at [y, z]
 module xcyl(p, x0, x1, d) { translate([x0, p[0], p[1]]) rotate([0, 90, 0]) cylinder(d = d, h = x1 - x0); }
+
+// a cylinder along y, from y0 to y1, at [x, z]
+module ycyl(p, y0, y1, d) { translate([p[0], y0, p[1]]) rotate([-90, 0, 0]) cylinder(d = d, h = y1 - y0); }
+
+// a 2D profile [y, z] extruded along x from x0 to x1
+module xprof(x0, x1) { translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children(); }
 
 module m5_cb(h = 30) {   // M5 down from z = 0, its head sunk from above
    translate([0, 0, -h]) cylinder(d = m5_d, h = h + 1, $fn = 20);
@@ -344,102 +412,143 @@ module gear_2d(z, m = gear_m, play = gear_play) {
 
 // --- Parts ---
 
-// The arm (right pedal), in the pedal's frame: hub on the axle, the arm
-// up (alpha0 forward) to the hinge and on behind the pad, the horn to the
-// cylinder's bottom eye, the stop lug, the rod end's bolt hole
-module arm() {
+// The carriage (right pedal; the left is its mirror) in the pedal's frame:
+// the bearings' two bosses, the post's tower, the rod end's boss inboard,
+// the cylinder's clevis in front. The tower and the boss run to the back
+// end, which it prints on.
+module carriage() {
+   yb = -car_len / 2;
    difference() {
       union() {
-         // hub
-         translate([hub_x[0], 0, 0]) rotate([0, 90, 0]) cylinder(r = hub_r, h = hub_x[1] - hub_x[0], $fn = 64);
-         arm_frame() {
-            // the arm: from the hub to the top of the post
-            hull() {
-               translate([pedal_dx - arm_w / 2, -arm_t / 2, 0]) cube([arm_w, arm_t, 1]);
-               translate([pedal_dx - arm_w / 2, v_post, u_hinge + 10]) cube([arm_w, arm_t / 2 - v_post, u_post - u_hinge - 10]);
-               translate([pedal_dx - arm_w / 2, -arm_t / 2, u_hinge]) cube([arm_w, arm_t, 1]);
-            }
-            // the hinge boss
-            hull() {
-               xcyl([v_hinge, u_hinge], pedal_dx - arm_w / 2, pedal_dx + arm_w / 2, 2 * hinge_boss);
-               translate([pedal_dx - arm_w / 2, -arm_t / 2, u_hinge - 20]) cube([arm_w, 1, 20]);
-            }
-            // the horn to the cylinder's bottom eye (the hub's outboard end)
-            hull() {
-               xcyl([0, 0], hub_x[1] - horn_t, hub_x[1], 2 * hub_r);
-               xcyl(anchor, hub_x[1] - horn_t, hub_x[1], cyl_eye[0]);
-            }
-            // the rod end's boss
-            hull() {
-               xcyl([0, rod_h], pedal_dx - arm_w / 2, pedal_dx, 14);
-               translate([pedal_dx - arm_w / 2, -arm_t / 2, rod_h - 14]) cube([1, arm_t, 28]);
-            }
-         }
-         // the stop lug: forward and down, stop_g under forward
          hull() {
-            translate([pedal_dx - stop_w / 2, 0, 0]) rotate([0, 90, 0]) cylinder(r = hub_r - 2, h = stop_w);
-            rotate([-stop_g, 0, 0]) translate([pedal_dx - stop_w / 2, stop_r - stop_bumper - 5, -5]) cube([stop_w, 5, 10]);
+            for (s = [-1, 1]) ycyl([s * rod_dx, rod_z], yb, -yb, 2 * boss_r);
+            translate([-rod_dx - boss_r, yb, rod_z]) cube([2 * (rod_dx + boss_r), car_len, boss_r]);
          }
+         // the post's tower
+         translate([-tower[0] / 2, yb, rod_z]) cube([tower[0], car_len / 2 + tower[0] / 2, tower[1] - rod_z]);
+         // the rod end's boss, inboard
+         hull() {
+            translate([-link_dx, 0, rod_z]) cylinder(d = 16, h = z_link - re_up - rod_z);
+            translate([-link_dx - 8, yb, rod_z]) cube([16, 1, z_link - re_up - rod_z]);
+         }
+         // the clevis
+         for (s = [-1, 1]) xprof(s > 0 ? cyl_eye[1] / 2 + 0.5 : -cyl_eye[1] / 2 - 0.5 - clevis_t, s > 0 ? cyl_eye[1] / 2 + 0.5 + clevis_t : -cyl_eye[1] / 2 - 0.5)
+            hull() {
+               translate(anchor) circle(r = 7);
+               translate([-yb - 1, anchor[1] - 7]) square([1, 14]);
+            }
       }
-      // axle, bearings
-      translate([hub_x[0] - 1, 0, 0]) rotate([0, 90, 0]) cylinder(d = axle_d + 2, h = hub_x[1] - hub_x[0] + 2);
-      for (x = [hub_x[0] - 1, hub_x[1] - bearing[2]])
-         translate([x, 0, 0]) rotate([0, 90, 0]) cylinder(d = bearing_seat, h = bearing[2] + 1, $fn = 64);
-      arm_frame() {
-         xcyl([v_hinge, u_hinge], pedal_dx - arm_w, pedal_dx + arm_w, hinge_hole);
-         xcyl(anchor, hub_x[1] - horn_t - 1, hub_x[1] + 1, m4_hole);
-         xcyl([0, rod_h], pedal_dx - arm_w, pedal_dx + arm_w, m5_d);
-         // the rod end's bolt: its nut sunk in the outboard side
-         xcyl([0, rod_h], pedal_dx + arm_w / 2 - 5, pedal_dx + arm_w, m5_nut / cos(30), $fn = 6);
-         // the brake cylinder's pot wires: a groove down the arm's front
-         translate([pedal_dx + 6, arm_t / 2 - 3, anchor_u + 10]) cube([5, 4, u_post]);
-         // version, on the post's front
-         translate([pedal_dx, arm_t / 2 - gitrev_depth, u_post - 25]) rotate([-90, 0, 0]) rotate(90)
-            linear_extrude(1) text("{{gitrev}}", size = 4, halign = "center", valign = "center");
+      // rods, bearings (pressed in from both ends)
+      for (s = [-1, 1]) {
+         ycyl([s * rod_dx, rod_z], yb - 1, -yb + 1, rod_d + 2);
+         ycyl([s * rod_dx, rod_z], yb - 1, yb + lm[1], lm_seat);
+         ycyl([s * rod_dx, rod_z], -yb - lm[1], -yb + 1, lm_seat);
       }
+      // the post's socket, its M5 up from below
+      translate([-(ext + 0.4) / 2, -(ext + 0.4) / 2, post_z[0]]) cube([ext + 0.4, ext + 0.4, tower[1]]);
+      translate([0, 0, post_z[0]]) m5_cb_up(post_z[0] - rod_z + boss_r);
+      // the rod end's M5 from above, its nut pushed in from inboard
+      translate([-link_dx, 0, rod_z + 4]) cylinder(d = m5_d, h = 100, $fn = 20);
+      translate([-link_dx, 0, z_link - re_up - 14]) hull() {
+         cylinder(d = m5_nut / cos(30), h = 4.2, $fn = 6);
+         translate([-20, 0, 0]) cylinder(d = m5_nut / cos(30), h = 4.2, $fn = 6);
+      }
+      // the clevis's M4
+      xcyl(anchor, -20, 20, m4_hole);
+      // version, on the top outboard
+      translate([rod_dx - 4, -car_len / 4, rod_z + boss_r - gitrev_depth]) rotate(90)
+         linear_extrude(1) text("{{gitrev}}", size = 4, halign = "center", valign = "center");
    }
 }
 
-// The pad's outline (x, u) in its frame, the face's middle at x = pedal_dx
+module m5_cb_up(h) {   // M5 up to z = 0, its head sunk from h below
+   translate([0, 0, -h - 1]) cylinder(d = m5_d, h = h + 2, $fn = 20);
+   translate([0, 0, -h - 1]) cylinder(d = m5_head[0] + 0.8, h = h - 6 + 1, $fn = 24);
+}
+
+// The hinge bracket on the post's top (pedal frame): the socket's skirt,
+// 45 degrees out to the plate, the two ears with the hinge bolt's holes,
+// their tops the brake's stop
+module bracket() {
+   difference() {
+      union() {
+         hull() {
+            translate([-skirt[0] / 2, -skirt[0] / 2, brk_z0]) cube([skirt[0], skirt[0], 1]);
+            translate([-ear_x[1], brk_y[0], bp_top - bp_t]) cube([2 * ear_x[1], brk_y[1] - brk_y[0], bp_t]);
+         }
+         for (s = [-1, 1]) xprof(s > 0 ? ear_x[0] : -ear_x[1], s > 0 ? ear_x[1] : -ear_x[0]) hull() {
+            translate([brk_y[0], bp_top - bp_t]) square([brk_y[1] - brk_y[0], bp_t]);
+            translate(hinge) circle(r = hinge_r);
+            translate(hinge + ear_e - [0, 4]) square([hinge_r, 4]);
+         }
+      }
+      translate([-(ext + 0.4) / 2, -(ext + 0.4) / 2, brk_z0 - 1]) cube([ext + 0.4, ext + 0.4, brk_sock + 1]);
+      translate([0, 0, bp_top]) m5_cb(bp_top - brk_z0 - brk_sock + 1);
+      xcyl(hinge, -60, 60, m5_d);
+   }
+}
+
+// The pad's outline [x, u]
 module pad_2d() {
    hull() {
       for (s = [-1, 1]) {
-         translate([pedal_dx + s * (pad_w[0] / 2 - pad_r), pad_u[0] + pad_r]) circle(r = pad_r);
-         translate([pedal_dx + s * (pad_w[1] / 2 - pad_r), pad_u[1] - pad_r]) circle(r = pad_r);
+         translate([s * (pad_w[0] / 2 - 4), pad_u0 + 4]) circle(r = 4);
+         translate([s * (pad_w[0] / 2 - 4), pad_wu]) circle(r = 4);
+         translate([s * (pad_w[1] / 2 - pad_r), pad_top - pad_r]) circle(r = pad_r, $fn = 64);
       }
    }
 }
 
-// The pad (right pedal) in its frame: the plate behind the hinge's pilot
-// side, ribs across its face, the hinge lugs and the horn to the cylinder
+// the pad's outline extruded along v, from v0 to v1 (its frame)
+module pad_slab(v0, v1) { translate([0, v1, 0]) rotate([90, 0, 0]) linear_extrude(v1 - v0) children(); }
+
+// The pad in its frame (the hinge at 0): the face plate with its raised
+// grid, the ledge at its bottom, the cheeks wrapping forward round the
+// hinge, two ribs up its back, the horn forward to the cylinder's top eye
 module pad() {
+   cell = [(pad_w[0] - 14) / grid[0], (grid_u[1] - grid_u[0]) / grid[1]];
    difference() {
       union() {
-         // plate: v from -rubber - pad_t to -rubber (lying on the arm's stop at psi = 0)
-         translate([0, -rubber, 0]) rotate([90, 0, 0]) linear_extrude(pad_t) pad_2d();
-         // ribs
+         pad_slab(face_v[0], face_v[1]) pad_2d();
+         // the grid
+         for (i = [0 : grid[0] - 1], j = [0 : grid[1] - 1])
+            pad_slab(face_v[0] - grid_raise, face_v[0] + 0.01)
+               translate([-(pad_w[0] - 14) / 2 + i * cell[0] + 2, grid_u[0] + j * cell[1] + 2])
+                  offset(r = 2) offset(delta = -2) square(cell - [4, 4]);
+         // the ledge
          intersection() {
-            translate([0, -rubber - pad_t + 0.01, 0]) rotate([90, 0, 0]) linear_extrude(rib[1]) offset(-4) pad_2d();
-            for (u = [pad_u[0] + 14 : rib[2] : pad_u[1] - 8])
-               translate([0, -50, u]) cube([400, 100, rib[0]]);
+            pad_slab(ledge_v, face_v[0] + 0.01) pad_2d();
+            xprof(-100, 100) hull() {
+               translate([ledge_v, pad_u0]) square([face_v[0] - ledge_v, 1]);
+               translate([ledge_v + 4, ledge_u - 4]) circle(r = 4);
+               translate([face_v[0] - 1, ledge_u - 1]) square(1);
+            }
          }
-         // the inboard hinge lug, behind the plate
-         hull() {
-            xcyl([0, 0], pedal_dx - arm_w / 2 - 1 - pad_lug_t, pedal_dx - arm_w / 2 - 1, 2 * hinge_boss);
-            translate([pedal_dx - arm_w / 2 - 1 - pad_lug_t, -rubber - 1, -hinge_boss]) cube([pad_lug_t, 1, 3 * hinge_boss]);
+         // the cheeks: the outline's edge, forward of the plate, tapering to the top
+         intersection() {
+            pad_slab(face_v[1] - 0.01, cheek[1]) difference() {
+               pad_2d();
+               offset(-cheek[0]) pad_2d();
+               translate([-pad_w[0] / 2 + cheek[0], pad_u0 - 1]) square([pad_w[0] - 2 * cheek[0], pad_top - 30 - pad_u0]);
+            }
+            xprof(-100, 100) polygon([[face_v[1] - 1, pad_u0], [cheek[1], pad_u0], [cheek[1], 40],
+                                      [face_v[1] + 6, pad_top - 10], [face_v[1] - 1, pad_top]]);
          }
-         // the outboard lug, on forward to the cylinder's top eye
-         hull() {
-            xcyl([0, 0], pad_horn_x[0], pad_horn_x[1], 2 * hinge_boss);
-            xcyl([brake_r, 0], pad_horn_x[0], pad_horn_x[1], cyl_eye[0]);
-         }
-         hull() {
-            xcyl([0, 0], pad_horn_x[0], pad_horn_x[1], 2 * hinge_boss);
-            translate([pad_horn_x[0], -rubber - 1, -hinge_boss]) cube([horn_t, 1, 3 * hinge_boss]);
+         // the ribs
+         for (s = [-1, 1]) translate([s * rib_x - rib[0] / 2, face_v[1] - 0.01, pad_u0]) cube([rib[0], rib[1], pad_top - 40 - pad_u0]);
+         // the horn's two plates
+         for (s = [-1, 1]) xprof(s > 0 ? horn_x : -horn_x - horn_t, s > 0 ? horn_x + horn_t : -horn_x) hull() {
+            translate([face_v[1] - 1, pad_u0]) square([hinge_r + 1 - face_v[1], 24 - pad_u0]);
+            translate([r_b - 8, pad_u0]) square([8, 1]);
+            translate([r_b, 0]) circle(r = horn_r);
          }
       }
-      xcyl([0, 0], pedal_dx - 100, pedal_dx + 100, hinge_hole);
-      xcyl([brake_r, 0], pad_horn_x[0] - 1, pad_horn_x[1] + 1, m4_hole);
+      // the ledge's grooves
+      for (k = [0 : 2]) translate([0, ledge_v, pad_u0 + 8 + k * 9]) rotate([45, 0, 0])
+         cube([200, groove * sqrt(2), groove * sqrt(2)], center = true);
+      // the hinge bolt, the cylinder's top eye's M4
+      xcyl([0, 0], -100, 100, m5_d);
+      xcyl([r_b, 0], -horn_x - horn_t - 1, horn_x + horn_t + 1, m4_hole);
    }
 }
 
@@ -520,22 +629,7 @@ module top_eye() {
    }
 }
 
-// A bearing block on the pivot bar (its middle at x = 0, the axle at z_p)
-module block() {
-   difference() {
-      union() {
-         translate([-block_foot.x / 2, -block_foot.y / 2, bar_top]) cube([block_foot.x, block_foot.y, block_foot.z]);
-         hull() {
-            translate([-block_t / 2, -block_d / 2, bar_top]) cube([block_t, block_d, 1]);
-            translate([0, 0, z_p]) rotate([0, 90, 0]) translate([0, 0, -block_t / 2]) cylinder(d = block_d, h = block_t);
-         }
-      }
-      translate([0, 0, z_p]) rotate([0, 90, 0]) translate([0, 0, -block_t]) cylinder(d = axle_hole, h = 2 * block_t);
-      for (s = [-1, 1]) translate([s * (block_foot.x / 2 - 7), s * ext / 2, bar_top + block_foot.z]) m5_cb(block_foot.z + 2);
-   }
-}
-
-// The rocker's post on the rocker bar, the pot's bracket out behind it
+// The rocker's post on the front bar, the pot's bracket out behind it
 module rocker_post() {
    difference() {
       union() {
@@ -548,10 +642,6 @@ module rocker_post() {
          hull() {
             translate([-10, y_rocker - 6, z_bracket]) cube([20, 6, bracket_t]);
             translate([0, pinion_y, z_bracket]) cylinder(d = pot_d + 6, h = bracket_t);
-         }
-         hull() {
-            translate([-4, y_rocker - ext / 2, bar_top + 6]) cube([8, 1, 1]);
-            translate([-4, y_rocker - 12, z_bracket]) cube([8, 6, bracket_t]);
          }
       }
       // the M8 up through it, its head in a pocket in the foot's underside (it goes in before the post goes onto the bar), its nut in the hub's top
@@ -580,10 +670,10 @@ module rocker_hub() {
             polygon(concat([[0, 0]], [for (w = wedge) (gear_m * sector_z / 2 - 2 * gear_m) * w]));
          }
       }
-      for (z = [z_hub - 1, z_hub + bearing[2] + 2])
-         translate([0, y_rocker, z]) cylinder(d = bearing_seat, h = bearing[2] + (z < z_hub ? 1 : 0), $fn = 64);
+      for (z = [z_hub - 1, z_hub + 7 + 2])
+         translate([0, y_rocker, z]) cylinder(d = 22.1, h = 7 + (z < z_hub ? 1 : 0), $fn = 64);
       translate([0, y_rocker, z_hub - 1]) cylinder(d = 12, h = hub_h + 2);
-      translate([0, y_rocker, z_hub + 2 * bearing[2] + 2]) cylinder(d = 17, h = hub_h);
+      translate([0, y_rocker, z_hub + 2 * 7 + 2]) cylinder(d = 17, h = hub_h);
       // two M5 up into the rocker's bottom slot, their heads from below beside the bearings (6 mm under the rocker)
       for (s = [-1, 1]) translate([s * 25, y_rocker, z_hub - 1]) {
          cylinder(d = m5_d, h = hub_h + 2, $fn = 20);
@@ -658,26 +748,27 @@ c_rubber = "#202020";
 c_board = "#1d4fa0";
 c_pot = "#2c6e49";
 
-// a pedal (s = 1 right, -1 left) at travel theta, the pad pressed b (0..1)
-module pedal_part(s = 1, theta = 0, b = 0, cyl = true) {
-   psi = -brake + b * brake;
-   mirror([s > 0 ? 0 : 1, 0, 0]) pedal_frame(theta) {
-      color(c_arm) arm();
-      arm_frame() {
-         color(c_pad) pad_frame(psi) pad();
-         color(c_steel) xcyl([v_hinge, u_hinge], pedal_dx - arm_w / 2 - 1 - pad_lug_t - 1, pad_horn_x[1] + 1, hinge_d);
-         color(c_rubber) translate([pedal_dx - arm_w / 2 + 3, v_post, u_hinge + 30]) cube([arm_w - 6, rubber, u_post - u_hinge - 40]);
-         if (cyl) cylinder_part(psi);
-         // the rod end's bolt and ball
-         color(c_steel) xcyl([0, rod_h], pedal_dx - arm_w / 2 - 0.5 - re_w - 2, pedal_dx + arm_w / 2, re_d[0]);
-      }
-      color(c_rubber) rotate([-stop_g, 0, 0]) translate([pedal_dx - stop_w / 2 + 2, stop_r - stop_bumper, -4]) cube([stop_w - 4, stop_bumper, 8]);
+// a pedal (s = 1 right, -1 left) at travel t, the pad pressed b (0..1)
+module pedal_part(s = 1, t = 0, b = 0, cyl = true) {
+   lam = lean0 + b * brake;
+   pedal_at(s, t) {
+      color(c_arm) carriage();
+      color(c_steel) for (x = [-1, 1], y = [-car_len / 2, car_len / 2 - lm[1]]) ycyl([x * rod_dx, rod_z], y, y + lm[1], lm[0]);
+      color(c_alu) translate([-ext / 2, -ext / 2, post_z[0]]) cube([ext, ext, post_len]);
+      color(c_arm) bracket();
+      color(c_rubber) for (x = [-1, 1]) translate([x > 0 ? ear_x[0] : -ear_x[1], hinge[0] + ear_e[0], hinge[1] + ear_e[1]])
+         cube([ear_x[1] - ear_x[0], hinge_r, rubber]);
+      color(c_pad) pad_frame(lam) pad();
+      color(c_steel) xcyl(hinge, -hinge_bolt / 2, hinge_bolt / 2, 5);
+      if (cyl) cylinder_part(lam);
+      // the rod end's bolt and ball
+      color(c_steel) translate([-link_dx, 0, z_link - re_up]) cylinder(d = re_d[0], h = re_up + 8);
    }
 }
 
-module cylinder_part(psi = -brake) {
-   s_rod = cyl_len(psi);                     // the top eye from the bottom one
-   cyl_frame(psi) {
+module cylinder_part(lam = lean0) {
+   s_rod = cyl_len(lam);                     // the top eye from the bottom one
+   cyl_frame(lam) {
       color(c_cyl) cyl_tube();
       color(c_cyl) cyl_cover();
       color(c_cyl) translate([0, 0, bore_top]) cyl_cap();
@@ -702,37 +793,39 @@ module bar_x(y, len = bar_len, w = ext) { color(c_alu) translate([-len / 2, y - 
 module base_part() {
    for (s = [-1, 1]) color(c_alu) translate([s * rail_x - ext / 2, rail_y[0], feet_h]) cube([ext, rail_y[1] - rail_y[0], ext]);
    bar_x(y_heel);
-   bar_x(0, bar_len, 2 * ext);
-   bar_x(y_rocker);
+   bar_x(0);
+   bar_x(y_front);
    bar_x(y_spring);
    for (s = [-1, 1], y = [rail_y[0] + 15, rail_y[1] - 15]) color(c_rubber) translate([s * rail_x, y, 0]) cylinder(d = 20, h = feet_h);
 }
 
 module heel_part() {
-   color(c_wood) translate([-base_w / 2, rail_y[0], bar_top]) cube([base_w, -ext - rail_y[0] - 1, heel_t]);
+   color(c_wood) translate([-base_w / 2, rail_y[0], bar_top]) cube([base_w, -ext / 2 - rail_y[0] - 1, heel_t]);
 }
 
-module blocks_part() {
-   color(c_print) for (x = [-pedal_dx - 27 - 21 - block_t / 2, 0, pedal_dx + 27 + 21 + block_t / 2]) translate([x, 0, 0]) block();
-}
-
-// the axle's spacers: middle block to hub (long), hub to outer block (short)
-spacer_len = [hub_x[0] - block_t / 2, 21];
-module spacer(long = true) {
-   difference() {
-      cylinder(d = spacer_d, h = spacer_len[long ? 0 : 1]);
-      translate([0, 0, -1]) cylinder(d = axle_hole, h = 200);
+// an SK10 rod support at x, y (its foot on the bar)
+module sk10(x, y) {
+   translate([x, y, bar_top]) difference() {
+      union() {
+         translate([-sk[0] / 2, -sk[1] / 2, 0]) cube([sk[0], sk[1], 6]);
+         hull() {
+            translate([-11, -sk[1] / 2, 0]) cube([22, sk[1], 1]);
+            translate([-11, -sk[1] / 2, sk[2] - 1]) cube([22, sk[1], 1]);
+         }
+      }
+      ycyl([0, sk[3]], -sk[1], sk[1], rod_d);
+      for (s = [-1, 1]) ycyl([s * 6, sk[3]], -sk[1], sk[1], 0.6);
    }
 }
 
-module axle_part() {
-   color(c_steel) translate([-axle_len / 2, 0, z_p]) rotate([0, 90, 0]) cylinder(d = axle_d, h = axle_len);
-   color(c_print) for (s = [-1, 1]) mirror([s > 0 ? 0 : 1, 0, 0]) {
-      translate([block_t / 2, 0, z_p]) rotate([0, 90, 0]) spacer(true);
-      translate([hub_x[1], 0, z_p]) rotate([0, 90, 0]) spacer(false);
+// the slides: the supports, the rods, the stops' rubber washers
+module slides_part() {
+   for (p = [-1, 1], r = [-1, 1]) {
+      x = p * pedal_dx + r * rod_dx;
+      color(c_alu) for (y = [0, y_front]) sk10(x, y);
+      color(c_steel) ycyl([x, rod_z], -sk[1] / 2, y_front + sk[1] / 2, rod_d);
+      color(c_rubber) for (y = [sk[1] / 2, y_front - sk[1] / 2 - bumper]) ycyl([x, rod_z], y, y + bumper, 20);
    }
-   color(c_steel) for (s = [-1, 1]) translate([s * (pedal_dx + 27 + 21 + block_t + collar[1] / 2), 0, z_p]) rotate([0, 90, 0])
-      translate([0, 0, -collar[1] / 2]) cylinder(d = collar[0], h = collar[1]);
 }
 
 // The rocker turned phi (its left end forward), its rod ends and the springs' eye bolts
@@ -755,19 +848,16 @@ module rocker_part(phi = 0) {
    color(c_print) translate([0, pinion_y, z_hub]) rotate([0, 0, phi * gear_ratio + 180 / pinion_z]) pinion();
 }
 
-// The rods between the pedals' and the rocker's rod ends
-module rods_part(theta = 0) {
-   aL = alpha0 + theta;
-   aR = other(aL);
-   phi = phi_of(aL);
-   for (s = [-1, 1]) {
-      a = s < 0 ? aL : aR;
-      p = [s * (pedal_dx - arm_w / 2 - 0.5 - re_w / 2), rod_h * sin(a), z_p + rod_h * cos(a)];
-      qq = [s * rocker_r * cos(phi), y_rocker + (s < 0 ? 1 : -1) * rocker_r * sin(phi), z_rocker + ext + re_up];
+// The links between the carriages' and the rocker's rod ends, the left pedal at s
+module rods_part(s = 0) {
+   phi = phi_of(s);
+   for (k = [-1, 1]) {
+      t = k < 0 ? s : s_right(phi);
+      p = [k * (pedal_dx - link_dx), y_c0 + t, z_link];
+      q = [k * rocker_r * cos(phi), y_rocker + (k < 0 ? 1 : -1) * rocker_r * sin(phi), z_link];
       color(c_steel) {
-         hull() { translate(p) sphere(d = 4); translate(qq) sphere(d = 4); }
-         translate(p) rotate([0, 90, 0]) translate([0, 0, -re_w / 2]) cylinder(d = re_d[1], h = re_w);
-         translate(qq) translate([0, 0, -re_w / 2]) cylinder(d = re_d[1], h = re_w);
+         hull() { translate(p) sphere(d = 4); translate(q) sphere(d = 4); }
+         for (e = [p, q]) translate(e) translate([0, 0, -re_w / 2]) cylinder(d = re_d[1], h = re_w);
       }
    }
 }
@@ -792,54 +882,63 @@ module pm_part() {
    }
 }
 
-// the left pedal at theta, both pedals, the linkage, the brakes b
-module assembled(theta = view_theta, b = view_brake) {
-   aR = other(alpha0 + theta);
+// the left pedal at s, both pedals, the linkage, the brakes b
+module assembled(s = view_s, b = view_brake) {
+   phi = phi_of(s);
    base_part();
    heel_part();
-   blocks_part();
-   axle_part();
-   pedal_part(-1, theta, b[0]);
-   pedal_part(1, aR - alpha0, b[1]);
-   rocker_part(phi_of(alpha0 + theta));
-   rods_part(theta);
-   springs_part(phi_of(alpha0 + theta));
+   slides_part();
+   pedal_part(-1, s, b[0]);
+   pedal_part(1, s_right(phi), b[1]);
+   rocker_part(phi);
+   rods_part(s);
+   springs_part(phi);
    pm_part();
 }
 
-// The mechanism alone, from above: the left pedal at its stop
+// The mechanism alone, from above (under the pads): the left pedal at its stop
 module linkage_view() {
    intersection() {
       assembled(travel, [0, 0]);
-      translate([-300, -40, bar_top + 1]) cube([600, 500, 300]);
+      translate([-300, rail_y[0] + 200, bar_top + 1]) cube([600, 600, post_z[1] - bar_top]);
    }
 }
 
-// A pedal from inboard, cut through the cylinder's axis: at rest and
-// pressed (the cylinder's spring, piston and pot, the pad on the arm)
+// A pedal from inboard, cut through its middle (the cylinder's axis): at
+// rest and pressed (the cylinder's spring, piston and pot, the pad on the
+// ears)
 module brake_view() {
-   for (i = [0 : 1]) translate([0, i * 300, 0]) {
-      intersection() {
-         pedal_part(1, 0, i, cyl = false);
-         translate([pad_horn_x[0] - 0.01, -100, 0]) cube([200, 400, 400]);
+   for (i = [0 : 1]) translate([0, i * (y_front + 80), 0]) intersection() {
+      union() {
+         pedal_part(1, 0, i);
+         slides_part();
+         bar_x(0, 2 * rail_x);
+         bar_x(y_front, 2 * rail_x);
       }
-      intersection() {
-         pedal_frame(0) arm_frame() cylinder_part(-brake + i * brake);
-         translate([cyl_x, -100, 0]) cube([200, 400, 400]);
-      }
-      color(c_alu) translate([cyl_x, -ext, feet_h]) cube([60, 2 * ext, ext]);
+      translate([pedal_dx, -30, 0]) cube([200, y_front + 60, 400]);
    }
 }
 
 module exploded_view(e = explode) {
    base_part();
    translate([0, 0, 3 * e]) heel_part();
-   translate([0, 0, e]) blocks_part();
-   translate([0, 0, 2 * e]) axle_part();
-   for (s = [-1, 1]) translate([s * e, 0, 4 * e]) pedal_part(s);
-   translate([0, 0, 3 * e]) rocker_part();
-   translate([0, 0, 3 * e]) rods_part();
-   translate([0, e, 2 * e]) springs_part();
+   translate([0, 0, e]) slides_part();
+   for (s = [-1, 1]) pedal_at(s) {
+      translate([0, 0, e]) {
+         color(c_arm) carriage();
+         color(c_steel) for (x = [-1, 1], y = [-car_len / 2, car_len / 2 - lm[1]]) ycyl([x * rod_dx, rod_z], y, y + lm[1], lm[0]);
+      }
+      color(c_alu) translate([-ext / 2, -ext / 2, post_z[0] + 2 * e]) cube([ext, ext, post_len]);
+      translate([0, 0, 3 * e]) color(c_arm) bracket();
+      translate([0, 0, 5 * e]) {
+         color(c_pad) pad_frame(lean0) pad();
+         color(c_steel) translate([0, 0, 0.5 * e]) xcyl(hinge, -hinge_bolt / 2 - e, hinge_bolt / 2 - e, 5);
+      }
+      translate([0, 1.5 * e, 2 * e]) cylinder_part();
+   }
+   translate([0, 0, 2 * e]) rocker_part();
+   translate([0, 0, 2 * e]) rods_part();
+   translate([0, e, e]) springs_part();
    translate([e, 0, 2 * e]) pm_part();
 }
 
@@ -849,29 +948,22 @@ module cockpit_pedals() {
 }
 
 // Print layouts
-module arm_print(s = 1) {
-   mirror([s > 0 ? 0 : 1, 0, 0]) rotate([0, -90, 0]) translate([-hub_x[0], 0, 0]) arm();
-}
-// face down, on its ribs' tops (the horn and the lugs up)
-module pad_print(s = 1) {
-   mirror([s > 0 ? 0 : 1, 0, 0]) rotate([90, 0, 0]) translate([0, rubber + pad_t + rib[1], 0]) pad();
+module carriage_print(s = 1) {
+   mirror([s > 0 ? 0 : 1, 0, 0]) translate([0, 0, car_len / 2]) rotate([90, 0, 0]) carriage();
 }
 
-arm_print(1); // Make module arm_right
-arm_print(-1); // Make module arm_left
-pad_print(1); // Make module pad_right
-pad_print(-1); // Make module pad_left
+carriage_print(1); // Make module carriage_right
+carriage_print(-1); // Make module carriage_left
+translate([0, 0, -brk_z0]) bracket(); // Make module bracket
+translate([0, 0, -pad_u0]) pad(); // Make module pad
 rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder
 cyl_cover_print(); // Make module cylinder_cover
 cyl_cap(); // Make module cylinder_cap
 piston(); // Make module piston
 translate([0, 0, cyl_eye[1] / 2]) rotate([0, 90, 0]) top_eye(); // Make module top_eye
-translate([0, 0, -bar_top]) block(); // Make module bearing_block
 translate([0, -y_rocker, -bar_top]) rocker_post(); // Make module rocker_post
 translate([0, -y_rocker, -z_hub]) rocker_hub(); // Make module rocker_hub
 pinion(); // Make module pinion
-spacer(true); // Make module spacer_long
-spacer(false); // Make module spacer_short
 translate([0, -y_spring, -bar_top]) spring_post(0); // Make module spring_post
 pm_box(); // Make module board_box
 pm_lid(); // Make module board_lid
@@ -879,13 +971,12 @@ pm_lid(); // Make module board_lid
 // The interactive 3D view's parts (viewer/), each moved by its offset when exploded
 //base_part(); // Make part base 0,0,0
 //heel_part(); // Make part heel_board 0,0,120
-//blocks_part(); // Make part bearing_blocks 0,0,40
-//axle_part(); // Make part axle 0,0,80
-//pedal_part(-1); // Make part left_pedal -60,0,160
-//pedal_part(1); // Make part right_pedal 60,0,160
-//rocker_part(); // Make part rocker 0,0,120
-//rods_part(); // Make part rods 0,0,120
-//springs_part(); // Make part springs 0,40,80
+//slides_part(); // Make part slides 0,0,40
+//pedal_part(-1); // Make part left_pedal -60,0,120
+//pedal_part(1); // Make part right_pedal 60,0,120
+//rocker_part(); // Make part rocker 0,0,80
+//rods_part(); // Make part links 0,0,80
+//springs_part(); // Make part springs 0,40,40
 //pm_part(); // Make part board 60,0,80
 
 //assembled(); // Make view main 62,0,-35
