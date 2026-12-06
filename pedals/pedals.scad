@@ -62,7 +62,7 @@
 //   is not a MobiFlight board (README.md says why).
 // - Base: a ladder of 2020 on the floor (two rails, the heel bar, the rear
 //   and front slide bars, the spring bar), rubber pads under the rails, a
-//   6 mm plywood heel board on the rails behind the rear bar for the heels.
+//   18 mm plywood heel board on the rails behind the rear bar for the heels.
 //
 // Coordinates: x to the pilot's right, y forward (away from the pilot), z
 // up; 0 on the floor, on the rear slide bar's middle, in the middle between
@@ -104,7 +104,7 @@ feet_h = 4;                  // rubber pads under the rails
 base_w = 500;                // outside the rails
 y_heel = -260;               // the heel bar's middle
 y_spring = 390;              // the spring bar's middle
-heel_t = 6;                  // plywood heel board
+heel_t = 18;                 // plywood heel board
 m5_d = 5.3;
 m5_head = [9.5, 2.8];        // button head
 m5_nut = 8.1;                // across flats (+ play)

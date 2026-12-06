@@ -43,7 +43,7 @@ braking for steering on the ground).
 - **Base**: a ladder of 2020 extrusion on the floor, 500 x 670 mm: two
   rails along it, and between them the heel bar, the rear and front
   slide bars and the spring bar, with rubber pads under the rails. A
-  6 mm plywood heel board on the rails behind the rear slide bar takes
+  18 mm plywood heel board on the rails behind the rear slide bar takes
   the heels.
 - **Slides**: each pedal's carriage runs on two 10 mm steel rods, 76 mm
   apart, on four LM10UU linear bearings pressed into its bores. The rods
@@ -187,7 +187,7 @@ and brackets grey, the cylinders light grey.
 | 1 | 2020 extrusion, 254 mm | rocker |
 | 2 | 2020 extrusion, 64 mm (`post_len`), both ends tapped M5 | pedal posts |
 | 8 | 2020 corner bracket, M5 screws, T-nuts | the ladder's joints |
-| 1 | 6 mm plywood, 500 x 259 mm | heel board (4 M5 countersunk into the rails) |
+| 1 | 18 mm plywood, 500 x 259 mm | heel board (4 M5 x 25 countersunk, T-nuts in the rails) |
 | 4 | rubber pad, 20 mm round, 4 mm | under the rails |
 | 4 | 10 mm steel rod (linear shaft), 264 mm (`rod_len`) | slides |
 | 8 | SK10 rod support (`sk`, MEASURE) | the rods' ends on the slide bars |
