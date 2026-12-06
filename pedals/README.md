@@ -24,8 +24,9 @@ The pilot's pedals of the 172. As in the airplane, the pedals move fore
 and aft and keep their angle: push one forward and the other comes back
 by the same amount (the rudder). The pad is the airplane's: 110 mm wide
 with straight sides, a raised grid of 4 x 3 blocks on its upper face,
-and its bottom curving out toward the pilot into a grooved ledge between
-two side flanges (`pad_w`, `pad_top`, MEASURE). It turns on a bolt at its bottom rear. Pushing on the ledge with
+and a prominent ledge at its bottom jutting 38 mm out toward the pilot,
+three grooves across its top between two side flanges (`pad_w`,
+`pad_top`, MEASURE). It turns on a bolt at its bottom rear. Pushing on the ledge with
 the ball of the foot only moves the rudder; pressing the top with the
 toes pitches the pad forward and brakes that side only (differential
 braking for steering on the ground).
@@ -82,10 +83,11 @@ braking for steering on the ground).
   cap. Fully pressed, the pad's back lies on the ears' tops, on a strip
   of rubber, so the bracket takes a stomp, not the cylinder.
 - **Ledge**: the hinge is low and 16 mm behind the plate, so a push on
-  the ledge has little lever about it, and the brake spring's preload
-  holds the pad. A level push on the ledge's middle needs about 160 N
-  before the pad starts to pitch (`ledge_force_N`); a push down onto the
-  ledge pitches it back, against the cap.
+  the ledge has little lever about it. A push square onto the ledge's
+  top turns the pad back, against the cylinder's cap. Pushing forward,
+  the sole's friction tilts the push up the ledge; the brake spring's
+  preload holds the pad against that up to about 340 N on the ledge's
+  middle (`ledge_force_N`, friction 0.5).
 - **Sensors**: in a box on the front of each cylinder (where the real
   one has its reservoir) a 30 mm slide pot. Its lever reaches through a
   slot in the tube into a notch in the piston, so the pot reads the
@@ -127,7 +129,8 @@ The build also checks the following:
   hinge bracket clears the carriage's tower.
 - The cylinder, its pot's box and its clevis pass between the front
   supports and over the front bar at the stop.
-- A push on the ledge does not brake.
+- A push on the ledge does not brake: square onto it, or tilted by the
+  sole's friction up to 150 N.
 - The brake stroke suits the slide pot, the brake spring fits the bore,
   has preload and does not go solid, the cylinder's eyes clear its cap
   and bore, the pot's box ends inside the tube's length, and the pot's

@@ -4,8 +4,8 @@
 // slides straight forward and back (the airplane's pedals move fore and aft,
 // keeping their angle), pushing one forward pulls the other back. The pad
 // is the airplane's: straight sided, a raised grid of 4 x 3 blocks on its
-// upper face, its bottom curving out toward the pilot into a grooved ledge
-// between two side flanges, cheeks behind; it turns on a pin at its
+// upper face, a prominent grooved ledge jutting out toward the pilot at its
+// bottom between two side flanges, cheeks behind; it turns on a pin at its
 // bottom rear. A push on the ledge (the ball of the foot) only moves the
 // rudder; pressing the top with the toes pitches the pad forward onto its
 // master cylinder: that wheel's toe brake.
@@ -30,9 +30,11 @@
 //   front whose lever reaches through a slot into a notch in the piston:
 //   the brake's position. Fully pressed, the pad's back lies on the ears'
 //   tops (rubber there): the bracket takes the stomp, not the cylinder.
-//   The hinge is low and behind the face, so a push on the ledge has almost
-//   no lever about it: the spring's preload holds the pad (echo
-//   ledge_force_N: a level push on the ledge's middle that starts to brake).
+//   The hinge is low and behind the face, so a push on the ledge has little
+//   lever about it: a push square onto the ledge's top turns the pad back,
+//   and the spring's preload holds it against one tilted forward by the
+//   sole's friction (echo ledge_force_N: such a push on the ledge's middle
+//   that starts to brake).
 // - Coupling: an M5 rod end on a boss on each carriage (inboard), an M5
 //   threaded rod forward to a rod end on the rocker, a 2020 bar turning on
 //   a vertical M8 bolt (two 608 in its hub) on a printed post on the front
@@ -131,10 +133,11 @@ face_v = [-22, -16];         // the face plate behind the hinge (toward the pilo
 grid = [4, 3];               // the raised blocks on the face: columns, rows
 grid_u = [46, 145];          // ... from, to up the pad
 grid_raise = 2;
-ledge_v = -40;               // the ledge's bottom edge out toward the pilot
-ledge_u = 40;                // where it curves out of the face
-flange = 7;                  // the side flanges stand out of the ledge
-groove = 1.4;                // three round grooves across the ledge (radius)
+ledge_v = -60;               // the ledge's front edge out toward the pilot
+ledge_u = 40;                // where its top leaves the face
+ledge_lip = 14;              // its front edge's height
+flange = 4;                  // the side flanges stand out of the ledge
+groove = 1.4;                // three round grooves across the ledge's top (radius)
 cheek = [5, 8];              // the side cheeks: thickness, forward of the hinge
 rib = [4, 10];               // two ribs up the plate's back: thickness, depth
 rib_x = 25;
@@ -280,12 +283,21 @@ rod_m6_len = round(cyl_rest - cyl_eye[0] / 2 - piston0);   // M6: from the pisto
 f_pedal = 2 * rspring_rate * spring_r * spring_r * sin(phi_max) / rocker_r;
 u_toe = pad_top - 35;                                  // the toes on the pad
 f_brake = bspring_rate * (bspring_free - bspring_rest + stroke) * (lug(lean_f)[0] - hinge[0]) / u_toe;
-// the ledge's curve [v, u] at t (0: out of the face, 1: its bottom edge)
-function ledge_pt(t) = [face_v[0] + (ledge_v - face_v[0]) * t * t, ledge_u - t * (ledge_u - pad_u0)];
-// a level push on the ledge's middle, against the spring's preload about the hinge
+// the ledge's top [v, u] at t (0: at the face, 1: its front edge), its outward normal
+ledge_a = [face_v[0], ledge_u];
+ledge_b = [ledge_v, pad_u0 + ledge_lip];
+function ledge_pt(t) = ledge_a + t * (ledge_b - ledge_a);
+ledge_n = [(ledge_b - ledge_a)[1], -(ledge_b - ledge_a)[0]] / norm(ledge_b - ledge_a);
+// a push on the ledge's middle: its moment about the hinge per N (positive
+// brakes) square onto it, and pushing forward with the sole's friction
+// (mu, the push tilted up the ledge toward the face): the force that starts
+// to brake against the spring's preload
+mu = 0.5;
 ledge_mid = ledge_pt(0.5);
-ledge_arm = pad_pt(ledge_mid, lean0)[1] - hinge[1];
-f_ledge = bspring_rate * (bspring_free - bspring_rest) * (lug(lean0)[0] - hinge[0]) / ledge_arm;
+function ledge_t(f) = ledge_mid[1] * f[0] - ledge_mid[0] * f[1];
+ledge_sq = ledge_t(-ledge_n);
+f_ledge = bspring_rate * (bspring_free - bspring_rest) * (lug(lean0)[0] - hinge[0])
+        / ledge_t(-ledge_n + mu * (ledge_a - ledge_b) / norm(ledge_a - ledge_b));
 u_mid = (pad_u0 + pad_top) / 2;
 z_mid = pad_pt([face_v[0], u_mid], lean0)[1];   // the pad's middle over the floor
 // the stomp: the bearings (the moment over the carriage's two bearing pairs), the post in its sockets
@@ -308,7 +320,7 @@ pad_hi = max([for (v = [face_v[0] - grid_raise, cheek[1]]) pad_pt([v, pad_top], 
 echo(pedals_size = [base_w, rail_y[1] - rail_y[0], pad_hi], pedals_dx = pedal_dx,
      pedals_back = -rail_y[0], pedals_pad_y = y_c0 + hinge[0], other_pedal = s_back,
      rocker_phi = phi_max, pot_turn = 2 * pot_max, brake_stroke = stroke,
-     rudder_force_N = f_pedal, brake_force_N = f_brake, ledge_force_N = f_ledge,
+     rudder_force_N = f_pedal, brake_force_N = f_brake, ledge_force_N = f_ledge, ledge_square_Nmm_per_N = ledge_sq,
      bearing_load_N = lm_load, socket_MPa = sock_p, pad_MPa = pad_stress,
      rod_len = rod_len, post_len = post_len, link_rod = link0 - 2 * 14, hinge_bolt = hinge_bolt,
      spring_len_middle = spring_len0, cylinder_rod = rod_m6_len);
@@ -325,6 +337,7 @@ assert(tower[0] / 2 + 2 <= rod_dx - lm[0] / 2, "Post's socket runs into the bear
 assert(cyl_od / 2 + 2 <= rod_dx - sk[0] / 2 && spot_body[1] / 2 + 3 <= rod_dx - sk[0] / 2, "Brake cylinder runs into the front rod supports at the stop");
 assert(anchor_z - 7 >= bar_top + 3, "Cylinder's clevis runs into the front bar at the stop");
 assert(f_ledge >= 150, "A push on the ledge brakes: hinge too low or preload too small");
+assert(ledge_sq <= 0, "A push square onto the ledge brakes");
 assert(stroke >= 0.45 * spot_travel && stroke <= spot_travel - 3, "Brake stroke does not suit the slide pot");
 assert(bspring_rest - stroke >= bspring_solid + 1, "Brake spring goes solid before the pad is down");
 assert(bspring_free > bspring_rest + 2, "Brake spring without preload: the pad rattles");
@@ -509,7 +522,7 @@ module pad_slab(v0, v1) { translate([0, v1, 0]) rotate([90, 0, 0]) linear_extrud
 // hinge, two ribs up its back, the horn forward to the cylinder's top eye
 module pad() {
    cell = [(pad_w - 8) / grid[0], (grid_u[1] - grid_u[0]) / grid[1]];
-   curve = [for (i = [0 : 16]) ledge_pt(i / 16)];
+   ledge = [ledge_a + [5, 0], ledge_a, ledge_b, [ledge_v, pad_u0], [face_v[0] + 5, pad_u0]];
    difference() {
       union() {
          pad_slab(face_v[0], face_v[1]) pad_2d();
@@ -518,14 +531,13 @@ module pad() {
             pad_slab(face_v[0] - grid_raise, face_v[0] + 0.01)
                translate([-(pad_w - 8) / 2 + i * cell[0] + 2, grid_u[0] + j * cell[1] + 2])
                   offset(r = 4) offset(delta = -4) square(cell - [4, 4]);
-         // the ledge: the face curving out toward the pilot, its side flanges standing out of it
-         intersection() {
-            pad_slab(ledge_v - flange - 1, face_v[0] + 0.01) pad_2d();
-            xprof(-pad_w / 2 + 3, pad_w / 2 - 3) polygon(concat(curve, [[face_v[0] + 0.01, pad_u0], [face_v[0] + 0.01, ledge_u]]));
-         }
+         // the ledge jutting out of the face's bottom, its side flanges standing out of it
+         xprof(-pad_w / 2 + 3, pad_w / 2 - 3) offset(r = 3) offset(delta = -3) polygon(ledge);
          for (s = [-1, 1]) xprof(s > 0 ? pad_w / 2 - 3 : -pad_w / 2, s > 0 ? pad_w / 2 : -pad_w / 2 + 3)
-            polygon(concat([for (i = [0 : 16]) curve[i] - [flange * min(1, 3 * i / 16), 0]],
-                           [[face_v[0] + 0.01, pad_u0], [face_v[0] + 0.01, ledge_u + 4]]));
+            intersection() {
+               offset(r = flange) polygon(ledge);
+               translate([ledge_v - 2 * flange, pad_u0]) square([face_v[0] + 2 * flange - ledge_v, ledge_u + 2 * flange - pad_u0]);
+            }
          // the cheeks: the outline's edge, forward of the plate, tapering to the top
          intersection() {
             pad_slab(face_v[1] - 0.01, cheek[1]) difference() {
@@ -546,7 +558,7 @@ module pad() {
          }
       }
       // the ledge's grooves
-      for (t = [0.45, 0.65, 0.85]) xcyl(ledge_pt(t), -pad_w / 2 + 3, pad_w / 2 - 3, 2 * groove);
+      for (t = [0.3, 0.5, 0.7]) xcyl(ledge_pt(t), -pad_w / 2 + 3, pad_w / 2 - 3, 2 * groove);
       // the hinge bolt, the cylinder's top eye's M4
       xcyl([0, 0], -100, 100, m5_d);
       xcyl([r_b, 0], -horn_x - horn_t - 1, horn_x + horn_t + 1, m4_hole);
