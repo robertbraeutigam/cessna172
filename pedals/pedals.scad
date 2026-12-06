@@ -133,27 +133,27 @@ clevis_t = 6;                // the cylinder's clevis plates
 // --- Pad: the toe brake (in its frame) ---
 // The airplane's pad, measured off photos of a real one (its side plate
 // against its face's length), MEASURE: [v, u] points from the hinge pin.
-pad_top = 128;               // its top over the hinge
+pad_top = 120;               // its top over the hinge
 pad_w = 110;                 // across (straight sides)
 pad_r = 6;                   // the top corners
-face_v = [-35, -29];         // the face plate behind the hinge (toward the pilot)
+face_v = [-29, -23];         // the face plate behind the hinge (toward the pilot)
 grid = [4, 3];               // the pockets in the face: columns, rows
-grid_u = [20, 122];          // ... from, to up the pad
+grid_u = [12, 114];          // ... from, to up the pad
 grid_rib = 4;                // the lattice between the pockets
 grid_raise = 2.5;            // the lattice stands out of the face (the pockets' depth)
-ledge_u = 17;                // where the ledge's top leaves the face
+ledge_u = 9;                 // where the ledge's top leaves the face
 ledge_len = 51;              // its top, out toward the pilot
 ledge_ahead = 11;            // the side plates reach on past its front edge (along it)
-ledge_ang = 56;              // its top from straight down the face (the pad's bend: 180 - this)
+ledge_ang = 53;              // its top from straight down the face (the pad's bend: 180 - this)
 flange = 7;                  // the side plates stand out of the ledge
 groove = 1.4;                // three round grooves across the ledge's front (radius)
-pad_flat = 34;               // its bottom is level at this lean (it stands on it)
+pad_flat = 37;               // its bottom is level at this lean (it stands on it)
 pad_low = 7;                 // its bottom under the hinge
-foot_u = -48;                // the side plates' feet under the ledge's front: their bottom
+foot_u = -56;                // the side plates' feet under the ledge's front: their bottom
 cheek_t = 5;                 // the side plates' thickness
-cheek_top = [-17, 119];      // their top's back corner
-notch = [-5, 59];            // the notch between the face's back edge and the lug
-rim_in = [[-52, -16], [-24, 4.5], [-11, 68]];   // the web's edge: the rim round the face and the ledge in front of it
+cheek_top = [-21, 117];      // their top's back corner (just behind the face's)
+notch = [1, 51];             // the notch between the face's back edge and the lug
+rim_in = [[-46, -24], [-18, -3.5], [-5, 60]];   // the web's edge: the rim round the face and the ledge in front of it
 web_proud = 1.2;             // the web (round the hinge, out to the lug) stands out of the rim
 lug_p = [40, 33];            // the side plates' lug: the horn's eye
 lug_r = 10;

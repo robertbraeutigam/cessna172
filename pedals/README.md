@@ -25,7 +25,7 @@ and aft and keep their angle: push one forward and the other comes back
 by the same amount (the rudder). The pad is the airplane's, measured
 off photos of a real one: 110 mm wide with straight sides, 4 x 3
 pockets sunk in a raised lattice on its upper face, and at its bottom a
-ledge bent 124 degrees out of the face toward the pilot, 51 mm deep and
+ledge bent 127 degrees out of the face toward the pilot, 51 mm deep and
 nearly level, three grooves across its front. Side plates (the cheeks)
 close it, as on the airplane: a rim along the face and standing 7 mm
 over the ledge, reaching 11 mm on past its front edge (which they hide
@@ -171,7 +171,7 @@ The build also checks the following:
 
 Print in PETG. The pads stand on their bottoms (the side plates, the
 solid block under the ledge and the horn on the bed, the face leaning
-34 degrees), with 5 walls and 30 % infill. The carriages stand on their back ends (as `carriage_left` and
+37 degrees), with 5 walls and 30 % infill. The carriages stand on their back ends (as `carriage_left` and
 `carriage_right` lie: the bearing bores upright and round, the clevis
 up), the brackets on their skirts (45 degrees out to the plate). The
 cylinders stand on their top end (the bore round), the posts on their
