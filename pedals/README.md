@@ -23,7 +23,7 @@ brakes to X-Plane as a USB game controller.
 The pilot's pedals of the 172. As in the airplane, the pedals move fore
 and aft and keep their angle: push one forward and the other comes back
 by the same amount (the rudder). The pad is the airplane's, measured
-off photos of a real one: 110 mm wide with straight sides, 4 x 3
+off photos of a real one: 120 mm wide with straight sides, 4 x 3
 pockets sunk in a raised lattice on its upper face, and at its bottom a
 ledge bent 127 degrees out of the face toward the pilot, 51 mm deep and
 nearly level, three grooves across its front. Side plates (the cheeks)
@@ -193,7 +193,7 @@ and brackets grey, the cylinders light grey.
 | 8 | SK10 rod support (`sk`, MEASURE) | the rods' ends on the slide bars |
 | 8 | LM10UU linear bearing (10 x 19 x 29) | 4 in each carriage |
 | 8 | rubber washer, 10 mm bore, 20 mm OD, 3 mm | stops, on the rods at the supports |
-| 2 | M5 x 130 bolt, nyloc nut, 4 washers (`hinge_bolt`) | pad hinges |
+| 2 | M5 x 140 bolt, nyloc nut, 4 washers (`hinge_bolt`) | pad hinges |
 | 2 | 608 bearing (8 x 22 x 7) | the rocker's hub |
 | 1 | M8 x 60 hex head bolt, M8 nylon lock nut, 2 M8 washers | the rocker's pivot |
 | 4 | M5 rod end (female, 5 mm ball bore) with lock nuts | carriages to rocker |

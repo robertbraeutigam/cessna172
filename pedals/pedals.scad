@@ -134,7 +134,7 @@ clevis_t = 6;                // the cylinder's clevis plates
 // The airplane's pad, measured off photos of a real one (its side plate
 // against its face's length), MEASURE: [v, u] points from the hinge pin.
 pad_top = 120;               // its top over the hinge
-pad_w = 110;                 // across (straight sides)
+pad_w = 120;                 // across (straight sides)
 pad_r = 6;                   // the top corners
 face_v = [-29, -23];         // the face plate behind the hinge (toward the pilot)
 grid = [4, 3];               // the pockets in the face: columns, rows
