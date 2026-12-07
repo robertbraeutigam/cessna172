@@ -18,8 +18,8 @@ the panel sheets over it, laid out like the X-Plane 172N's panel.
 The `main`, `front`, `back` and `behind` views show the complete cockpit,
 every component's own model in its place: the
 instruments, the DIY radio stack, the compass, the DIY yoke's wheel on the force
-feedback base ([`yoke/ffb.scad`](../yoke/ffb.md)), the lower panel and
-the pedestal. `frame.scad` takes them with `use` from the components'
+feedback base ([`yoke/ffb.scad`](../yoke/ffb.md)), the lower panel,
+the pedestal and the rudder pedals on the floor. `frame.scad` takes them with `use` from the components'
 files (each has a `cockpit_*` module, the instruments their `*_parts`),
 so they are rendered again when one of them changes. The `blocks` view
 and the others show the components as blocks.
@@ -128,8 +128,8 @@ MEASURE: where the feet reach with the chair lowered; `pedals_*` repeats
 their size). The build checks that their base stays under the desk
 (500 x 670 mm), within the leg room, and that their pads (308 mm over
 the floor) stay well under the knees. The `legs` view shows them from
-the side under the desk and the lower panel, and the 3D view has them;
-the other views show the panel only.
+the side under the desk and the lower panel; the complete cockpit's
+views and the 3D view have them too.
 
 The [**pedestal**](../pedestal/README.md) with the trim wheel and the
 trim indicator hangs under the bottom bar like the parking brake, under

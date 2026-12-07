@@ -14,7 +14,8 @@
 // and checks are in frame.inc.scad; this file has the views and the cut
 // list (echo). It has no printed parts. The main, front, back and behind
 // views are the complete cockpit, with every component's own model (use,
-// the cockpit_* modules); the others show the components as blocks.
+// the cockpit_* modules) and the rudder pedals on the floor; the others
+// show the components as blocks.
 //
 // Bought parts (lengths: see the echo of the build, or the README):
 // - 2020 extrusion, front part (cut to length): bottom bar, 3 uprights
@@ -589,6 +590,7 @@ module complete_view(desk = true) {
    instruments_part();
    lower_panel_part();
    clamps_part();
+   pedals_at();
 }
 
 // --- The components as blocks ---
@@ -669,7 +671,7 @@ module throttle_view() {
 }
 
 // The interactive 3D view's parts (viewer/), the complete cockpit as in
-// complete_view() and the rudder pedals on the floor, a part per component: exploded, the panel's components
+// complete_view(), a part per component: exploded, the panel's components
 // come out towards the pilot (the instruments too, which go in from
 // behind, so that they stay in sight), the compass up off the top bar,
 // the pedestal and the parking brake down off the bottom bar, the force
