@@ -39,10 +39,11 @@
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
 // lettering white letters standing out of its front, face_white), the
-// knobs on their front, the flip caps on their flange (the arrows white,
-// inlays flush with the front), the Nano's keeper flat. Two colours: each
-// a *_white STL in the same place as its part; load both into the slicer
-// as one object with two parts and give each its filament.
+// knobs on their front, the flip caps on their flange (white, the arrows
+// black inlays flush with the front), the Nano's keeper flat. Two
+// colours: each a *_white (the flip cap's *_black) STL in the same place
+// as its part; load both into the slicer as one object with two parts and
+// give each its filament.
 //
 // Parts to buy, per unit:
 // - 2 dual concentric encoders with push switch (EC11EBB24C03 type, enc_*)
@@ -496,7 +497,7 @@ module flip_cap() {
    }
 }
 
-// The flip cap's arrows, white, flush with its front
+// The flip cap's arrows, black, flush with its front (the cap is white)
 module flip_arrows(over = 0) {
    translate([0, 0, flip_flange.z + flip_cap_len - label_depth])
       linear_extrude(label_depth + over)
@@ -653,10 +654,10 @@ module volume_knobs_part(e = 0) {
 }
 
 module flip_caps_part(e = 0) {
-   color(c_knob)
+   color(c_label)
       for (h = [0, 1])
          translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_cap();
-   color(c_label)
+   color(c_knob)
       for (h = [0, 1])
          translate([row_x(k_flip, h), flip_y1 - 2 * e, flip_z]) rotate([90, 0, 0]) flip_arrows();
 }
@@ -762,8 +763,8 @@ module knobs_view() {
       knob_outer();
       translate([0, 0, o_len + knob_gap_in]) knob_inner();
       translate([30, 0, 0]) knob_vol();
-      translate([50, 0, 0]) flip_cap();
-      color(c_label) translate([50, 0, 0]) flip_arrows();
+      color(c_label) translate([50, 0, 0]) flip_cap();
+      translate([50, 0, 0]) flip_arrows();
    }
 }
 
@@ -773,8 +774,8 @@ rotate([-90, 0, 0]) face_labels(); // Make module face_white
 translate([0, 0, o_len]) rotate([180, 0, 0]) knob_outer(); // Make module knob_outer
 translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(); // Make module knob_inner
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
-flip_cap(); // Make module flip_cap
-flip_arrows(); // Make module flip_cap_white
+flip_cap(); // Make module flip_cap white
+flip_arrows(); // Make module flip_cap_black
 nano_holder_keeper(print = true); // Make module nano_keeper
 rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
