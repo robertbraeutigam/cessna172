@@ -51,7 +51,16 @@ maker's logo.
   marker board (the lamp LEDs, the MUTE switch) and the button board (10
   switches, 10 LEDs). The face is laid out on their 2.54 mm grid (buttons
   7 holes apart, rows 5, lamps 3), so every switch and LED sits in its
-  holes. Behind them, in rails on the floor like the KX155's driver
+  holes. The button board (102 x 28 mm) is longer than a 70 x 90 mm
+  perfboard, so it is two pieces, snapped through a free hole column
+  between COM3 and NAV1: the half holes of both edges make one column
+  again, so the grid, and every switch under its cap, runs on. The
+  pieces are screwed from the front onto a printed holder behind them,
+  ribs in the free columns between the buttons and at the ends and a
+  spine along the bottom edge, all clear of the pins; its end ribs go
+  onto the two end bosses with the board. A press in the middle then
+  bends the holder, not the thin board, and nothing of the split shows
+  on the face. Behind them, in rails on the floor like the KX155's driver
   boards, the logic board: the Nano, the mux, the two shift registers and
   a 1 kOhm network for each. Jumper wires, soldered on at the front boards
   and the switches, plug onto header pins on the logic board (see
@@ -82,14 +91,15 @@ The stack's standard (one cut-out, faces, flanges, rails and back panels, board 
 
 | File | Parts |
 |------|-------|
-| `kma26.scad` | the KMA 26: body (printed in one piece), face with the marker lamp lenses (three colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs |
+| `kma26.scad` | the KMA 26: body (printed in one piece), face with the marker lamp lenses (three colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs, the button board's holder |
 
 Print the body front side down in black (`kma26_body`), the back panel
 on its outside in black (`kma26_back`), the face front
 side up in three colours (`kma26_face` black with the lens letters,
 `kma26_face_white` the lettering, `kma26_face_natural` the lenses), the
 caps in gray, the MUTE cap in white, the knobs on their
-front. The button caps are a three colour print: `kma26_buttons` gray,
+front, the button board's holder (`kma26_holder`) on its back in black.
+The button caps are a three colour print: `kma26_buttons` gray,
 `kma26_buttons_white` the labels and `kma26_buttons_natural` the bars
 (the lenses' natural filament); the mic knob is a two colour print with
 `kma26_knob_mic_white` (the pointer line). The STLs of a part are in the
@@ -111,20 +121,25 @@ its filament.
 | 10 | rectangular LED 2 x 5 mm, white | annunciator bars |
 | 3 | LED 3 mm: blue, amber, white | marker lamps O, M, I |
 | 2 | resistor network, 8 x 1 kOhm isolated, DIP 16 (Bourns 4116R-1-102) | the LEDs' resistors, beside the 595s |
-| - | perfboard, 2.54 mm grid | marker board (20 x 28 mm), button board (102 x 28 mm), logic board (75 x 50 mm), cut to size |
+| 2 | perfboard, 2.54 mm grid, 70 x 90 mm | one: marker board (20 x 28 mm) and the button board's two pieces (60 x 28 and 42 x 28 mm); the other: logic board (75 x 50 mm); cut to size |
 | 2 | female header 1 x 15 | the Nano onto the logic board |
 | 41 | male header pin (cut from strips) | the logic board's jumper pins |
 | 41 | female Dupont jumper wire, 20 cm | one plug cut off, that end soldered onto a front board, toggle, pot or switch lug |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 4 | M3 x 8 pan head self tapping screw | back panel |
-| 4 | M2 x 6 pan head self tapping screw | front boards onto the bosses, each through a grid hole drilled out to 2.4 mm |
+| 5 | M2 x 6 pan head self tapping screw | marker board onto its bosses, button board onto the holder's ribs, each through a grid hole drilled out to 2.4 mm |
+| 2 | M2 x 10 pan head self tapping screw | the holder's end ribs and the button board onto the end bosses, from the back |
 
 ## Assembly
 
 Button caps and the MUTE cap in from the back. Build the boards
-as drawn (see [Boards](#boards)), the LEDs standing on the board; drill
-out the front boards' screw holes (the grid holes marked M2) to 2.4 mm
-and screw them onto their bosses. Bend the pot's pins 90 degrees
+as drawn (see [Boards](#boards)), the LEDs standing on the board, the
+button board in its two pieces, its GND wires crossing the ribs (and the
+cut) at the height of the ribs' notches; drill out the front boards'
+screw holes (the grid holes marked M2) to 2.4 mm. Screw the two pieces
+onto the holder from the front (M2 x 6), butted at the cut, then the
+marker board onto its bosses and the holder with the button board onto
+the end bosses from the back (M2 x 10 in the end ribs' counterbores). Bend the pot's pins 90 degrees
 backwards at their shoulders. Toggles, pot and rotary switch
 through the plate from the back, the face onto the plate's front, nuts
 on the front (they clamp the face). Logic board into
@@ -179,7 +194,11 @@ other two are joined to them inside), each LED's anode left. A blue ring
 is where a jumper wire is soldered on (on the back, to the lead), its
 other end's plug onto the logic board's header pin of that name; one GND
 jumper a board. Behind the lamp cells (red) nothing but the LEDs may be
-on the front: the cell walls come within 0.3 mm of the board.
+on the front: the cell walls come within 0.3 mm of the board. On the
+button board the red areas are the holder's ribs and spine on the back:
+keep wires off them, except across a rib through its notch at the upper
+switches' GND row (the drawing draws wires straight). The dashed line
+is the cut: snap the board through that hole column.
 
 <a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26&v=button_board"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board_dark.png"><img alt="button board" src="https://robertbraeutigam.github.io/cessna172/radio/kma26_button_board.png"></picture></a>
 
