@@ -211,21 +211,13 @@ board_gap = 0.5;
 board_edge = 0.5;            // front boards to the walls
 lg_gap = 3;                  // logic board behind the parts on the face
 
-// --- Button board holder ---
-// The button board is longer than a 70 x 90 mm perfboard: two pieces,
-// snapped through a free hole column between COM3 and NAV1, screwed onto
-// a printed holder behind them (ribs between the buttons, a spine along
-// the bottom edge), the holder's ends on the two end bosses
-pb_sheet = [90, 70];         // the perfboards bought: every board is cut from one
+// --- Button board holder (radio.inc.scad, Board pieces and holders) ---
+// The button board is longer than a perfboard sheet: two pieces, snapped
+// through a free hole column between COM3 and NAV1, screwed onto a
+// printed holder behind them (ribs between the buttons, a spine along the
+// bottom edge, beams at the back), the holder's ends on the two end bosses
 bt_cut_gap = 2;              // the pieces meet in the gap after this button (COM3)
-hd_clear = 1.3;              // holder to a pin's hole (its solder joint)
-hd_notch = [3.5, 2.5];       // the GND wire's notch in the inner ribs, at the board: height, depth
-hd_standoff = 4;             // the beams behind the board: solder, lead ends and the jumpers soldered on pass under them
 hd_beam = 4;                 // the top and middle beams' height
-hd_pad = 4;                  // end ribs: under the screw's head, the counterbore from the back
-hd_head = [3.8, 1.6];        // M2 pan head: diameter, height
-hd_screw = 6;                // M2 self tapping from the front, through the board into a rib
-hd_end_screw = 10;           // M2 self tapping from the back, through an end rib and the board into a boss
 
 // --- Calculated ---
 x_in0 = flange_w + wall;
@@ -629,29 +621,7 @@ module mic_pointer(over = 0) {
 // in counterbores from the back); a notch in the inner ribs at the board
 // for the GND wire. Printed on its back
 module holder() {
-   difference() {
-      union() {
-         translate([bt_board_x[0], hd_y0, board_z[0]])
-            cube([bt_board_x[1] - bt_board_x[0], hd_y1 - hd_y0, hd_spine_z1 - board_z[0]]);
-         for (r = hd_ribs)
-            translate([r[0], hd_y0, board_z[0]]) cube([r[1] - r[0], hd_y1 - hd_y0, board_z[1] - board_z[0]]);
-         for (b = hd_beams)
-            translate([bt_board_x[0], hd_y0 + hd_standoff, b[0]])
-               cube([bt_board_x[1] - bt_board_x[0], hd_y1 - hd_y0 - hd_standoff, b[1] - b[0]]);
-      }
-      for (i = [1 : len(hd_ribs) - 2])
-         translate([hd_ribs[i][0] - 1, hd_y0 - 1, hd_notch_z - hd_notch.x / 2])
-            cube([hd_ribs[i][1] - hd_ribs[i][0] + 2, hd_notch.y + 1, hd_notch.x]);
-      for (s = hd_screws)
-         let (p = pb_pos(bt_g, s))
-            translate([p.x, hd_y0 - 0.01, p.y]) rotate([-90, 0, 0])
-               cylinder(d = pb_pilot, h = hd_screw - board_t + 0.5, $fn = 24);
-      for (b = [bosses[2], bosses[3]])
-         translate([b.x, hd_y0 - 1, b.y]) rotate([-90, 0, 0]) {
-            cylinder(d = pb_drill, h = hd_y1, $fn = 24);
-            translate([0, 0, 1 + hd_pad]) cylinder(d = hd_head[0] + 0.8, h = hd_y1, $fn = 32);
-         }
-   }
+   pb_holder(hd_y0, hd_y1, bt_hd_ribs, bt_hd_beams, [hd_notch_z], [for (h = hd_screws) pb_pos(bt_g, h)], [bosses[2], bosses[3]]);
 }
 
 // --- View-only parts ---
@@ -773,6 +743,8 @@ hd_half = 2 * pb - hd_clear;
 hd_ribs = concat([[bt_board_x[0], btn_xs[0] - 1.5 * pb - hd_clear]],
                  [for (x = gap_xs) [x - hd_half, x + hd_half]],
                  [[btn_xs[4] + 1.5 * pb + hd_clear, bt_board_x[1]]]);
+// (radio.inc.scad, Board pieces and holders) the inner ribs notched
+bt_hd_ribs = [for (i = [0 : len(hd_ribs) - 1]) [hd_ribs[i][0], hd_ribs[i][1], board_z[0], board_z[1], i > 0 && i < len(hd_ribs) - 1]];
 hd_y0 = board_y + board_t;
 hd_y1 = lg_y0 - 1;
 hd_spine_z1 = btn_zs[1] + bar_dz - hd_clear;   // under the lower bar LEDs' row
@@ -781,6 +753,8 @@ hd_notch_z = btn_zs[0] + tact_dz - pb;      // the upper switches' GND pins' row
 // in the screws' row; the jumpers leave between them and the spine
 hd_beams = [[board_z[1] - hd_beam, board_z[1]],
             let (z = pb_pos(bt_g, bt_screws[0]).y) [z - hd_beam / 2, z + hd_beam / 2]];
+bt_hd_beams = concat([[bt_board_x[0], bt_board_x[1], board_z[0], hd_spine_z1, 0]],
+                     [for (b = hd_beams) [bt_board_x[0], bt_board_x[1], b[0], b[1], hd_standoff]]);
 hd_screws = [for (i = [0 : 3]) if (i != bt_cut_gap) pb_h(bt_g, [gap_xs[i], pb_pos(bt_g, bt_screws[0]).y])];
 // The two pieces [x0, x1] and their screws (holes): the end boss's and the ribs'
 bt_pieces = [[bt_board_x[0], cut_x], [cut_x, bt_board_x[1]]];
@@ -871,36 +845,23 @@ for (k = [0, 1])
 assert(len(piece_screws(0)) >= 2 && len(piece_screws(1)) >= 2, "A button board piece has fewer than 2 screws");
 // The cut: through a hole column (the halves of its holes make one again),
 // the columns beside it free
-let (c = pb_c(bt_g, [cut_x, 0]).x)
-   assert(abs(c - round(c)) < 0.01 && len([for (h = pb_holes(bt_parts)) if (abs(h.x - c) < 1.5) 1]) == 0, "The button board's cut is not through a free hole column");
+pb_cut_check("Button board", bt_g, bt_parts, pb_c(bt_g, [cut_x, 0]).x);
 // Every board from a perfboard sheet
-for (b = [["Button board, piece 1", bt_pieces[0][1] - bt_pieces[0][0], board_z[1] - board_z[0]],
-          ["Button board, piece 2", bt_pieces[1][1] - bt_pieces[1][0], board_z[1] - board_z[0]],
-          ["Marker board", mk_board_x[1] - mk_board_x[0], board_z[1] - board_z[0]], ["Logic board", lg_board.x, lg_board.y]])
-   assert(max(b[1], b[2]) <= max(pb_sheet) && min(b[1], b[2]) <= min(pb_sheet), str(b[0], " is bigger than a perfboard sheet"));
-// Holder: its ribs and spine clear of every pin, behind the board, before the rails
-for (h = pb_holes(bt_parts)) let (p = pb_pos(bt_g, h)) {
-   for (r = hd_ribs)
-      assert(p.x <= r[0] - hd_clear + 0.01 || p.x >= r[1] + hd_clear - 0.01, str("Holder: a rib is on the button board's pin at ", h));
-   assert(p.y >= hd_spine_z1 + hd_clear - 0.01, str("Holder: the spine is on the button board's pin at ", h));
-}
+for (k = [0, 1])
+   pb_sheet_check(str("Button board, piece ", k + 1), bt_pieces[k][1] - bt_pieces[k][0], board_z[1] - board_z[0]);
+pb_sheet_check("Marker board", mk_board_x[1] - mk_board_x[0], board_z[1] - board_z[0]);
+pb_sheet_check("Logic board", lg_board.x, lg_board.y);
+// Holder: clear of the pins, the screws in its ribs, behind the board,
+// before the rails, room for the jumpers between its beams
+pb_holder_checks("Button board", bt_g, bt_parts, hd_y0, hd_y1, bt_hd_ribs, bt_hd_beams, [hd_notch_z],
+                 [for (h = hd_screws) pb_pos(bt_g, h)], [bosses[2], bosses[3]], board_y);
 assert(hd_spine_z1 - board_z[0] >= 2.5, "Holder spine too low");
 assert(hd_ribs[0][0] >= vol_x + vol_body[0] / 2 + 0.5 && hd_ribs[len(hd_ribs) - 1][1] <= mic_x - rot_body[0] / 2 - 0.5, "Holder hits the pot or the rotary switch");
 assert(hd_y1 <= lg_y0 - 0.5, "Holder hits the logic board's rails");
 assert(hd_ribs[0][1] - hd_ribs[0][0] >= 6 && hd_half >= 2.5, "Holder ribs too thin");
-for (b = [bosses[2], bosses[3]]) {
-   assert(len([for (r = hd_ribs) if (b.x - hd_head[0] / 2 - 0.4 >= r[0] && b.x + hd_head[0] / 2 + 0.4 <= r[1]) 1]) == 1, "Holder: an end rib does not take its screw's head");
-   assert(b.x - (hd_head[0] + 0.8) / 2 - 0.8 >= bt_board_x[0] && b.x + (hd_head[0] + 0.8) / 2 + 0.8 <= bt_board_x[1], "Holder: an end rib's counterbore breaks out");
-}
-// The screws: the end ones as deep in their bosses (pilots from 2 mm behind
-// the plate) as M2 x 6 through the board alone, the front ones' heads clear
-// of the caps' flanges, their thread in the ribs
-assert(hd_end_screw - hd_pad - board_t >= 3.5 && hd_end_screw - hd_pad - board_t <= board_y - plate_t - 2 - 0.3, "End screws do not fit their bosses");
-assert(hd_screw - board_t >= 3.5 && hd_screw - board_t + 0.5 <= hd_y1 - hd_y0, "Front screws do not fit the ribs");
 assert(board_y - hd_head[1] >= btn_y1 + 1, "Front screw heads hit the button flanges");
-assert(hd_standoff >= 3.5 && hd_y1 - hd_y0 - hd_standoff >= 5, "Holder beams too close to the board or too thin");
 assert(hd_beams[1][0] - hd_spine_z1 >= 6 && hd_beams[0][0] - hd_beams[1][1] >= 6, "No room between the holder's beams for the jumpers");
-assert(hd_notch_z + hd_notch.x / 2 <= board_z[1] - 1 && hd_notch.y <= hd_y1 - hd_y0 - 3, "Holder notches do not fit");
+assert(hd_notch_z + hd_notch.x / 2 <= board_z[1] - 1, "Holder notches do not fit");
 assert(hd_y1 - hd_y0 <= bed.y && bt_board_x[1] - bt_board_x[0] <= bed.x, "Holder does not fit the bed");
 pb_screw_checks("Marker board", mk_g, mk_parts, mk_screws, [mk_board_x[0], board_z[0], mk_board_x[1], board_z[1]]);
 assert(bosses[0][1] + pb_boss_d / 2 + 0.5 <= mute_z - tact.x / 2 && bosses[1][1] - pb_boss_d / 2 - 0.5 >= mute_z + tact.x / 2, "A marker board screw hits the MUTE switch");
@@ -945,13 +906,10 @@ module back_part() {
 module button_board_view() {
    pb_drawing([bt_board_x[0], board_z[0], bt_board_x[1], board_z[1]], bt_g, bt_parts,
               concat([bosses[2], bosses[3]], [for (s = hd_screws) pb_pos(bt_g, s)]),
-              keep = concat([for (i = [0 : len(hd_ribs) - 1]) [[hd_ribs[i][0], hd_spine_z1, hd_ribs[i][1], board_z[1]],
-                                                               i == bt_cut_gap + 1 ? "rib, cut" : "rib"]],
-                            [[[bt_board_x[0], board_z[0], bt_board_x[1], hd_spine_z1], ""]]),
+              keep = hd_keep(bt_hd_ribs, bt_hd_beams, [cut_x]),
               jumpers = [for (n = pb_nets(bt_parts)) if (pb_in(n, lg_header_nets)) n], title = "Button board, seen from the front (the parts' side)",
               title_dy = 2.2);
-   color("#222222") translate([0, 0, 0.5]) linear_extrude(0.05)
-      for (z = [board_z[0] : 1.6 : board_z[1] - 0.8]) translate([cut_x - 0.15, z]) square([0.3, 0.8]);
+   pb_cut_lines([cut_x], board_z[0], board_z[1]);
    pb_legend([bt_board_x[0] + 2, board_z[0] - 3], true);
 }
 

@@ -64,7 +64,7 @@ wall generator.
 
 | File | Parts |
 |------|-------|
-| `radio.inc.scad` | the stack's standard: unit width, KX155 height, face, end flanges and mount holes, the 7 segment digit sizes, lettering; the parts the units share (tactile switch, MAX7219 board, rotary switch, 3 mm LED, bosses, knob shapes) |
+| `radio.inc.scad` | the stack's standard: unit width, KX155 height, face, end flanges and mount holes, the 7 segment digit sizes, lettering; the parts the units share (tactile switch, MAX7219 board, rotary switch, 3 mm LED, bosses, knob shapes), the perfboard machinery and the board holders |
 
 ## Wiring
 
@@ -81,6 +81,21 @@ do not run into each other, every net is in one piece, and that every
 jumper from a front board has its header pin on the logic board and the
 other way round, and that each screw is in a grid hole with the four
 holes beside it free (its head and its boss cover them).
+
+No board is bigger than a 70 x 90 mm perfboard (`pb_sheet`, checked):
+boards that need not be one are separate (the KX155's digit boards, one
+per frequency), and a longer board with buttons (the
+[KMA 26](kma26.md)'s button board, the [KT 76C](kt76c.md)'s front board)
+is cut into pieces through free hole columns, snapped so the half holes
+of both edges make one column again and the grid runs on. The pieces are
+screwed from the front onto a printed holder behind them: ribs touching
+the board's back where it has no pins (a notch where wires cross),
+beams standing off the board for the solder (the jumper wires leave
+between them), its mounts on bosses on the plate with the board, so a
+press on a button bends the holder, not the thin board. In the drawings
+the holder's ribs are red and the cuts dashed; the build checks that
+the cuts are through free columns, the ribs and beams stand on no pin and
+every screw is in a rib.
 
 ---
 

@@ -645,6 +645,92 @@ module pb_screw_checks(name, g, parts, screws, rect) {
    }
 }
 
+// --- Board pieces and holders ---
+// No board is bigger than a perfboard sheet: a longer front board is cut
+// into pieces through free hole columns (snapped: the half holes of both
+// edges make one column again, so the grid, and every part under its
+// place on the face, runs on). Pieces with buttons are screwed from the
+// front (M2 self tapping, through drilled out grid holes, into pilots)
+// onto a printed holder behind them: ribs [x0, x1, z0, z1, notched]
+// touching the board's back where it has no pins, a wire's notch at the
+// board where wires cross a notched rib (z middles), beams [x0, x1, z0,
+// z1, standoff] joining them, standing off the board for its solder (0:
+// touching it, under no pins; the jumper wires leave between them). The
+// holder goes onto bosses on the plate with the board (mounts: M2 from
+// the back, the heads in counterbores), so a press on a button bends the
+// holder, not the thin board.
+pb_sheet = [90, 70];         // the perfboards bought: every board is cut from one
+hd_clear = 1.3;              // holder to a pin's hole (its solder joint)
+hd_notch = [3.5, 2.5];       // a wire's notch in a rib, at the board: height, depth
+hd_standoff = 4;             // a beam behind the board's solder
+hd_pad = 4;                  // under a mount screw's head (counterbored from the back)
+hd_head = [3.8, 1.6];        // M2 pan head: diameter, height
+hd_screw = 6;                // M2 self tapping from the front, through a piece into a rib
+hd_mount_screw = 10;         // M2 self tapping from the back, through the holder and the board into a boss
+
+// The holder, installed: y from y0 (the board's back) to y1, pilots for
+// the front screws [[x, z]], mounts [[x, z]]
+module pb_holder(y0, y1, ribs, beams, notches, pilots, mounts) {
+   difference() {
+      union() {
+         for (r = ribs)
+            translate([r[0], y0, r[2]]) cube([r[1] - r[0], y1 - y0, r[3] - r[2]]);
+         for (b = beams)
+            translate([b[0], y0 + b[4], b[2]]) cube([b[1] - b[0], y1 - y0 - b[4], b[3] - b[2]]);
+      }
+      for (r = ribs) if (r[4]) for (z = notches)
+         translate([r[0] - 0.01, y0 - 1, z - hd_notch.x / 2]) cube([r[1] - r[0] + 0.02, hd_notch.y + 1, hd_notch.x]);
+      for (p = pilots)
+         translate([p.x, y0 - 0.01, p.y]) rotate([-90, 0, 0])
+            cylinder(d = pb_pilot, h = hd_screw - board_t + 0.5, $fn = 24);
+      for (m = mounts)
+         translate([m.x, y0 - 1, m.y]) rotate([-90, 0, 0]) {
+            cylinder(d = pb_drill, h = y1 - y0 + 2, $fn = 24);
+            translate([0, 0, 1 + hd_pad]) cylinder(d = hd_head[0] + 0.8, h = y1 - y0, $fn = 32);
+         }
+   }
+}
+
+// The holder's checks: ribs and beams standing on no pin of the board
+// (holes, grid g), the front screws (pilots) and the mounts each in a rib
+// without a notch, deep enough; boss_y1: the bosses' back (the board's front)
+function hd_in(r, p, m) = p.x - m >= r[0] - 0.01 && p.x + m <= r[1] + 0.01 && p.y - m >= r[2] - 0.01 && p.y + m <= r[3] + 0.01;
+module pb_holder_checks(name, g, parts, y0, y1, ribs, beams, notches, pilots, mounts, boss_y1) {
+   for (h = pb_holes(parts)) let (p = pb_pos(g, h)) {
+      for (r = ribs)
+         assert(!hd_in([r[0] - hd_clear, r[1] + hd_clear, r[2] - hd_clear, r[3] + hd_clear], p, 0.02), str(name, ": a holder rib is on the pin at ", h));
+      for (b = beams) if (b[4] < hd_standoff)
+         assert(!hd_in([b[0] - hd_clear, b[1] + hd_clear, b[2] - hd_clear, b[3] + hd_clear], p, 0.02), str(name, ": a holder beam is on the pin at ", h));
+   }
+   for (b = beams)
+      assert(b[4] == 0 || b[4] >= hd_standoff, str(name, ": a holder beam is too close to the solder"));
+   for (p = pilots)
+      assert(len([for (r = ribs) if (hd_in(r, p, pb_boss_d / 2) && (!r[4] || len([for (z = notches) if (abs(z - p.y) < hd_notch.x / 2 + pb_boss_d / 2) 1]) == 0)) 1]) > 0,
+             str(name, ": the front screw at ", p, " is not in a holder rib"));
+   for (m = mounts)
+      assert(len([for (r = ribs) if (!r[4] && hd_in(r, m, (hd_head[0] + 0.8) / 2 + 0.8)) 1]) > 0, str(name, ": the mount at ", m, " is not in a holder rib"));
+   assert(hd_screw - board_t >= 3.5 && hd_screw - board_t + 0.5 <= y1 - y0, str(name, ": front screws do not fit the holder"));
+   assert(hd_mount_screw - hd_pad - board_t >= 3.5 && hd_mount_screw - hd_pad - board_t <= boss_y1 - plate_t - 2 - 0.3, str(name, ": mount screws do not fit the bosses"));
+   assert(y1 - y0 >= hd_pad + 3, str(name, ": holder too thin for the mounts' counterbores"));
+}
+
+// A cut through hole column c of grid g: the columns beside it free
+module pb_cut_check(name, g, parts, c) {
+   assert(abs(c - round(c)) < 0.01 && len([for (h = pb_holes(parts)) if (abs(h.x - c) < 1.5) 1]) == 0, str(name, ": the cut at column ", c, " is not through a free hole column"));
+}
+module pb_sheet_check(name, w, h) {
+   assert(max(w, h) <= max(pb_sheet) && min(w, h) <= min(pb_sheet), str(name, " is bigger than a perfboard sheet"));
+}
+// For a drawing: the holder's ribs and the beams touching the board as
+// keep-free areas (the notched ribs labelled, those at a cut x), the cuts dashed
+function hd_keep(ribs, beams, cuts) = concat(
+   [for (r = ribs) [[r[0], r[2], r[1], r[3]], !r[4] ? "" : len([for (x = cuts) if (x > r[0] && x < r[1]) 1]) ? "rib, cut" : "rib"]],
+   [for (b = beams) if (b[4] == 0) [[b[0], b[2], b[1], b[3]], ""]]);
+module pb_cut_lines(cuts, z0, z1) {
+   color("#222222") translate([0, 0, 0.5]) linear_extrude(0.05)
+      for (x = cuts, z = [z0 : 1.6 : z1 - 0.8]) translate([x - 0.15, z]) square([0.3, 0.8]);
+}
+
 // --- Board drawings ---
 // A board as built, seen from its component side: rect [x0, y0, x1, y1]
 // (mm), the grid, its parts, screw holes [[x, y]], keep-free areas [[x0,

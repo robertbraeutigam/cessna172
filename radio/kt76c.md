@@ -44,10 +44,23 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   every position on its own mux input, so the sim always follows the
   knob. The printed knob has a white pointer line, a second colour flush
   with its front.
-- **Inside**: one front perfboard, cut L shaped (its lower strip runs
-  under the rotary switch to CLR and VFR), carries the digit modules, the
-  LEDs and all 11 tactile switches; it is screwed onto three bosses on
-  the plate back. The face is laid out on its 2.54 mm grid: buttons 7
+- **Inside**: one front board, L shaped (its lower strip runs under the
+  rotary switch to CLR and VFR), carries the digit modules, the LEDs and
+  all 11 tactile switches. At 201 mm it is longer than a 70 x 90 mm
+  perfboard, so it is three pieces (90, 56 and 56 mm), cut through free
+  hole columns between buttons 4 and 5 and between the code's two
+  modules: the half holes of both edges make one column again, so the
+  grid runs on and nothing of it shows on the face. The pieces are
+  screwed from the front onto a printed holder behind them, like the
+  [KMA 26](kma26.md)'s: ribs between the buttons and pads around the
+  bosses touching the board's back where it has no pins, three beams
+  standing 4 mm off it for the solder (the jumper wires leave between
+  them), the wires across the ribs through notches (GND along the bottom
+  row, the segments along the digits' rows). The holder goes onto three
+  bosses on the plate back with the board, which clamps the display mask
+  against the filter, and its bottom beam rests against the board rails'
+  front ends, so a press on a button goes into the floor, not into the
+  thin board. The face is laid out on its 2.54 mm grid: buttons 7
   holes apart, CLR 13 holes from 7, the selector over VFR, the digits
   between two rows, the code's two modules 9 holes apart (a 0.36 mm gap
   between its third and fourth digit), each annunciator LED on a column
@@ -71,10 +84,11 @@ The stack's standard (one cut-out, faces, flanges, rails and back panels, board 
 
 | File | Parts |
 |------|-------|
-| `kt76c.scad` | the KT 76C: body (printed in one piece), face (two colours), display mask, the 11 button caps (one print), function selector knob |
+| `kt76c.scad` | the KT 76C: body (printed in one piece), face (two colours), display mask, the 11 button caps (one print), function selector knob, the front board's holder |
 
 Print the display mask in black (light must not shine through it), front
-side down, so the stencil bridges are in the first layers. The button
+side down, so the stencil bridges are in the first layers. The front
+board's holder (`kt76c_holder`) prints on its back in black. The button
 caps and the knob are two colour prints, on their front: each comes with
 a second STL in the same place, `kt76c_buttons_black` (the labels) and
 `kt76c_knob_white` (the pointer line); load both into the slicer as one
@@ -90,26 +104,29 @@ object with two parts and give each its filament.
 | 1 | MAX7219 8x8 dot matrix kit board (without the matrix) | digit driver |
 | 1 | Arduino Nano (ATmega328P, 5 V), 2 female headers 1 x 15, mini USB cable | MobiFlight board of the unit |
 | 1 | CD74HC4067 16 channel mux breakout | the 16 buttons and selector positions |
-| 1 | perfboard, 72 x 50 mm (`lg_board`) | logic board: the Nano, the mux, the LEDs' resistors |
 | 6 | red LED, 3 mm | annunciators |
 | 1 | resistor network, 8 x 1 kOhm isolated, DIP 16 (Bourns 4116R-1-102) | the LEDs' resistors |
 | 29 | male header pin (cut from strips) | the logic board's jumper pins |
 | 29 | female Dupont jumper wire, 20 cm | to the logic board's pins, one plug cut off, that end soldered on |
 | 14 | male Dupont jumper wire, 20 cm | front board to the MAX7219's matrix socket, the same |
 | 1 | red transparent acrylic, 2 mm, 137 x 17 mm | display filter |
-| 1 | perfboard, 10 x 22 cm, cut to the front board | everything on the face |
+| 3 | perfboard, 2.54 mm grid, 70 x 90 mm | the front board's first piece (90 x 37 mm); its second and third (56 x 37 mm, turned side by side); the logic board (72 x 50 mm, `lg_board`: the Nano, the mux, the LEDs' resistors) |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
 | 4 | M3 x 8 pan head self tapping screw | back panel |
-| 3 | M2 x 6 pan head self tapping screw | front board onto the bosses, each through a grid hole drilled out to 2.4 mm |
+| 5 | M2 x 6 pan head self tapping screw | the front board's pieces onto the holder, each through a grid hole drilled out to 2.4 mm |
+| 3 | M2 x 10 pan head self tapping screw | the holder and the front board onto the bosses, from the back |
 
 ## Assembly
 
 Filter into its frame on the plate back, button caps in from the back,
 display mask onto the filter. Build the boards as drawn (see
-[Boards](#boards)), the LEDs sitting on the board, drill out the front
-board's three screw holes (the grid holes marked M2) to 2.4 mm and screw
-it onto the bosses: the digits go into the mask's openings and the LEDs
-into its cells. Rotary switch through the plate from the back, the face
+[Boards](#boards)), the LEDs sitting on the board, the front board in
+its three pieces, the wires across the ribs at the height of the ribs'
+notches; drill out its screw holes (the grid holes marked M2) to 2.4 mm.
+Screw the pieces onto the holder from the front (M2 x 6), butted at the
+cuts, then the holder with the board onto the bosses from the back
+(M2 x 10 in the counterbores): the digits go into the mask's openings and
+the LEDs into its cells. Rotary switch through the plate from the back, the face
 onto the plate's front, nut on the front (it clamps the face). Driver board and logic board into their rails,
 wiring, the USB cable's mini plug through the back panel's slot and into
 the Nano, the back panel screwed on. Turn the switch fully left (OFF) and press the knob
@@ -160,7 +177,11 @@ MAX7219's matrix socket (which hole is which MAX7219 line depends on the
 kit board: follow its traces or check with a meter), the others with a
 female plug onto the logic board's header pin of that name. The module's
 pinout (`dig_pinout` in `radio.inc.scad`) is a guess: check yours. Behind
-the display mask (red) only the digits and the LEDs.
+the display mask (red) only the digits and the LEDs. The other red areas
+are the holder's ribs and pads on the back: keep wires off them, except
+across a rib through its notches (the bottom row, the digits' rows; the
+drawing draws wires straight). The dashed lines are the cuts: snap the
+board through those hole columns.
 
 <a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kt76c&v=front_board_left"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left_dark.png"><img alt="front board left" src="https://robertbraeutigam.github.io/cessna172/radio/kt76c_front_board_left.png"></picture></a>
 

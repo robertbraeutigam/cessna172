@@ -18,11 +18,20 @@
 // hold the islands of A, O, D, B, R), each in its own cell with a 3 mm red
 // LED behind it on its own Nano pin.
 //
-// Inside: one front perfboard (cut L shaped, its lower strip runs under the
+// Inside: one front board (L shaped, its lower strip runs under the
 // selector switch) carries the digit modules, the annunciator LEDs and the
 // 11 tactile switches under the button caps; the face is laid out on its
-// 2.54 mm grid (radio.inc.scad, Perfboards). It is screwed onto three
-// bosses on the plate back and clamps the display mask against the filter.
+// 2.54 mm grid (radio.inc.scad, Perfboards). It is longer than a perfboard
+// sheet: three pieces, cut through free hole columns between buttons 4
+// and 5 and between the code's two modules (kt_cuts), screwed from the
+// front onto a printed holder behind them (radio.inc.scad, Board pieces
+// and holders): ribs between the buttons and pads around the bosses on
+// the board's back, three beams standing off it (the wires across the ribs
+// through notches: GND along the bottom row, the segments along the
+// digits' rows). The holder goes onto three bosses on the plate back with
+// the board and clamps the display mask against the filter; its bottom
+// beam rests against the board rails' front ends, so a press on a button
+// goes into the floor.
 // The selector is a 1 pole 12 way rotary switch with its stop washer set to
 // 5 positions, nutted onto the face, its locating peg in a pocket in the
 // plate's back. The MAX7219 is the 8x8 matrix kit
@@ -38,7 +47,8 @@
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
 // lettering white letters standing out of its front, face_white), the
-// display mask front side down (black), the button caps (cream or white,
+// display mask front side down (black), the front board's holder on its
+// back (black), the button caps (cream or white,
 // the labels black) and the knob (the pointer white) on their front. Two
 // colours: each a *_white or *_black STL in the same place as its part
 // (on the caps and the knob inlays flush with the front); load both into
@@ -55,20 +65,25 @@
 // - 6 red LEDs, 3 mm; 1 resistor network 8 x 1 kOhm isolated, DIP 16
 //   (Bourns 4116R-1-102), their resistors
 // - 1 red transparent acrylic piece, filter_t thick (filter_size)
-// - perfboard, 10 x 22 cm (board_size)
+// - 3 perfboards, 2.54 mm, 70 x 90 mm (pb_sheet): the front board's
+//   first piece; its second and third side by side (turned); the logic
+//   board
 // - 29 male header pins (the logic board's), 29 female Dupont jumper
 //   wires and 14 male ones (front board to the MAX7219's matrix socket),
 //   20 cm, one plug cut off, that end soldered on
 // - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 4x M3x8 pan
-//   head self tapping (the back panel); M2: 3x M2x6
-//   pan head self tapping (board onto the bosses, through grid holes
-//   drilled out to 2.4 mm)
+//   head self tapping (the back panel); M2 pan head self tapping, through
+//   grid holes drilled out to 2.4 mm: 5x M2x6 (the pieces onto the
+//   holder), 3x M2x10 (the holder and the board onto the bosses)
 //
 // Assembly: filter into its frame on the plate back, button caps in from
 // the back, display mask onto the filter. Build the boards as drawn (views
 // front_board_left/right, logic_board; digit fronts and LED tips level
-// with the mask's back, see the asserts), screw it onto the bosses (the
-// digits go into the mask's openings and the LEDs into its cells). Rotary
+// with the mask's back, see the asserts), the front board in its three
+// pieces, the wires across the ribs at the notches; screw the pieces onto
+// the holder from the front, then the holder with the board onto the
+// bosses from the back (the digits go into the mask's openings and the
+// LEDs into its cells). Rotary
 // switch through the plate from the back, the face onto the plate, nut on
 // the front (it clamps the face). Driver board and logic board into their
 // rails, wiring, the USB cable's mini plug through the back panel's slot
@@ -222,9 +237,10 @@ bed = [255, 255];
 kt_g = pb_grid(board_x[0], board_x[2], board_z[0], board_z[2], [btn_x0 - pb / 2, btn_z]);
 kt_cut = [[board_x[1], board_z[1], board_x[2] + 1, board_z[2] + 1]];
 kt_rect = [board_x[0], board_z[0], board_x[2], board_z[2]];
-// Its screws, each through a grid hole drilled out: left between IDT and
-// 0, bottom between 7 and CLR, right over the hidden code digits
-kt_screws = [pb_h(kt_g, [btn_x0 - pb / 2, btn_z + 3 * pb]), pb_h(kt_g, [(btn_xs[7] + clr_x) / 2, btn_z]),
+// Its bosses (the holder's mounts), each through a grid hole drilled out:
+// left between IDT and 0, between 7 and CLR a row over the buttons' (the
+// GND wire passes under the holder there), right over the hidden code digits
+kt_screws = [pb_h(kt_g, [btn_x0 - pb / 2, btn_z + 3 * pb]), pb_h(kt_g, [(btn_xs[7] + clr_x) / 2, btn_z + pb]),
              pb_h(kt_g, [frame_x[1] + pb_boss_d / 2 + 1.5, dig_z + dig_mod.z / 2 + pb_boss_d / 2 + 0.5])];
 bosses = [for (h = kt_screws) pb_pos(kt_g, h)];
 // The MAX7219's lines, from the front board to its matrix socket:
@@ -238,6 +254,45 @@ kt_front = concat(
    [dig_on(kt_g, "flight level", [fl_x + dig_mod.x / 2, dig_z], "", ["d0", "d1", "d2"]),
     dig_on(kt_g, "code 1-3", [code_x + dig_mod.x / 2, dig_z], "", ["d3", "d4", "d5"]),
     dig_on(kt_g, "code 4", [code_x + mod_pitch + dig_mod.x / 2, dig_z], "", ["d6", "", ""])]);
+
+// Pieces and holder (radio.inc.scad, Board pieces and holders): cut
+// between buttons 4 and 5 (between the flight level and the code's
+// annunciators) and between the code's two modules; the pieces [x0, x1]
+// (the last one L shaped, with the strip)
+kt_cuts = [(btn_xs[4] + btn_xs[5]) / 2, code_x + (dig_mod.x + mod_pitch) / 2];
+kt_pieces = [[board_x[0], kt_cuts[0]], [kt_cuts[0], kt_cuts[1]], [kt_cuts[1], board_x[2]]];
+function kx(c) = pb_pos(kt_g, [c, 0]).x;
+function kz(r) = pb_pos(kt_g, [0, r]).y;
+kt_pins = [for (h = pb_holes(kt_front)) pb_pos(kt_g, h)];
+hd_beam = 4;                 // the beams' height
+hd_half = 2 * pb - hd_clear;
+// A rib in the free columns between two buttons, up to under the first pin
+// over it (or the strip's top right of the upper part), notched
+function kt_rib(x) = let (top = x + hd_half <= board_x[1] ? board_z[2] : board_z[1],
+                          over = [for (p = kt_pins) if (abs(p.x - x) < hd_half + hd_clear - 0.01) p.y - hd_clear])
+   [x - hd_half, x + hd_half, board_z[0], min(concat([top], over)), true];
+kt_gaps = concat([for (i = [0 : 6]) (btn_xs[i] + btn_xs[i + 1]) / 2], [kt_cuts[1], (clr_x + vfr_x) / 2]);
+// The y range: from the board's back to the rails' front ends, which the
+// bottom beam rests against when a button is pressed
+kt_hd_y = [board_y + board_t, drv_y0 - 0.2];
+kt_hd_ribs = concat(
+   [for (x = kt_gaps) kt_rib(x)],
+   // the ends, the mounts' pads around the bosses
+   [[board_x[0], kx(1) - hd_clear, board_z[0], board_z[2], false],
+    [board_x[0], kx(4) - hd_clear, kz(2) + hd_clear, kz(7) - hd_clear, false],
+    [kx(53) + hd_clear, kx(63) - hd_clear, kz(0) + hd_clear, kz(7) - hd_clear, false],
+    [kt_cuts[1] - hd_half, board_x[1], kz(10) + hd_clear, board_z[2], false],
+    [kx(73) + hd_clear, board_x[2], board_z[0], board_z[1], false]]);
+kt_hd_beams = [[board_x[0], board_x[2], board_z[0], board_z[0] + hd_beam, hd_standoff],
+               [board_x[0], board_x[1], kz(4) - hd_beam / 2, kz(4) + hd_beam / 2, hd_standoff],
+               [board_x[0], board_x[1], board_z[2] - hd_beam, board_z[2], hd_standoff]];
+// The wires across the ribs: GND along the bottom row, the segments' along the digits' rows
+kt_notches = [kz(0), kz(7), kz(10)];
+// The pieces' front screws: in the ribs between 1 and 2, 3 and 4, 5 and 6,
+// 6 and 7 (row 4, the middle beam's), at the right end in the strip
+kt_pilots = concat([for (i = [1, 3, 5, 6]) pb_pos(kt_g, pb_h(kt_g, [kt_gaps[i], kz(4)]))],
+                   [pb_pos(kt_g, pb_h(kt_g, [board_x[2] - pb_drill / 2 - 1.5 - 1.27, btn_z]))]);
+function kt_piece_screws(k) = [for (s = concat(bosses, kt_pilots)) if (s.x > kt_pieces[k][0] && s.x < kt_pieces[k][1]) s];
 
 // Logic board, from above, the front edge at row 0
 lg_g = [[(lg_board.x - (floor((lg_board.x - 3) / pb)) * pb) / 2, (lg_board.y - (floor((lg_board.y - 3) / pb)) * pb) / 2],
@@ -287,7 +342,23 @@ module back_part() {
 pb_checks("Front board", kt_front, kt_g);
 pb_on_grid("Front board", kt_g, kt_front);
 pb_cut_checks("Front board", kt_g, kt_front, kt_cut);
-pb_screw_checks("Front board", kt_g, kt_front, kt_screws, kt_rect);
+for (k = [0 : 2]) {
+   name = str("Front board, piece ", k + 1);
+   ss = kt_piece_screws(k);
+   assert(len(ss) >= 2, str(name, ": fewer than 2 screws"));
+   pb_screw_checks(name, kt_g, kt_front, [for (s = ss) if (s.x <= board_x[1]) pb_h(kt_g, s)], [kt_pieces[k][0], board_z[0], min(kt_pieces[k][1], board_x[1]), board_z[2]]);
+   pb_screw_checks(name, kt_g, kt_front, [for (s = ss) if (s.x > board_x[1]) pb_h(kt_g, s)], [kt_pieces[k][0], board_z[0], kt_pieces[k][1], board_z[1]]);
+   pb_sheet_check(name, kt_pieces[k][1] - kt_pieces[k][0], board_z[2] - board_z[0]);
+}
+for (x = kt_cuts) pb_cut_check("Front board", kt_g, kt_front, pb_c(kt_g, [x, 0]).x);
+pb_holder_checks("Front board", kt_g, kt_front, kt_hd_y[0], kt_hd_y[1], kt_hd_ribs, kt_hd_beams, kt_notches, kt_pilots, bosses, board_y);
+assert(kt_hd_y[1] <= drv_y0 - 0.2, "Holder hits the board rails");
+for (r = kt_hd_ribs) assert(r[0] >= board_x[0] - 0.01 && r[1] <= (r[3] > board_z[1] ? board_x[1] : board_x[2]) + 0.01, "A holder rib runs off the board (into the rotary switch)");
+for (p = kt_pilots)
+   assert(p.x + hd_head[0] / 2 <= mask_x[0] || p.x - hd_head[0] / 2 >= mask_x[1] || p.y + hd_head[0] / 2 <= mask_z[0] - 0.3, "A front screw's head is behind the display mask");
+assert(board_y - hd_head[1] >= btn_y1 + 1, "Front screw heads hit the button flanges");
+assert(kt_hd_beams[1][2] - kt_hd_beams[0][3] >= 6 && kt_hd_beams[2][2] - kt_hd_beams[1][3] >= 6, "No room between the holder's beams for the jumpers");
+assert(kt_hd_y[1] - kt_hd_y[0] <= bed.y && board_x[2] - board_x[0] <= bed.x, "Holder does not fit the bed");
 pb_checks("Logic board", kt_logic, lg_g, 1);   // its edge columns are in the rails
 pb_bridge_checks("Logic board", kt_logic, concat(
    [for (j = [0 : 4]) [lg_mux + [-mux_rows, mux_ctl_dx + j], lg_nano + [3, -3 + j]]],   // SIG, S3..S0
@@ -380,7 +451,6 @@ for (b = concat([for (i = [0 : len(modes) - 1]) mode_box(i)],
    assert(b[2] + 0.5 <= peg_box[0] || peg_box[2] + 0.5 <= b[0] || b[3] + 0.5 <= peg_box[1] || peg_box[3] + 0.5 <= b[1], "Selector lettering over the rotary switch's peg pocket");
 assert(btn_stem >= 0.5, "Front board too close to the plate for the tactile switches");
 assert(drv_x >= x_in0 + 0.5 && drv_x + 2 * rail.x + drv_board.x <= x_in1 - 0.5, "Driver board does not fit");
-assert(board_size.x <= 220 && board_size.y <= 100, "Front board does not fit a 10 x 22 cm perfboard");
 assert(len(mod_xs) * dig_n - (dig_n * code_mods - code_shown) <= 8, "More than 8 digits for one MAX7219");
 assert(lg_board_z + board_t + max(lg_high, nano_high) <= xp_h - wall - 0.5, "Parts on the logic board hit the top");
 assert(mux_board.x + 4 <= lg_board.y && nano_board.y + 4 <= lg_board.y, "Nano or mux too long for the logic board");
@@ -603,7 +673,8 @@ module board_part() {
                      translate([board_x[0], board_z[0]]) square([board_x[1] - board_x[0], board_z[2] - board_z[0]]);
                      translate([board_x[0], board_z[0]]) square([board_x[2] - board_x[0], board_z[1] - board_z[0]]);
                   }
-                  for (b = bosses) translate(b) circle(d = pb_drill, $fn = 16);
+                  for (b = concat(bosses, kt_pilots)) translate(b) circle(d = pb_drill, $fn = 16);
+                  for (x = kt_cuts) translate([x - 0.03, 0]) square([0.06, xp_h]);
                }
    for (b = buttons)
       translate([b[1], board_y - tact.y - tact.z, b[2]])
@@ -616,6 +687,15 @@ module board_part() {
                cylinder(d = led[0], h = led[2] - led[0] / 2, $fn = 24);
                translate([0, 0, led[2] - led[0] / 2]) sphere(d = led[0], $fn = 24);
             }
+}
+
+// The front board's holder, installed; printed on its back
+module holder() {
+   pb_holder(kt_hd_y[0], kt_hd_y[1], kt_hd_ribs, kt_hd_beams, kt_notches, kt_pilots, bosses);
+}
+
+module holder_part() {
+   color(c_face) holder();
 }
 
 module driver_part() {
@@ -635,11 +715,13 @@ module logic_part() {
 // The front board in two drawings, left and right of kt_split
 kt_split = (fl_x + dig_mod.x + code_x) / 2 + 6;
 module front_board_view(half) {
-   pb_drawing(kt_rect, kt_g, kt_front, bosses, cut = kt_cut,
-              keep = [[[mask_x[0], mask_z[0], mask_x[1], mask_z[1]], "display mask: only the digits and the LEDs"]],
+   pb_drawing(kt_rect, kt_g, kt_front, concat(bosses, kt_pilots), cut = kt_cut,
+              keep = concat([[[mask_x[0], mask_z[0], mask_x[1], mask_z[1]], "display mask: only the digits and the LEDs"]],
+                            hd_keep(kt_hd_ribs, kt_hd_beams, kt_cuts)),
               jumpers = [for (n = pb_nets(kt_front)) if (pb_in(n, lg_header_nets) || pb_in(n, drv_nets)) n],
               title = str("Front board, ", half == 0 ? "left" : "right", " half, seen from the front (the parts' side)"),
               clip = half == 0 ? [kt_rect[0] - 1, kt_rect[1] - 1, kt_split, kt_rect[3] + 1] : [kt_split, kt_rect[1] - 1, kt_rect[2] + 1, kt_rect[3] + 1]);
+   pb_cut_lines([for (x = kt_cuts) if (half == 0 ? x < kt_split : x > kt_split) x], board_z[0], board_z[2]);
    pb_legend([(half == 0 ? kt_rect[0] : kt_split) + 2, kt_rect[1] - 3], true,
              "jumper wire soldered on here: A..G (segments) and d0..d6 (digits) to the MAX7219's matrix socket, the others to the logic board's header pin of that name");
 }
@@ -730,6 +812,7 @@ module parts_inside() {
    mask_part();
    filter_part();
    board_part();
+   holder_part();
    driver_part();
    logic_part();
    rotary_part();
@@ -775,6 +858,7 @@ module section_view() {
    color("#151515") cut() display_mask();
    color(c_filter) cut() filter_part();
    color(c_board) cut() board_part();
+   color(c_face) cut() holder();
    color(c_part) cut() digits_part("045", "7000");
 }
 
@@ -798,6 +882,7 @@ rotate([90, 0, 0]) translate([0, -dig_y0, 0]) display_mask(); // Make module mas
 button_caps(); // Make module buttons white
 button_caps(black = true); // Make module buttons_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mode(); // Make module knob
+translate([0, 0, kt_hd_y[1]]) rotate([-90, 0, 0]) holder(); // Make module holder
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob_white
 rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
@@ -812,6 +897,7 @@ rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make mod
 //mask_part(); // Make part display_mask 0,0,0
 //filter_part(); // Make part filter 0,0,0
 //front_board_part(); // Make part front_board 0,0,0
+//holder_part(); // Make part board_holder 0,0,0
 //driver_part(); // Make part driver_board 0,0,0
 //logic_part(); // Make part logic_board 0,0,0
 //rotary_part(); // Make part mode_switch 0,0,0
