@@ -6,7 +6,7 @@
 
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=radio/kma26)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#radio) · [Source](kma26.scad)
 
-The audio panel at the top of the radio stack: marker lamps, two toggles, the INTERCOM knob, 10 lit audio select buttons and the MIC selector. A Nano on a logic board in floor rails reads them through a mux and lights the lamps and bars through two shift registers.
+The audio panel at the top of the radio stack: marker lamps, two toggles, the INTERCOM knob, 10 lit audio select buttons and the MIC selector. A Nano on a logic board in a rail socket reads them through a mux and lights the lamps and bars through two shift registers.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
@@ -58,14 +58,17 @@ maker's logo.
   pieces are screwed from the front onto a printed holder behind them,
   ribs in the free columns between the buttons and at the ends, a
   spine along the bottom edge, all clear of the pins (as wide as the
-  logic board's socket they start above its rails, so the holder clears
-  it), and two beams
+  logic board's socket they start above its rails, so the socket slides
+  in under the holder), and two beams
   joining the ribs at the back (at the top and in the middle, 4 mm off
   the board for the solder; the jumper wires leave between them); its end ribs go
   onto the two end bosses with the board. A press in the middle then
   bends the holder, not the thin board, and nothing of the split shows
-  on the face. Behind them, in rails on the floor like the KX155's driver
-  boards, the logic board: the Nano, the mux, the two shift registers and
+  on the face. Behind them, in rails like the KX155's driver boards, the
+  logic board. Its rails are a socket printed of its own, held by the
+  back panel's screws, not part of the body: the button board with its
+  LEDs and holder reaches lower than the rails' tops, so it goes in over
+  the bare floor first. On the logic board: the Nano, the mux, the two shift registers and
   a 1 kOhm network for each. Jumper wires, soldered on at the front boards
   and the switches, plug onto header pins on the logic board (see
   [Boards](#boards)).
@@ -95,14 +98,15 @@ The stack's standard (one cut-out, faces, flanges, rails and back panels, board 
 
 | File | Parts |
 |------|-------|
-| `kma26.scad` | the KMA 26: body (printed in one piece), face with the marker lamp lenses (three colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs, the button board's holder |
+| `kma26.scad` | the KMA 26: body (printed in one piece), face with the marker lamp lenses (three colours), the 10 button caps (one print), MKR MUTE cap, volume and mic knobs, the button board's holder, the logic board's socket |
 
 Print the body front side down in black (`kma26_body`), the back panel
 on its outside in black (`kma26_back`), the face front
 side up in three colours (`kma26_face` black with the lens letters,
 `kma26_face_white` the lettering, `kma26_face_natural` the lenses), the
 caps in gray, the MUTE cap in white, the knobs on their
-front, the button board's holder (`kma26_holder`) on its back in black.
+front, the button board's holder (`kma26_holder`) on its back and the
+logic board's socket (`kma26_socket`) on its bottom in black.
 The button caps are a three colour print: `kma26_buttons` gray,
 `kma26_buttons_white` the labels and `kma26_buttons_natural` the bars
 (the lenses' natural filament); the mic knob is a two colour print with
@@ -130,7 +134,7 @@ its filament.
 | 41 | male header pin (cut from strips) | the logic board's jumper pins |
 | 41 | female Dupont jumper wire, 20 cm | one plug cut off, that end soldered onto a front board, toggle, pot or switch lug |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
-| 4 | M3 x 8 pan head self tapping screw | back panel |
+| 6 | M3 x 8 pan head self tapping screw | back panel (body corners, socket) |
 | 5 | M2 x 6 pan head self tapping screw | marker board onto its bosses, button board onto the holder's ribs, each through a grid hole drilled out to 2.4 mm |
 | 2 | M2 x 10 pan head self tapping screw | the holder's end ribs and the button board onto the end bosses, from the back |
 
@@ -143,13 +147,14 @@ cut) at the height of the ribs' notches; drill out the front boards'
 screw holes (the grid holes marked M2) to 2.4 mm. Screw the two pieces
 onto the holder from the front (M2 x 6), butted at the cut, then the
 marker board onto its bosses and the holder with the button board onto
-the end bosses from the back (before the logic board: tilted over its
-rails, then down in front of them) (M2 x 10 in the end ribs' counterbores). Bend the pot's pins 90 degrees
+the end bosses from the back, over the bare floor (M2 x 10 in the end ribs' counterbores). Bend the pot's pins 90 degrees
 backwards at their shoulders. Toggles, pot and rotary switch
 through the plate from the back, the face onto the plate's front, nuts
-on the front (they clamp the face). Logic board into
-its rails, wiring, the USB cable's mini plug through the back panel's
-slot and into the Nano, the back panel screwed on. Turn the rotary
+on the front (they clamp the face). The socket onto the floor, its
+front bar under the holder's back, the logic board into its rails,
+wiring, the USB cable's mini plug through the back panel's slot and
+into the Nano, the back panel screwed on (into the body's corners and
+the socket's two bosses, which hold the socket). Turn the rotary
 switch fully left (EMG) and press the MIC knob on pointing at EMG, then
 the INTERCOM knob. Into the sheet over the KX155s.
 

@@ -38,15 +38,17 @@
 //   holes of the cut make one column again, so the grid runs on), screwed
 //   from the front onto a printed holder behind them: ribs in the free
 //   columns between the buttons and at the ends, a spine along the bottom
-//   edge (over the logic board's socket, as wide as it, ribs and spine
-//   start above its rails: the holder clears it), all clear of the pins (the GND wire through a notch in the
+//   edge (as wide as the logic board's socket, ribs and spine start
+//   above its rails: the socket goes in under the holder), all clear of the pins (the GND wire through a notch in the
 //   ribs), beams joining the ribs at the back, at the top and in the
 //   middle, standing off the board for the solder (the jumpers leave
 //   between them). The holder's end ribs go onto the end bosses with the board,
 //   so a press in the middle bends the holder, not the board. Like every unit,
 //   the audio panel has its own MobiFlight board:
 //   an Arduino Nano on the logic board, a perfboard in rails on the
-//   floor (like the KX155's driver boards) with a CD74HC4067 mux for the
+//   floor (like the KX155's driver boards; here the rails are a socket
+//   printed of its own, so the button board with its holder can go in
+//   over the bare floor first) with a CD74HC4067 mux for the
 //   inputs and two 74HC595 shift registers for the 13 lamps, each with a
 //   1 kOhm network for its LEDs. Laid out for bridges, not wires: the mux
 //   turned beside the Nano's digital row, the pot's and MIC switch's
@@ -66,7 +68,8 @@
 // button caps (gray, the labels white, the bars
 // natural: buttons_white, buttons_natural), the MKR MUTE cap
 // (white) and the knobs (the mic knob's pointer white) on their front,
-// the button board's holder on its back (black).
+// the button board's holder on its back, the logic board's socket on its
+// bottom (black).
 // Colours: each a *_white, *_natural or *_black STL in the same place as
 // its part (on the caps, knobs and lenses inlays flush with the front);
 // load them into the slicer as one object with several parts and give
@@ -89,8 +92,9 @@
 // - 2 female headers 1 x 15 (the Nano), 41 male header pins (cut from
 //   strips), 41 female Dupont jumper wires, 20 cm (one plug cut off, that
 //   end soldered on)
-// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 4x M3x8 pan
-//   head self tapping (the back panel); M2 pan head self tapping, through
+// - M3: 4x M3x10 pan head + nuts (flanges onto the sheet), 6x M3x8 pan
+//   head self tapping (the back panel into the body's corners and the
+//   socket); M2 pan head self tapping, through
 //   grid holes drilled out to 2.4 mm: 5x M2x6 (the marker board onto its
 //   bosses, the button board onto the holder's ribs), 2x M2x10 (the
 //   holder's end ribs and the button board onto the end bosses)
@@ -101,13 +105,14 @@
 // across the ribs (and the cut) at the notches' height; screw the pieces
 // onto the holder from the front, then the marker board onto its bosses
 // and the holder with the button board onto the end bosses from the back
-// (before the logic board: tilted over its rails, then down in front of
-// them). The pot's
+// (over the bare floor). The pot's
 // pins bent 90 degrees backwards at their shoulders. Toggles, pot and rotary
 // switch through the plate from the back, the face onto the plate, nuts
-// on the front (they clamp the face). Logic board into its rails,
+// on the front (they clamp the face). The socket onto the floor, its
+// front bar under the holder's back, the logic board into its rails,
 // wiring, the USB cable's mini plug through the back panel's slot and
-// into the Nano, the back panel screwed on. Knobs
+// into the Nano, the back panel screwed on (into the socket too, which
+// holds it). Knobs
 // on last, the mic knob pointing at EMG with the switch turned fully left.
 // Into the sheet over the KX155s, the 4 screws through the end flanges.
 
@@ -452,9 +457,8 @@ module unit_body() {
          // Front board bosses
          for (b = bosses)
             boss(b[0], b[1], board_y, pb_boss_d, pb_pilot);
-         // Logic board rails, the back panel's bosses
-         board_rails(lg_rails, unit_d);
-         for (p = back_screws)
+         // The back panel's bosses (the logic board's rails are the socket)
+         for (p = body_screws)
             back_boss_body(p, ap_h, unit_d);
       }
       // Lamp windows, the LEDs shine through them onto the lenses
@@ -468,8 +472,7 @@ module unit_body() {
          }
       rot_peg_pocket(mic_x, mic_z);
       rot_clearance(mic_x, mic_z);
-      board_slots(lg_rails, unit_d);
-      for (p = back_screws)
+      for (p = body_screws)
          back_boss_hole(p, unit_d);
       pot_tab_pocket(vol_x, vol_z);
       gitrev_cut(unit_w - flange_w / 2, ap_h / 2);
@@ -750,7 +753,7 @@ hd_ribs = concat([[bt_board_x[0], btn_xs[0] - 1.5 * pb - hd_clear]],
                  [[btn_xs[4] + 1.5 * pb + hd_clear, bt_board_x[1]]]);
 // (radio.inc.scad, Board pieces and holders) the inner ribs notched
 // Over the logic board's socket (its rails and their front bar, as wide as
-// them) the holder starts above the rails: it goes in over them
+// them) the holder starts above the rails: the socket goes in under it
 hd_sock = [lg_x - hd_sock_clear, lg_x + lg_pitch + rail.x + hd_sock_clear];
 hd_sock_z = wall + rail.y + hd_sock_clear;
 function sock_cut(r) = r[2] >= hd_sock_z || r[1] <= hd_sock[0] || r[0] >= hd_sock[1] ? [r] : concat(
@@ -911,7 +914,30 @@ assert(lg_board_z + board_t + dupont_h <= ap_h - wall - 0.5, "No room over the l
 assert(lg_board_z + board_t + 8.5 + nano_t + nano_usb.y <= ap_h - wall - 0.5, "The Nano on its female headers hits the top");
 
 // --- Back panel (radio.inc.scad) ---
-back_screws = concat(back_corners(ap_h), [rail_screw(lg_rails, 0), rail_screw(lg_rails, 1)]);
+// The back panel: screwed into the body's four corners and into the
+// socket's two rails (rail_screw)
+body_screws = concat(back_corners(ap_h), [[back_in[0] + back_boss / 2, wall + back_boss / 2], [back_in[1] - back_boss / 2, wall + back_boss / 2]]);
+sk_screws = [rail_screw(lg_rails, 0), rail_screw(lg_rails, 1)];
+back_screws = concat(body_screws, sk_screws);
+assert(body_screws[2].x + back_boss / 2 + 1 <= bt_board_x[0] && body_screws[3].x - back_boss / 2 - 1 >= bt_board_x[1], "The body's bottom back bosses are in the button board's way");
+
+// The logic board's socket: its rails, their front bar and the back
+// panel's bosses on their back ends, a print of its own (its bottom on
+// the bed) on the floor, held by the back panel's screws. Not part of the
+// body: the button board with its holder goes in from the back first,
+// over the floor, then the socket under the holder's back (its cut)
+module socket() {
+   difference() {
+      union() {
+         board_rails(lg_rails, unit_d);
+         for (p = sk_screws)
+            back_boss_body(p, ap_h, unit_d);
+      }
+      board_slots(lg_rails, unit_d);
+      for (p = sk_screws)
+         back_boss_hole(p, unit_d);
+   }
+}
 back_usb = [lg_board_x0 + pb_pos(lg_g, lg_nano).x, lg_board_z + board_t + 8.5 + nano_t + nano_usb.y / 2];   // the plug's middle
 back_checks("KMA 26", ap_h, back_screws, back_usb);
 module back_part() {
@@ -1029,6 +1055,7 @@ module face_part(e = 0) {
 }
 
 module parts_inside() {
+   color(c_face) socket();
    boards_part();
    holder_part();
    logic_part();
@@ -1082,6 +1109,7 @@ module section_view() {
    color(c_cap) cut() caps_part();
    color(c_board) cut() boards_part();
    color(c_face) cut() holder();
+   color(c_face) cut() socket();
    color(c_board) cut() logic_part();
 }
 
@@ -1107,6 +1135,7 @@ rotate([-90, 0, 0]) lenses(); // Make module face_natural
 translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute white
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 translate([0, 0, hd_y1]) rotate([-90, 0, 0]) holder(); // Make module holder
+translate([0, 0, -wall]) socket(); // Make module socket
 // Two colours: <part> and its inlays <part>_white / <part>_black in the
 // same place (the buttons three, with buttons_natural); load them into
 // the slicer as one object with several parts
@@ -1133,6 +1162,7 @@ rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make mod
 //marker_board_part(); // Make part marker_board 0,0,0
 //button_board_part(); // Make part button_board 0,0,0
 //holder_part(); // Make part button_holder 0,0,0
+//color(c_face) socket(); // Make part socket 0,0,0
 //logic_part(); // Make part logic_board 0,0,0
 //toggle_part(tg_zs[0], tg_throw); // Make part sens_toggle 0,0,0
 //toggle_part(tg_zs[1], 0); // Make part intercom_toggle 0,0,0

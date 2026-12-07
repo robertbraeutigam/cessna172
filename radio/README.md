@@ -26,10 +26,14 @@ The boards behind the face (the KX155's and KT 76C's MAX7219s, the KMA
 26's and KT 76C's logic boards) slide into rails on the floor from the
 back: each rail is a block with the slot for the board's edge cut into
 its side and closed on the outside (between two boards a slot on each
-side of a 2 mm core), with a stop across their front ends. A back
+side of a 2 mm core), with a stop across their front ends. In the
+KMA 26 the rails are a socket of their own (`kma26_socket`), held by
+the back panel's screws: its button board reaches lower than the rails,
+so it goes in over the bare floor first. A back
 panel, a print of its own (`<unit>_back`, black, its outside on the
-bed), closes every unit: four M3 x 8 self tapping screws into bosses in
-the top corners and on the outer rails' ends, a lip inside the top wall,
+bed), closes every unit: M3 x 8 self tapping screws into bosses in
+the top corners and on the outer rails' ends (the KMA 26: and in the
+bottom corners), a lip inside the top wall,
 vent slots, a slot for the mini USB plug, and on its inside a stop bar
 between each board's rails up to the board's back edge, so the boards
 cannot slide out backwards. Thread the cable's mini plug through its
