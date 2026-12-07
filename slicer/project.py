@@ -278,6 +278,13 @@ def write(out, plates, template_zip, application, settings):
     files = {}
     objects = [(obj, p, x, y) for p, (_, items) in enumerate(plates) for obj, x, y in items]
     filaments = sorted({c for colours, _ in plates for c in colours}, key=list(COLOURS).index)
+    # Slicer 2's plates map the filaments onto nozzles: the template's mode,
+    # every filament on the one nozzle
+    m = re.search(r'<metadata key="filament_map_mode" value="([^"]*)"/>',
+                  template_zip.read('Metadata/model_settings.config').decode())
+    filament_map = ('' if not m else
+                    f'    <metadata key="filament_map_mode" value="{esc(m.group(1))}"/>\n'
+                    f'    <metadata key="filament_maps" value="{" ".join("1" for _ in filaments)}"/>\n')
     slot = {c: i + 1 for i, c in enumerate(filaments)}
     bed = settings['bed']
     header = (f'<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -349,6 +356,7 @@ def write(out, plates, template_zip, application, settings):
                          f'    <metadata key="plater_id" value="{p + 1}"/>\n'
                          f'    <metadata key="plater_name" value="{esc(name)}"/>\n'
                          '    <metadata key="locked" value="false"/>\n'
+                         + filament_map
                          + instances + '  </plate>\n')
     files['Metadata/model_settings.config'] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + ''.join(config) + ''.join(plate_xml)
