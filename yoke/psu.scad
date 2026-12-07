@@ -432,10 +432,10 @@ module exploded_view(e = 50) {
 }
 
 // --- Printed parts, on the bed ---
-base(); // Make module base
-translate([0, 0, box.z]) mirror([0, 0, 1]) lid(); // Make module lid
-translate([0, 0, dc_z + clamp_gap / 2 + dc_d / 2 - 1 + clamp_top]) mirror([0, 0, 1]) dc_clamp(); // Make module dc_clamp
-translate([0, 0, x_in + t + blank_head.y]) rotate([0, 90, 0]) translate([0, -dc_ys[0], -dc_z]) dc_blank(); // Make module dc_blank
+base(); // Make module base petg
+translate([0, 0, box.z]) mirror([0, 0, 1]) lid(); // Make module lid petg
+translate([0, 0, dc_z + clamp_gap / 2 + dc_d / 2 - 1 + clamp_top]) mirror([0, 0, 1]) dc_clamp(); // Make module dc_clamp petg
+translate([0, 0, x_in + t + blank_head.y]) rotate([0, 90, 0]) translate([0, -dc_ys[0], -dc_z]) dc_blank(); // Make module dc_blank petg
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
 // exploded, like exploded_view()

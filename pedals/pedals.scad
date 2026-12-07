@@ -1232,24 +1232,24 @@ module carriage_print(s = 1) {
    mirror([s > 0 ? 0 : 1, 0, 0]) translate([0, 0, car_len / 2]) rotate([90, 0, 0]) carriage();
 }
 
-carriage_print(1); // Make module carriage_right grey
-carriage_print(-1); // Make module carriage_left grey
-translate([0, 0, -brk_z0]) bracket(); // Make module bracket grey
-translate([0, 0, pad_low]) rotate([-pad_flat, 0, 0]) pad(); // Make module pad black wall_loops=5 sparse_infill_density=30%
-rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder lightgrey
-cyl_cover_print(); // Make module cylinder_cover
-cyl_cap(); // Make module cylinder_cap
-piston(); // Make module piston
-translate([0, 0, cyl_eye[1] / 2]) rotate([0, 90, 0]) top_eye(); // Make module top_eye
-translate([0, -y_rocker, -bar_top]) rocker_post(); // Make module rocker_post
-translate([0, -y_rocker, -z_hub]) rocker_hub(); // Make module rocker_hub
-pinion(); // Make module pinion
-translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // Make module bungee_lever
-translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube
-translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap
-esp_box(); // Make module board_box
-riser(); // Make module heel_riser
-translate([0, 0, 1.6]) rotate([180, 0, 0]) esp_lid(); // Make module board_lid
+carriage_print(1); // Make module carriage_right grey petg
+carriage_print(-1); // Make module carriage_left grey petg
+translate([0, 0, -brk_z0]) bracket(); // Make module bracket grey petg
+translate([0, 0, pad_low]) rotate([-pad_flat, 0, 0]) pad(); // Make module pad black petg wall_loops=5 sparse_infill_density=30%
+rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder lightgrey petg
+cyl_cover_print(); // Make module cylinder_cover petg
+cyl_cap(); // Make module cylinder_cap petg
+piston(); // Make module piston petg
+translate([0, 0, cyl_eye[1] / 2]) rotate([0, 90, 0]) top_eye(); // Make module top_eye petg
+translate([0, -y_rocker, -bar_top]) rocker_post(); // Make module rocker_post petg
+translate([0, -y_rocker, -z_hub]) rocker_hub(); // Make module rocker_hub petg
+pinion(); // Make module pinion petg
+translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // Make module bungee_lever petg
+translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube petg
+translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap petg
+esp_box(); // Make module board_box petg
+riser(); // Make module heel_riser petg
+translate([0, 0, 1.6]) rotate([180, 0, 0]) esp_lid(); // Make module board_lid petg
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when exploded
 //base_part(); // Make part base 0,0,0

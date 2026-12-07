@@ -11,25 +11,28 @@ target/<file>.stl) is on a plate, ready to slice.
 
 The "Make module" markers drive it:
 
-    <statement> // Make module <name> [<colour>] [<key>=<value> ...]
+    <statement> // Make module <name> [<colour>] [<material>] [<key>=<value> ...]
 
 - A module named <base>_<colour> (face_white, plane_brown) is a part of
   <base>'s object (the STLs are in the same place), printed in that
   filament; every other module is an object of its own, printed in
   <colour> (black if none is given). COLOURS lists the colours.
+- <material> is a filament type of the template in lower case (pla,
+  petg): the object and its coloured parts print in it (the template's
+  first filament's type if none is given).
 - <key>=<value> are the slicer's own settings for that object, as the
   template's Metadata/project_settings.config names them (enable_support=1,
   wall_loops=4, sparse_infill_density=40%); the slicer shows them in the
   object's list as changed settings.
 
-Each colour used gets a filament slot, a copy of the template's first
-filament (its type and profile) in that colour, in COLOURS' order; the
-slicer (or the printer's ACE) maps them onto the loaded spools. The flush
-volumes between them are estimates from their lightness (the slicer can
-recompute them). Every object is on a plate of its own, named by it, in
-the markers' order, centred (rotated 90 degrees only if it does not fit
-otherwise); one with more than one filament clear of the wipe tower's
-corner. Only the standard library.
+Each colour and material used gets a filament slot, a copy of the
+template's first filament of that material (its profile) in that colour,
+in COLOURS' order; the slicer (or the printer's ACE) maps them onto the
+loaded spools. The flush volumes between them are estimates from their
+lightness (the slicer can recompute them). Every object is on a plate of
+its own, named by it, in the markers' order, centred (rotated 90 degrees
+only if it does not fit otherwise); one with more than one filament clear
+of the wipe tower's corner. Only the standard library.
 """
 
 import json
@@ -73,25 +76,28 @@ def fail(message):
     sys.exit(f'project.py: {message}')
 
 
-def read_markers(scad):
-    """[(name, colour or None, {key: value})] of the Make module markers"""
+def read_markers(scad, materials):
+    """[(name, colour or None, material or None, {key: value})] of the Make
+    module markers"""
     modules = []
     for line in Path(scad).read_text().splitlines():
         m = re.search(r'Make module (.*)$', line)
         if not m:
             continue
         words = m.group(1).split()
-        name, colour, settings = words[0], None, {}
+        name, colour, material, settings = words[0], None, None, {}
         for word in words[1:]:
             if '=' in word:
                 key, value = word.split('=', 1)
                 settings[key] = value
             elif colour is None and word in COLOURS:
                 colour = word
+            elif material is None and word in materials:
+                material = word
             else:
-                fail(f'{scad}: module {name}: "{word}" is neither a colour ({", ".join(COLOURS)}) '
-                     'nor a <key>=<value> setting')
-        modules.append((name, colour, settings))
+                fail(f'{scad}: module {name}: "{word}" is neither a colour ({", ".join(COLOURS)}), '
+                     f'a material of the template ({", ".join(materials)}) nor a <key>=<value> setting')
+        modules.append((name, colour, material, settings))
     return modules
 
 
@@ -110,18 +116,19 @@ def read_stl(path):
 
 
 class Object:
-    """An object on the plate: parts [(name, colour, triangles)] in place"""
+    """An object on the plate: parts [(name, filament, triangles)] in place,
+    a filament (colour, material)"""
 
-    def __init__(self, name, label, colour, settings):
+    def __init__(self, name, label, filament, settings):
         self.name, self.label, self.settings, self.parts = name, label, settings, []
-        self.colour = colour
+        self.filament = filament
 
-    def add(self, name, colour, triangles):
+    def add(self, name, filament, triangles):
         if not triangles:
             fail(f'{name}: the STL has no triangles')
-        self.parts.append((name, colour, triangles))
+        self.parts.append((name, filament, triangles))
 
-    def colours(self):
+    def filaments(self):
         return frozenset(c for _, c, _ in self.parts)
 
     def bounds(self):
@@ -145,41 +152,45 @@ class Object:
         self.size = (hi[0] - lo[0], hi[1] - lo[1], hi[2])
 
 
-def make_objects(scad, target):
+def make_objects(scad, target, materials):
+    """the objects, their parts' filaments (colour, material)"""
     stem = Path(scad).stem
-    modules = read_markers(scad)
+    modules = read_markers(scad, materials)
+    default = (DEFAULT_COLOUR, materials[0])
     if not modules:
         stl = target / f'{stem}.stl'
         if not stl.exists():
             fail(f'{stl} is missing (make the model first)')
-        obj = Object(stem, stem, DEFAULT_COLOUR, {})
-        obj.add(stem, DEFAULT_COLOUR, read_stl(stl))
+        obj = Object(stem, stem, default, {})
+        obj.add(stem, default, read_stl(stl))
         return [obj]
-    names = {name for name, _, _ in modules}
+    names = {name for name, _, _, _ in modules}
     objects = {}
-    for name, colour, settings in modules:
+    for name, colour, material, settings in modules:
         base, _, suffix = name.rpartition('_')
         if base in names and suffix in COLOURS:
             continue
-        objects[name] = Object(f'{stem}_{name}', name, colour or DEFAULT_COLOUR, settings)
-    for name, colour, settings in modules:
+        objects[name] = Object(f'{stem}_{name}', name,
+                               (colour or default[0], material or default[1]), settings)
+    for name, colour, material, settings in modules:
         stl = target / f'{stem}_{name}.stl'
         if not stl.exists():
             fail(f'{stl} is missing (make the model first)')
         base, _, suffix = name.rpartition('_')
         if name in objects:
             obj = objects[name]
-            obj.add(f'{stem}_{name}', obj.colour, read_stl(stl))
+            obj.add(f'{stem}_{name}', obj.filament, read_stl(stl))
         else:
-            if colour or settings:
+            if colour or material or settings:
                 fail(f'{scad}: module {name} is the {suffix} part of {base}: '
-                     f'its colour is its name, its settings are {base}\'s')
-            objects[base].add(f'{stem}_{name}', suffix, read_stl(stl))
+                     f'its colour is its name, its material and settings are {base}\'s')
+            obj = objects[base]
+            obj.add(f'{stem}_{name}', (suffix, obj.filament[1]), read_stl(stl))
     return list(objects.values())
 
 
 def arrange(objects, bed, height):
-    """plates [(colours, [(object, x, y)])], one object each, x and y its
+    """plates [(filaments, [(object, x, y)])], one object each, x and y its
     footprint's centre"""
     plates = []
     for obj in objects:
@@ -194,7 +205,7 @@ def arrange(objects, bed, height):
             else:
                 fail(f'{obj.name} is {w:.1f} x {d:.1f} mm, it does not fit the bed')
         x, y = bed[0] / 2, bed[1] / 2
-        if len(obj.colours()) > 1:
+        if len(obj.filaments()) > 1:
             # clear of the wipe tower's corner: centred if it is, else
             # into the opposite corner if that clears it
             tx0, ty0, tx1, ty1 = TOWER_FREE
@@ -202,7 +213,7 @@ def arrange(objects, bed, height):
                 if cx - w / 2 >= tx1 or cy + d / 2 <= ty0:
                     x, y = cx, cy
                     break
-        plates.append((obj.colours(), [(obj, x, y)]))
+        plates.append((obj.filaments(), [(obj, x, y)]))
     return plates
 
 
@@ -220,24 +231,34 @@ def luminance(hex_colour):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def project_settings(template, colours, plate_count):
-    """the template's settings with one filament slot per colour, each a
-    copy of the template's first filament"""
+def materials_of(settings):
+    """the template's materials (its filaments' types, lower case), the
+    first filament's first"""
+    types = [t.lower() for t in settings['filament_type']]
+    return list(dict.fromkeys(types))
+
+
+def project_settings(template, filaments, plate_count):
+    """the template's settings with one filament slot per (colour,
+    material), each a copy of the template's first filament of that
+    material"""
     settings = json.loads(template)
     n = len(settings['filament_colour'])
     if n < 2:
         fail('the template must have at least two filaments (its per-filament settings are '
              'the lists as long as its filament list)')
+    types = [t.lower() for t in settings['filament_type']]
+    sources = [types.index(material) for _, material in filaments]
     for key, value in settings.items():
         if isinstance(value, list) and len(value) == n and not key.startswith('machine_'):
-            settings[key] = [value[0]] * len(colours)
-    hexes = [COLOURS[c] for c in colours]
+            settings[key] = [value[i] for i in sources]
+    hexes = [COLOURS[c] for c, _ in filaments]
     settings['filament_colour'] = hexes
     settings['flush_volumes_matrix'] = [
-        '0' if a == b else str(round(150 + 550 * max(0.0, luminance(b) - luminance(a))))
-        for a in hexes for b in hexes]
+        '0' if i == j else str(round(150 + 550 * max(0.0, luminance(b) - luminance(a))))
+        for i, a in enumerate(hexes) for j, b in enumerate(hexes)]
     vector = settings.get('flush_volumes_vector', ['140', '140'])
-    settings['flush_volumes_vector'] = vector[:2] * len(colours)
+    settings['flush_volumes_vector'] = vector[:2] * len(filaments)
     # The Kobra 3 V2 profile has 0 for the filament cutter's retraction (a
     # Bambu Studio setting; the Kobra has no cutter and it is off, but the
     # slicer still checks its range, 10 to 18 mm, and refuses 0)
@@ -277,7 +298,7 @@ def mesh_xml(triangles):
 def write(out, plates, template_zip, application, settings):
     files = {}
     objects = [(obj, p, x, y) for p, (_, items) in enumerate(plates) for obj, x, y in items]
-    filaments = sorted({c for colours, _ in plates for c in colours}, key=list(COLOURS).index)
+    filaments = settings['filaments']
     # Slicer 2's plates map the filaments onto nozzles: the template's mode,
     # every filament on the one nozzle
     m = re.search(r'<metadata key="filament_map_mode" value="([^"]*)"/>',
@@ -295,7 +316,7 @@ def write(out, plates, template_zip, application, settings):
     for n, (obj, p, x, y) in enumerate(objects):
         path = f'/3D/Objects/object_{n + 1}.model'
         sub, components, parts = [], [], []
-        for part, colour, triangles in obj.parts:
+        for part, filament, triangles in obj.parts:
             pid = next_id
             next_id += 1
             sub.append(f'  <object id="{pid}" p:UUID="{uid(obj.name, part)}" type="model">\n'
@@ -306,7 +327,7 @@ def write(out, plates, template_zip, application, settings):
             parts.append(f'    <part id="{pid}" subtype="normal_part">\n'
                          f'      <metadata key="name" value="{esc(part)}"/>\n'
                          '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
-                         f'      <metadata key="extruder" value="{slot[colour]}"/>\n'
+                         f'      <metadata key="extruder" value="{slot[filament]}"/>\n'
                          '    </part>\n')
         files[path.lstrip('/')] = (header + ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
                                    ' <resources>\n' + ''.join(sub) + ' </resources>\n <build/>\n</model>\n')
@@ -322,7 +343,7 @@ def write(out, plates, template_zip, application, settings):
         extra = ''.join(f'    <metadata key="{esc(k)}" value="{esc(v)}"/>\n' for k, v in obj.settings.items())
         config.append(f'  <object id="{oid}">\n'
                       f'    <metadata key="name" value="{esc(obj.name)}"/>\n'
-                      f'    <metadata key="extruder" value="{slot[obj.colour]}"/>\n'
+                      f'    <metadata key="extruder" value="{slot[obj.filament]}"/>\n'
                       + extra + ''.join(parts) + '  </object>\n')
         assemble.append(f'   <assemble_item object_id="{oid}" instance_id="0" '
                         f'transform="{transform}" offset="0 0 0" />\n')
@@ -344,7 +365,7 @@ def write(out, plates, template_zip, application, settings):
         f' <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="{MODEL_TYPE}"/>\n'
         '</Relationships>\n')
     plate_xml = []
-    for p, (colours, items) in enumerate(plates):
+    for p, (_, items) in enumerate(plates):
         name = ', '.join(obj.label for obj, _, _ in items)
         instances = ''.join(
             '    <model_instance>\n'
@@ -388,13 +409,15 @@ def main():
         corners = [tuple(float(c) for c in p.split('x')) for p in base['printable_area']]
         bed = (max(c[0] for c in corners), max(c[1] for c in corners))
         height = float(base['printable_height'])
-        objects = make_objects(scad, Path(out).parent)
+        materials = materials_of(base)
+        objects = make_objects(scad, Path(out).parent, materials)
         plates = arrange(objects, bed, height)
-        colours = sorted({c for o in objects for c in o.colours()}, key=list(COLOURS).index)
-        project = project_settings(template_settings, colours, len(plates))
-        write(out, plates, t, application, {'bed': bed, 'project': project})
+        filaments = sorted({f for o in objects for f in o.filaments()},
+                           key=lambda f: (list(COLOURS).index(f[0]), materials.index(f[1])))
+        project = project_settings(template_settings, filaments, len(plates))
+        write(out, plates, t, application, {'bed': bed, 'project': project, 'filaments': filaments})
     print(f'Made {out}: {len(objects)} objects on {len(plates)} plates, '
-          f'filaments {", ".join(colours)}')
+          f'filaments {", ".join(" ".join(f) for f in filaments)}')
 
 
 if __name__ == '__main__':

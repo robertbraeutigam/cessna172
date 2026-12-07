@@ -230,11 +230,12 @@ target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
 	@touch $@
 
 # Slicer projects: "<statement> // Make module <name> [<colour>]
-# [<key>=<value> ...]": slicer/project.py puts the file's STLs on plates in
-# target/<file>.project.3mf, with the printer, process and filament
-# settings of slicer/template.3mf (a project saved in Anycubic Slicer
-# Next); <name>_<colour> modules are parts of <name>'s object in that
-# filament, <key>=<value> the slicer's settings for the object
+# [<material>] [<key>=<value> ...]": slicer/project.py puts the file's
+# STLs on plates in target/<file>.project.3mf, with the printer, process
+# and filament settings of slicer/template.3mf (a project saved in
+# Anycubic Slicer Next); <name>_<colour> modules are parts of <name>'s
+# object in that filament, <material> a filament type of the template
+# (pla, petg), <key>=<value> the slicer's settings for the object
 target/%.project.3mf: target/% ../slicer/project.py ../slicer/template.3mf
 	@echo "Making slicer project $@"
 	@python3 -I ../slicer/project.py $*.scad ../slicer/template.3mf $@

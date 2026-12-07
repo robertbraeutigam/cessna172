@@ -60,7 +60,7 @@ Directories:
 - `viewer/` — not a component: the three.js 3D viewer page and `glb.py`.
 - `slicer/` — not a component: `project.py` makes the slicer projects,
   `template.3mf` (a project saved in Anycubic Slicer Next) gives their
-  printer, process and filament settings.
+  printer, process and filament settings (a filament of each material).
 - `frame/` — aluminium 2020 extrusion frame and panel sheets, no printed
   parts; `frame.scad` makes the complete cockpit views and the cut list.
 
@@ -110,7 +110,7 @@ backend). Targets: `make`, `models`, `views`, `parts`, `projects`, `target/<file
 
 Marker comments, on the single line holding the whole statement; the name
 is one word and the marker is the last thing on the line:
-- `// Make module <name> [<colour>] [<key>=<value> ...]` — STL
+- `// Make module <name> [<colour>] [<material>] [<key>=<value> ...]` — STL
   `target/<file>_<name>.stl` of that line alone. A leading `//` does not
   disable it (it only hides it from the GUI); remove the marker to stop
   building it. Files without modules render whole, unless they only have
@@ -118,9 +118,10 @@ is one word and the marker is the last thing on the line:
   `target/<file>.project.3mf`: `<name>` prints in `<colour>` (black if
   none; `slicer/project.py`'s `COLOURS`), `<name>_<colour>` is a part of
   `<name>`'s object in that filament (so a coloured part's name ends in
-  its colour), and `<key>=<value>` are the slicer's settings for the
-  object (as its `project_settings.config` names them). Keep colours and
-  settings in step with the page's print notes.
+  its colour), `<material>` is a filament type of the template (`pla`,
+  the default, or `petg`) and `<key>=<value>` are the slicer's settings
+  for the object (as its `project_settings.config` names them). Keep
+  colours, materials and settings in step with the page's print notes.
 - `// Ignore module` — never rendered (reference geometry).
 - `// Make print <name> [<colour>,...]` — 2D, A4 PDF 1:1; with colours
   each layer is drawn with `print_color` set (`ink()`) and overlaid in
