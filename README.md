@@ -110,8 +110,8 @@ prints [qpdf](https://qpdf.sourceforge.io/). Output goes to `target/`.
 - **Lettering** is a second print in white filament, standing out of the
   face.
 - **Slicer projects**: `<file>.project.3mf` opens in Anycubic Slicer
-  Next (or Orca Slicer) with every STL of the file on plates, one plate
-  per set of filaments, each part a filament in its colour (the
+  Next (or Orca Slicer) with every part of the file on a plate of its
+  own, named by it, each a filament in its colour (the
   lettering's white part already in its face), and the printer, process
   and filament settings of [`slicer/template.3mf`](slicer/template.3mf)
   (the 0.20 mm standard profile for the Kobra 3 V2). To change them,
@@ -119,7 +119,7 @@ prints [qpdf](https://qpdf.sourceforge.io/). Output goes to `target/`.
   part that needs more (supports, walls, infill) carries the slicer's
   settings on its STL's marker, see
   [`slicer/project.py`](slicer/project.py). Parts printed more than once
-  are on the plate once: copy them in the slicer.
+  are on their plate once: copy them in the slicer.
 
 ## Connections
 

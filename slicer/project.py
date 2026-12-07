@@ -26,13 +26,10 @@ Each colour used gets a filament slot, a copy of the template's first
 filament (its type and profile) in that colour, in COLOURS' order; the
 slicer (or the printer's ACE) maps them onto the loaded spools. The flush
 volumes between them are estimates from their lightness (the slicer can
-recompute them). Objects are grouped onto plates by the set of filaments
-they print with (a plate is one print job with one set of spools), the
-biggest first, each placed at the lowest free spot (rotated 90 degrees
-only if it does not fit otherwise); a plate with more than one filament
-keeps the corner of the wipe tower free; a part that fits the bed only
-without the margin goes on a plate of its own, centred. Only the standard
-library.
+recompute them). Every object is on a plate of its own, named by it, in
+the markers' order, centred (rotated 90 degrees only if it does not fit
+otherwise); one with more than one filament clear of the wipe tower's
+corner. Only the standard library.
 """
 
 import json
@@ -63,7 +60,6 @@ COLOURS = {
 DEFAULT_COLOUR = 'black'
 
 BED_MARGIN = 8       # mm free around the bed's edge (the brim)
-SPACING = 10         # mm between objects (two brims)
 TOWER_FREE = (0, 170, 75, 255)  # x0, y0, x1, y1: the wipe tower's corner, plates with several filaments
 
 NS_CORE = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
@@ -116,8 +112,8 @@ def read_stl(path):
 class Object:
     """An object on the plate: parts [(name, colour, triangles)] in place"""
 
-    def __init__(self, name, colour, settings):
-        self.name, self.settings, self.parts = name, settings, []
+    def __init__(self, name, label, colour, settings):
+        self.name, self.label, self.settings, self.parts = name, label, settings, []
         self.colour = colour
 
     def add(self, name, colour, triangles):
@@ -156,7 +152,7 @@ def make_objects(scad, target):
         stl = target / f'{stem}.stl'
         if not stl.exists():
             fail(f'{stl} is missing (make the model first)')
-        obj = Object(stem, DEFAULT_COLOUR, {})
+        obj = Object(stem, stem, DEFAULT_COLOUR, {})
         obj.add(stem, DEFAULT_COLOUR, read_stl(stl))
         return [obj]
     names = {name for name, _, _ in modules}
@@ -165,7 +161,7 @@ def make_objects(scad, target):
         base, _, suffix = name.rpartition('_')
         if base in names and suffix in COLOURS:
             continue
-        objects[name] = Object(f'{stem}_{name}', colour or DEFAULT_COLOUR, settings)
+        objects[name] = Object(f'{stem}_{name}', name, colour or DEFAULT_COLOUR, settings)
     for name, colour, settings in modules:
         stl = target / f'{stem}_{name}.stl'
         if not stl.exists():
@@ -182,74 +178,32 @@ def make_objects(scad, target):
     return list(objects.values())
 
 
-def free(rect, placed, blocked):
-    x0, y0, x1, y1 = rect
-    for b in placed:
-        if x0 < b[2] + SPACING and b[0] < x1 + SPACING and y0 < b[3] + SPACING and b[1] < y1 + SPACING:
-            return False
-    for b in blocked:
-        if x0 < b[2] and b[0] < x1 and y0 < b[3] and b[1] < y1:
-            return False
-    return True
-
-
-def place(size, placed, blocked, bed):
-    """the lowest, then leftmost free (x0, y0) for a footprint, or None"""
-    w, d = size
-    xs = {BED_MARGIN} | {r[2] + SPACING for r in placed} | {b[2] for b in blocked}
-    ys = {BED_MARGIN} | {r[3] + SPACING for r in placed} | {b[3] for b in blocked}
-    for y in sorted(ys):
-        for x in sorted(xs):
-            rect = (x, y, x + w, y + d)
-            if rect[2] <= bed[0] - BED_MARGIN and rect[3] <= bed[1] - BED_MARGIN \
-                    and free(rect, placed, blocked):
-                return x, y
-    return None
-
-
 def arrange(objects, bed, height):
-    """plates [(colours, [(object, x, y)])], x and y the footprint's centre"""
-    usable = bed  # a part that only fits without the margin goes alone, centred
+    """plates [(colours, [(object, x, y)])], one object each, x and y its
+    footprint's centre"""
+    plates = []
     for obj in objects:
         obj.settle(False)
         w, d, h = obj.size
         if h > height:
             fail(f'{obj.name} is {h:.1f} mm high, the printer prints {height:.0f} mm')
-        if w > usable[0] or d > usable[1]:
-            if d <= usable[0] and w <= usable[1]:
+        if w > bed[0] or d > bed[1]:
+            if d <= bed[0] and w <= bed[1]:
                 obj.settle(True)
+                w, d, h = obj.size
             else:
                 fail(f'{obj.name} is {w:.1f} x {d:.1f} mm, it does not fit the bed')
-    groups = {}
-    for obj in objects:
-        groups.setdefault(obj.colours(), []).append(obj)
-
-    def group_key(colours):
-        return (len(colours), sorted(list(COLOURS).index(c) for c in colours))
-    plates = []
-    for colours in sorted(groups, key=group_key):
-        blocked = [TOWER_FREE] if len(colours) > 1 else []
-        todo = sorted(groups[colours], key=lambda o: -o.size[0] * o.size[1])
-        current = []
-        for obj in todo:
-            for attempt in (current, []):
-                spot = place(obj.size[:2], [r for _, r in attempt], blocked, bed)
-                if spot is None and not attempt:
-                    spot = place(obj.size[:2], [], [], bed)  # too big beside the tower
-                if spot is None and not attempt:  # too big for the margin
-                    spot = ((bed[0] - obj.size[0]) / 2, (bed[1] - obj.size[1]) / 2)
-                if spot is not None:
-                    if attempt is not current:
-                        if current:
-                            plates.append((colours, current))
-                        current = []
-                    x, y = spot
-                    current.append((obj, (x, y, x + obj.size[0], y + obj.size[1])))
+        x, y = bed[0] / 2, bed[1] / 2
+        if len(obj.colours()) > 1:
+            # clear of the wipe tower's corner: centred if it is, else
+            # into the opposite corner if that clears it
+            tx0, ty0, tx1, ty1 = TOWER_FREE
+            for cx, cy in ((x, y), (bed[0] - BED_MARGIN - w / 2, BED_MARGIN + d / 2)):
+                if cx - w / 2 >= tx1 or cy + d / 2 <= ty0:
+                    x, y = cx, cy
                     break
-        if current:
-            plates.append((colours, current))
-    return [(colours, [(obj, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2) for obj, r in items])
-            for colours, items in plates]
+        plates.append((obj.colours(), [(obj, x, y)]))
+    return plates
 
 
 def plate_origin(index, count, bed):
@@ -284,6 +238,12 @@ def project_settings(template, colours, plate_count):
         for a in hexes for b in hexes]
     vector = settings.get('flush_volumes_vector', ['140', '140'])
     settings['flush_volumes_vector'] = vector[:2] * len(colours)
+    # The Kobra 3 V2 profile has 0 for the filament cutter's retraction (a
+    # Bambu Studio setting; the Kobra has no cutter and it is off, but the
+    # slicer still checks its range, 10 to 18 mm, and refuses 0)
+    for key in ('retraction_distances_when_cut', 'filament_retraction_distances_when_cut'):
+        if isinstance(settings.get(key), list):
+            settings[key] = [v if v == 'nil' or 10 <= float(v) <= 18 else '18' for v in settings[key]]
     for key in ('wipe_tower_x', 'wipe_tower_y'):
         if isinstance(settings.get(key), list) and settings[key]:
             settings[key] = settings[key][:1] * plate_count
@@ -378,7 +338,7 @@ def write(out, plates, template_zip, application, settings):
         '</Relationships>\n')
     plate_xml = []
     for p, (colours, items) in enumerate(plates):
-        name = ' + '.join(c for c in filaments if c in colours)
+        name = ', '.join(obj.label for obj, _, _ in items)
         instances = ''.join(
             '    <model_instance>\n'
             f'      <metadata key="object_id" value="{obj.oid}"/>\n'
