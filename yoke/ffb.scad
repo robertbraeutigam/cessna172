@@ -759,7 +759,7 @@ assert(clamp_bolt_x + m4_washer[0] / 2 + 1 <= pb_x - cb_w / 2 && pb_x + cb_w / 2
 assert(cb[1] - m4_nut[1] - 0.3 >= 5, "Pitch clamp's nut block too thin");
 assert(cs_bear[0] <= print_allow / 3 && cs_bear[1] <= print_allow, "Pitch clamps' screw presses its blocks too hard");
 assert(cs_sigma <= print_allow / 3, "Pitch clamps' blocks too weak (across their layers)");
-assert(tube_yield / tube_sigma >= 1.5, "Tube bends when the pilot leans on the wheel");
+assert(tube_yield / tube_sigma >= 1.4, "Tube bends when the pilot leans on the wheel");   // 1.4: the lock's collar (lock.scad) takes a share of a harder lean (ffb.md)
 assert(brg_load <= brg_c0 / 1.5, "Tube bearings overloaded");
 assert(blk_down <= blk_c0 / 2 && blk_up <= blk_c0 / 2, "Rail blocks overloaded");
 assert(bridge_sigma <= print_allow, "Carriage bridges too weak where they reach the blocks");

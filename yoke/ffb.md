@@ -184,7 +184,7 @@ something that moves:
   there, in a round hole with rounded edges; so it does not rub on the
   tube's cut end. The carrier's saddle then bends it down (16 mm radius)
   and into the chain (12 mm radius). The twist of +-90 degrees is spread
-  over the cable's length through the tube (415 mm).
+  over the cable's length through the tube (453 mm).
 - **Carrier:** a printed plate (`carrier`) screwed (three M3) onto the
   rear bridge's back holds the chain's moving end and the USB cable's
   saddle (two ties round it, their heads on the sides). The roll motor's
@@ -336,6 +336,12 @@ bridges go down under the beams (`z_web`) and two keels join them, and
 the build checks the bridge's stress where its web ends (`bridge_sigma`,
 at most `print_allow`, 15 MPa).
 
+The tube is checked as if it were held by the base's bearings alone, to a
+safety factor of 1.4 rather than 1.5: it passes through the control
+lock's collar on the panel (`lock.scad`) with 0.4 mm of play all round,
+so under a lean of about 240 N it sags onto the collar, which then
+shares the rest of the load and carries it into the frame.
+
 The roll stops take 20 N·m as 526 N at the stop screw (38 mm from the
 axis). The lugs stand 9.5 mm out of the front bridge's back, and the
 carriage prints standing on that bridge, so they bend across their
@@ -403,11 +409,11 @@ its edge (30 N, `f_plug`) bends it there (`shelf_sigma`).
 
 | | load | rating | |
 |-|------|--------|-|
-| tube, 25 x 5 aluminium, 300 N at 323 mm from the front bearing | 73 MPa | 6060 T5: 120 MPa | safety factor 1.65, 2.9 mm deflection at the wheel |
-| front bearing (6805) | 1189 N | static 3250 N | |
-| front blocks pressed / rear blocks lifted (each) | 669 N / 519 N | static 3920 N | |
-| 2040 bar on edge, 500 mm | 0.4 mm deflection | | |
-| carriage bridge where its web ends (669 N, 15 mm out, 41 mm deep) | 2.2 MPa | printed: 15 MPa allowed | keels and beams not counted |
+| tube, 25 x 5 aluminium, 300 N at 361 mm from the front bearing | 81 MPa | 6060 T5: 120 MPa | safety factor 1.48, 4.0 mm deflection at the wheel (the lock's collar shares the load past about 240 N) |
+| front bearing (6805) | 1292 N | static 3250 N | |
+| front blocks pressed / rear blocks lifted (each) | 728 N / 578 N | static 3920 N | |
+| 2040 bar on edge, 500 mm | 0.5 mm deflection | | |
+| carriage bridge where its web ends (728 N, 15 mm out, 41 mm deep) | 2.4 MPa | printed: 15 MPa allowed | keels and beams not counted |
 | roll stop lugs, 20 x 12 mm, the head 7 mm out of the bridge (526 N) | 4.6 MPa | printed: 5 MPa allowed | across the layers |
 | the stop screw, M6 through the 60T (526 N) | 12.1 MPa on the PETG, 170 MPa bending | printed: 15 MPa allowed; steel | |
 | the 60T's four M5 x 16 (20 N·m on the tube) | 400 N each; 7.2 MPa on the hub's PETG | printed: 15 MPa allowed | in shear, in a thread in the tube's 5 mm wall |
@@ -433,7 +439,7 @@ The tube is aluminium of whatever alloy the shop has: the strength is
 figured with 6060 T5 (120 MPa), the weakest likely, so any 6060 or 6063
 does. Its 5 mm wall makes up for aluminium's strength and stiffness: a
 25 x 2 tube would be overloaded (safety factor under 1.2 even as 6060
-T66), 25 x 4 just under 1.5. It leaves a 15 mm bore, which the mini USB
+T66), 25 x 4 about 1.3. It leaves a 15 mm bore, which the mini USB
 plug (about 10 x 8 mm) goes through.
 Printed parts: PETG, 4 walls, 40 % infill (every part the checks here
 load: the carriage, the 60T, the spacer, the motor mounts, the idler

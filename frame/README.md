@@ -83,7 +83,7 @@ checked), two corner brackets on each end: the pilot's pull and push
 and leaning on the wheel go through them into both rails. Its control
 tube (25 mm, `yoke_shaft_d`) comes through a round hole in the yoke sheet
 (`yoke_hole_d`, 32 mm), 65 mm above the desk (`yoke_shaft_z`) and 315 mm
-from the left edge. With the shaft in, the wheel is about 30 mm in front of the sheet
+from the left edge. With the shaft in, the wheel is about 70 mm in front of the sheet, its collar clear of the control lock
 (`yoke_reach`, checked). The column's height and the wheel are the
 Saitek yoke's. The Saitek itself stands at the desk edge with its clamps
 on the edge (their spines go down behind the sheet), where the front rail

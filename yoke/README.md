@@ -27,7 +27,7 @@ runs through it to the powered USB hub (see
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | aluminium round tube, 25 x 5 mm (any 6060/6063), 415 mm | control tube (`ffb.scad`'s `tube_len`) |
+| 1 | aluminium round tube, 25 x 5 mm (any 6060/6063), 453 mm | control tube (`ffb.scad`'s `tube_len`) |
 
 ---
 
