@@ -56,8 +56,10 @@ maker's logo.
   between COM3 and NAV1: the half holes of both edges make one column
   again, so the grid, and every switch under its cap, runs on. The
   pieces are screwed from the front onto a printed holder behind them,
-  ribs in the free columns between the buttons and at the ends and a
-  spine along the bottom edge, all clear of the pins; its end ribs go
+  ribs in the free columns between the buttons and at the ends, a
+  spine along the bottom edge, all clear of the pins, and two beams
+  joining the ribs at the back (at the top and in the middle, 4 mm off
+  the board for the solder; the jumper wires leave between them); its end ribs go
   onto the two end bosses with the board. A press in the middle then
   bends the holder, not the thin board, and nothing of the split shows
   on the face. Behind them, in rails on the floor like the KX155's driver

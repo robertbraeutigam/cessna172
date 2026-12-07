@@ -39,7 +39,9 @@
 //   from the front onto a printed holder behind them: ribs in the free
 //   columns between the buttons and at the ends, a spine along the bottom
 //   edge, all clear of the pins (the GND wire through a notch in the
-//   ribs). The holder's end ribs go onto the end bosses with the board,
+//   ribs), beams joining the ribs at the back, at the top and in the
+//   middle, standing off the board for the solder (the jumpers leave
+//   between them). The holder's end ribs go onto the end bosses with the board,
 //   so a press in the middle bends the holder, not the board. Like every unit,
 //   the audio panel has its own MobiFlight board:
 //   an Arduino Nano on the logic board, a perfboard in rails on the
@@ -218,6 +220,8 @@ pb_sheet = [90, 70];         // the perfboards bought: every board is cut from o
 bt_cut_gap = 2;              // the pieces meet in the gap after this button (COM3)
 hd_clear = 1.3;              // holder to a pin's hole (its solder joint)
 hd_notch = [3.5, 2.5];       // the GND wire's notch in the inner ribs, at the board: height, depth
+hd_standoff = 4;             // the beams behind the board: solder, lead ends and the jumpers soldered on pass under them
+hd_beam = 4;                 // the top and middle beams' height
 hd_pad = 4;                  // end ribs: under the screw's head, the counterbore from the back
 hd_head = [3.8, 1.6];        // M2 pan head: diameter, height
 hd_screw = 6;                // M2 self tapping from the front, through the board into a rib
@@ -619,7 +623,8 @@ module mic_pointer(over = 0) {
 }
 
 // The button board's holder, installed: ribs and spine from the board's
-// back to before the logic board's rails; pilots for the front screws in
+// back to before the logic board's rails, the beams hd_standoff behind
+// the board; pilots for the front screws in
 // the inner ribs, the end ribs' screws through to the bosses (their heads
 // in counterbores from the back); a notch in the inner ribs at the board
 // for the GND wire. Printed on its back
@@ -630,6 +635,9 @@ module holder() {
             cube([bt_board_x[1] - bt_board_x[0], hd_y1 - hd_y0, hd_spine_z1 - board_z[0]]);
          for (r = hd_ribs)
             translate([r[0], hd_y0, board_z[0]]) cube([r[1] - r[0], hd_y1 - hd_y0, board_z[1] - board_z[0]]);
+         for (b = hd_beams)
+            translate([bt_board_x[0], hd_y0 + hd_standoff, b[0]])
+               cube([bt_board_x[1] - bt_board_x[0], hd_y1 - hd_y0 - hd_standoff, b[1] - b[0]]);
       }
       for (i = [1 : len(hd_ribs) - 2])
          translate([hd_ribs[i][0] - 1, hd_y0 - 1, hd_notch_z - hd_notch.x / 2])
@@ -754,7 +762,7 @@ bt_screws = [[0, 5], [bt_g[1] - 1, 5]];
 mk_screws = [[mk_g[1] - 2, 0], [mk_g[1] - 2, mk_g[2] - 1]];
 bosses = concat([for (h = mk_screws) pb_pos(mk_g, h)], [for (h = bt_screws) pb_pos(bt_g, h)]);
 // The holder: from the board's back to just before the logic board's
-// rails; its ribs [x0, x1] behind the free columns between the buttons
+// rails, beams joining the ribs at the back; its ribs [x0, x1] behind the free columns between the buttons
 // (the middle column's x gap_xs) and at the board's ends (on the end
 // bosses), clear of the pins' holes; its spine along the bottom edge, up
 // to under the lowest pins. Screws from the front into the ribs, in the
@@ -769,6 +777,10 @@ hd_y0 = board_y + board_t;
 hd_y1 = lg_y0 - 1;
 hd_spine_z1 = btn_zs[1] + bar_dz - hd_clear;   // under the lower bar LEDs' row
 hd_notch_z = btn_zs[0] + tact_dz - pb;      // the upper switches' GND pins' row
+// Beams along the back, joining the ribs: [z0, z1], at the top edge and
+// in the screws' row; the jumpers leave between them and the spine
+hd_beams = [[board_z[1] - hd_beam, board_z[1]],
+            let (z = pb_pos(bt_g, bt_screws[0]).y) [z - hd_beam / 2, z + hd_beam / 2]];
 hd_screws = [for (i = [0 : 3]) if (i != bt_cut_gap) pb_h(bt_g, [gap_xs[i], pb_pos(bt_g, bt_screws[0]).y])];
 // The two pieces [x0, x1] and their screws (holes): the end boss's and the ribs'
 bt_pieces = [[bt_board_x[0], cut_x], [cut_x, bt_board_x[1]]];
@@ -886,6 +898,8 @@ for (b = [bosses[2], bosses[3]]) {
 assert(hd_end_screw - hd_pad - board_t >= 3.5 && hd_end_screw - hd_pad - board_t <= board_y - plate_t - 2 - 0.3, "End screws do not fit their bosses");
 assert(hd_screw - board_t >= 3.5 && hd_screw - board_t + 0.5 <= hd_y1 - hd_y0, "Front screws do not fit the ribs");
 assert(board_y - hd_head[1] >= btn_y1 + 1, "Front screw heads hit the button flanges");
+assert(hd_standoff >= 3.5 && hd_y1 - hd_y0 - hd_standoff >= 5, "Holder beams too close to the board or too thin");
+assert(hd_beams[1][0] - hd_spine_z1 >= 6 && hd_beams[0][0] - hd_beams[1][1] >= 6, "No room between the holder's beams for the jumpers");
 assert(hd_notch_z + hd_notch.x / 2 <= board_z[1] - 1 && hd_notch.y <= hd_y1 - hd_y0 - 3, "Holder notches do not fit");
 assert(hd_y1 - hd_y0 <= bed.y && bt_board_x[1] - bt_board_x[0] <= bed.x, "Holder does not fit the bed");
 pb_screw_checks("Marker board", mk_g, mk_parts, mk_screws, [mk_board_x[0], board_z[0], mk_board_x[1], board_z[1]]);
