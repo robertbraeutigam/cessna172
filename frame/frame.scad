@@ -683,6 +683,7 @@ module throttle_view() {
 //sheet_part(); // Make part sheets 0,0,0
 //compass_at(); // Make part compass 0,0,200 compass/compass
 //wheel_at(); // Make part yoke 0,-350,0 yoke/yoke
+//lock_at(); // Make part control_lock 0,-150,0 yoke/lock
 //ffb_at(); // Make part force_feedback_base 0,0,300 yoke/ffb
 //psu_at(); // Make part power_supply 0,0,150 yoke/psu
 //stack_unit_at(0); // Make part audio_panel 0,-250,0 radio/kma26
