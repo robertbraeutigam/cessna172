@@ -33,7 +33,7 @@
 //   out towards the pilot (head_bulge), which the flat shells can not.
 // - The control tube (bought aluminium tube, ffb.scad's) goes into a collar, a separate
 //   print that is bolted onto the front of the hub with 4 M4 (nuts inside)
-//   and holds the tube with four short M4 screws (two pairs at right
+//   and holds the tube with four short M5 screws (two pairs at right
 //   angles), each in a thread tapped in the tube's near wall, so nothing
 //   crosses the bore (the USB cable); the tube's end stands on the hub's
 //   front, the cable goes through a hole there.
@@ -60,13 +60,13 @@
 //   socket head (thumb rests), 1x M3x8 button head self tapping (the Nano's
 //   keeper),
 //   4x M4x20 + nuts + washers (collar onto the hub),
-//   4x M4x8 (into threads in the tube's wall)
+//   4x M5x12 (into threads in the tube's wall)
 //
 // Assembly: screw the thumb rests onto the heads,
 // put the buttons and the rocker into the heads (nuts inside),
 // solder a wire pair to each. Bolt the collar onto the front center
 // piece (nuts inside), push the tube into the collar up to the hub, drill
-// it through the collar's side holes (3.3 mm, through both walls), tap M4,
+// it through the collar's side holes (4.2 mm, through both walls), tap M5,
 // screw the four screws in; push the USB cable through the tube. Lay the back pieces face down side by side, push the head wires down
 // the arms and along the bar, solder them to the Nano, drop it into its
 // holder, screw the keeper on, plug the cable in. Put the front pieces on (lips in) and screw them
@@ -155,17 +155,27 @@ tube_clear = 0.3;
 cable_hole = tube_od - 2 * tube_wall;  // through the hub front
 collar_flange = [64, 6];     // diameter, thickness
 collar_len = 45;             // from the hub front
-collar_wall = 6;
-collar_bolt_r = 25.5;        // 4x M4 onto the hub
+collar_wall = 8.5;           // round the tube: room for the tube screws' heads to seat deep
+collar_fillet = 3;           // the socket's foot on the flange: this much wider
+collar_bolt_r = 27.5;         // 4x M4 onto the hub
 collar_pad = 3;              // hub front wall thickened inside for them
 m4_clear = 4.3;
 m4_head = [7.5, 4];
 m4_nut = [7, 3.2];           // across flats, thickness
+m5_clear = 5.3;
+m5_head = [8.5, 5];          // socket head: diameter, height
 cross_bolt_y = [16, 37];     // the tube's screws from the hub front: a pair along x, a pair along z
-tube_screw = [4, 8];         // M4 x 8, in a thread tapped in the tube's wall (3.3 mm drill)
+tube_screw = [5, 12];        // M5 x 12, in a thread tapped in the tube's wall (4.2 mm drill), as the base's 60T
 tube_screw_short = 0.3;      // its end short of the bore
 tube_screw_tip = tube_od / 2 - tube_wall + tube_screw_short;   // their ends from the axis
 tube_screw_seat = tube_screw_tip + tube_screw[1];              // their heads' seats
+// The collar carries the wheel's torque into the tube through the four
+// screws: at most t_stop, the pilot's hand against the base's roll stops
+// (ffb.scad's, as its print_allow: the collar is PETG, 4 walls, 40 %).
+// Each screw presses the collar's PETG round it from the tube to its
+// head's seat (collar_bear), as the 60T's do its hub (ffb.scad seat_bear)
+t_stop = 20;                 // N.m, ffb.scad's
+print_allow = 15;            // MPa, ffb.scad's
 
 // --- PTT, MEASURE: 12 mm momentary push button ---
 ptt = [true, true];          // left, right head
@@ -271,12 +281,15 @@ function yoke_nano_pin(name) = let(p = nano_pin(name)) [-p.x, nano_zc + p.y];
 collar_bore = tube_od + tube_clear;
 collar_od = tube_od + 2 * collar_wall;
 collar_bolts = [for (a = [45 : 90 : 315]) [0, z_shaft] + collar_bolt_r * [cos(a), sin(a)]];
+collar_screw_force = t_stop / (tube_od / 2000) / 4;    // each tube screw, N
+collar_bear = collar_screw_force / (tube_screw[0] * (tube_screw_seat - collar_bore / 2));   // MPa
 
 center_fwd_size = [2 * xs_fwd, hub_top.y];
 horn_aft_size = [x_max - xs_aft, z_arm];
 
 echo(yoke_size = [2 * x_max, yoke_d + head_bulge, arm_pt(head.y, arm_w / 2).y], center_fwd = center_fwd_size,
-     horn_aft = horn_aft_size, screws = len(bosses));
+     horn_aft = horn_aft_size, screws = len(bosses),
+     collar_screws = str(collar_screw_force, " N each, ", collar_bear, " MPa on the collar"));
 
 // --- Checks ---
 assert(edge_r - wall >= 2 && edge_r <= round, "Edge radius does not fit the shape");
@@ -321,11 +334,12 @@ for (p = thumb_screws())
 // hub: collar, cable, Nano
 assert(z_shaft + collar_flange.x / 2 <= hub_top.y - round - 2 &&
        collar_flange.x / 2 + wall <= hub_hw(z_shaft + collar_flange.x / 2), "Collar flange does not fit the hub");
-assert(collar_bolt_r - m4_head.x / 2 >= collar_od / 2 + 1.5 && collar_bolt_r + m4_head.x / 2 <= collar_flange.x / 2,
+assert(collar_bolt_r - m4_head.x / 2 >= (collar_od + collar_fillet) / 2 + 1 && collar_bolt_r + m4_head.x / 2 <= collar_flange.x / 2,
        "Collar bolts do not fit the flange");
 assert(min([for (b = bosses, c = collar_bolts) norm(b - c)]) >= boss_d / 2 + m4_nut.x, "Collar nuts run into the bosses");
 assert(cable_hole < tube_od - 1, "The tube does not stand on the hub front");
 assert(tube_screw_short > 0 && tube_screw_short <= tube_wall - 1.2, "Tube screws: too little thread in the tube's wall, or in the bore");
+assert(collar_bear <= print_allow, "The tube screws press the collar too hard");
 assert(tube_screw_seat >= collar_bore / 2 + 3 && tube_screw_seat <= collar_od / 2 - 1, "Tube screws' heads do not seat in the collar");
 assert(nano_box[0] >= -(hub_hw(hub_z0) - wall - edge_r) && nano_box[1] >= bar_bottom(nano_box[2]) + wall + edge_r,
        "Nano does not fit the hub and the bar");
@@ -666,7 +680,7 @@ module collar() render() {
                cylinder(d = collar_flange.x, h = collar_flange.y, $fn = 96);
                cylinder(d = collar_od, h = collar_len, $fn = 96);
                translate([0, 0, collar_flange.y - 0.01])
-                  cylinder(d1 = collar_od + 10, d2 = collar_od, h = 6, $fn = 96);
+                  cylinder(d1 = collar_od + collar_fillet, d2 = collar_od, h = 6, $fn = 96);
             }
             translate([0, 0, -1])
                cylinder(d = collar_bore, h = collar_len + 2, $fn = 96);
@@ -675,14 +689,14 @@ module collar() render() {
                   translate([collar_bolt_r, 0, -1])
                      cylinder(d = m4_clear, h = collar_flange.y + 10);
             // the tube's screws: from either side, heads sunk (the hole
-            // guides the 3.3 mm drill through both walls)
+            // guides the 4.2 mm drill through both walls)
             for (i = [0, 1], m = [0, 1])
                translate([0, 0, cross_bolt_y[i]])
                   rotate([0, 0, i * 90 + m * 180])
                      rotate([0, 90, 0]) {
-                        cylinder(d = m4_clear, h = collar_od);
+                        cylinder(d = m5_clear, h = collar_od);
                         translate([0, 0, tube_screw_seat])
-                           cylinder(d = m4_head.x + 0.5, h = collar_od);
+                           cylinder(d = m5_head.x + 0.5, h = collar_od);
                      }
             translate([0, collar_flange.x / 2 - 4, -0.01])
                mirror([1, 0, 0])
@@ -821,8 +835,8 @@ module collar_bolts_part() {
          translate([0, y_fwd + cross_bolt_y[i], z_shaft])
             rotate([0, i * 90 + m * 180, 0])
                rotate([0, 90, 0]) {
-                  translate([0, 0, tube_screw_tip]) cylinder(d = 4, h = tube_screw[1]);
-                  translate([0, 0, tube_screw_seat]) cylinder(d = m4_head.x, h = m4_head.y);
+                  translate([0, 0, tube_screw_tip]) cylinder(d = tube_screw[0], h = tube_screw[1]);
+                  translate([0, 0, tube_screw_seat]) cylinder(d = m5_head.x, h = m5_head.y);
                }
    }
 }
@@ -883,18 +897,18 @@ module exploded_view(e = explode) {
    }
 }
 
-print_fwd() center_fwd(); // Make module center_fwd
+print_fwd() center_fwd(); // Make module center_fwd wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
 nano_holder_keeper(print = true); // Make module nano_keeper
-print_aft() center_aft(); // Make module center_aft
-print_fwd() horn_fwd(-1); // Make module horn_fwd_left
-print_fwd() horn_fwd(1); // Make module horn_fwd_right
-print_aft() horn_aft(-1); // Make module horn_aft_left
-print_aft() horn_aft(1); // Make module horn_aft_right
-print_head(-1) head(-1); // Make module head_left
-print_head(1) head(1); // Make module head_right
+print_aft() center_aft(); // Make module center_aft wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
+print_fwd() horn_fwd(-1); // Make module horn_fwd_left wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
+print_fwd() horn_fwd(1); // Make module horn_fwd_right wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
+print_aft() horn_aft(-1); // Make module horn_aft_left wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
+print_aft() horn_aft(1); // Make module horn_aft_right wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
+print_head(-1) head(-1); // Make module head_left wall_loops=4 sparse_infill_density=40%
+print_head(1) head(1); // Make module head_right wall_loops=4 sparse_infill_density=40%
 mirror([1, 0, 0]) print_thumb() thumb_rest(); // Make module thumb_left
 print_thumb() thumb_rest(); // Make module thumb_right
-translate([0, 0, -y_fwd]) rotate([90, 0, 0]) translate([0, 0, -z_shaft]) collar(); // Make module collar
+translate([0, 0, -y_fwd]) rotate([90, 0, 0]) translate([0, 0, -z_shaft]) collar(); // Make module collar petg wall_loops=4 sparse_infill_density=40%
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
 // exploded, like exploded_view() (explode = 40); the Nano and the wiring

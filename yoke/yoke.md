@@ -75,9 +75,12 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   [Strength](ffb.md#strength)), 110 mm above the bar's bottom (`z_shaft`). Its end stands on
   the hub's front; a printed collar holds it, bolted onto the hub's front
   with 4 M4 (nuts inside, on a thickened wall), and holds the tube with
-  four M4 x 8 screws, two pairs at right angles, each in a thread tapped
+  four M5 x 12 screws, two pairs at right angles, each in a thread tapped
   in the tube's near wall, its end just short of the bore (heads sunk in
-  the collar). Nothing crosses the bore, so the plug passes through the
+  the collar). Like the base's 60T, the collar takes the wheel's torque
+  through them: 20 N·m by hand against the roll stops is 400 N on each
+  screw, about 11 MPa on the collar's PETG under it from the tube to
+  its head (15 MPa allowed, `collar_bear`). Nothing crosses the bore, so the plug passes through the
   tube and the cable never rubs on a bolt. The hub front has a 15 mm hole
   inside the tube for the cable.
 
@@ -116,6 +119,13 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 |------|-------|
 | `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `thumb_left/right`, `collar` |
 
+PLA, except the collar: PETG, 4 walls, 40 % infill, like the base's
+loaded parts, as it carries the wheel's whole load into the tube. The
+shells print with 3 walls and 6 top and bottom layers (their 2.5 mm
+walls and faces solid round the self tapping screws), the heads with 4
+walls and 40 % (the spigot into the arm is loaded across the layers).
+The slicer project has these settings.
+
 ## Hardware
 
 The control tube, which the wheel shares with the force feedback base, is
@@ -132,7 +142,7 @@ on the [Yoke](README.md#hardware) page.
 | 4 | M3 x 8 socket head screw | thumb rests |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
-| 4 | M4 x 8 socket head screw | the collar onto the tube (threads tapped in its wall) |
+| 4 | M5 x 12 socket head screw | the collar onto the tube (threads tapped in its wall) |
 
 **MEASURE:** the tube (`tube_od`, `tube_wall`), the buttons (`ptt_*`:
 hole, body length, nut size; the head's 2.5 mm top must be within their
@@ -150,8 +160,8 @@ plug zone); the Nano's and its holder's values are in
 2. Flash the Nano with MobiFlight (step 7), so it can be tested on the bench.
 3. Bolt the collar onto the front center piece (nuts inside), push the
    tube into the collar up to the hub, drill it through the collar's side
-   holes (3.3 mm, straight through both walls), tap the holes M4 and
-   screw the four M4 x 8 in (their ends stay just short of the bore).
+   holes (4.2 mm, straight through both walls), tap the holes M5 and
+   screw the four M5 x 12 in (their ends stay just short of the bore).
    Deburr the tube's back end inside. Push the USB cable through the
    tube.
 4. Lay the back pieces face down side by side. Push the head wires down
