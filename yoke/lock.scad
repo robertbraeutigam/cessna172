@@ -53,7 +53,8 @@ rail_y = ext + sheet_t;      // the desk part's front rail's front face behind t
 tube_od = 25;                // the control tube, 25 x 5 aluminium
 tube_wall = 5;
 tube_yield = 120;            // 6060 T5, the weakest likely, MPa (ffb.scad)
-wheel_hub = 32.5;            // the wheel's hub in front of the sheet, the tube all in (ffb.scad: wheel_y + yoke_hub, the frame's 2 ext + sheet_t)
+wheel_hub = 70;              // the wheel's hub in front of the sheet, the tube all in (ffb.scad: wheel_y + yoke_hub, the frame's 2 ext + sheet_t)
+yoke_collar = 45;            // the wheel's collar on the tube in front of its hub (yoke.scad collar_len)
 t_hold = 7.6;                // N.m: the base's roll peak (ffb.scad roll_peak)
 f_hold = 149;                // N: its pitch peak (pitch_peak)
 print_allow = 15;            // MPa, printed PETG in bending and bearing, short loads (ffb.scad)
@@ -147,9 +148,9 @@ assert(pin_petg <= print_allow && screw_bear <= print_allow && br_sigma <= print
 assert(pin_sigma <= 300, "Pin bends");
 assert(bolt_bear <= petg_hold, "The foot's M5 press its PETG too hard");
 assert(br_turn >= t_hold, "Bracket turns on the rail under the roll peak");
-// the collar: in front of the sheet, clear of the wheel's hub with the
-// tube all in; the pin's bore in the boss, behind the flange
-assert(col_l + 5 <= wheel_hub, "Collar in the wheel's way (the tube all in)");
+// the collar: in front of the sheet, clear of the wheel's collar with
+// the tube all in; the pin's bore in the boss, behind the flange
+assert(col_l + 5 <= wheel_hub - yoke_collar, "Collar in the wheel's collar's way (the tube all in)");
 assert(abs(pin_y) - pin_bore / 2 >= flange[1] + 1 && abs(pin_y) + pin_bore / 2 <= col_l - 2, "Pin's bore off the boss");
 assert(boss[0] / 2 - pin_bore / 2 >= 3, "Boss too thin round the pin");
 // the four M3: on the flange, clear of the ring and the boss, in the plate

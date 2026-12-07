@@ -130,8 +130,9 @@ ffb_bar = [20, 40];          // the yoke bars, 2040 on edge
 ffb_bar_dx = 85;             // their middles from the tube's axis
 ffb_bar_len = 500;           // from the front rail to the rear rail
 yoke_play = 5;               // housing to the crossbars
-yoke_reach = 100;            // housing front to the wheel's front, shaft in (spec: 380 deep) (view only)
+yoke_reach = 137.5;          // housing front to the wheel's front, shaft in: its collar clear of the lock's (ffb.scad wheel_y)
 yoke_wheel_t = 45;           // the wheel with its grips, front to back
+yoke_collar = 45;            // the wheel's collar on the tube in front of it (yoke.scad collar_len)
 yoke_wheel_w = 310;          // view only
 // Its 24 V supply (yoke/psu.scad): a printed box sitting on two 2020 bars
 // of the desk part in the right bay, under the radio stack: its long walls
@@ -606,6 +607,8 @@ assert(flaps_cut[3] <= back_top, "Flaps body runs into the desk");
 for (i = [0 : len(sheets) - 1])
    assert(sides_held(sheet_screws, sheets[i]) >= 3, str("The ", sheet_names[i], " sheet is held on fewer than three sides"));
 assert(yoke_front_y - yoke_reach + yoke_wheel_t <= -sheet_t - 15, "Yoke wheel too close to the sheet with the shaft in");
+assert(yoke_front_y - yoke_reach + yoke_wheel_t + yoke_collar <= -sheet_t - lock_col_l - 2,
+       "Yoke wheel's collar runs into the control lock with the shaft in");
 assert(yoke_hole_d >= yoke_shaft_d + 4, "Yoke column hole too tight");
 assert(crossbar_len == ffb_bar_len, "Yoke bars not as long as the crossbars (ffb.scad bar_len)");
 assert(col_x - ffb_bar_dx - ffb_bar.x / 2 >= x_bay0 && col_x + ffb_bar_dx + ffb_bar.x / 2 <= x_bay1, "Yoke bars outside the case");
