@@ -17,6 +17,10 @@ export OPENSCADPATH:=$(abspath ../lib)$(if $(OPENSCADPATH),:$(OPENSCADPATH))
 MODEL_MARKS=$(MODEL_SCADS:%.scad=target/%)
 VIEW_MARKS=$(MODEL_SCADS:%.scad=target/%.views)
 PART_MARKS=$(MODEL_SCADS:%.scad=target/%.parts)
+# Slicer projects: the files with STLs (modules, or a whole model)
+PROJECT_SCADS=$(filter-out /dev/null,$(sort $(shell grep -l "Make module" /dev/null $(MODEL_SCADS)) \
+	$(shell grep -L "Make module\|Make view\|Make print" /dev/null $(MODEL_SCADS))))
+PROJECTS=$(PROJECT_SCADS:%.scad=target/%.project.3mf)
 GITREV=$(shell git rev-parse --short HEAD)
 
 # Views are rendered at twice the size, then trimmed, scaled down (that is
@@ -65,9 +69,11 @@ COMMENT_MARKERS=-e "s/{{gitrev}}/$(GITREV)/g" \
 	-e "s/\(.*Make print.*\)/\/\/\1/g" \
 	-e "s/\(.*Make part.*\)/\/\/\1/g"
 
-build: models views parts
+build: models views parts projects
 
 models: $(MODEL_MARKS)
+
+projects: $(PROJECTS)
 
 views: $(VIEW_MARKS)
 
@@ -94,7 +100,7 @@ target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 		for m in `grep -o "Make module .*" <$< | cut -d " " -f 3`; \
 		do \
 			echo "Making sub-model $$m"; \
-			sed "s/\/*\(.*\)Make module $$m *$$/\1/g" <target/$< >target/.model_$*.scad; \
+			sed "s/\/*\(.*\)Make module $$m\( .*\)*$$/\1/g" <target/$< >target/.model_$*.scad; \
 			$(OPENSCAD) -o $@_$$m.stl target/.model_$*.scad || exit 1; \
 		done; \
 	elif grep "Make view\|Make print" >/dev/null $<; \
@@ -223,7 +229,17 @@ target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
 	fi
 	@touch $@
 
+# Slicer projects: "<statement> // Make module <name> [<colour>]
+# [<key>=<value> ...]": slicer/project.py puts the file's STLs on plates in
+# target/<file>.project.3mf, with the printer, process and filament
+# settings of slicer/template.3mf (a project saved in Anycubic Slicer
+# Next); <name>_<colour> modules are parts of <name>'s object in that
+# filament, <key>=<value> the slicer's settings for the object
+target/%.project.3mf: target/% ../slicer/project.py ../slicer/template.3mf
+	@echo "Making slicer project $@"
+	@python3 -I ../slicer/project.py $*.scad ../slicer/template.3mf $@
+
 clean:
 	rm -rf target
 
-.PHONY: build models views parts clean
+.PHONY: build models views parts projects clean

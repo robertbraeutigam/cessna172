@@ -1232,11 +1232,11 @@ module carriage_print(s = 1) {
    mirror([s > 0 ? 0 : 1, 0, 0]) translate([0, 0, car_len / 2]) rotate([90, 0, 0]) carriage();
 }
 
-carriage_print(1); // Make module carriage_right
-carriage_print(-1); // Make module carriage_left
-translate([0, 0, -brk_z0]) bracket(); // Make module bracket
-translate([0, 0, pad_low]) rotate([-pad_flat, 0, 0]) pad(); // Make module pad
-rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder
+carriage_print(1); // Make module carriage_right grey
+carriage_print(-1); // Make module carriage_left grey
+translate([0, 0, -brk_z0]) bracket(); // Make module bracket grey
+translate([0, 0, pad_low]) rotate([-pad_flat, 0, 0]) pad(); // Make module pad black wall_loops=5 sparse_infill_density=30%
+rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder lightgrey
 cyl_cover_print(); // Make module cylinder_cover
 cyl_cap(); // Make module cylinder_cap
 piston(); // Make module piston

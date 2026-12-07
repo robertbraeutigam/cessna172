@@ -84,13 +84,13 @@ A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed p
 ## Building
 
 Every component's page has its parts list, wiring, MobiFlight setup and
-assembly. The STLs, the paper prints (PDF) and the pictures are rendered
+assembly. The STLs, the slicer projects, the paper prints (PDF) and the pictures are rendered
 from `master` and published on the
 [project page](https://robertbraeutigam.github.io/cessna172/); every
 component's page links its own and its 3D view.
 
 To render them yourself, run `make` in a component directory (`make
-models`, `make views`, `make parts`, `make target/<file>`, `make clean`).
+models`, `make views`, `make parts`, `make projects`, `make target/<file>`, `make clean`).
 OpenSCAD comes from the `OPENSCAD` environment variable: a development
 snapshot (the AppImage pinned in the [Build](.github/workflows/build.yml)
 workflow) for its fast Manifold backend; views need a display
@@ -109,6 +109,17 @@ prints [qpdf](https://qpdf.sourceforge.io/). Output goes to `target/`.
   [`lib/usb.inc.scad`](lib/usb.inc.scad).
 - **Lettering** is a second print in white filament, standing out of the
   face.
+- **Slicer projects**: `<file>.project.3mf` opens in Anycubic Slicer
+  Next (or Orca Slicer) with every STL of the file on plates, one plate
+  per set of filaments, each part a filament in its colour (the
+  lettering's white part already in its face), and the printer, process
+  and filament settings of [`slicer/template.3mf`](slicer/template.3mf)
+  (the 0.20 mm standard profile for the Kobra 3 V2). To change them,
+  save an empty project with the settings you want over that file. A
+  part that needs more (supports, walls, infill) carries the slicer's
+  settings on its STL's marker, see
+  [`slicer/project.py`](slicer/project.py). Parts printed more than once
+  are on the plate once: copy them in the slicer.
 
 ## Connections
 

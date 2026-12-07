@@ -102,7 +102,7 @@ jobs:
                 for scad in $(grep -l 'use <\.\./\.\./' *.scad); do
                   name=${scad%.scad}
                   echo "$dir: a file $scad uses changed"
-                  rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" \
+                  rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" "target/$name.project.3mf" \
                     target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
                     target/"$name"_*.3mf target/"$name"_*.glb.gz target/"$name"_*.json
                 done
@@ -113,7 +113,7 @@ jobs:
                 fi
                 name=${scad%.scad}
                 echo "$dir: $scad changed or deleted"
-                rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" \
+                rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" "target/$name.project.3mf" \
                   target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
                   target/"$name"_*.3mf target/"$name"_*.glb.gz target/"$name"_*.json
                 for other in "$name"_*.scad; do
@@ -128,6 +128,8 @@ jobs:
                 echo "$dir: viewer/glb.py changed, making the 3D view's parts again"
                 find target -maxdepth 1 -type f -name '*.parts' -delete
               fi
+              # (the slicer projects are made again from the touched markers
+              # every time: they take seconds)
               find target -maxdepth 1 -type f ! -name '*.*' -exec touch {} +
               find target -maxdepth 1 -type f \( -name '*.views' -o -name '*.parts' \) -exec touch {} +
             )
@@ -184,7 +186,7 @@ jobs:
           for target in */target; do
             component=$(dirname "$target")
             mkdir -p "_site/$component"
-            find "$target" -maxdepth 1 ! -name '.*' \( -name '*.png' -o -name '*.stl' -o -name '*.pdf' \
+            find "$target" -maxdepth 1 ! -name '.*' \( -name '*.png' -o -name '*.stl' -o -name '*.project.3mf' -o -name '*.pdf' \
               -o -name '*.glb.gz' -o -name '*_parts.json' \) -exec cp {} "_site/$component/" \;
           done
           {

@@ -959,9 +959,9 @@ translate([0, 0, bezel[1] + knob[1]]) rotate([90, 0, 0]) translate([0, 0, -knob_
 rotate([-90, 0, 0]) ai_bezel(); // Make module bezel
 translate([0, 0, -y_rd0]) rotate([90, 0, 0]) ai_roll_dial(); // Make module roll_dial
 translate([0, 0, -y_b0]) rotate([90, 0, 0]) ai_roll_back(); // Make module roll_back
-translate([0, -y_p, 0]) ai_bowl_half(1); // Make module bowl_sky
+translate([0, -y_p, 0]) ai_bowl_half(1); // Make module bowl_sky blue enable_support=1
 translate([0, -y_p, 0]) ai_bowl_ribs(1); // Make module bowl_sky_white
-rotate([180, 0, 0]) translate([0, -y_p, 0]) ai_bowl_half(-1); // Make module bowl_ground
+rotate([180, 0, 0]) translate([0, -y_p, 0]) ai_bowl_half(-1); // Make module bowl_ground brown enable_support=1
 rotate([180, 0, 0]) translate([0, -y_p, 0]) ai_bowl_ribs(-1); // Make module bowl_ground_white
 translate([0, 0, -x_g[0]]) rotate([0, -90, 0]) translate([0, -y_p, 0]) ai_sector(); // Make module sector
 translate([0, 0, -x_g[0]]) rotate([0, -90, 0]) translate([0, -y_p - a_pitch, 0]) ai_pinion(); // Make module pinion

@@ -478,8 +478,8 @@ module cockpit_parkbrake(set = false) {
    moving_parts(set ? set_out : 0, set ? turn : 0);
 }
 
-rotate([90, 0, 0]) translate([0, -y_f, 0]) body(); // Make module body
-rotate([-90, 0, 0]) face(); // Make module face
+rotate([90, 0, 0]) translate([0, -y_f, 0]) body(); // Make module body darkgrey
+rotate([-90, 0, 0]) face(); // Make module face darkgrey
 rotate([-90, 0, 0]) face_labels(); // Make module face_white
 handle(); // Make module handle
 collar(); // Make module collar

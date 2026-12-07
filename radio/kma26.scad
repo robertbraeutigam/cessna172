@@ -988,12 +988,12 @@ rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
 rotate([-90, 0, 0]) face_labels(); // Make module face_white
 rotate([-90, 0, 0]) lenses(); // Make module face_natural
-translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute
+translate([0, 0, mute_flange[1] + mute_len]) rotate([180, 0, 0]) mute_cap(); // Make module mute white
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
 // Two colours: <part> and its inlays <part>_white / <part>_black in the
 // same place (the buttons three, with buttons_natural); load them into
 // the slicer as one object with several parts
-button_caps(); // Make module buttons
+button_caps(); // Make module buttons grey
 button_caps(white = true); // Make module buttons_white
 button_caps(natural = true); // Make module buttons_natural
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mic(); // Make module knob_mic

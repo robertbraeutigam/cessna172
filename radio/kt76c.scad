@@ -795,7 +795,7 @@ rotate([-90, 0, 0]) face_labels(); // Make module face_white
 rotate([90, 0, 0]) translate([0, -dig_y0, 0]) display_mask(); // Make module mask
 // Two colours: <part> and its inlays <part>_black / <part>_white in the
 // same place; load both into the slicer as one object with two parts
-button_caps(); // Make module buttons
+button_caps(); // Make module buttons white
 button_caps(black = true); // Make module buttons_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mode(); // Make module knob
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob_white

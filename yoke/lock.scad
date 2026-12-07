@@ -294,10 +294,10 @@ module cockpit_lock() {
    flag_part();
 }
 
-translate([0, 0, col_l]) rotate([90, 0, 0]) collar(); // Make module collar
-translate([0, 0, -br_y[0]]) rotate([90, 0, 0]) bracket(); // Make module bracket
-translate([0, 0, -boss_top]) handle(); // Make module handle
-face(); // Make module face
+translate([0, 0, col_l]) rotate([90, 0, 0]) collar(); // Make module collar darkgrey
+translate([0, 0, -br_y[0]]) rotate([90, 0, 0]) bracket(); // Make module bracket darkgrey
+translate([0, 0, -boss_top]) handle(); // Make module handle darkgrey
+face(); // Make module face red
 face_labels(); // Make module face_white
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when

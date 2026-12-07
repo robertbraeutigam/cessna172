@@ -454,7 +454,7 @@ translate([0, 0, -y_p[0]]) rotate([90, 0, 0]) twin_back_plate(); // Make module 
 translate([0, 0, -y_k[0]]) rotate([90, 0, 0]) twin_carrier(); // Make module carrier
 nano_holder_keeper(print = true); // Make module nano_keeper
 translate([0, 0, knob_gap + hi_knob[1]]) rotate([90, 0, 0]) hi_knob_part(); // Make module knob
-translate([0, 0, -y_pl[0]]) rotate([90, 0, 0]) hi_plane(); // Make module airplane
+translate([0, 0, -y_pl[0]]) rotate([90, 0, 0]) hi_plane(); // Make module airplane white
 
 hi_print(); // Make print face black,white,#f07a10
 

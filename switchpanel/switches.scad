@@ -1129,8 +1129,8 @@ translate([0, 0, face_t]) face(); // Make module face
 translate([0, 0, face_t]) face_labels(); // Make module face_white
 // Three colours, in the same place: load all three into the slicer as
 // one object and give each its filament
-breakers_plate("nut"); // Make module breakers
-breakers_plate("button"); // Make module breakers_button
+breakers_plate("nut"); // Make module breakers silver
+breakers_plate("button"); // Make module breakers_black
 breakers_plate("rating"); // Make module breakers_white
 nano_carrier(); // Make module carrier
 nano_holder_keeper(print = true); // Make module nano_keeper

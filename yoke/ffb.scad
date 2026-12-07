@@ -1860,11 +1860,11 @@ module exploded_view(e = 40) {
 }
 
 // --- Printed parts, on the bed ---
-rotate([90, 0, 0]) carriage(); // Make module carriage
-translate([0, 0, -rp_hub[0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) roll_pulley(); // Make module roll_pulley
+rotate([90, 0, 0]) carriage(); // Make module carriage wall_loops=4 sparse_infill_density=40%
+translate([0, 0, -rp_hub[0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) roll_pulley(); // Make module roll_pulley wall_loops=4 sparse_infill_density=40%
 translate([0, 0, -spacers[0][0]]) rotate([90, 0, 0]) translate([0, 0, -shaft_z]) spacer(spacers[0]); // Make module spacer
-translate([0, 0, rw_x1]) rotate([0, 90, 0]) roll_motor_mount(); // Make module roll_motor_mount
-translate([0, 0, -pm_y0]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount
+translate([0, 0, rw_x1]) rotate([0, 90, 0]) roll_motor_mount(); // Make module roll_motor_mount wall_loops=4 sparse_infill_density=40%
+translate([0, 0, -pm_y0]) rotate([90, 0, 0]) pitch_motor_mount(); // Make module pitch_motor_mount wall_loops=4 sparse_infill_density=40%
 translate([0, 0, idl_top]) mirror([0, 0, 1]) idler_block(); // Make module idler_block
 translate([0, 0, -(pb_low + pld)]) clamp(true); // Make module clamp_front
 translate([0, 0, -(pb_low + pld)]) clamp(false); // Make module clamp_rear

@@ -73,7 +73,7 @@ switches, each with its name on the panel above it and its rating (A) on
 the button. Here they are non-functional dummies: a hex nut with a button
 on top and the rating on the button, printed nut side down in three
 colours: `switches_breakers.stl` (the nuts, silver),
-`switches_breakers_button.stl` (the buttons, black) and
+`switches_breakers_black.stl` (the buttons) and
 `switches_breakers_white.stl` (the ratings, flush with the buttons'
 tops); load all three into the slicer as one object and give each part
 its filament. The rating is 2.6 mm high, as big as the KMA 26's button
