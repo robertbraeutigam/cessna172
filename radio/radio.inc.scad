@@ -660,8 +660,8 @@ module pb_screw_checks(name, g, parts, screws, rect) {
 // the back, the heads in counterbores), so a press on a button bends the
 // holder, not the thin board.
 pb_sheet = [90, 70];         // the perfboards bought: every board is cut from one
-hd_clear = 1.3;              // holder to a pin's hole (its solder joint)
-hd_notch = [3.5, 2.5];       // a wire's notch in a rib, at the board: height, depth
+hd_clear = 1.8;              // holder to a pin's hole (its solder joint)
+hd_notch = [4.5, 3.0];       // a wire's notch in a rib, at the board: height, depth
 hd_standoff = 4;             // a beam behind the board's solder
 hd_pad = 4;                  // under a mount screw's head (counterbored from the back)
 hd_head = [3.8, 1.6];        // M2 pan head: diameter, height
