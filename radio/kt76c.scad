@@ -30,8 +30,14 @@
 // through notches: GND along the bottom row, the segments along the
 // digits' rows). The holder goes onto three bosses on the plate back with
 // the board and clamps the display mask against the filter; its bottom
-// beam rests against the board rails' front ends, so a press on a button
-// goes into the floor.
+// beam rests against the socket's front (its rails' front ends), so a
+// press on a button goes into the socket and the back panel. The board's
+// and the holder's top left corner is cut off (no pins in it): the back
+// panel's top left boss is in its way in from the back.
+// The driver and logic boards' rails are a socket printed of its own, not
+// part of the body: the front board with its holder reaches lower than
+// the rails' tops, so it goes in over the bare floor first; the socket
+// then lies on the floor behind it, held by the back panel's screws.
 // The selector is a 1 pole 12 way rotary switch with its stop washer set to
 // 5 positions, nutted onto the face, its locating peg in a pocket in the
 // plate's back. The MAX7219 is the 8x8 matrix kit
@@ -48,7 +54,7 @@
 // Printed: the body front side down, the face front side up (its
 // lettering white letters standing out of its front, face_white), the
 // display mask front side down (black), the front board's holder on its
-// back (black), the button caps (cream or white,
+// back (black), the socket on its bottom (black), the button caps (cream or white,
 // the labels black) and the knob (the pointer white) on their front. Two
 // colours: each a *_white or *_black STL in the same place as its part
 // (on the caps and the knob inlays flush with the front); load both into
@@ -86,7 +92,8 @@
 // LEDs into its cells). Rotary
 // switch through the plate from the back, the face onto the plate, nut on
 // the front (it clamps the face). Driver board and logic board into their
-// rails, wiring, the USB cable's mini plug through the back panel's slot
+// rails (the socket onto the floor first, against the holder's bottom
+// beam), wiring, the USB cable's mini plug through the back panel's slot
 // and into the Nano, the back panel screwed on. Knob on last, pointing at OFF with the switch turned fully left.
 // Into the sheet under the KX155s, the 4 screws through the end flanges.
 
@@ -219,7 +226,7 @@ m_bush_recess = [rot_bush[0] + 0.6, rot_bush[1] - plate_t + 0.5 - m_back];
 
 drv_y0 = max(board_y + board_t, plate_t + rot_body[1]) + 3;   // the driver and logic boards from here back
 lg_pitch = lg_board.x - 2 * drv_over + 2 * fit + rail.x;    // logic board: rail to rail
-lg_x = x_in0 + 1;                                          // its left rail, at the left wall
+lg_x = x_in0 + fit + back_boss - rail.x;                   // its left rail, its back boss (on the socket) clear of the left wall
 drv_pitch = drv_board.x - 2 * drv_over + 2 * fit + rail.x;
 drv_x = lg_x + lg_pitch + rail.x + 2;                      // driver board's left rail, right of it
 unit_d = drv_y0 + max(drv_board.y, lg_board.y) + 4;
@@ -272,20 +279,31 @@ function kt_rib(x) = let (top = x + hd_half <= board_x[1] ? board_z[2] : board_z
                           over = [for (p = kt_pins) if (abs(p.x - x) < hd_half + hd_clear - 0.01) p.y - hd_clear])
    [x - hd_half, x + hd_half, board_z[0], min(concat([top], over)), true];
 kt_gaps = concat([for (i = [0 : 6]) (btn_xs[i] + btn_xs[i + 1]) / 2], [kt_cuts[1], (clr_x + vfr_x) / 2]);
-// The y range: from the board's back to the rails' front ends, which the
-// bottom beam rests against when a button is pressed
-kt_hd_y = [board_y + board_t, drv_y0 - 0.2];
-kt_hd_ribs = concat(
+// The y range: from the board's back to the socket's front (its rails'
+// front ends, drv_y0 - 2), which the bottom beam rests against when a
+// button is pressed
+kt_hd_y = [board_y + board_t, drv_y0 - 2 - 0.2];
+// The back panel's top left screw boss (back_corners) is in the way of the
+// board and the holder going in from the back: their corner there is cut
+// off (no pins in it)
+kt_corner = let (b = back_corners(xp_h)[0], c = back_boss / 2 + 0.5) [board_x[0], b.x + c, b.y - c, board_z[2]];
+function corner_cut(r, b = kt_corner) = r[1] <= b[0] || r[0] >= b[1] || r[3] <= b[2] || r[2] >= b[3] ? [r] : concat(
+   r[2] < b[2] ? [[r[0], r[1], r[2], b[2], r[4]]] : [],
+   r[3] > b[3] ? [[r[0], r[1], b[3], r[3], r[4]]] : [],
+   r[0] < b[0] ? [[r[0], b[0], max(r[2], b[2]), min(r[3], b[3]), r[4]]] : [],
+   r[1] > b[1] ? [[b[1], r[1], max(r[2], b[2]), min(r[3], b[3]), r[4]]] : []);
+function corner_cuts(rs) = [for (r = rs, c = corner_cut(r)) c];
+kt_hd_ribs = corner_cuts(concat(
    [for (x = kt_gaps) kt_rib(x)],
    // the ends, the mounts' pads around the bosses
    [[board_x[0], kx(1) - hd_clear, board_z[0], board_z[2], false],
     [board_x[0], kx(4) - hd_clear, kz(2) + hd_clear, kz(7) - hd_clear, false],
     [kx(53) + hd_clear, kx(63) - hd_clear, kz(0) + hd_clear, kz(7) - hd_clear, false],
     [kt_cuts[1] - hd_half, board_x[1], kz(10) + hd_clear, board_z[2], false],
-    [kx(73) + hd_clear, board_x[2], board_z[0], board_z[1], false]]);
-kt_hd_beams = [[board_x[0], board_x[2], board_z[0], board_z[0] + hd_beam, hd_standoff],
+    [kx(73) + hd_clear, board_x[2], board_z[0], board_z[1], false]]));
+kt_hd_beams = corner_cuts([[board_x[0], board_x[2], board_z[0], board_z[0] + hd_beam, hd_standoff],
                [board_x[0], board_x[1], kz(4) - hd_beam / 2, kz(4) + hd_beam / 2, hd_standoff],
-               [board_x[0], board_x[1], board_z[2] - hd_beam, board_z[2], hd_standoff]];
+               [board_x[0], board_x[1], board_z[2] - hd_beam, board_z[2], hd_standoff]]);
 // The wires across the ribs: GND along the bottom row, the segments' along the digits' rows
 kt_notches = [kz(0), kz(7), kz(10)];
 // The pieces' front screws: in the ribs between 1 and 2, 3 and 4, 5 and 6,
@@ -331,7 +349,33 @@ kt_logic = concat(
    [for (h = lg_headers) pin_on(h[0], h[1], h[2])]);
 
 // --- Back panel (radio.inc.scad) ---
-back_screws = concat(back_corners(xp_h), [rail_screw(lg_rails, 0), rail_screw(drv_rails, 1)]);
+// The back panel: screwed into the body's top corners and into the
+// socket's two outer rails (rail_screw)
+body_screws = back_corners(xp_h);
+sk_screws = [rail_screw(lg_rails, 0), rail_screw(drv_rails, 1)];
+back_screws = concat(body_screws, sk_screws);
+// The driver and logic boards' socket: their rails (the gap between the
+// groups filled), their front bars and the back panel's bosses on the
+// outer rails' back ends, a print of its own (its bottom on the bed) on
+// the floor, between the holder's bottom beam and the back panel, which
+// holds it. Not part of the body: the front board with its holder goes
+// in from the back first, over the bare floor
+module socket() {
+   difference() {
+      union() {
+         for (g = [drv_rails, lg_rails])
+            board_rails(g, unit_d);
+         translate([rail_x(lg_rails, 1), drv_y0 - 2, wall - 0.01])
+            cube([rail_x(drv_rails, 0) + rail.x - rail_x(lg_rails, 1), unit_d - drv_y0 + 2, rail.y + 0.01]);
+         for (p = sk_screws)
+            back_boss_body(p, xp_h, unit_d);
+      }
+      for (g = [drv_rails, lg_rails])
+         board_slots(g, unit_d);
+      for (p = sk_screws)
+         back_boss_hole(p, unit_d);
+   }
+}
 back_usb = [lg_board_x0 + pb_pos(lg_g, lg_nano).x, lg_board_z + board_t + 8.5 + nano_t + nano_usb.y / 2];   // the plug's middle
 back_checks("KT 76C", xp_h, back_screws, back_usb);
 module back_part() {
@@ -352,7 +396,14 @@ for (k = [0 : 2]) {
 }
 for (x = kt_cuts) pb_cut_check("Front board", kt_g, kt_front, pb_c(kt_g, [x, 0]).x);
 pb_holder_checks("Front board", kt_g, kt_front, kt_hd_y[0], kt_hd_y[1], kt_hd_ribs, kt_hd_beams, kt_notches, kt_pilots, bosses, board_y);
-assert(kt_hd_y[1] <= drv_y0 - 0.2, "Holder hits the board rails");
+assert(kt_hd_y[1] <= drv_y0 - 2 - 0.2, "Holder hits the socket");
+assert(sk_screws[0].x - back_boss / 2 >= x_in0 + fit - 0.01 && sk_screws[1].x + back_boss / 2 <= x_in1 - fit, "The socket's back bosses hit the walls");
+assert(lg_rails[3] == drv_y0 && drv_rails[3] == drv_y0 && rail_x(lg_rails, 1) + rail.x <= rail_x(drv_rails, 0), "The socket's rail groups");
+// Nothing of the front board but its cut corner under the top left boss
+for (p = pb_holes(kt_front)) let (q = pb_pos(kt_g, p))
+   assert(q.x >= kt_corner[1] + 1.5 || q.y <= kt_corner[2] - 1.5, str("Front board: the pin at ", p, " is in the corner cut for the back panel's boss"));
+for (b = concat(bosses, kt_pilots))
+   assert(b.x >= kt_corner[1] + 3 || b.y <= kt_corner[2] - 3, "Front board: a screw in the corner cut for the back panel's boss");
 for (r = kt_hd_ribs) assert(r[0] >= board_x[0] - 0.01 && r[1] <= (r[3] > board_z[1] ? board_x[1] : board_x[2]) + 0.01, "A holder rib runs off the board (into the rotary switch)");
 for (p = kt_pilots)
    assert(p.x + hd_head[0] / 2 <= mask_x[0] || p.x - hd_head[0] / 2 >= mask_x[1] || p.y + hd_head[0] / 2 <= mask_z[0] - 0.3, "A front screw's head is behind the display mask");
@@ -519,10 +570,8 @@ module unit_body() {
          // Board bosses
          for (b = bosses)
             boss(b[0], b[1], board_y, pb_boss_d, pb_pilot);
-         // Driver and logic board rails, the back panel's bosses
-         for (g = [drv_rails, lg_rails])
-            board_rails(g, unit_d);
-         for (p = back_screws)
+         // The back panel's bosses (the boards' rails are the socket)
+         for (p = body_screws)
             back_boss_body(p, xp_h, unit_d);
       }
       // Window, a bit bigger than the face's
@@ -536,9 +585,7 @@ module unit_body() {
          }
       rot_peg_pocket(knob_x, knob_z);
       rot_clearance(knob_x, knob_z);
-      for (g = [drv_rails, lg_rails])
-         board_slots(g, unit_d);
-      for (p = back_screws)
+      for (p = body_screws)
          back_boss_hole(p, unit_d);
       gitrev_cut(unit_w - flange_w / 2, xp_h / 2);
    }
@@ -674,6 +721,7 @@ module board_part() {
                      translate([board_x[0], board_z[0]]) square([board_x[2] - board_x[0], board_z[1] - board_z[0]]);
                   }
                   for (b = concat(bosses, kt_pilots)) translate(b) circle(d = pb_drill, $fn = 16);
+                  translate([kt_corner[0] - 1, kt_corner[2]]) square([kt_corner[1] - kt_corner[0] + 1, kt_corner[3] - kt_corner[2] + 1]);
                   for (x = kt_cuts) translate([x - 0.03, 0]) square([0.06, xp_h]);
                }
    for (b = buttons)
@@ -716,7 +764,8 @@ module logic_part() {
 kt_split = (fl_x + dig_mod.x + code_x) / 2 + 6;
 module front_board_view(half) {
    pb_drawing(kt_rect, kt_g, kt_front, concat(bosses, kt_pilots), cut = kt_cut,
-              keep = concat([[[mask_x[0], mask_z[0], mask_x[1], mask_z[1]], "display mask: only the digits and the LEDs"]],
+              keep = concat([[[mask_x[0], mask_z[0], mask_x[1], mask_z[1]], "display mask: only the digits and the LEDs"],
+                             [[kt_corner[0], kt_corner[2], kt_corner[1], kt_corner[3]], "cut off"]],
                             hd_keep(kt_hd_ribs, kt_hd_beams, kt_cuts)),
               jumpers = [for (n = pb_nets(kt_front)) if (pb_in(n, lg_header_nets) || pb_in(n, drv_nets)) n],
               title = str("Front board, ", half == 0 ? "left" : "right", " half, seen from the front (the parts' side)"),
@@ -813,6 +862,7 @@ module parts_inside() {
    filter_part();
    board_part();
    holder_part();
+   color(c_face) socket();
    driver_part();
    logic_part();
    rotary_part();
@@ -859,6 +909,7 @@ module section_view() {
    color(c_filter) cut() filter_part();
    color(c_board) cut() board_part();
    color(c_face) cut() holder();
+   color(c_face) cut() socket();
    color(c_part) cut() digits_part("045", "7000");
 }
 
@@ -883,6 +934,7 @@ button_caps(); // Make module buttons white
 button_caps(black = true); // Make module buttons_black
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_mode(); // Make module knob
 translate([0, 0, kt_hd_y[1]]) rotate([-90, 0, 0]) holder(); // Make module holder
+translate([0, 0, -wall]) socket(); // Make module socket
 translate([0, 0, m_len]) rotate([180, 0, 0]) knob_pointer(); // Make module knob_white
 rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make module back
 
@@ -898,6 +950,7 @@ rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make mod
 //filter_part(); // Make part filter 0,0,0
 //front_board_part(); // Make part front_board 0,0,0
 //holder_part(); // Make part board_holder 0,0,0
+//color(c_face) socket(); // Make part socket 0,0,0
 //driver_part(); // Make part driver_board 0,0,0
 //logic_part(); // Make part logic_board 0,0,0
 //rotary_part(); // Make part mode_switch 0,0,0

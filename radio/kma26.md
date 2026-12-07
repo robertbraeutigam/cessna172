@@ -147,9 +147,10 @@ cut) at the height of the ribs' notches; drill out the front boards'
 screw holes (the grid holes marked M2) to 2.4 mm. Screw the two pieces
 onto the holder from the front (M2 x 6), butted at the cut, then the
 marker board onto its bosses and the holder with the button board onto
-the end bosses from the back, over the bare floor (M2 x 10 in the end ribs' counterbores). Bend the pot's pins 90 degrees
+the end bosses from the back, over the bare floor (M2 x 10 in the end ribs' counterbores); bring the marker board in a little right of its place, past the back panel's left corner bosses. Bend the pot's pins 90 degrees
 backwards at their shoulders. Toggles, pot and rotary switch
-through the plate from the back, the face onto the plate's front, nuts
+through the plate from the back (the rotary switch a little left of its
+place past the right corner bosses: it just fits the height), the face onto the plate's front, nuts
 on the front (they clamp the face). The socket onto the floor, its
 front bar under the holder's back, the logic board into its rails,
 wiring, the USB cable's mini plug through the back panel's slot and

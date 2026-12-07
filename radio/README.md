@@ -27,9 +27,9 @@ The boards behind the face (the KX155's and KT 76C's MAX7219s, the KMA
 back: each rail is a block with the slot for the board's edge cut into
 its side and closed on the outside (between two boards a slot on each
 side of a 2 mm core), with a stop across their front ends. In the
-KMA 26 the rails are a socket of their own (`kma26_socket`), held by
-the back panel's screws: its button board reaches lower than the rails,
-so it goes in over the bare floor first. A back
+KMA 26 and the KT 76C the rails are a socket of their own
+(`<unit>_socket`), held by the back panel's screws: their front boards
+reach lower than the rails, so they go in over the bare floor first. A back
 panel, a print of its own (`<unit>_back`, black, its outside on the
 bed), closes every unit: M3 x 8 self tapping screws into bosses in
 the top corners and on the outer rails' ends (the KMA 26: and in the

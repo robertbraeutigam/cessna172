@@ -105,9 +105,12 @@
 // across the ribs (and the cut) at the notches' height; screw the pieces
 // onto the holder from the front, then the marker board onto its bosses
 // and the holder with the button board onto the end bosses from the back
-// (over the bare floor). The pot's
+// (over the bare floor; the marker board in a little right of its place,
+// past the back panel's left corner bosses). The pot's
 // pins bent 90 degrees backwards at their shoulders. Toggles, pot and rotary
-// switch through the plate from the back, the face onto the plate, nuts
+// switch through the plate from the back (the rotary switch a little left
+// of its place past the right corner bosses: it just fits the height),
+// the face onto the plate, nuts
 // on the front (they clamp the face). The socket onto the floor, its
 // front bar under the holder's back, the logic board into its rails,
 // wiring, the USB cable's mini plug through the back panel's slot and

@@ -63,7 +63,8 @@
 //   2.4 mm)
 //
 // Assembly: filters into their frames on the plate back, digit boards
-// onto their bosses (digits against the filters), flip caps in from the
+// onto their bosses (digits against the filters; the outer two in a
+// little low, under the back panel's top corner bosses), flip caps in from the
 // back, their switch boards onto the bosses. The pots' pins bent 90
 // degrees backwards at their shoulders. The encoders and pots
 // through the plate from the back, the face onto the plate, nuts on the

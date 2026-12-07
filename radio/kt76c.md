@@ -58,15 +58,20 @@ right the function selector knob: OFF, SBY, TST, ON, ALT.
   them), the wires across the ribs through notches (GND along the bottom
   row, the segments along the digits' rows). The holder goes onto three
   bosses on the plate back with the board, which clamps the display mask
-  against the filter, and its bottom beam rests against the board rails'
-  front ends, so a press on a button goes into the floor, not into the
-  thin board. The face is laid out on its 2.54 mm grid: buttons 7
+  against the filter, and its bottom beam rests against the socket's
+  front, so a press on a button goes into the socket and the back panel,
+  not into the thin board. The board's and the holder's top left corner
+  is cut off (no pins there): the back panel's top left screw boss is in
+  its way in from the back. The face is laid out on its 2.54 mm grid: buttons 7
   holes apart, CLR 13 holes from 7, the selector over VFR, the digits
   between two rows, the code's two modules 9 holes apart (a 0.36 mm gap
   between its third and fourth digit), each annunciator LED on a column
   (see [Boards](#boards)). The MAX7219 is the matrix kit board without the matrix
   in rails on the floor, like the KX155's; left of it the logic board with
-  the unit's Nano and a mux (see [Wiring](#wiring)). Its USB cable
+  the unit's Nano and a mux (see [Wiring](#wiring)). Their rails are a
+  socket printed of its own, held by the back panel's screws, not part
+  of the body: the front board with its holder reaches lower than the
+  rails' tops, so it goes in over the bare floor first. Its USB cable
   leaves through the back panel.
 - **Size**: 224 x 41.9 mm (the real height, 1.65"), 77 mm deep; mounted
   like the KX155s with two M3 screws in each end flange.
@@ -84,11 +89,12 @@ The stack's standard (one cut-out, faces, flanges, rails and back panels, board 
 
 | File | Parts |
 |------|-------|
-| `kt76c.scad` | the KT 76C: body (printed in one piece), face (two colours), display mask, the 11 button caps (one print), function selector knob, the front board's holder |
+| `kt76c.scad` | the KT 76C: body (printed in one piece), face (two colours), display mask, the 11 button caps (one print), function selector knob, the front board's holder, the boards' socket |
 
 Print the display mask in black (light must not shine through it), front
 side down, so the stencil bridges are in the first layers. The front
-board's holder (`kt76c_holder`) prints on its back in black. The button
+board's holder (`kt76c_holder`) prints on its back in black, the socket
+(`kt76c_socket`) on its bottom in black. The button
 caps and the knob are two colour prints, on their front: each comes with
 a second STL in the same place, `kt76c_buttons_black` (the labels) and
 `kt76c_knob_white` (the pointer line); load both into the slicer as one
@@ -112,7 +118,7 @@ object with two parts and give each its filament.
 | 1 | red transparent acrylic, 2 mm, 137 x 17 mm | display filter |
 | 3 | perfboard, 2.54 mm grid, 70 x 90 mm | the front board's first piece (90 x 37 mm); its second and third (56 x 37 mm, turned side by side); the logic board (72 x 50 mm, `lg_board`: the Nano, the mux, the LEDs' resistors) |
 | 4 | M3 x 10 pan head screw + nut | face flanges onto the sheet |
-| 4 | M3 x 8 pan head self tapping screw | back panel |
+| 4 | M3 x 8 pan head self tapping screw | back panel (body's top corners, socket) |
 | 5 | M2 x 6 pan head self tapping screw | the front board's pieces onto the holder, each through a grid hole drilled out to 2.4 mm |
 | 3 | M2 x 10 pan head self tapping screw | the holder and the front board onto the bosses, from the back |
 
@@ -127,7 +133,8 @@ Screw the pieces onto the holder from the front (M2 x 6), butted at the
 cuts, then the holder with the board onto the bosses from the back
 (M2 x 10 in the counterbores): the digits go into the mask's openings and
 the LEDs into its cells. Rotary switch through the plate from the back, the face
-onto the plate's front, nut on the front (it clamps the face). Driver board and logic board into their rails,
+onto the plate's front, nut on the front (it clamps the face). The socket onto the floor,
+against the holder's bottom beam, driver board and logic board into its rails,
 wiring, the USB cable's mini plug through the back panel's slot and into
 the Nano, the back panel screwed on. Turn the switch fully left (OFF) and press the knob
 on pointing at OFF. Into the sheet under the KX155s.
