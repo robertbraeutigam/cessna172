@@ -64,7 +64,9 @@ as in the airplane.
 All print without supports in the orientations of their STLs, in PETG:
 the collar on its front face, the bracket on its face to the sheet, the
 handle upright. The collar, bracket and handle are dark grey; the flag is
-red, front up, with its lettering in white raised 0.6 mm on it.
+red, front up, with its lettering in white raised 0.6 mm on it. The
+collar and the bracket print with 4 walls and 40 % infill, as the
+checks assume (`print_allow`, the force feedback base's).
 
 ## Hardware
 

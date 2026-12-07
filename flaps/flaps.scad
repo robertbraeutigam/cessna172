@@ -663,8 +663,8 @@ module side_view() {
 rotate([90, 0, 0]) translate([0, -face_t, 0]) body(); // Make module body darkgrey
 rotate([-90, 0, 0]) face(); // Make module face darkgrey
 rotate([-90, 0, 0]) labels_in_place(); // Make module face_white
-translate([0, 0, stem / 2]) rotate([0, -90, 0]) translate([0, -y_p, -z_p]) lever(); // Make module lever
-translate([0, 0, paddle.z / 2 - z_p]) paddle(); // Make module paddle white
+translate([0, 0, stem / 2]) rotate([0, -90, 0]) translate([0, -y_p, -z_p]) lever(); // Make module lever wall_loops=4 sparse_infill_density=40%
+translate([0, 0, paddle.z / 2 - z_p]) paddle(); // Make module paddle white wall_loops=3
 pinion(); // Make module pinion
 translate([0, 0, -cx[0]]) rotate([0, -90, 0]) carrier(); // Make module carrier white
 translate([0, 0, yk_y[1]]) rotate([-90, 0, 0]) yoke(); // Make module yoke

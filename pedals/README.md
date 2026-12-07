@@ -221,6 +221,16 @@ feet, the rocker hub on its sector, the bungee's tube standing on an end
 its plate, the heel board's risers on their bottoms. Print the pads black, the carriages
 and brackets grey, the cylinders light grey.
 
+The parts the stomp and the springs load print stronger than the
+slicer's 2 walls and 15 %: the carriages with 5 walls and 40 % infill
+(the post's socket, the bearing bores), the brackets with 5 walls and
+50 % (their ears and skirt are loaded across the layers), the bungee's
+lever with 5 walls and 60 % (its arm is checked as solid and bends
+across the layers), the rocker's post and hub with 4 walls and 40 %,
+the bungee's tube with 4 walls and 30 %, and the cylinders, their caps,
+the top eyes and the bungee's caps with 4 walls (solid round their self
+tapping screws). The slicer project has these settings.
+
 ## Hardware
 
 | Qty | Part | Use |

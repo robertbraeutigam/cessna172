@@ -435,8 +435,9 @@ does. Its 5 mm wall makes up for aluminium's strength and stiffness: a
 25 x 2 tube would be overloaded (safety factor under 1.2 even as 6060
 T66), 25 x 4 just under 1.5. It leaves a 15 mm bore, which the mini USB
 plug (about 10 x 8 mm) goes through.
-Printed parts: PETG, 4 walls, 40 % infill (the carriage, the 60T and
-the motor mounts). Not ASA or ABS: they give off styrene and many fine
+Printed parts: PETG, 4 walls, 40 % infill (every part the checks here
+load: the carriage, the 60T, the spacer, the motor mounts, the idler
+block, the clamps and the shelf). Not ASA or ABS: they give off styrene and many fine
 particles while printing (not for a room without ventilation, unless the
 printer is enclosed and filtered or vented outside) and warp on an open
 printer.
@@ -467,6 +468,12 @@ on the bed; the roll motor mount on its right side (the fan's plate); the pitch 
 mount on its front, the fan's plate standing up; the 60T on its front
 face, its sleeve up (94 mm high); the clamps on their underside, the
 grooves down.
+
+The carriage, the 60T, the spacer, the motor mounts, the idler block,
+the clamps and the shelf print with 4 walls and 40 % infill, as the
+[strength](#strength) checks assume (`print_allow`); the hoods, the
+carrier, the bay and the cable bushing carry nothing and print with the
+slicer's defaults. The slicer project has these settings.
 
 ## Hardware
 

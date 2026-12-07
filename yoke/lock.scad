@@ -294,8 +294,8 @@ module cockpit_lock() {
    flag_part();
 }
 
-translate([0, 0, col_l]) rotate([90, 0, 0]) collar(); // Make module collar darkgrey petg
-translate([0, 0, -br_y[0]]) rotate([90, 0, 0]) bracket(); // Make module bracket darkgrey petg
+translate([0, 0, col_l]) rotate([90, 0, 0]) collar(); // Make module collar darkgrey petg wall_loops=4 sparse_infill_density=40%
+translate([0, 0, -br_y[0]]) rotate([90, 0, 0]) bracket(); // Make module bracket darkgrey petg wall_loops=4 sparse_infill_density=40%
 translate([0, 0, -boss_top]) handle(); // Make module handle darkgrey petg
 face(); // Make module face red petg
 face_labels(); // Make module face_white

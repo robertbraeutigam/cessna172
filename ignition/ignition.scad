@@ -1118,11 +1118,11 @@ module front_view(pos = 0) {
    color(c_housing) housing();
 }
 
-housing(); // Make module housing
-translate([0, 0, -explode]) panel(); // Make module panel
+housing(); // Make module housing wall_loops=4
+translate([0, 0, -explode]) panel(); // Make module panel wall_loops=4
 translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face(); // Make module face
 translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face_labels(); // Make module face_white
-translate([0, 0, z_cam]) rotate([0, 0, pos_angle(view_pos)]) rotor(); // Make module rotor
+translate([0, 0, z_cam]) rotate([0, 0, pos_angle(view_pos)]) rotor(); // Make module rotor wall_loops=4 sparse_infill_density=60%
 translate([half + 10, 0, 0]) shoe_print(); // Make module shoe
 translate([0, 0, explode]) cover(); // Make module cover
 translate([0, 0, 1.5 * explode]) holder(); // Make module holder

@@ -88,6 +88,8 @@ front, so the second colour is only in the top layers (small letters
 print there, not as inlays on the bed): load `pedestal_face.stl` and
 `pedestal_face_white.stl` into the slicer as one object with two parts
 and give each its filament. Print the rack white (its pointer shows).
+The wheel prints with 40 % infill (a stiff web, a solid hub on the rod).
+The slicer project has these settings.
 
 ## Hardware
 

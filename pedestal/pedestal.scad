@@ -630,7 +630,7 @@ module indicator_view(t = view_trim) {
 rotate([90, 0, 0]) translate([0, -y_pl, 0]) body(); // Make module body darkgrey
 rotate([-90, 0, 0]) face(); // Make module face darkgrey
 rotate([-90, 0, 0]) labels_in_place(); // Make module face_white
-wheel(); // Make module wheel
+wheel(); // Make module wheel sparse_infill_density=40%
 translate([0, 0, cp_x[1] - cp_x[0]]) rotate([180, 0, 0]) coupler(); // Make module coupler
 keeper(rod_hole, rod_d / 2); // Make module keeper_left
 keeper(coupler_hole, coupler_d / 2); // Make module keeper_right

@@ -628,8 +628,8 @@ module cockpit_primer() {
 translate([0, 0, -explode]) panel(); // Make module panel
 translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face(); // Make module face
 translate([0, 0, -2 * explode]) rotate([0, 180, 0]) face_labels(); // Make module face_white
-translate([0, 0, knob_len]) knob_head(); // Make module knob
-translate([knob_d, 0, stem_len]) rotate([180, 0, 0]) knob_stem(); // Make module stem
+translate([0, 0, knob_len]) knob_head(); // Make module knob wall_loops=4 sparse_infill_density=40%
+translate([knob_d, 0, stem_len]) rotate([180, 0, 0]) knob_stem(); // Make module stem wall_loops=5 sparse_infill_density=100%
 translate([0, 0, -spine_x + spine_t]) rotate([0, -90, 0]) bracket(); // Make module bracket
 translate([0, 0, strap_t]) rotate([0, 90, 0]) strap(); // Make module strap
 carrier(); // Make module carrier

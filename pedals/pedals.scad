@@ -1232,21 +1232,21 @@ module carriage_print(s = 1) {
    mirror([s > 0 ? 0 : 1, 0, 0]) translate([0, 0, car_len / 2]) rotate([90, 0, 0]) carriage();
 }
 
-carriage_print(1); // Make module carriage_right grey petg
-carriage_print(-1); // Make module carriage_left grey petg
-translate([0, 0, -brk_z0]) bracket(); // Make module bracket grey petg
+carriage_print(1); // Make module carriage_right grey petg wall_loops=5 sparse_infill_density=40%
+carriage_print(-1); // Make module carriage_left grey petg wall_loops=5 sparse_infill_density=40%
+translate([0, 0, -brk_z0]) bracket(); // Make module bracket grey petg wall_loops=5 sparse_infill_density=50%
 translate([0, 0, pad_low]) rotate([-pad_flat, 0, 0]) pad(); // Make module pad black petg wall_loops=5 sparse_infill_density=30%
-rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder lightgrey petg
+rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder lightgrey petg wall_loops=4
 cyl_cover_print(); // Make module cylinder_cover petg
-cyl_cap(); // Make module cylinder_cap petg
+cyl_cap(); // Make module cylinder_cap petg wall_loops=4
 piston(); // Make module piston petg
-translate([0, 0, cyl_eye[1] / 2]) rotate([0, 90, 0]) top_eye(); // Make module top_eye petg
-translate([0, -y_rocker, -bar_top]) rocker_post(); // Make module rocker_post petg
-translate([0, -y_rocker, -z_hub]) rocker_hub(); // Make module rocker_hub petg
+translate([0, 0, cyl_eye[1] / 2]) rotate([0, 90, 0]) top_eye(); // Make module top_eye petg wall_loops=4
+translate([0, -y_rocker, -bar_top]) rocker_post(); // Make module rocker_post petg wall_loops=4 sparse_infill_density=40%
+translate([0, -y_rocker, -z_hub]) rocker_hub(); // Make module rocker_hub petg wall_loops=4 sparse_infill_density=40%
 pinion(); // Make module pinion petg
-translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // Make module bungee_lever petg
-translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube petg
-translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap petg
+translate([0, 0, -(y_rocker + ext / 2)]) rotate([90, 0, 0]) bungee_lever(); // Make module bungee_lever petg wall_loops=5 sparse_infill_density=60%
+translate([0, 0, tube_half]) bungee_tube(); // Make module bungee_tube petg wall_loops=4 sparse_infill_density=30%
+translate([0, 0, cap_in + cap_end]) rotate([180, 0, 0]) bungee_cap(); // Make module bungee_cap petg wall_loops=4
 esp_box(); // Make module board_box petg
 riser(); // Make module heel_riser petg
 translate([0, 0, 1.6]) rotate([180, 0, 0]) esp_lid(); // Make module board_lid petg

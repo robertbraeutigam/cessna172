@@ -32,4 +32,4 @@ module clamp_slider() {
 
 // clamp(8); // Make module plain
 
-clamp_slider(); // Make module slider
+clamp_slider(); // Make module slider wall_loops=4 sparse_infill_density=100%

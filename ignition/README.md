@@ -102,6 +102,11 @@ a cutout with flats, so it cannot turn, and the housing sits on the back,
 between the rims. The cutout is turned so the key points at OFF
 (`key_off_angle`) where it comes out of the lock.
 
+The rotor prints with 4 walls and 60 % infill (the spindle's socket,
+the stop lug and the detent notches take the key's torque), the housing
+and the panel with 4 walls (the stop's pocket, the flats' edges and the
+screw bosses solid). The slicer project has these settings.
+
 ## Hardware
 
 | Qty | Part | Use |

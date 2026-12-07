@@ -51,7 +51,7 @@ module button() {
    }
 }
 
-carb_heat_knob(); // Make module knob
+carb_heat_knob(); // Make module knob wall_loops=4 sparse_infill_density=50%
 
 button(); // Make module button
 

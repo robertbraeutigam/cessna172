@@ -675,7 +675,7 @@ module small_pot_holder_part() {
    color(c_print) small_pot_holder();
 }
 
-box_underside(); // Make module underside
+box_underside(); // Make module underside wall_loops=4 sparse_infill_density=30%
 nano_holder_keeper(print = true); // Make module nano_keeper
 
 //small_pot_holder(); // Make module holder_small_pot

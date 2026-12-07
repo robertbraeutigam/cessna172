@@ -102,6 +102,13 @@ top layers (small letters print there, not as inlays on the bed): load
 one object with two parts and give each its filament. Print the handle
 black.
 
+The spring presses the collar on the gate all the time, so the body and
+the collar print in PETG (PLA creeps under a constant load): the body
+with 4 walls and 40 % infill (the tube's walls round the gate, the
+plate's bolts), the collar solid (4 walls, 100 %). The handle prints
+with 4 walls and 40 % (its screw on the rod, the pull). The slicer
+project has these settings.
+
 ## Hardware
 
 | Qty | Part | Use |

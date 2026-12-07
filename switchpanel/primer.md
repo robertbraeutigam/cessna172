@@ -67,6 +67,10 @@ object with two parts), `primer_knob.stl` (the head, front down), `primer_stem.s
 (on its lug end), `primer_bracket.stl`
 (on its spine), `primer_strap.stl` (2x), `primer_carrier.stl`.
 
+The stem prints solid (5 walls, 100 % infill): it is pulled along its
+axis, across the layers, at its stop. The knob prints with 4 walls and
+40 % (its screw). The slicer project has these settings.
+
 ## Hardware
 
 | Qty | Part | Use |

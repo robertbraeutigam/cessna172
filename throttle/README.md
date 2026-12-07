@@ -42,6 +42,13 @@ bottom bar's top slot, so pulling a knob does not load the sheet alone.
 | `clamp.scad` | rod clamps for the pot sliders |
 | `pin.scad` | pot hold-down pins |
 
+The parts the hand loads print stronger than the slicer's 2 walls and
+15 %: the box's underside with 4 walls and 30 % infill (its 3 mm walls
+and floor solid round the rod nuts and the M5 bolts), the clamp's slider
+solid (4 walls, 100 %: its slot's caps join the tines only through the
+layers), and the carb heat knob with 4 walls and 50 % (its stem is
+pulled across the layers). The slicer project has these settings.
+
 ## Hardware
 
 | Qty | Part | Use |

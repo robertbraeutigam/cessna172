@@ -103,6 +103,10 @@ load `flaps_face.stl` and `flaps_face_white.stl` into the slicer as one
 object with two parts and give each its filament. The body is dark grey. Print the carrier white (its pointer shows), the paddle white and the lever black (it
 shows through the slot).
 
+The lever prints with 4 walls and 40 % infill (its stem solid round the
+paddle's screw), the paddle with 3 walls. The slicer project has these
+settings.
+
 ## Hardware
 
 | Qty | Part | Use |
