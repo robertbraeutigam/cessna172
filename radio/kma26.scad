@@ -38,7 +38,8 @@
 //   holes of the cut make one column again, so the grid runs on), screwed
 //   from the front onto a printed holder behind them: ribs in the free
 //   columns between the buttons and at the ends, a spine along the bottom
-//   edge, all clear of the pins (the GND wire through a notch in the
+//   edge (over the logic board's socket, as wide as it, ribs and spine
+//   start above its rails: the holder clears it), all clear of the pins (the GND wire through a notch in the
 //   ribs), beams joining the ribs at the back, at the top and in the
 //   middle, standing off the board for the solder (the jumpers leave
 //   between them). The holder's end ribs go onto the end bosses with the board,
@@ -99,7 +100,9 @@
 // the drawn holes), the button board in its two pieces, its GND wires
 // across the ribs (and the cut) at the notches' height; screw the pieces
 // onto the holder from the front, then the marker board onto its bosses
-// and the holder with the button board onto the end bosses from the back. The pot's
+// and the holder with the button board onto the end bosses from the back
+// (before the logic board: tilted over its rails, then down in front of
+// them). The pot's
 // pins bent 90 degrees backwards at their shoulders. Toggles, pot and rotary
 // switch through the plate from the back, the face onto the plate, nuts
 // on the front (they clamp the face). Logic board into its rails,
@@ -215,9 +218,11 @@ lg_gap = 3;                  // logic board behind the parts on the face
 // The button board is longer than a perfboard sheet: two pieces, snapped
 // through a free hole column between COM3 and NAV1, screwed onto a
 // printed holder behind them (ribs between the buttons, a spine along the
-// bottom edge, beams at the back), the holder's ends on the two end bosses
+// bottom edge, beams at the back), the holder's ends on the two end bosses;
+// over the logic board's socket it starts above the rails
 bt_cut_gap = 2;              // the pieces meet in the gap after this button (COM3)
 hd_beam = 4;                 // the top and middle beams' height
+hd_sock_clear = 0.5;         // the holder over the logic board's rails (its socket)
 
 // --- Calculated ---
 x_in0 = flange_w + wall;
@@ -744,7 +749,16 @@ hd_ribs = concat([[bt_board_x[0], btn_xs[0] - 1.5 * pb - hd_clear]],
                  [for (x = gap_xs) [x - hd_half, x + hd_half]],
                  [[btn_xs[4] + 1.5 * pb + hd_clear, bt_board_x[1]]]);
 // (radio.inc.scad, Board pieces and holders) the inner ribs notched
-bt_hd_ribs = [for (i = [0 : len(hd_ribs) - 1]) [hd_ribs[i][0], hd_ribs[i][1], board_z[0], board_z[1], i > 0 && i < len(hd_ribs) - 1]];
+// Over the logic board's socket (its rails and their front bar, as wide as
+// them) the holder starts above the rails: it goes in over them
+hd_sock = [lg_x - hd_sock_clear, lg_x + lg_pitch + rail.x + hd_sock_clear];
+hd_sock_z = wall + rail.y + hd_sock_clear;
+function sock_cut(r) = r[2] >= hd_sock_z || r[1] <= hd_sock[0] || r[0] >= hd_sock[1] ? [r] : concat(
+   [[r[0], r[1], hd_sock_z, r[3], r[4]]],
+   r[0] < hd_sock[0] ? [[r[0], hd_sock[0], r[2], min(r[3], hd_sock_z), r[4]]] : [],
+   r[1] > hd_sock[1] ? [[hd_sock[1], r[1], r[2], min(r[3], hd_sock_z), r[4]]] : []);
+function sock_cuts(rs) = [for (r = rs, c = sock_cut(r)) if (c[3] > c[2]) c];
+bt_hd_ribs = sock_cuts([for (i = [0 : len(hd_ribs) - 1]) [hd_ribs[i][0], hd_ribs[i][1], board_z[0], board_z[1], i > 0 && i < len(hd_ribs) - 1]]);
 hd_y0 = board_y + board_t;
 hd_y1 = lg_y0 - 1;
 hd_spine_z1 = btn_zs[1] + bar_dz - hd_clear;   // under the lower bar LEDs' row
@@ -753,8 +767,8 @@ hd_notch_z = btn_zs[0] + tact_dz - pb;      // the upper switches' GND pins' row
 // in the screws' row; the jumpers leave between them and the spine
 hd_beams = [[board_z[1] - hd_beam, board_z[1]],
             let (z = pb_pos(bt_g, bt_screws[0]).y) [z - hd_beam / 2, z + hd_beam / 2]];
-bt_hd_beams = concat([[bt_board_x[0], bt_board_x[1], board_z[0], hd_spine_z1, 0]],
-                     [for (b = hd_beams) [bt_board_x[0], bt_board_x[1], b[0], b[1], hd_standoff]]);
+bt_hd_beams = sock_cuts(concat([[bt_board_x[0], bt_board_x[1], board_z[0], hd_spine_z1, 0]],
+                     [for (b = hd_beams) [bt_board_x[0], bt_board_x[1], b[0], b[1], hd_standoff]]));
 hd_screws = [for (i = [0 : 3]) if (i != bt_cut_gap) pb_h(bt_g, [gap_xs[i], pb_pos(bt_g, bt_screws[0]).y])];
 // The two pieces [x0, x1] and their screws (holes): the end boss's and the ribs'
 bt_pieces = [[bt_board_x[0], cut_x], [cut_x, bt_board_x[1]]];
@@ -858,6 +872,9 @@ pb_holder_checks("Button board", bt_g, bt_parts, hd_y0, hd_y1, bt_hd_ribs, bt_hd
 assert(hd_spine_z1 - board_z[0] >= 2.5, "Holder spine too low");
 assert(hd_ribs[0][0] >= vol_x + vol_body[0] / 2 + 0.5 && hd_ribs[len(hd_ribs) - 1][1] <= mic_x - rot_body[0] / 2 - 0.5, "Holder hits the pot or the rotary switch");
 assert(hd_y1 <= lg_y0 - 0.5, "Holder hits the logic board's rails");
+assert(hd_sock_z >= wall + rail.y + 0.5 && hd_sock_z >= lg_board_z + board_t + 0.5, "Holder hits the socket or the logic board");
+assert(len([for (r = concat(bt_hd_ribs, bt_hd_beams)) if (r[0] < hd_sock[1] && r[1] > hd_sock[0] && r[2] < hd_sock_z) 1]) == 0, "Holder hits the logic board's socket");
+assert(hd_sock[0] > bosses[2][0] + pb_boss_d / 2 && hd_sock[1] < bosses[3][0] - pb_boss_d / 2, "Holder mounts over the socket");
 assert(hd_ribs[0][1] - hd_ribs[0][0] >= 6 && hd_half >= 2.5, "Holder ribs too thin");
 assert(board_y - hd_head[1] >= btn_y1 + 1, "Front screw heads hit the button flanges");
 assert(hd_beams[1][0] - hd_spine_z1 >= 6 && hd_beams[0][0] - hd_beams[1][1] >= 6, "No room between the holder's beams for the jumpers");

@@ -57,7 +57,9 @@ maker's logo.
   again, so the grid, and every switch under its cap, runs on. The
   pieces are screwed from the front onto a printed holder behind them,
   ribs in the free columns between the buttons and at the ends, a
-  spine along the bottom edge, all clear of the pins, and two beams
+  spine along the bottom edge, all clear of the pins (as wide as the
+  logic board's socket they start above its rails, so the holder clears
+  it), and two beams
   joining the ribs at the back (at the top and in the middle, 4 mm off
   the board for the solder; the jumper wires leave between them); its end ribs go
   onto the two end bosses with the board. A press in the middle then
@@ -141,7 +143,8 @@ cut) at the height of the ribs' notches; drill out the front boards'
 screw holes (the grid holes marked M2) to 2.4 mm. Screw the two pieces
 onto the holder from the front (M2 x 6), butted at the cut, then the
 marker board onto its bosses and the holder with the button board onto
-the end bosses from the back (M2 x 10 in the end ribs' counterbores). Bend the pot's pins 90 degrees
+the end bosses from the back (before the logic board: tilted over its
+rails, then down in front of them) (M2 x 10 in the end ribs' counterbores). Bend the pot's pins 90 degrees
 backwards at their shoulders. Toggles, pot and rotary switch
 through the plate from the back, the face onto the plate's front, nuts
 on the front (they clamp the face). Logic board into
