@@ -89,7 +89,8 @@ from `master` and published on the
 [project page](https://robertbraeutigam.github.io/cessna172/); every
 component's page links its own and its 3D view.
 
-To render them yourself, run `make` in a component directory (`make
+To render them yourself, run `make -j` at the top (every component, or
+`make <component>` for one) or `make` in a component directory (`make
 models`, `make views`, `make parts`, `make projects`, `make target/<file>`, `make clean`).
 OpenSCAD comes from the `OPENSCAD` environment variable: a development
 snapshot (the AppImage pinned in the [Build](.github/workflows/build.yml)

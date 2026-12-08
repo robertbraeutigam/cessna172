@@ -89,15 +89,18 @@ every change to them against it. Status badges are
 - Images are not committed: `.github/workflows/build.yml` runs `make` in
   every component and on `master` deploys renders, parts and `viewer/` to
   `https://robertbraeutigam.github.io/cessna172/<component>/<file>`. It
-  caches `target/` by source hashes; a changed Makefile, include or
+  caches `target/` by source hashes; a changed `component.mk`, include or
   colour scheme re-renders the whole component.
 
 ## Building
 
-Run `make` in a component directory. OpenSCAD comes from `$OPENSCAD` (the
-snapshot AppImage pinned in `build.yml` as `OPENSCAD_APPIMAGE`, Manifold
-backend). Targets: `make`, `models`, `views`, `parts`, `projects`, `target/<file>`,
-`clean`. All Makefiles are identical; keep them so.
+Run `make` at the top (every component under one job server; `make
+<component>` builds one) or in a component directory. OpenSCAD comes from
+`$OPENSCAD` (the snapshot AppImage pinned in `build.yml` as
+`OPENSCAD_APPIMAGE`, Manifold backend). Targets: `make`, `models`, `views`,
+`parts`, `projects`, `clean`, and in a component `target/<file>`. The rules
+are in `component.mk`; every component's `Makefile` is only `include
+../component.mk` (a new component gets that line).
 
 - `*.inc.scad` are included, not rendered; the Makefile copies them (and
   `lib/`'s) into `target/`, which models are rendered from, so paths

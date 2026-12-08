@@ -76,7 +76,7 @@ jobs:
       # markers. Touch the markers of unchanged files so make skips them, and
       # remove the markers and outputs of changed or deleted files (and of
       # files whose names start with theirs, as the output globs cover them).
-      # A changed Makefile, *.inc.scad (included by the models; the
+      # A changed Makefile or component.mk, *.inc.scad (included by the models; the
       # component's own and the shared ones in lib/), view colour scheme
       # (viewer/colorschemes/) or OpenSCAD renders the
       # whole component again. target/.uses.sha256 has the hashes of the
@@ -84,6 +84,12 @@ jobs:
       # cockpit): when one changed, those models are rendered again.
       - name: Keep unchanged renders
         run: |
+          # Removes a file's markers and outputs (target/<name>*)
+          forget() {
+            rm -f "target/$1" "target/$1.views" "target/$1.parts" "target/$1.stl" "target/$1.project.3mf" \
+              target/"$1"_*.stl target/"$1"_*.png target/"$1"_*.pdf \
+              target/"$1"_*.3mf target/"$1"_*.glb.gz target/"$1"_*.json
+          }
           for makefile in */Makefile; do
             dir=$(dirname "$makefile")
             sums=target/.sources.sha256
@@ -91,7 +97,8 @@ jobs:
               cd "$dir"
               [ -d target ] || exit 0
               incs=$(awk '$2 ~ /\.inc\.scad$/' "$sums" 2>/dev/null)
-              if ! awk '$2 == "Makefile"' "$sums" 2>/dev/null | sha256sum -c --status 2>/dev/null \
+              makes=$(awk '$2 == "Makefile" || $2 == "../component.mk"' "$sums" 2>/dev/null)
+              if [ "$(echo "$makes" | grep -c .)" != 2 ] || ! echo "$makes" | sha256sum -c --status 2>/dev/null \
                 || [ "$(awk '$2 ~ /colorschemes/' "$sums" 2>/dev/null | wc -l)" != "$(ls ../viewer/colorschemes/*.json | wc -l)" ] \
                 || ! awk '$2 ~ /colorschemes/' "$sums" 2>/dev/null | sha256sum -c --status 2>/dev/null \
                 || ! grep -qx "$OPENSCAD_SHA256  openscad" "$sums" 2>/dev/null \
@@ -103,11 +110,8 @@ jobs:
               fi
               if [ -f target/.uses.sha256 ] && ! sha256sum -c --status target/.uses.sha256 2>/dev/null; then
                 for scad in $(grep -l 'use <\.\./\.\./' *.scad); do
-                  name=${scad%.scad}
                   echo "$dir: a file $scad uses changed"
-                  rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" "target/$name.project.3mf" \
-                    target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
-                    target/"$name"_*.3mf target/"$name"_*.glb.gz target/"$name"_*.json
+                  forget "${scad%.scad}"
                 done
               fi
               awk '$2 ~ /\.scad$/ { print $2 }' "$sums" | while read -r scad; do
@@ -116,9 +120,7 @@ jobs:
                 fi
                 name=${scad%.scad}
                 echo "$dir: $scad changed or deleted"
-                rm -f "target/$name" "target/$name.views" "target/$name.parts" "target/$name.stl" "target/$name.project.3mf" \
-                  target/"$name"_*.stl target/"$name"_*.png target/"$name"_*.pdf \
-                  target/"$name"_*.3mf target/"$name"_*.glb.gz target/"$name"_*.json
+                forget "$name"
                 for other in "$name"_*.scad; do
                   if [ -f "$other" ]; then
                     rm -f "target/${other%.scad}" "target/${other%.scad}.views" "target/${other%.scad}.parts"
@@ -138,30 +140,22 @@ jobs:
             )
           done
 
-      # Components and the modules, views and parts of their files are
-      # rendered in parallel (make -j, the Makefiles split them), sharing
-      # one virtual display (parallel xvfb-run -a calls race for a display)
-      # The views' colour schemes, installed once where OpenSCAD looks for
-      # them (each Makefile would copy them too, but the makes run in parallel)
+      # The top-level Makefile renders the components and the modules, views
+      # and parts of their files in parallel under one job server (-k: every
+      # component's errors show, not only the first), sharing one virtual
+      # display (parallel xvfb-run -a calls race for a display)
       - name: Render
         run: |
-          mkdir -p ~/.config/OpenSCAD/color-schemes/render
-          cp viewer/colorschemes/*.json ~/.config/OpenSCAD/color-schemes/render/
           Xvfb :99 -screen 0 1280x1024x24 &
           export DISPLAY=:99
           sleep 1
-          for makefile in */Makefile; do
-            dir=$(dirname "$makefile")
-            make -C "$dir" -j"$(nproc)" -Otarget OPENSCAD=openscad &
-            pids="$pids $!"
-          done
           status=0
-          for pid in $pids; do wait "$pid" || status=1; done
+          make -k -j"$(nproc)" -Otarget OPENSCAD=openscad || status=1
           kill %1
           [ $status = 0 ] || exit 1
           for makefile in */Makefile; do
             (cd "$(dirname "$makefile")" && {
-              sha256sum *.scad ../lib/*.inc.scad Makefile ../viewer/glb.py ../viewer/colorschemes/*.json
+              sha256sum *.scad ../lib/*.inc.scad Makefile ../component.mk ../viewer/glb.py ../viewer/colorschemes/*.json
               echo "$OPENSCAD_SHA256  openscad"
             } > target/.sources.sha256
             uses=$(sed -n 's|.*use <\.\./\(\.\./[^>]*\.scad\)>.*|\1|p' *.scad | sort -u)
