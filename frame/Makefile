@@ -25,11 +25,14 @@ GITREV=$(shell git rev-parse --short HEAD)
 
 # Views are rendered at twice the size, then trimmed, scaled down (that is
 # the anti-aliasing) and centered with a margin, if ImageMagick is available.
-# Every view is rendered in two themes (the design system's light and dark
-# ground, "tile"): target/<file>_<view>.png and <file>_<view>_dark.png, each
-# with its own colour scheme (a copy of OpenSCAD's Tomorrow with the theme's
-# background, viewer/colorschemes/), so the anti-aliased edges carry the
-# right ground. The hero (target/<file>_hero.png) and the thumbnail
+# Every view comes in two themes (the design system's light and dark
+# ground, "tile"): target/<file>_<view>.png and <file>_<view>_dark.png. It
+# is rendered once, with the light ground (colour scheme "Cockpit light", a
+# copy of OpenSCAD's Tomorrow with that background, viewer/colorschemes/);
+# the dark one swaps the ground's pixels for the dark ground before scaling
+# down, so the anti-aliased edges carry the right ground (the render has hard
+# edges; see-through parts in front of the ground keep the light one, and
+# without ImageMagick there is no dark view). The hero (target/<file>_hero.png) and the thumbnail
 # (<file>_thumb.png), and their _dark copies, are cut from the main view (or
 # the first). View names hero, thumb and *_dark are reserved.
 VIEW_SIZE=1600x1200
@@ -38,14 +41,15 @@ HERO_SIZE=1600x900
 HERO_FIT=1440x810
 THUMB_SIZE=640x480
 THUMB_FIT=576x432
+# The light one is the colour scheme's background
 VIEW_BACKGROUND_light=\#f8f8f8
 VIEW_BACKGROUND_dark=\#161b22
 VIEW_RENDER_SIZE=3200,2400
 VIEW_OPTS=--preview --viewall --autocenter --projection=p
 # OpenSCAD finds render colour schemes in its user config directory: the
-# Makefile copies the themes' schemes there
+# Makefile copies the scheme there
 COLORSCHEME_DIR=$(HOME)/.config/OpenSCAD/color-schemes/render
-COLORSCHEMES=$(COLORSCHEME_DIR)/cockpit-light.json $(COLORSCHEME_DIR)/cockpit-dark.json
+COLORSCHEMES=$(COLORSCHEME_DIR)/cockpit-light.json
 # Not intermediate: make must not delete them when it is done (other
 # components' makes, run in parallel, use them)
 .SECONDARY: $(COLORSCHEMES)
@@ -69,21 +73,17 @@ COMMENT_MARKERS=-e "s/{{gitrev}}/$(GITREV)/g" \
 	-e "s/\(.*Make print.*\)/\/\/\1/g" \
 	-e "s/\(.*Make part.*\)/\/\/\1/g"
 
-# Every module, view (in each theme) and part is a make job of its own,
-# with a marker target/<file>.<name>.module, <file>.<name>.<theme>.view
-# or <file>.<name>.part, so make -j renders a file's in parallel. The
+# Every module, view and part is a make job of its own, with a marker
+# target/<file>.<name>.module, <file>.<name>.view or <file>.<name>.part, so make -j renders a file's in parallel. The
 # file's marker (target/<file>, .views, .parts) depends on them and finishes
 # the file. The markers are intermediate: make removes them when it is
 # done, and does not make them again while the file's marker is up to date.
 .SECONDEXPANSION:
 # The names of a file's markers of a kind: $(call marker_names,<kind>,<file>)
 marker_names=$(shell grep -o "Make $(1) [^ ]*" $(2) 2>/dev/null | cut -d " " -f 3)
-# A module's or a part's file and name, a view's file, name and theme
+# A module's, view's or part's file and name
 MARKER_FILE=$(basename $*)
 MARKER_NAME=$(patsubst .%,%,$(suffix $*))
-VIEW_FILE=$(basename $(basename $*))
-VIEW_NAME=$(patsubst .%,%,$(suffix $(basename $*)))
-VIEW_THEME=$(patsubst .%,%,$(suffix $*))
 
 build: models views parts projects
 
@@ -162,25 +162,28 @@ target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS) \
 # statement to target/<file>_<name>.png and <file>_<name>_dark.png, seen
 # from that camera rotation; the main view (or the first) also makes the
 # hero and the thumbnail in both themes
-target/%.view: $$(basename $$(basename $$*)).scad $(INCLUDE_COPIES) $(USE_DEPS) \
+target/%.view: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS) \
 		$(wildcard ../viewer/colorschemes/*.json) | $(COLORSCHEMES)
 	@mkdir -p target/
-	@case $(VIEW_NAME) in hero|thumb|*_dark) echo "$<: view name $(VIEW_NAME) is reserved" >&2; exit 1;; esac
-	@echo "Making view $(VIEW_NAME) of $<, $(VIEW_THEME)"
-	@sed $(COMMENT_MARKERS) <$< | sed "s/\/*\(.*\)Make view $(VIEW_NAME) .*$$/\1/g" >target/.view_$*.scad
-	@png=target/$(VIEW_FILE)_$(VIEW_NAME)$(if $(filter dark,$(VIEW_THEME)),_dark).png; \
-	rotation=`grep -o "Make view $(VIEW_NAME) .*" <$< | cut -d " " -f 4`; \
-	$(OPENSCAD) $(VIEW_OPTS) --colorscheme="Cockpit $(VIEW_THEME)" --imgsize=$(VIEW_RENDER_SIZE) \
-		--camera=0,0,0,$$rotation,0 -o $$png target/.view_$*.scad || exit 1; \
+	@case $(MARKER_NAME) in hero|thumb|*_dark) echo "$<: view name $(MARKER_NAME) is reserved" >&2; exit 1;; esac
+	@echo "Making view $(MARKER_NAME) of $<"
+	@sed $(COMMENT_MARKERS) <$< | sed "s/\/*\(.*\)Make view $(MARKER_NAME) .*$$/\1/g" >target/.view_$*.scad
+	@png=target/$(MARKER_FILE)_$(MARKER_NAME); \
+	rotation=`grep -o "Make view $(MARKER_NAME) .*" <$< | cut -d " " -f 4`; \
+	$(OPENSCAD) $(VIEW_OPTS) --colorscheme="Cockpit light" --imgsize=$(VIEW_RENDER_SIZE) \
+		--camera=0,0,0,$$rotation,0 -o $$png.png target/.view_$*.scad || exit 1; \
 	if command -v convert >/dev/null; \
 	then \
-		convert $$png -trim +repage -resize $(VIEW_FIT) \
-			-background "$(VIEW_BACKGROUND_$(VIEW_THEME))" -gravity center -extent $(VIEW_SIZE) $$png; \
+		convert $$png.png -fill "$(VIEW_BACKGROUND_dark)" -opaque "$(VIEW_BACKGROUND_light)" \
+			-trim +repage -resize $(VIEW_FIT) \
+			-background "$(VIEW_BACKGROUND_dark)" -gravity center -extent $(VIEW_SIZE) $${png}_dark.png; \
+		convert $$png.png -trim +repage -resize $(VIEW_FIT) \
+			-background "$(VIEW_BACKGROUND_light)" -gravity center -extent $(VIEW_SIZE) $$png.png; \
 	fi
 	@touch $@
 
 target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS) $(wildcard ../viewer/colorschemes/*.json) \
-		$$(foreach v,$$(call marker_names,view,$$*.scad),target/$$*.$$(v).light.view target/$$*.$$(v).dark.view) \
+		$$(foreach v,$$(call marker_names,view,$$*.scad),target/$$*.$$(v).view) \
 		| $(COLORSCHEMES)
 	@mkdir -p target/
 	@if grep "Make view" >/dev/null $< && command -v convert >/dev/null; \

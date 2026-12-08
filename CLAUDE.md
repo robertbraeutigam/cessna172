@@ -127,7 +127,8 @@ is one word and the marker is the last thing on the line:
   each layer is drawn with `print_color` set (`ink()`) and overlaid in
   order, so every layer draws the same registration marks.
 - `// Make view <name> <rx>,<ry>,<rz>` — PNG in light and dark themes
-  (`viewer/colorschemes/`); `main` (or the first) also makes hero and
+  (one render on `viewer/colorschemes/`'s light ground, its ground
+  swapped for the dark one); `main` (or the first) also makes hero and
   thumb. `hero`, `thumb`, `*_dark` are reserved.
 - `// Make part <name> <x>,<y>,<z> [<component>/<file>]` — 3MF to
   `.glb.gz` for the 3D viewer, offset = exploded position. Every
