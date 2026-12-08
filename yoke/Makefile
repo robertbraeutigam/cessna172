@@ -7,6 +7,8 @@
 INCLUDE_SCADS=$(wildcard *.inc.scad)
 LIB_SCADS=$(wildcard ../lib/*.inc.scad)
 INCLUDE_COPIES=$(INCLUDE_SCADS:%=target/%) $(LIB_SCADS:../lib/%=target/%)
+# (said explicitly: with .SECONDEXPANSION, below, make would keep them)
+.INTERMEDIATE: $(INCLUDE_COPIES)
 MODEL_SCADS=$(filter-out $(INCLUDE_SCADS),$(wildcard *.scad))
 # Other components' files a model takes modules from (use <../../<dir>/<file>>,
 # from target/: the frame's complete cockpit), with their includes: every
