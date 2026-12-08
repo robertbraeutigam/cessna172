@@ -1,5 +1,5 @@
 // KX155 NAV/COM: the radio stack's NAV/COM radio
-// (build timing test)
+//
 // A home cockpit copy of the Bendix/King KX155 of the 172's radio stack,
 // two of them (COM1/NAV1, COM2/NAV2), stacked in the cockpit sheet's radio
 // cut-out with the transponder (radio.inc.scad). It shows the four
