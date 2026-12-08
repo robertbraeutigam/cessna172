@@ -10,9 +10,12 @@ on:
 permissions:
   contents: read
 
+# Only the newest push of a branch matters: a new run cancels the one still
+# running (or waiting) on the same branch, master included; the next run
+# renders from the cache of the last finished one and deploys.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  cancel-in-progress: true
 
 # A pinned OpenSCAD development snapshot: its Manifold backend renders the
 # models and the render() parts of the views 3-190 times faster than the
