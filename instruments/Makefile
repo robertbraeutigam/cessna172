@@ -69,6 +69,22 @@ COMMENT_MARKERS=-e "s/{{gitrev}}/$(GITREV)/g" \
 	-e "s/\(.*Make print.*\)/\/\/\1/g" \
 	-e "s/\(.*Make part.*\)/\/\/\1/g"
 
+# Every module, view (in each theme) and part is a make job of its own,
+# with a marker target/<file>.<name>.module, <file>.<name>.<theme>.view
+# or <file>.<name>.part, so make -j renders a file's in parallel. The
+# file's marker (target/<file>, .views, .parts) depends on them and finishes
+# the file. The markers are intermediate: make removes them when it is
+# done, and does not make them again while the file's marker is up to date.
+.SECONDEXPANSION:
+# The names of a file's markers of a kind: $(call marker_names,<kind>,<file>)
+marker_names=$(shell grep -o "Make $(1) [^ ]*" $(2) 2>/dev/null | cut -d " " -f 3)
+# A module's or a part's file and name, a view's file, name and theme
+MARKER_FILE=$(basename $*)
+MARKER_NAME=$(patsubst .%,%,$(suffix $*))
+VIEW_FILE=$(basename $(basename $*))
+VIEW_NAME=$(patsubst .%,%,$(suffix $(basename $*)))
+VIEW_THEME=$(patsubst .%,%,$(suffix $*))
+
 build: models views parts projects
 
 models: $(MODEL_MARKS)
@@ -91,18 +107,20 @@ target/%.inc.scad: ../lib/%.inc.scad
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >$@
 
-target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
+target/%.module: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS)
+	@mkdir -p target/
+	@echo "Making sub-model $(MARKER_NAME) of $<"
+	@sed $(COMMENT_MARKERS) <$< | sed "s/\/*\(.*\)Make module $(MARKER_NAME)\( .*\)*$$/\1/g" >target/.model_$*.scad
+	@$(OPENSCAD) -o target/$(MARKER_FILE)_$(MARKER_NAME).stl target/.model_$*.scad
+	@touch $@
+
+target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS) \
+		$$(foreach m,$$(call marker_names,module,$$*.scad),target/$$*.$$(m).module)
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >target/$<
 	@if grep "Make module" >/dev/null $<; \
 	then                                  \
-		echo "Making multi module models $<"; \
-		for m in `grep -o "Make module .*" <$< | cut -d " " -f 3`; \
-		do \
-			echo "Making sub-model $$m"; \
-			sed "s/\/*\(.*\)Make module $$m\( .*\)*$$/\1/g" <target/$< >target/.model_$*.scad; \
-			$(OPENSCAD) -o $@_$$m.stl target/.model_$*.scad || exit 1; \
-		done; \
+		echo "Made multi module models $<"; \
 	elif grep "Make view\|Make print" >/dev/null $<; \
 	then                                  \
 		echo "No models in $<, only views or prints"; \
@@ -144,30 +162,27 @@ target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS)
 # statement to target/<file>_<name>.png and <file>_<name>_dark.png, seen
 # from that camera rotation; the main view (or the first) also makes the
 # hero and the thumbnail in both themes
-target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS) $(wildcard ../viewer/colorschemes/*.json) | $(COLORSCHEMES)
+target/%.view: $$(basename $$(basename $$*)).scad $(INCLUDE_COPIES) $(USE_DEPS) \
+		$(wildcard ../viewer/colorschemes/*.json) | $(COLORSCHEMES)
 	@mkdir -p target/
-	@sed $(COMMENT_MARKERS) <$< >target/.views_$*.scad
-	@for v in `grep -o "Make view .*" <$< | cut -d " " -f 3`; \
-	do \
-		case $$v in hero|thumb|*_dark) echo "$<: view name $$v is reserved" >&2; exit 1;; esac; \
-	done
-	@grep -o "Make view .*" <$< | while read make view name rotation rest; \
-	do \
-		sed "s/\/*\(.*\)Make view $$name .*$$/\1/g" <target/.views_$*.scad >target/.view_$*.scad; \
-		for theme in light dark; \
-		do \
-			echo "Making view $$name, $$theme"; \
-			if [ $$theme = light ]; then png=target/$*_$$name.png; bg="$(VIEW_BACKGROUND_light)"; \
-			else png=target/$*_$${name}_dark.png; bg="$(VIEW_BACKGROUND_dark)"; fi; \
-			$(OPENSCAD) $(VIEW_OPTS) --colorscheme="Cockpit $$theme" --imgsize=$(VIEW_RENDER_SIZE) \
-				--camera=0,0,0,$$rotation,0 -o $$png target/.view_$*.scad || exit 1; \
-			if command -v convert >/dev/null; \
-			then \
-				convert $$png -trim +repage -resize $(VIEW_FIT) \
-					-background "$$bg" -gravity center -extent $(VIEW_SIZE) $$png; \
-			fi; \
-		done; \
-	done
+	@case $(VIEW_NAME) in hero|thumb|*_dark) echo "$<: view name $(VIEW_NAME) is reserved" >&2; exit 1;; esac
+	@echo "Making view $(VIEW_NAME) of $<, $(VIEW_THEME)"
+	@sed $(COMMENT_MARKERS) <$< | sed "s/\/*\(.*\)Make view $(VIEW_NAME) .*$$/\1/g" >target/.view_$*.scad
+	@png=target/$(VIEW_FILE)_$(VIEW_NAME)$(if $(filter dark,$(VIEW_THEME)),_dark).png; \
+	rotation=`grep -o "Make view $(VIEW_NAME) .*" <$< | cut -d " " -f 4`; \
+	$(OPENSCAD) $(VIEW_OPTS) --colorscheme="Cockpit $(VIEW_THEME)" --imgsize=$(VIEW_RENDER_SIZE) \
+		--camera=0,0,0,$$rotation,0 -o $$png target/.view_$*.scad || exit 1; \
+	if command -v convert >/dev/null; \
+	then \
+		convert $$png -trim +repage -resize $(VIEW_FIT) \
+			-background "$(VIEW_BACKGROUND_$(VIEW_THEME))" -gravity center -extent $(VIEW_SIZE) $$png; \
+	fi
+	@touch $@
+
+target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS) $(wildcard ../viewer/colorschemes/*.json) \
+		$$(foreach v,$$(call marker_names,view,$$*.scad),target/$$*.$$(v).light.view target/$$*.$$(v).dark.view) \
+		| $(COLORSCHEMES)
+	@mkdir -p target/
 	@if grep "Make view" >/dev/null $< && command -v convert >/dev/null; \
 	then \
 		views=`grep -o "Make view .*" <$< | cut -d " " -f 3`; \
@@ -196,12 +211,20 @@ target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS) $(wildcard ../viewer/colors
 # colon), its page (<dir>/README.md for a directory with one model with
 # parts, else <dir>/<file>.md) and every named view's camera; the viewer
 # starts from the "main" view's camera (or the first view's, or 55,0,-35)
-target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
+target/%.part: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
+	@mkdir -p target/
+	@echo "Making part $(MARKER_NAME) of $<"
+	@sed $(COMMENT_MARKERS) <$< | sed "s/\/*\(.*\)Make part $(MARKER_NAME) .*$$/\1/g" >target/.part_$*.scad
+	@$(OPENSCAD) -o target/$(MARKER_FILE)_$(MARKER_NAME).3mf target/.part_$*.scad
+	@python3 -I ../viewer/glb.py target/$(MARKER_FILE)_$(MARKER_NAME).3mf target/$(MARKER_FILE)_$(MARKER_NAME).glb.gz
+	@touch $@
+
+target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py \
+		$$(foreach p,$$(call marker_names,part,$$*.scad),target/$$*.$$(p).part)
 	@mkdir -p target/
 	@rm -f target/$*_parts.json
 	@if grep "Make part" >/dev/null $<; \
 	then \
-		sed $(COMMENT_MARKERS) <$< >target/.parts_$*.scad; \
 		name=`head -1 $< | sed 's|^// *||; s|:.*||; s|[\\"]|\\\\&|g'`; \
 		if [ `grep -l "Make part" $(MODEL_SCADS) | wc -l` = 1 ]; then page=README.md; else page=$*.md; fi; \
 		view=`grep -o "Make view main .*" <$< | cut -d " " -f 4`; \
@@ -213,12 +236,8 @@ target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py
 		sep=; \
 		for p in `grep -o "Make part .*" <$< | cut -d " " -f 3`; \
 		do \
-			echo "Making part $$p"; \
 			offset=`grep -o "Make part $$p .*" <$< | cut -d " " -f 4`; \
 			source=`grep -o "Make part $$p .*" <$< | cut -d " " -f 5 | tr -d " \r"`; \
-			sed "s/\/*\(.*\)Make part $$p .*$$/\1/g" <target/.parts_$*.scad >target/.part_$*.scad; \
-			$(OPENSCAD) -o target/$*_$$p.3mf target/.part_$*.scad || exit 1; \
-			python3 -I ../viewer/glb.py target/$*_$$p.3mf target/$*_$$p.glb.gz || exit 1; \
 			printf '%s\n    {"name": "%s", "file": "%s", "explode": [%s]%s}' \
 				"$$sep" "$$p" "$*_$$p.glb.gz" "$$offset" \
 				"$${source:+, \"source\": \"$$source\"}" >>target/.parts_$*.json; \

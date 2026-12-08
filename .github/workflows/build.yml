@@ -135,7 +135,8 @@ jobs:
             )
           done
 
-      # Components and the files in them are rendered in parallel, sharing
+      # Components and the modules, views and parts of their files are
+      # rendered in parallel (make -j, the Makefiles split them), sharing
       # one virtual display (parallel xvfb-run -a calls race for a display)
       # The views' colour schemes, installed once where OpenSCAD looks for
       # them (each Makefile would copy them too, but the makes run in parallel)
