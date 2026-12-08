@@ -2,8 +2,10 @@
 # to target/ (models are rendered from there), and every model of the
 # component depends on them. make removes the copies when it is done
 # (intermediate files), so a target/ restored by the build workflow is up to
-# date as long as its markers are. The shared ones in ../lib (bought parts
-# every component uses, like the Arduino Nano) are copied the same way.
+# date as long as its markers are. A copy keeps its source's time, so making
+# it for one model does not make it newer than the others'. The shared ones
+# in ../lib (bought parts every component uses, like the Arduino Nano) are
+# copied the same way.
 INCLUDE_SCADS=$(wildcard *.inc.scad)
 LIB_SCADS=$(wildcard ../lib/*.inc.scad)
 INCLUDE_COPIES=$(INCLUDE_SCADS:%=target/%) $(LIB_SCADS:../lib/%=target/%)
@@ -104,10 +106,12 @@ $(COLORSCHEME_DIR)/%.json: ../viewer/colorschemes/%.json
 target/%.inc.scad: %.inc.scad
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >$@
+	@touch -r $< $@
 
 target/%.inc.scad: ../lib/%.inc.scad
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >$@
+	@touch -r $< $@
 
 target/%.module: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS)
 	@mkdir -p target/
