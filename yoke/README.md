@@ -2,8 +2,8 @@
 
 # Yoke
 
-The Cessna control wheel, hollow, with a PTT button on each horn, an
-electric trim rocker on the left one, an Arduino Nano inside and its USB
+The Cessna control wheel, hollow, with a PTT button and an electric trim
+rocker on the left horn, two 4-way hats on the right one, an Arduino Nano inside and its USB
 cable out through the control tube, and the force feedback base the tube
 goes into: two VPforce brushless motors on timing belts, roll +-90
 degrees and 160 mm of pitch, its 24 V supply in a printed box, and the

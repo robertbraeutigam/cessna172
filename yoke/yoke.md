@@ -7,8 +7,9 @@
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#yoke) · [Source](yoke.scad)
 
 The hollow Cessna control wheel, a 2.5 mm printed shell with a PTT button
-on each horn, an electric trim rocker on the left one and an Arduino Nano
-inside, its USB cable out through the control tube.
+and an electric trim rocker on the left horn, two 4-way hats on the right
+one and an Arduino Nano inside, its USB cable out through the control
+tube.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
@@ -86,11 +87,28 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 ### Inside
 
-- **Buttons:** a 12 mm momentary push button with a red cap on the top
-  pad of each head; on the left head's 45 degree pad, under the thumb, a
+- **Buttons:** a 12 mm momentary push button with a red cap, the PTT, on
+  the left head's top pad; on its 45 degree pad, under the thumb, a
   momentary (ON)-OFF-(ON) mini rocker for the electric trim, as on the
-  real wheel (the right pad is blank, room for one more button). Their nuts are inside the heads; the wires run down the inner
+  real wheel. Their nuts are inside the head; the wires run down the inner
   side of the arms and along the bar into the hub.
+- **Hats:** the right head has a 4-way hat on its top pad and one on its
+  45 degree pad (`hats`, `hat_top_y`, `hat_pad_v`). Each is four of the
+  radios' 6 x 6 mm tactile switches in a cross, 2.5 holes (6.35 mm) from
+  the middle of a 23 mm square of perfboard, screwed with four M2 x 6
+  self tapping screws from its back onto posts under the pad. A printed
+  cap goes through an 11.4 mm hole in the pad, its 10 mm knob 5 mm
+  out (a cross on its top to feel the directions); its flange under the
+  wall keeps it in, a nub on the board's middle is its pivot and a ring
+  under the flange presses the switch on the side it is pushed to (a
+  diagonal presses two). That close, two neighbouring switches would
+  need the same hole, so each switch has the leg nearest its neighbour
+  cut off: the other leg of that pair, joined to it inside the switch,
+  is the contact (`hat_legs`). The four GND legs nearest the middle make
+  a ring of solder bridges on the back; one signal wire from each switch
+  and one GND wire from each board run down the right arm. The checks
+  keep the two hats 1.4 mm apart, inside the head and clear of the thumb
+  rest's screws.
 - **Nano:** an Arduino Nano running MobiFlight stands in its holder on
   the back center piece's inside, under the tube's hole, its USB jack up
   (the shared holder of [`lib/nano.inc.scad`](../lib/nano.inc.scad), on a
@@ -99,9 +117,11 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   beside the plug at the top and one at the bottom; a printed keeper
   across the bottom end, one screw, clamps it. So plugging the cable in or
   pulling it out does not move it. Inputs, all to
-  GND (active low, the Nano's internal pull-ups): D2 left PTT, D3 trim
-  nose down, D4 trim nose up, D5 right PTT. The other pins are free (an
-  analog one, e.g. A0, could take a map light dimmer pot). So the yoke is
+  GND (active low, the Nano's internal pull-ups): D2 PTT, D3 trim
+  nose down, D4 trim nose up, D5..D8 the top hat and D9..D12 the pad
+  hat (up, down, left, right; up is forward on the top pad and up the
+  45 degree pad). The analog pins are free (one, e.g. A0, could take a
+  map light dimmer pot). So the yoke is
   tested on its own with nothing but its USB cable.
 - **Cable:** the USB cable comes out of the tube and bends down into the
   plug, whose end is just under the tube's hole. It runs through the
@@ -117,13 +137,14 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 | File | Parts |
 |------|-------|
-| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `thumb_left/right`, `collar` |
+| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `thumb_left/right`, `hat_caps` (both hat caps), `collar` |
 
 PLA, except the collar: PETG, 4 walls, 40 % infill, like the base's
 loaded parts, as it carries the wheel's whole load into the tube. The
 shells print with 3 walls and 6 top and bottom layers (their 2.5 mm
 walls and faces solid round the self tapping screws), the heads with 4
-walls and 40 % (the spigot into the arm is loaded across the layers).
+walls and 40 % (the spigot into the arm is loaded across the layers),
+the hat caps knob down (the flange's top is a 45 degree cone).
 The slicer project has these settings.
 
 ## Hardware
@@ -133,7 +154,10 @@ on the [Yoke](README.md#hardware) page.
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 2 | 12 mm momentary push button | PTT, left and right |
+| 1 | 12 mm momentary push button | PTT |
+| 8 | tactile switch 6 x 6 mm, 5 mm high (the radios') | the two hats |
+| 1 | perfboard, 2.54 mm, two 23 x 23 mm pieces | the hat boards |
+| 8 | M2 x 6 self tapping screw | hat boards |
 | 1 | momentary (ON)-OFF-(ON) mini rocker, 13 x 19 mm cut-out | electric trim |
 | 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the yoke |
 | 1 | mini USB cable, high-flex (fine stranded, soft TPE or silicone jacket, at most 4 mm), long enough through the tube and the base's drag chain to the powered USB hub | to the PC; it bends in the drag chain |
@@ -144,9 +168,11 @@ on the [Yoke](README.md#hardware) page.
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
 | 4 | M5 x 12 socket head screw | the collar onto the tube (threads tapped in its wall) |
 
-**MEASURE:** the tube (`tube_od`, `tube_wall`), the buttons (`ptt_*`:
-hole, body length, nut size; the head's 2.5 mm top must be within their
-panel range), the rocker (`trim_*`: cut-out and body depth), the USB
+**MEASURE:** the tube (`tube_od`, `tube_wall`), the button (`ptt_*`:
+hole, body length, nut size; the head's 2.5 mm top must be within its
+panel range), the rocker (`trim_*`: cut-out and body depth), the tactile
+switches (`tact`, `tact_travel`; the cap's ring must touch the buttons:
+`hat_ring`), the USB
 plug and cable (`usb_plug`, `cable_d`, in
 [`lib/usb.inc.scad`](../lib/usb.inc.scad); the plug must fit the holder's
 plug zone); the Nano's and its holder's values are in
@@ -154,9 +180,14 @@ plug zone); the Nano's and its holder's values are in
 
 ## Assembly
 
-1. Put the buttons and the rocker into the heads (nuts inside) and solder
-   a long wire to each contact; GND is one wire chained over the left
-   head's contacts and one from the right head.
+1. Put the button and the rocker into the left head (nuts inside) and
+   solder a long wire to each contact, GND one wire chained over them.
+   Hats: cut off each switch's leg nearest its neighbour (`hat_legs`),
+   solder the four switches onto each board, bridge the four inner GND
+   legs, and solder a long wire to each signal leg and one to GND. Drill
+   the four screw holes to 2.4 mm. Push a cap into the right head's 45
+   degree pad from inside and screw its board over it (through the
+   spigot, at an angle), then the top one.
 2. Flash the Nano with MobiFlight (step 7), so it can be tested on the bench.
 3. Bolt the collar onto the front center piece (nuts inside), push the
    tube into the collar up to the hub, drill it through the collar's side
@@ -165,7 +196,7 @@ plug zone); the Nano's and its holder's values are in
    Deburr the tube's back end inside. Push the USB cable through the
    tube.
 4. Lay the back pieces face down side by side. Push the head wires down
-   the arms and along the bar, solder them to D2..D5 and GND of the Nano,
+   the arms and along the bar, solder them to D2..D12 and GND of the Nano,
    drop it into its holder, screw the keeper on over its bottom end (one
    screw, snug), plug the cable in.
 5. Put the front pieces on, the lips into them, and screw them on from the
@@ -174,7 +205,8 @@ plug zone); the Nano's and its holder's values are in
    heads on (spigots into the arms, wires pulled through) and screw them
    on.
 7. In the MobiFlight Connector (the Nano flashed and named *Yoke*), D2
-   and D5 are buttons for the PTT, D3 and D4 for the trim.
+   is a button for the PTT, D3 and D4 for the trim, D5..D12 the hats'
+   directions (a diagonal is two of them at once).
 
 ## Views
 
