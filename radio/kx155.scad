@@ -5,7 +5,9 @@
 // cut-out with the transponder (radio.inc.scad). It shows the four
 // frequencies like the real one, COM USE and STBY on the left, NAV USE
 // and STBY on the right, on red 7 segment LED digits behind red filters,
-// and has the real knobs:
+// and the real face (Face design: white bezels round the displays, the
+// sunk band with the flip buttons, the real lettering), and has the real
+// knobs:
 // - COM and NAV frequency: a dual concentric knob each, the big outer
 //   knob for the MHz, the small inner one for the kHz (push: free button)
 // - COM and NAV volume: small knobs on pots with a switch (turned fully
@@ -38,7 +40,8 @@
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
-// lettering white letters standing out of its front, face_white), the
+// lettering and the bezels' rims white, standing out of its front and the
+// band's floor, face_white), the
 // knobs on their front, the flip caps on their flange (white, the arrows
 // black inlays flush with the front), the Nano's keeper flat. Two
 // colours: each a *_white (the flip cap's *_black) STL in the same place
@@ -120,8 +123,24 @@ lip_w = 1;                   // frame around the filters
 row_z = 15.5;                // knobs
 flip_z = 19.5;               // flip buttons
 
+// --- Face design: the real KX155's ---
+// A white bezel rim round each half's display (COM, NAV), raised like the
+// lettering, its USE and STBY labels inside it under the digits; under the
+// displays a band sunk into the face across the whole width, holding the
+// flip buttons, "KX 155 TSO" and "COMM", "NAV" left of the frequency
+// knobs; below it "OFF", "PULL TEST", "PULL IDENT" and the photocell's dot
+bezel_rim = 1.2;             // rim width
+bezel_clear = 1;             // window to the rim
+bezel_z = [28.5, 49.6];      // outer bottom, top
+band_z = [16, 23.5];
+band_depth = 0.4;            // sunk into the face's front
+band_end = 1.5;              // band to the face's left and right ends
+label_line = 3.4;            // two line labels: baseline to baseline
+cell_d = 2;                  // photocell dot, through the face
+cell_z = 7;
+
 // --- Knobs ---
-knob_gap = 0.5;              // knob back to the face
+knob_gap = 0.5;             // knob back to the face
 knob_gap_in = 1;             // inner knob back to the outer knob's front, more than enc_push
 nut_clear = 0.5;
 o_d = 22;                    // outer frequency knob
@@ -207,6 +226,21 @@ o_nut_recess = [corners(enc_nut[0]) + 1, s_face + enc_nut[1] + nut_clear - o_bac
 o_bush_recess = [enc_bush[0] + 0.6, enc_bush[1] - plate_t + nut_clear - o_back];
 v_nut_recess = [corners(pot_nut[0]) + 0.9, s_face + pot_nut[1] + nut_clear - v_back];
 v_bush_recess = [pot_bush[0] + 0.6, pot_bush[1] - plate_t + nut_clear - v_back];
+
+// The display bezels (h: 0 COM, 1 NAV) [x0, z0, x1, z1], outside the rim
+function bezel_box(h) = [win(2 * h)[0] - bezel_clear - bezel_rim, bezel_z[0],
+                         win(2 * h + 1)[0] + win(2 * h + 1)[2] + bezel_clear + bezel_rim, bezel_z[1]];
+use_z = bezel_z[0] + bezel_rim + 0.8;        // USE and STBY baseline
+band_mid = (band_z[0] + band_z[1]) / 2;
+// The band's labels: KX 155 TSO between the COM volume knob and flip
+// button, COMM and NAV (h) between the flip button and frequency knob
+kx_gap = [row_x(k_vol, 0) + v_skirt[0] / 2, row_x(k_flip, 0) - flip_btn.x / 2];
+function radio_gap(h) = [row_x(k_flip, h) + flip_btn.x / 2, row_x(k_freq, h) - o_skirt[0] / 2];
+// PULL TEST, PULL IDENT: right of the volume knobs, upper line's baseline
+pull_z = band_z[0] - 1 - label_size;
+function pull_x(h) = row_x(k_vol, h) + v_skirt[0] / 2 + 1.5;
+// The photocell's dot, between the COM frequency knob and the NAV volume knob
+cell_x = (row_x(k_freq, 0) + o_skirt[0] / 2 + row_x(k_vol, 1) - v_skirt[0] / 2) / 2;
 
 flip_y1 = plate_t + flip_flange.z;           // flange back = switch button top
 flip_board_y = flip_y1 + tact.z + tact.y;    // switch board front
@@ -340,6 +374,23 @@ assert(unit_nano_top <= unit_h - wall - 0.5, "Nano's holder hits the top");
 for (h = [0, 1]) let (b = pin_recess_box(row_x(k_vol, h)))
    assert(b[0] >= x_in0 && (b[2] + 0.5 <= nano_box[0] || nano_box[1] >= b[3] + 0.5), "The pins' floor recess runs into the wall or the Nano's holder");
 assert(len(nano_pins) == 19, "A pin per line: 17 digital, 2 analog");
+// Face design
+assert(bezel_z[0] >= row_z + o_skirt[0] / 2 + knob_gap, "Frequency knobs run into the display bezels");
+assert(use_z + label_size <= dig_z - win_h / 2, "USE and STBY labels run into the windows");
+assert(dig_z + win_h / 2 + bezel_clear <= bezel_z[1] - bezel_rim && bezel_z[1] <= unit_h - 0.5, "Display bezels do not fit under the top");
+assert(bezel_box(0)[0] >= mount_inset + 5.6 / 2 + 0.5 && bezel_box(1)[2] <= unit_w - mount_inset - 5.6 / 2 - 0.5,
+       "Display bezels run under the mount screws' heads");
+assert(bezel_box(0)[2] + 2 <= bezel_box(1)[0], "COM and NAV display bezels run together");
+assert(band_z[1] + 1 <= bezel_z[0], "The band runs into the display bezels");
+assert(band_z[0] + 0.5 <= flip_z - flip_btn.y / 2 && flip_z + flip_btn.y / 2 + 0.5 <= band_z[1], "Flip buttons are not in the band");
+assert(face_t - band_depth >= 0.6, "The band leaves the face too thin");
+// the labels' widths at label_size, with a millimetre each side
+assert(kx_gap[1] - kx_gap[0] >= 20, "No room for KX 155 TSO in the band");
+for (h = [0, 1]) assert(radio_gap(h)[1] - radio_gap(h)[0] >= 11, "No room for COMM or NAV in the band");
+assert(pull_z + label_size <= band_z[0] - 0.5 && pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT do not fit under the band");
+assert(row_z - v_skirt[0] / 2 - 1 - label_size >= 1.5, "OFF does not fit under the COM volume knob");
+assert(cell_x - cell_d / 2 >= row_x(k_freq, 0) + o_skirt[0] / 2 + 1 && cell_x + cell_d / 2 <= row_x(k_vol, 1) - v_skirt[0] / 2 - 1,
+       "No room for the photocell's dot");
 
 // --- 2D shapes in x/z ---
 
@@ -363,15 +414,50 @@ module bush_holes_2d(grow) {
             circle(d = (r[0] == k_freq ? enc_bush[0] : pot_bush[0]) + grow);
 }
 
+// The lettering on the face's front
 module labels_2d() {
+   // USE and STBY inside the bezels, under their digits
    for (i = [0 : 3])
-      translate([vx(i) + vw(i) / 2, dig_z + win_h / 2 + 1.3])
+      translate([vx(i) + vw(i) / 2, use_z])
          label_text(groups[i][0], size = label_size, halign = "center");
+   translate([row_x(k_vol, 0), row_z - v_skirt[0] / 2 - 1 - label_size])
+      label_text("OFF", size = label_size, halign = "center");
    for (h = [0, 1])
-      translate([row_x(k_vol, h), 3])
-         label_text(h == 0 ? "COMM" : "NAV", size = label_size, halign = "center");
-   translate([(row_x(k_freq, 0) + row_x(k_vol, 1)) / 2, 3])
-      label_text("KX 155", size = label_size, halign = "center");
+      translate([pull_x(h), pull_z]) {
+         label_text("PULL", size = label_size);
+         translate([0, -label_line]) label_text(h == 0 ? "TEST" : "IDENT", size = label_size);
+      }
+}
+
+// The lettering in the band: KX 155 TSO between the COM volume knob and
+// flip button, COMM and NAV between the flip buttons and frequency knobs
+module band_labels_2d() {
+   translate([(kx_gap[0] + kx_gap[1]) / 2, band_mid])
+      label_text("KX 155 TSO", size = label_size, halign = "center", valign = "center");
+   for (h = [0, 1])
+      translate([(radio_gap(h)[0] + radio_gap(h)[1]) / 2, band_mid])
+         label_text(h == 0 ? "COMM" : "NAV", size = label_size, halign = "center", valign = "center");
+}
+
+// The display bezels' rims, white
+module bezels_2d() {
+   for (h = [0, 1])
+      let (b = bezel_box(h))
+         difference() {
+            translate([b[0], b[1]]) square([b[2] - b[0], b[3] - b[1]]);
+            translate([b[0] + bezel_rim, b[1] + bezel_rim]) square([b[2] - b[0] - 2 * bezel_rim, b[3] - b[1] - 2 * bezel_rim]);
+         }
+}
+
+// The band, sunk into the face's front, not over the pots' tab pockets
+// behind it
+module band_2d() {
+   difference() {
+      translate([band_end, band_z[0]]) square([unit_w - 2 * band_end, band_z[1] - band_z[0]]);
+      for (h = [0, 1])
+         let (b = pot_tab_box(row_x(k_vol, h), row_z))
+            translate([b[0] - 1, b[1] - 1]) square([b[2] - b[0] + 2, b[3] - b[1] + 2]);
+   }
 }
 
 // --- Printed parts ---
@@ -435,24 +521,35 @@ module unit_body() {
 }
 
 // The face, in front of the plate (y from -face_t to 0), a print of its
-// own, front side up; face_labels stand out of its front
+// own, front side up, the band sunk into it; face_labels (and the
+// bezels' rims) stand out of its front and the band
 module face() {
    difference() {
       ext_y(-face_t, face_t)
-         difference() {
-            unit_face_2d(unit_w);
+         unit_face_2d(unit_w);
+      ext_y(-face_t - 1, band_depth + 1)
+         band_2d();
+      ext_y(-face_t - 1, face_t + 2)
+         union() {
             windows_2d();
             bush_holes_2d(0.4);
             flip_slots_2d(flip_play);
             mount_holes_2d(unit_w);
+            translate([cell_x, cell_z]) circle(d = cell_d, $fn = 24);
          }
       for (h = [0, 1]) pot_tab_pocket(row_x(k_vol, h), row_z);
    }
 }
 
-// The lettering, white, standing out of the face's front
+// The lettering, white, standing out of the face's front and the band's
+// floor
 module face_labels() {
-   face_raised() labels_2d();
+   face_raised() {
+      labels_2d();
+      bezels_2d();
+   }
+   ext_y(-face_t + band_depth - label_raise, label_raise)
+      band_labels_2d();
 }
 
 module knob_outer() {
