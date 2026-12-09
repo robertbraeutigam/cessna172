@@ -130,7 +130,7 @@ flip_z = 19.5;               // flip buttons
 // displays, close under the bezels, "KX 155 TSO" at the left end and
 // "COMM", "NAV" right of the frequency knobs; under them a band sunk into
 // the face across the whole width, holding the flip buttons; below it
-// "OFF" under the COM volume knob, "PULL TEST" and "PULL IDENT" right of
+// "OFF" left of the COM volume knob, "PULL TEST" and "PULL IDENT" right of
 // the volume knobs and the photocell's dot. Across each half (COM,
 // NAV) the volume knob, flip button and frequency knob stand where the
 // real one's do, scaled to unit_w (row)
@@ -258,6 +258,10 @@ radio_w = 9;                 // COMM's width at label_size, measured
 // PULL TEST, PULL IDENT: right of the volume knobs, upper line's baseline
 function pull_x(h) = row_x(k_vol, h) + v_skirt[0] / 2 + 1.5;
 pull_z = band_z[0] - 1 - label_size;
+// OFF left of the COM volume knob, a little below its middle: right end, baseline
+off_x = row_x(k_vol, 0) - v_skirt[0] / 2 - 1;
+off_z = 8.5;
+off_w = 7.8;                 // its width at label_size, measured
 // The photocell's dot, between the COM frequency knob and the NAV volume knob
 cell_x = (row_x(k_freq, 0) + o_skirt[0] / 2 + row_x(k_vol, 1) - v_skirt[0] / 2) / 2;
 
@@ -410,7 +414,8 @@ assert(radio_x(0) + radio_w + 1 <= bezel_box(1)[0] && radio_x(1) + radio_w <= un
 for (h = [0, 1]) let (c = [row_x(k_freq, h), row_z], p = [radio_x(h), name_z - label_size])
    assert(norm(p - c) >= o_skirt[0] / 2 + 1, "COMM or NAV runs into the frequency knob");
 assert(pull_z + label_size <= band_z[0] - 0.5 && pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT do not fit under the band");
-assert(row_z - v_skirt[0] / 2 - 1 - label_size >= 1.5, "OFF does not fit under the COM volume knob");
+assert(off_x - off_w >= flange_w / 2 || off_z >= mount_inset + 5.6 / 2 + 0.5, "OFF runs onto the bottom left mount screw's head");
+assert(off_z >= row_z - v_skirt[0] / 2, "OFF is below the COM volume knob");
 for (r = [[o_ring, o_d, i_d], [i_ring, i_d, 0], [v_ring, v_d, 0]])
    assert(r[0][1] <= r[1] - 2 && r[0][0] >= r[2] + 1 && r[0][1] - r[0][0] >= 1.2, "A knob's ring is off its front or too thin");
 assert(2 * btn_text_min + 0.8 <= i_ring[0] - 2 && pull_squeeze * 10.6 <= i_ring[0] - 2, "PULL 25K does not fit inside the inner knob's ring");
@@ -445,8 +450,8 @@ module labels_2d() {
    for (i = [0 : 3])
       translate([vx(i) + vw(i) / 2, use_z])
          label_text(groups[i][0], size = label_size, halign = "center");
-   translate([row_x(k_vol, 0), row_z - v_skirt[0] / 2 - 1 - label_size])
-      label_text("OFF", size = label_size, halign = "center");
+   translate([off_x, off_z])
+      label_text("OFF", size = label_size, halign = "right");
    translate([bezel_box(0)[0], name_z])
       label_text("KX 155 TSO", size = label_size, valign = "top");
    for (h = [0, 1])
