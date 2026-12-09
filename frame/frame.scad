@@ -10,7 +10,8 @@
 // yoke, radio), each held on three sides (the sheets right of the post on
 // it, the ones left of it on corner brackets on its left side), with a
 // cut-out for every component, laid out like the X-Plane 172N panel. The
-// parking brake and the pedestal hang under the bottom bar. Values, layout
+// parking brake and the pedestal hang under the bottom bar, the fuel
+// selector under the pedestal. Values, layout
 // and checks are in frame.inc.scad; this file has the views and the cut
 // list (echo). It has no printed parts. The main, front, back and behind
 // views are the complete cockpit, with every component's own model (use,
@@ -78,6 +79,7 @@ include <frame.inc.scad>
 use <../../throttle/throttle_box.scad>
 use <../../flaps/flaps.scad>
 use <../../pedestal/pedestal.scad>
+use <../../fuelselector/fuelselector.scad>
 use <../../switchpanel/switches.scad>
 use <../../switchpanel/primer.scad>
 use <../../parkbrake/parkbrake.scad>
@@ -124,7 +126,7 @@ echo(ign_cut = ign_cut, switch_cut = switch_cut, primer_cut = primer_cut, park_f
      stack_cut = stack_cut);
 echo(instruments = [for (i = [0 : len(inst_c) - 1]) [inst_names[i], inst_c[i]]], inst_cut_d = inst_cut_d);
 echo(sheet_screws = sheet_screws, throttle_bolts = throttle_bolts, flaps_bolts = flaps_bolts);
-echo(pedestal_face = pedestal_face, pedestal_bolts = pedestal_bolts);
+echo(pedestal_face = pedestal_face, pedestal_bolts = pedestal_bolts, fuel_box = fuel_box);
 echo(compass_bolts = compass_bolts);
 echo(psu_box = [psu_x1 - psu_box.y, psu_y0, psu_x1, psu_y0 + psu_box.x], psu_bar_x = psu_bar_x, psu_bolts = psu_bolts,
      hub_room = [[crossbar_xs[1] + ext, 2 * ext, psu_bar_x, rear_y], [psu_bar_x + ext, 2 * ext, crossbar_xs[2], psu_y0]]);
@@ -390,6 +392,15 @@ module pedestal_part() {
       translate([pedestal_x + i[0] - i[2] / 2, -sheet_t - 0.5, pedestal_z + i[1] - i[3] / 2]) cube([i[2], 1, i[3]]);
 }
 
+// Fuel selector under the pedestal: the box, the placard on its top in
+// front of the pedestal, the handle on it pointing forward (BOTH)
+module fuel_part() {
+   b = fuel_box;
+   color(c_device) translate([b[0], b[1], b[2]]) cube([b[3] - b[0], b[4] - b[1], b[5] - b[2]]);
+   color("#141414") translate([pedestal_x - 6, -sheet_t + fuel_axis_y - 12, pedestal_z])
+      cube([12, fuel_handle[0] + 12, fuel_handle[1]]);
+}
+
 // Flaps panel (flaps/): its face on the sheet right of the throttle box,
 // the foot on the bottom bar, the indicator's slot and the lever
 module flaps_part() {
@@ -450,6 +461,7 @@ module components() {
    primer_part();
    throttle_part();
    pedestal_part();
+   fuel_part();
    flaps_part();
    park_part();
    clamps_part();
@@ -540,6 +552,7 @@ module lower_panel_part() {
    throttle_at();
    flaps_at();
    pedestal_at();
+   fuelselector_at();
    parkbrake_at();
 }
 
@@ -557,6 +570,9 @@ module throttle_at() { translate([throttle_x0, throttle_y0, throttle_z]) cockpit
 module flaps_at() { translate([flaps_x, -sheet_t - flaps_face_t, throttle_z]) cockpit_flaps(); }
 
 module pedestal_at() { translate([pedestal_x, -sheet_t, pedestal_z]) cockpit_pedestal(); }
+
+// in the pedestal's coordinates, under it
+module fuelselector_at() { translate([pedestal_x, -sheet_t, pedestal_z]) cockpit_fuelselector(); }
 
 module parkbrake_at() { translate([park_x, -sheet_t, park_axis_z]) cockpit_parkbrake(); }
 
@@ -631,6 +647,7 @@ module under_view() {
          frame_part();
          sheet_part();
          pedestal_part();
+         fuel_part();
          park_part(set = true);
          clamps_part();
          throttle_part();
@@ -639,7 +656,7 @@ module under_view() {
          primer_part();
          yoke_part();
       }
-      translate([-110, -200, pedestal_z - 1]) cube([frame_w + 220, 600, -pedestal_z + 1]);
+      translate([-110, -200, fuel_z - 1]) cube([frame_w + 220, 600, -fuel_z + 1]);
    }
 }
 
@@ -674,7 +691,8 @@ module throttle_view() {
 // complete_view(), a part per component: exploded, the panel's components
 // come out towards the pilot (the instruments too, which go in from
 // behind, so that they stay in sight), the compass up off the top bar,
-// the pedestal and the parking brake down off the bottom bar, the force
+// the pedestal and the parking brake down off the bottom bar (the fuel
+// selector further, and out towards the pilot), the force
 // feedback base up off its bars; each names its file, for the viewer's
 // links to its page and its own 3D view
 //desk_part(); // Make part desk 0,0,0
@@ -705,6 +723,7 @@ module throttle_view() {
 //throttle_at(); // Make part throttle 0,-250,0 throttle/throttle_box
 //flaps_at(); // Make part flaps 0,-250,0 flaps/flaps
 //pedestal_at(); // Make part pedestal 0,0,-200 pedestal/pedestal
+//fuelselector_at(); // Make part fuel_selector 0,-100,-260 fuelselector/fuelselector
 //parkbrake_at(); // Make part parking_brake 0,0,-200 parkbrake/parkbrake
 //pedals_at(); // Make part rudder_pedals 0,-300,0 pedals/pedals
 

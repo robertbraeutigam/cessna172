@@ -78,6 +78,7 @@ A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed p
 <td align="center" width="25%"><a href="throttle/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_thumb_dark.png"><img alt="Throttle quadrant" width="180" src="https://robertbraeutigam.github.io/cessna172/throttle/throttle_box_thumb.png"></picture></a><br><b><a href="throttle/README.md">Throttle quadrant</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/older-dark.svg"><img alt="Built (older version)" src="https://robertbraeutigam.github.io/cessna172/status/older.svg"></picture></td>
 <td align="center" width="25%"><a href="flaps/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/flaps/flaps_thumb_dark.png"><img alt="Flaps panel" width="180" src="https://robertbraeutigam.github.io/cessna172/flaps/flaps_thumb.png"></picture></a><br><b><a href="flaps/README.md">Flaps panel</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 <td align="center" width="25%"><a href="pedestal/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_thumb_dark.png"><img alt="Pedestal" width="180" src="https://robertbraeutigam.github.io/cessna172/pedestal/pedestal_thumb.png"></picture></a><br><b><a href="pedestal/README.md">Pedestal</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
+<td align="center" width="25%"><a href="fuelselector/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/fuelselector/fuelselector_thumb_dark.png"><img alt="Fuel selector" width="180" src="https://robertbraeutigam.github.io/cessna172/fuelselector/fuelselector_thumb.png"></picture></a><br><b><a href="fuelselector/README.md">Fuel selector</a></b><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture></td>
 </tr>
 </table>
 
@@ -128,7 +129,8 @@ prints [qpdf](https://qpdf.sourceforge.io/). Output goes to `target/`.
 
 Every component has its own Arduino Nano running
 [MobiFlight](https://www.mobiflight.com/) (each radio unit too; the
-parking brake's one sensor is on the switch panel's), with one USB
+parking brake's one sensor is on the switch panel's, the fuel
+selector's four on the pedestal's), with one USB
 cable to a powered USB hub on the desk and one cable from there to the
 PC, so each component is tested on the bench with nothing but its
 cable. Switches go to GND on the Nano's internal pull-ups. The Nano sits
@@ -151,7 +153,7 @@ so the ignition's START is held by a FlyWithLua script (see
 
 It stands on the desk right of the yoke. The six-pack, the NAV
 indicators, the RPM, the compass, the four radio units, the lower panel
-(switch panel, throttle, flaps), the pedestal, the yoke (wheel and
+(switch panel, throttle, flaps), the pedestal (with the fuel selector), the yoke (wheel and
 VPforce controller), the rudder pedals and the Saitek devices make
 about 24 ports: two
 hubs, one into the other, or a 16 port hub and a second one.

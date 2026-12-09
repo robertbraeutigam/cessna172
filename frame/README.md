@@ -19,7 +19,7 @@ The `main`, `front`, `back` and `behind` views show the complete cockpit,
 every component's own model in its place: the
 instruments, the DIY radio stack, the compass, the DIY yoke's wheel on the force
 feedback base ([`yoke/ffb.scad`](../yoke/ffb.md)), the lower panel,
-the pedestal and the rudder pedals on the floor. `frame.scad` takes them with `use` from the components'
+the pedestal with the fuel selector under it and the rudder pedals on the floor. `frame.scad` takes them with `use` from the components'
 files (each has a `cockpit_*` module, the instruments their `*_parts`),
 so they are rendered again when one of them changes. The `blocks` view
 and the others show the components as blocks.
@@ -38,8 +38,8 @@ column with the two NAV indicators right of it and the RPM indicator
 beside the column, the radio stack right of those, and the lower panel
 (primer, ignition, switch row, throttle, flaps) below the desk top, as
 far below the column as in the 172N or lower where the desk is in the
-way, with the parking brake and the pedestal
-hanging under it.
+way, with the parking brake and the pedestal (the fuel selector under
+it) hanging under it.
 Lower the chair for it: the knees go under the lower panel. The monitor
 behind the panel shows the view over it (the panel is 330 mm high above
 the desk, checked against `sheet_h_max`).
@@ -140,6 +140,14 @@ its top plate into the bar's bottom slot (`pedestal_bolts`) and a lip on
 the top plate behind the bar, so pushing the wheel does not tip it. There
 is no sheet or bar of its own.
 
+The [**fuel selector**](../fuelselector/README.md) hangs under the
+pedestal, like the 172's at the pedestal's foot: a box 150 mm wide
+(`fuel_size`) screwed up into the pedestal's bottom, reaching 126 mm out
+in front of it towards the pilot, the placard and the handle on its flat
+top, 290 mm below the desk top. That is below the knees, so the build
+checks that it stays right of the leg room (`legs`), clear of the
+parking brake and under the frame.
+
 **Right part**: the DIY [radio stack](../radio/README.md), right of the
 NAV indicators and the post, in the middle of the radio sheet (`stack_x`).
 It hangs from where the 172N's starts (`n172_stack_dz`, its top 289 mm
@@ -227,7 +235,7 @@ pulled stand on bars of their own).
 | yoke | yoke column hole, the instruments | 560.5 x 330 | left end upright, top bar, the post's brackets | bottom |
 
 The parking brake and the pedestal hang under the bottom bar, not on a
-sheet.
+sheet, the fuel selector under the pedestal.
 
 The rule for every component: it brings its own front face, a hole is cut
 into the sheet for it and its face is screwed onto the sheet. Heavy or

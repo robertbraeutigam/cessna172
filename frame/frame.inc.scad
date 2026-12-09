@@ -35,7 +35,8 @@
 //   ---------------------------- desk top ------------------------------
 //   switches sheet: primer,       |  throttle sheet: throttle, flaps
 //   ignition, switches            |
-//   (parking brake under the column)  (pedestal under the throttle)
+//   (parking brake under the column)  (pedestal under the throttle,
+//                                      the fuel selector under it)
 //
 // The frame is planned for the physical instruments, the DIY radio stack
 // and the force feedback yoke only (the Saitek yoke and radio panel are
@@ -249,6 +250,16 @@ pedestal_lip = [3, 15];      // lip: thick, high (behind the bar, under the thro
 pedestal_bolt_dx = 20;       // bolt_dx: its bolts from the middle
 pedestal_wheel = [-2, 48, 83, 120, 12];   // the trim wheel: x from the middle, axle behind the face front and over the box's underside, diameter, width
 pedestal_ind = [-18.8, 62, 4, 38.5];      // the indicator slot: x from the middle, middle over the underside, width, length
+// Fuel selector, from fuelselector/fuelselector.scad: a box hanging under
+// the pedestal (screwed up into its bottom), reaching out in front of it
+// towards the pilot, the placard and the handle on its flat top, like the
+// 172's at the pedestal's foot (width x depth x height, its y from the
+// pedestal's face front: fuel_y; the handle's axis, its tip from it, its
+// height over the top).
+fuel_size = [150, 201, 30];
+fuel_y = [-126, 75];
+fuel_axis_y = -66;
+fuel_handle = [45, 22];
 // Parking brake, from parkbrake/parkbrake.scad: like the real one it is
 // not in the panel, it hangs under it: a body (width x depth x height,
 // down from the bar's bottom) under the bottom bar at the yoke column,
@@ -516,6 +527,9 @@ legs = [col_x - knee_w / 2, col_x + knee_w / 2];         // open for the legs (u
 pedestal_x = x_rc;                                       // under the throttle box
 pedestal_z = sheet_bottom - pedestal_size.z;             // the box's underside (its top on the bar's bottom)
 pedestal_face = [pedestal_x - pedestal_size.x / 2, pedestal_z, pedestal_x + pedestal_size.x / 2, sheet_bottom];
+// the fuel selector under it, [x0, y0, z0, x1, y1, z1]
+fuel_z = pedestal_z - fuel_size.z;                       // its underside
+fuel_box = [pedestal_x - fuel_size.x / 2, -sheet_t + fuel_y[0], fuel_z, pedestal_x + fuel_size.x / 2, -sheet_t + fuel_y[1], pedestal_z];
 
 // --- Sheet screws: M5 through the sheet into T-nuts in the front slots ---
 function spread(a, b, step) = let(n = max(1, ceil((b - a) / step))) [for (i = [0 : n]) a + (b - a) * i / n];
@@ -684,6 +698,13 @@ assert(park_reach[1] >= knee_z + 10
 assert(pedestal_face[1] >= knee_z + 10 || pedestal_face[0] >= legs[1], "Pedestal in the leg room");
 assert(pedestal_face[0] >= x_p + ext + 3 && pedestal_face[2] <= frame_w - ext - 3, "Pedestal under an upright (its lip behind the bottom bar)");
 assert(pedestal_face[0] > park_face[2] + 10, "Pedestal runs into the parking brake");
+// the fuel selector under the pedestal: right of the leg room (it is below
+// the knees), under the frame, clear of the parking brake
+assert(fuel_box[0] >= legs[1] + 10, "Fuel selector in the leg room");
+assert(fuel_box[0] >= ext && fuel_box[3] <= frame_w - ext, "Fuel selector wider than the frame");
+assert(fuel_box[0] > park_reach[2] + 10, "Fuel selector runs into the parking brake");
+assert(fuel_y[1] <= pedestal_size.y - 10, "Fuel selector reaches out of the pedestal's back");
+assert(fuel_box[2] >= -desk_h + 150, "Fuel selector too near the floor");
 assert(pedestal_lip[1] <= ext - 3, "Pedestal's lip runs into the throttle box's floor");
 assert(pedestal_x - pedestal_size.x / 2 <= throttle_x0 + throttle_size.x, "Pedestal not under the throttle box");
 assert(clamp_open >= ext + desk.z + 1, "Desk clamps do not open far enough for the rail and the desk");

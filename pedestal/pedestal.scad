@@ -37,6 +37,10 @@
 //   clamped by a printed keeper with one screw from behind, so the cable
 //   plugs in and out without moving it (README.md, Connections); the
 //   cable bends back under the top plate, out of the open back.
+// - The fuel selector (fuelselector/) hangs under the bottom: two M3
+//   screws from inside down through it into the selector's bosses
+//   (fuel_bolts, an L hex key from the open back), its wires up through
+//   a hole (fuel_wire) to the Nano (D4..D7).
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; y = 0 is the face's front (the sheet's front), z = 0
@@ -153,6 +157,12 @@ label_raise = 0.6;           // lettering out of the face (white: thick enough n
 font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
+// --- Fuel selector under the bottom (copies of fuelselector/fuelselector.scad's bolts, wire_hole) ---
+fuel_bolts = [[-40, 55], [40, 55]];   // its screws down through the bottom, [x, y]
+fuel_wire = [20, 62, 8];              // its wires up, [x, y, diameter]
+fuel_screw_head = 5.5;                // M3 socket head
+fuel_clear_d = 3.3;
+
 // --- Calculated ---
 y_pl = face_t;                       // the front plate's front, the face in front of it
 y_in = face_t + plate_t;             // its back, the inside
@@ -251,6 +261,16 @@ for (b = top_bolts) {
 }
 assert(max(z_ax + cheek_h, br_z[1], nano_c.y + nano_holder_plug_box[3]) <= top_in - m5_head[1] - 1, "The cheeks, the bracket or the Nano run into the top bolts' heads");
 assert(y_ax + wheel_r <= body.y, "The wheel deeper than the frame's pedestal_size");
+// the fuel selector's screws: their heads on the bottom clear of the walls,
+// the cheeks and the Nano's holder (an L hex key from the open back)
+for (b = fuel_bolts) {
+   assert(abs(b.x) + fuel_screw_head / 2 + 1 <= side_in, "A fuel selector screw's head runs into a side wall");
+   assert(b.y - fuel_screw_head / 2 >= y_pl + 22 + 1 || abs(b.x) - fuel_screw_head / 2 >= max(enc_pl[1], ch_r[1], -ch_l[0]) + 1,
+          "A fuel selector screw's head runs into a cheek's foot");
+   assert(b.y - fuel_screw_head / 2 >= y_in + nano_holder_h + 1 || abs(b.x - nano_c.x) >= nano_rail_hw + fuel_screw_head / 2 + 1,
+          "A fuel selector screw's head runs into the Nano's holder");
+}
+assert(fuel_wire.y + fuel_wire[2] / 2 <= body.y - 3 && abs(fuel_wire.x) + fuel_wire[2] / 2 <= side_in, "The fuel selector's wire hole off the bottom");
 
 // --- Helpers ---
 // along y from y0 to y1, a 2D shape in x (right) and z (up)
@@ -359,6 +379,9 @@ module body() {
       for (b = top_bolts) translate([b.x, b.y, top_in - 1]) cylinder(d = m5_d, h = top_t + 2);
       // the Nano's keeper's screw
       on_nano() nano_holder_holes();
+      // the fuel selector's screws and wires through the bottom
+      for (b = fuel_bolts) translate([b.x, b.y, -1]) cylinder(d = fuel_clear_d, h = wall + 2, $fn = 24);
+      translate([fuel_wire.x, fuel_wire.y, -1]) cylinder(d = fuel_wire[2], h = wall + 2);
    }
 }
 
