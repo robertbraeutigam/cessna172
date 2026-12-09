@@ -57,11 +57,8 @@ explode = 40;
 
 bed = [255, 255];
 
-// --- Positions: name, the pointer's angle, the placard's lines (the 172N's, standard tanks: VERIFY) ---
-positions = [["LEFT", 180, ["LEFT", "19 GAL.", "LEVEL", "FLIGHT ONLY"]],
-             ["BOTH", 90, ["BOTH", "38 GAL.", "ALL FLIGHT ATTITUDES"]],
-             ["RIGHT", 0, ["RIGHT", "19 GAL.", "LEVEL", "FLIGHT ONLY"]],
-             ["OFF", 270, ["OFF"]]];
+// --- Positions: name, the pointer's angle ---
+positions = [["LEFT", 180], ["BOTH", 90], ["RIGHT", 0], ["OFF", 270]];
 function pos_a(i) = positions[i][1];
 
 // --- Pedestal (pedestal/pedestal.scad) ---
@@ -83,7 +80,7 @@ body_h = 30;
 deck_t = 5;                  // the top plate: the deck in front of the pedestal, the mount under it
 wall = 3;
 corner_r = 10;               // its front corners, seen from above
-face_t = 1;                  // the placard, a print of its own glued onto the deck
+face_t = 1.2;                // the placard, a print of its own glued onto the deck
 face_gap = 0.5;              // its back edge in front of the pedestal's face
 ax_y = -66;                  // the handle's axis (x = 0)
 gitrev_depth = 0.4;
@@ -128,14 +125,31 @@ hub_r = 11;
 handle_h = 22;
 handle_r = 3;                // its top edges rounded
 
-// --- Placard ---
-label_raise = 0.6;           // out of the face (white: thick enough not to look grey)
+// --- Placard: the X-Plane 172N's (its screenshot) ---
+label_raise = 0.6;           // the labels out of the face (white: thick enough not to look grey)
+inlay_d = 0.6;               // the cross and OFF, under the handle's sweep: flush, white in the face's top layers
 font = "Liberation Sans:style=Bold";
-name_size = 4;               // LEFT, BOTH, RIGHT, OFF
-line_size = 2.5;             // the lines under them
-line_gap = 1.5;
-label_r = 48;                // the labels' near edge from the axis, beyond the pointer's tip
+line_gap = 1.2;
+label_r = 48;                // the raised labels at least this far from the axis, beyond the pointer's tip
 char_w = 0.72;               // a bold capital's width, x its size (an estimate, for the checks)
+// the cross behind the handle, a white line: four arms with pointed ends
+cross_l = 42;                // the axis to an arm's point
+cross_w = 8;                 // an arm's half width
+cross_line = 1.2;
+off_size = 3.5;              // OFF, in the cross's back arm
+off_r = 33;                  // its middle from the axis
+// Text blocks: lines, their sizes, the anchor from the axis [x, y]
+// (forward is +y), halign (the anchor on the block's left, middle or
+// right), the anchor the block's top
+labels = [[["BOTH", "40 GAL"], [4, 3], [0, 56.2], "center"],
+          [["TAKEOFF", "LANDING"], [2.5, 2.5], [-13, 56.2], "right"],
+          [["ALL FLIGHT", "ATTITUDES"], [2.5, 2.5], [13, 56.2], "left"],
+          [["FUEL", "SELECTOR"], [3, 3], [40, 37], "left"],
+          [["LEFT", "20 GAL", "", "LEVEL", "FLIGHT", "ONLY"], [4, 3, 0.8, 2.5, 2.5, 2.5], [-61, 7], "center"],
+          [["RIGHT", "20 GAL", "", "LEVEL", "FLIGHT", "ONLY"], [4, 3, 0.8, 2.5, 2.5, 2.5], [61, 7], "center"]];
+// the placard's screws, raised dots near its corners (the face's colour), [x, y] from the body's middle
+screw_dots = [for (x = [-66, 66], y = [-117, -10]) [x, y]];
+screw_dot = [3.5, 0.6];
 
 // --- Derived ---
 z_deck = -deck_t;                              // the deck's underside
@@ -157,16 +171,15 @@ ax_cb = ax_screw[2] + 0.5;                     // its head sunk in the rotor's b
 ax_screw_top = z_rb + ax_cb + ax_screw[0];
 mag_gap = rotor_gap + sensor_slack + mag_slack;
 face_y = [body_y[0], -face_gap];
-function block_h(lines) = name_size + (len(lines) - 1) * (line_size + line_gap);
-function line_size_of(i) = i == 0 ? name_size : line_size;
-function line_w(lines, i) = len(lines[i]) * char_w * line_size_of(i);
-function block_w(lines) = max([for (i = [0 : len(lines) - 1]) line_w(lines, i)]);
-// a label's box on the face, [x0, y0, x1, y1]
-function label_box(p) = let(a = p[1], l = p[2], w = block_w(l), h = block_h(l))
-   a == 90 ? [-w / 2, ax_y + label_r, w / 2, ax_y + label_r + h]
- : a == 270 ? [-w / 2, ax_y - label_r - h, w / 2, ax_y - label_r]
- : a == 180 ? [-label_r - w, ax_y - h / 2, -label_r, ax_y + h / 2]
- : [label_r, ax_y - h / 2, label_r + w, ax_y + h / 2];
+function sum(v, n) = n <= 0 ? 0 : v[n - 1] + sum(v, n - 1);
+// a line's baseline under the block's top
+function line_y(b, i) = sum(b[1], i + 1) + i * line_gap;
+function block_h(b) = line_y(b, len(b[0]) - 1);
+function block_w(b) = max([for (i = [0 : len(b[0]) - 1]) len(b[0][i]) * char_w * b[1][i]]);
+// a block's box on the face, [x0, y0, x1, y1], from the axis
+function label_box(b) = let(w = block_w(b), x = b[2].x, y = b[2].y,
+                            x0 = b[3] == "right" ? x - w : b[3] == "left" ? x : x - w / 2)
+   [x0, y - block_h(b), x0 + w, y];
 
 echo(fuel_size = [body_w, body_y[1] - body_y[0], body_h], fuel_y = body_y, fuel_axis_y = ax_y,
      fuel_handle = [tip, handle_h], magnet_gap = mag_gap, ax_screw_in = ax_screw_top - (z_key + key_len));
@@ -198,12 +211,20 @@ assert(ax_screw_top - (z_key + key_len) >= ax_screw_in, "Handle screw too short:
 assert(ax_screw_top + 1.5 <= z_face + handle_lift + handle_h - 4, "Handle screw runs out of the handle's top");
 assert(key_flat >= 3.3 / 2 + 2 && key_flat <= sleeve_d / 2 - 1, "Key's flat runs into the screw or does not key");
 assert(hub_r >= sleeve_d / 2 + 3, "Handle's hub too thin round the key");
-for (p = positions) let(b = label_box(p)) {
-   assert(b[0] >= -body_w / 2 + 3 && b[2] <= body_w / 2 - 3 && b[1] >= face_y[0] + 3 && b[3] <= face_y[1] - 2,
-          str(p[0], " label off the face"));
-   assert(norm([max(0, abs(b[0] + b[2]) / 2 - (b[2] - b[0]) / 2), max(0, abs(b[1] + b[3] - 2 * ax_y) / 2 - (b[3] - b[1]) / 2)]) >= tip + 1,
-          str(p[0], " label under the handle's sweep"));
+for (l = labels) let(b = label_box(l)) {
+   assert(b[0] >= -body_w / 2 + 3 && b[2] <= body_w / 2 - 3 && ax_y + b[1] >= face_y[0] + 3 && ax_y + b[3] <= face_y[1] - 2,
+          str(l[0][0], " label off the face"));
+   assert(norm([max(0, abs(b[0] + b[2]) / 2 - (b[2] - b[0]) / 2), max(0, abs(b[1] + b[3]) / 2 - (b[3] - b[1]) / 2)]) >= label_r,
+          str(l[0][0], " label under the handle's sweep"));
+   for (m = labels) if (m != l) let(c = label_box(m))
+      assert(b[2] + 2 <= c[0] || c[2] + 2 <= b[0] || b[3] + 2 <= c[1] || c[3] + 2 <= b[1], str(l[0][0], " label runs into ", m[0][0]));
 }
+assert(cross_l + cross_line / 2 <= label_r - 2, "The cross runs into the labels");
+assert(off_r + off_size / 2 <= cross_l - 2 && 3 * char_w * off_size / 2 <= cross_w - cross_line, "OFF off the cross's arm");
+assert(inlay_d <= face_t - 0.4, "Face too thin under the inlay");
+for (d = screw_dots)
+   assert(abs(d.x) + screw_dot[0] / 2 <= body_w / 2 - 3 && d.y - screw_dot[0] / 2 >= face_y[0] + 3 && d.y + screw_dot[0] / 2 <= face_y[1] - 2,
+          "A placard screw off the face");
 
 // --- Helpers ---
 function polar(r, a) = [r * cos(a), r * sin(a)];
@@ -276,25 +297,52 @@ module face_2d() {
 }
 module face() {
    difference() {
-      linear_extrude(face_t) face_2d();
+      union() {
+         linear_extrude(face_t) face_2d();
+         for (d = screw_dots) translate([d.x, d.y, face_t - 0.01]) {
+            cylinder(d = screw_dot[0], h = screw_dot[1] - 0.4 + 0.01, $fn = 24);
+            translate([0, 0, screw_dot[1] - 0.4]) cylinder(d1 = screw_dot[0], d2 = screw_dot[0] - 1, h = 0.4, $fn = 24);
+         }
+      }
       on_axis() translate([0, 0, -1]) cylinder(d = sleeve_hole + 0.2, h = face_t + 2);
+      translate([0, 0, face_t - inlay_d]) linear_extrude(inlay_d + 1) inlay_2d();
    }
 }
-// a label's lines, in its box
-module label_2d(p) {
-   b = label_box(p);
-   l = p[2];
-   ha = p[1] == 180 ? "right" : p[1] == 0 ? "left" : "center";
-   x = p[1] == 180 ? b[2] : p[1] == 0 ? b[0] : 0;
-   for (i = [0 : len(l) - 1])
-      translate([x, b[3] - name_size - i * (line_size + line_gap)])
-         text(l[i], size = line_size_of(i), font = font, halign = ha);
+// a text block, its anchor at the origin
+module label_2d(b) {
+   for (i = [0 : len(b[0]) - 1]) if (b[0][i] != "")
+      translate([0, -line_y(b, i)]) text(b[0][i], size = b[1][i], font = font, halign = b[3]);
 }
 module labels_2d() {
-   for (p = positions) label_2d(p);
+   on_axis() for (b = labels) translate(b[2]) label_2d(b);
 }
+// an arm along +x and -x, its ends pointed
+module cross_arm_2d() {
+   l = cross_l;
+   w = cross_w;
+   polygon([[-l, 0], [-l + w, w], [l - w, w], [l, 0], [l - w, -w], [-l + w, -w]]);
+}
+module cross_2d() {
+   cross_arm_2d();
+   rotate(90) cross_arm_2d();
+}
+// the cross's line and OFF in its back arm (round the axis)
+module inlay_2d() {
+   on_axis() difference() {
+      union() {
+         difference() {
+            offset(delta = cross_line / 2) cross_2d();
+            offset(delta = -cross_line / 2) cross_2d();
+         }
+         translate([0, -off_r]) text("OFF", size = off_size, font = font, halign = "center", valign = "center");
+      }
+      circle(d = sleeve_hole + 0.2);
+   }
+}
+// the white part: the labels standing out of the face, the cross and OFF in its top
 module face_labels() {
    translate([0, 0, face_t]) linear_extrude(label_raise) labels_2d();
+   translate([0, 0, face_t - inlay_d]) linear_extrude(inlay_d) inlay_2d();
 }
 
 // --- Rotor: its bottom at z = 0, the pointer along +x, the sleeve up ---
@@ -356,7 +404,7 @@ module handle_in_place(a) {
 // --- View-only parts ---
 c_body = "#1d1f22";
 c_white = "#f4f4f4";
-c_handle = "#141414";
+c_handle = "#a8a9ad";
 c_rotor = "#d8d8d8";
 c_steel = "#b9c0c8";
 c_sensor = "#202020";
@@ -488,9 +536,9 @@ module exploded_view(e = explode) {
 
 // Print places
 rotate([180, 0, 0]) body(); // Make module body darkgrey
-face(); // Make module face darkgrey
+face(); // Make module face black
 face_labels(); // Make module face_white
-handle(); // Make module handle wall_loops=4 sparse_infill_density=40%
+handle(); // Make module handle silver wall_loops=4 sparse_infill_density=40%
 rotor(); // Make module rotor lightgrey wall_loops=4 sparse_infill_density=40%
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when

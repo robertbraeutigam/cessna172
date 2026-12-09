@@ -30,12 +30,17 @@ front of the pedestal it reaches 126 mm out towards the pilot, and that
 part of the top is the deck: the placard and the handle lie on it. The
 box is open at the bottom, and everything goes in from there.
 
-- **Placard**: the face, 1 mm, glued onto the deck. The lettering is
-  white letters standing out of it (the 172N's placard with the standard
-  tanks: BOTH 38 GAL. ALL FLIGHT ATTITUDES; LEFT and RIGHT 19 GAL. LEVEL
-  FLIGHT ONLY; OFF. **VERIFY** against yours). The labels start 48 mm
-  from the axis (`label_r`), just beyond the handle's tip.
-- **Handle**: a black blade standing on the face, 22 mm high
+- **Placard**: the face, a black 1.2 mm print glued onto the deck, laid
+  out like the X-Plane 172N's: BOTH 40 GAL at the top between TAKEOFF
+  LANDING and ALL FLIGHT ATTITUDES, FUEL SELECTOR at the top right, LEFT
+  and RIGHT 20 GAL with LEVEL FLIGHT ONLY under them, and behind the
+  handle a white cross, its four arms pointed, OFF in its back arm. The
+  labels are white letters standing out of the face, at least 48 mm from
+  the axis (`label_r`), beyond the handle's tip. The cross and OFF are
+  under the handle's sweep, so they are flush: white in the face's top
+  0.6 mm (`inlay_d`). Four raised dots near the corners are the real
+  placard's screws.
+- **Handle**: a silver blade standing on the face, 22 mm high
   (`handle_h`), its top edges rounded. It is 45 mm from the axis to the
   pointer's tip (`tip`) and has a short, wide tail.
 - **Rotor and bearing**: under the deck a printed rotor (40 mm, `rotor_d`)
@@ -74,7 +79,8 @@ The build checks the following:
 - The body fits the printer and stays under the pedestal, its back
   short of the pedestal's open back.
 - The handle at BOTH clears the pedestal's face.
-- The labels stay on the face, out of the handle's sweep.
+- The labels stay on the face, out of the handle's sweep and clear of
+  each other and of the cross, OFF inside the cross's arm.
 - The magnet is close enough to the sensors, and never near two at
   once.
 - The sensors' legs clear the detent block, and the sensor pockets
@@ -94,11 +100,11 @@ The build checks the following:
 Print the body on its top (the deck on the bed: the walls, the bosses
 and the detent block stand on it, the sensor pockets open upwards). Print
 the face front side up, the handle standing on its bottom, and the rotor
-on its bottom with the sleeve up. The body and the face are dark grey,
-the face's lettering white, standing out of its front, so the second
-colour is only in the top layers: load `fuelselector_face.stl` and
+on its bottom with the sleeve up. The body is dark grey, the face black.
+Its white is only in the top layers (the labels standing out of its
+front, the cross and OFF flush in it): load `fuelselector_face.stl` and
 `fuelselector_face_white.stl` into the slicer as one object with two
-parts and give each its filament. Print the handle black and the rotor
+parts and give each its filament. Print the handle silver and the rotor
 light grey, both with 4 walls and 40 % infill (the screw in the handle,
 the grooves in the rotor). The slicer project has these settings.
 
