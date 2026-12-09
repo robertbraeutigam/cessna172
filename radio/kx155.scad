@@ -127,11 +127,11 @@ flip_z = 19.5;               // flip buttons
 // --- Face design: the real KX155's ---
 // A white bezel rim round each half's display (COM, NAV), raised like the
 // lettering, its USE and STBY labels inside it under the digits; under the
-// displays a band sunk into the face across the whole width, holding the
-// flip buttons, "KX 155 TSO" left of the COM one and "COMM", "NAV" right
-// of the frequency knobs; below it "OFF" under the COM volume knob, the
-// BENDIX/KING logo over "PULL TEST" right of it, "PULL IDENT" right of
-// the NAV volume knob and the photocell's dot. Across each half (COM,
+// displays, close under the bezels, "KX 155 TSO" at the left end and
+// "COMM", "NAV" right of the frequency knobs; under them a band sunk into
+// the face across the whole width, holding the flip buttons; below it
+// "OFF" under the COM volume knob, "PULL TEST" and "PULL IDENT" right of
+// the volume knobs and the photocell's dot. Across each half (COM,
 // NAV) the volume knob, flip button and frequency knob stand where the
 // real one's do, scaled to unit_w (row)
 bezel_rim = 1.2;             // rim width
@@ -217,9 +217,9 @@ board_x = [for (i = [0 : 3]) [gx[i] - 1.5, gx[i] + gw + 1.5]];
 
 // Bottom row: [kind, x, half], the real one's places scaled to unit_w
 // (Face design), x from the half's left end (COM at 0, NAV at unit_w /
-// 2); the COM flip button a little right of its place, for KX 155 TSO
+// 2)
 k_vol = 0; k_flip = 1; k_freq = 2;
-row_rel = [[k_vol, 22, 0], [k_flip, 58, 0], [k_freq, 82, 0],
+row_rel = [[k_vol, 22, 0], [k_flip, 48, 0], [k_freq, 82, 0],
            [k_vol, 23, 1], [k_flip, 48, 1], [k_freq, 80, 1]];
 row = [for (r = row_rel) [r[0], r[1] + r[2] * unit_w / 2, r[2]]];
 function row_x(k, h) = [for (r = row) if (r[0] == k && r[2] == h) r[1]][0];
@@ -247,20 +247,17 @@ v_bush_recess = [pot_bush[0] + 0.6, pot_bush[1] - plate_t + nut_clear - v_back];
 function bezel_box(h) = [win(2 * h)[0] - bezel_clear - bezel_rim, bezel_z[0],
                          win(2 * h + 1)[0] + win(2 * h + 1)[2] + bezel_clear + bezel_rim, bezel_z[1]];
 use_z = bezel_z[0] + bezel_rim + 0.8;        // USE and STBY baseline
-band_mid = (band_z[0] + band_z[1]) / 2;
-// The band's labels: KX 155 TSO between the COM volume knob and flip
-// button, COMM and NAV (h) right of the frequency knob, from radio_x
-kx_gap = [row_x(k_vol, 0) + v_skirt[0] / 2, row_x(k_flip, 0) - flip_btn.x / 2];
+// The labels close under the display bezels, their tops at name_z: KX 155
+// TSO at the COM bezel's left end, COMM and NAV (h) right of the
+// frequency knob, from radio_x
+name_gap = 0.8;              // a label's top to the bezel's rim
+name_z = bezel_z[0] - name_gap;
+kx_w = 21.3;                 // KX 155 TSO's width at label_size, measured
 function radio_x(h) = row_x(k_freq, h) + o_skirt[0] / 2 + 1.5;
 radio_w = 9;                 // COMM's width at label_size, measured
-// Under the band right of the volume knobs, from pull_x: the BENDIX/KING
-// logo (COM) at logo_z, under it PULL TEST and PULL IDENT (upper line's
-// baseline pull_z), as the real one's
+// PULL TEST, PULL IDENT: right of the volume knobs, upper line's baseline
 function pull_x(h) = row_x(k_vol, h) + v_skirt[0] / 2 + 1.5;
-logo_font = "Liberation Sans:style=Bold Italic";
-logo_w = 25.6;               // its width at label_size, measured
-logo_z = band_z[0] - 1 - label_size;
-pull_z = logo_z - 2 - label_size;
+pull_z = band_z[0] - 1 - label_size;
 // The photocell's dot, between the COM frequency knob and the NAV volume knob
 cell_x = (row_x(k_freq, 0) + o_skirt[0] / 2 + row_x(k_vol, 1) - v_skirt[0] / 2) / 2;
 
@@ -407,12 +404,13 @@ assert(band_z[1] + 1 <= bezel_z[0], "The band runs into the display bezels");
 assert(band_z[0] + 0.5 <= flip_z - flip_btn.y / 2 && flip_z + flip_btn.y / 2 + 0.5 <= band_z[1], "Flip buttons are not in the band");
 assert(face_t - band_depth >= 0.6, "The band leaves the face too thin");
 // the labels' widths at label_size, with a millimetre each side
-assert(kx_gap[1] - kx_gap[0] >= 23, "No room for KX 155 TSO in the band");
-assert(radio_x(0) + radio_w + 1 <= row_x(k_vol, 1) - v_skirt[0] / 2, "No room for COMM in the band");
-assert(radio_x(1) + radio_w + 1 <= unit_w - band_end, "No room for NAV in the band");
-assert(pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT do not fit under the logo");
+assert(name_z - label_size >= band_z[1] + 0.5, "KX 155 TSO, COMM and NAV run into the band");
+assert(bezel_box(0)[0] + kx_w + 1 <= bezel_box(0)[2], "KX 155 TSO is longer than the COM bezel");
+assert(radio_x(0) + radio_w + 1 <= bezel_box(1)[0] && radio_x(1) + radio_w <= unit_w - band_end, "No room for COMM or NAV");
+for (h = [0, 1]) let (c = [row_x(k_freq, h), row_z], p = [radio_x(h), name_z - label_size])
+   assert(norm(p - c) >= o_skirt[0] / 2 + 1, "COMM or NAV runs into the frequency knob");
+assert(pull_z + label_size <= band_z[0] - 0.5 && pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT do not fit under the band");
 assert(row_z - v_skirt[0] / 2 - 1 - label_size >= 1.5, "OFF does not fit under the COM volume knob");
-assert(pull_x(0) + logo_w + 1 <= row_x(k_freq, 0) - o_skirt[0] / 2, "No room for the BENDIX/KING logo");
 for (r = [[o_ring, o_d, i_d], [i_ring, i_d, 0], [v_ring, v_d, 0]])
    assert(r[0][1] <= r[1] - 2 && r[0][0] >= r[2] + 1 && r[0][1] - r[0][0] >= 1.2, "A knob's ring is off its front or too thin");
 assert(2 * btn_text_min + 0.8 <= i_ring[0] - 2 && pull_squeeze * 10.6 <= i_ring[0] - 2, "PULL 25K does not fit inside the inner knob's ring");
@@ -449,25 +447,16 @@ module labels_2d() {
          label_text(groups[i][0], size = label_size, halign = "center");
    translate([row_x(k_vol, 0), row_z - v_skirt[0] / 2 - 1 - label_size])
       label_text("OFF", size = label_size, halign = "center");
-   translate([pull_x(0), logo_z])
-      offset(delta = label_bold)
-         text("BENDIX/KING", size = label_size, font = logo_font,
-              spacing = 1 + 2 * label_bold / (0.45 * label_size));
+   translate([bezel_box(0)[0], name_z])
+      label_text("KX 155 TSO", size = label_size, valign = "top");
+   for (h = [0, 1])
+      translate([radio_x(h), name_z])
+         label_text(h == 0 ? "COMM" : "NAV", size = label_size, valign = "top");
    for (h = [0, 1])
       translate([pull_x(h), pull_z]) {
          label_text("PULL", size = label_size);
          translate([0, -label_line]) label_text(h == 0 ? "TEST" : "IDENT", size = label_size);
       }
-}
-
-// The lettering in the band: KX 155 TSO between the COM volume knob and
-// flip button, COMM and NAV right of the frequency knobs
-module band_labels_2d() {
-   translate([(kx_gap[0] + kx_gap[1]) / 2, band_mid])
-      label_text("KX 155 TSO", size = label_size, halign = "center", valign = "center");
-   for (h = [0, 1])
-      translate([radio_x(h), band_mid])
-         label_text(h == 0 ? "COMM" : "NAV", size = label_size, valign = "center");
 }
 
 // The display bezels' rims, white
@@ -572,15 +561,12 @@ module face() {
    }
 }
 
-// The lettering, white, standing out of the face's front and the band's
-// floor
+// The lettering, white, standing out of the face's front
 module face_labels() {
    face_raised() {
       labels_2d();
       bezels_2d();
    }
-   ext_y(-face_t + band_depth - label_raise, label_raise)
-      band_labels_2d();
 }
 
 module knob_outer() {
