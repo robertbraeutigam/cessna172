@@ -915,12 +915,6 @@ module section_view() {
    color(c_part) cut() digits_part(freqs1);
 }
 
-// Two units as stacked in the sheet, COM1/NAV1 on top
-module stack_view() {
-   translate([0, 0, unit_h]) assembled_view(freqs1);
-   assembled_view(freqs2);
-}
-
 // The frame's cockpit view (frame/frame.scad) takes the units from here
 module cockpit_kx155(second = false) {
    assembled_view(second ? freqs2 : freqs1);
@@ -979,8 +973,8 @@ rotate([-90, 0, 0]) translate([0, -unit_d - back_t, 0]) back_part(); // Make mod
 
 //assembled_view(); // Ignore module
 
-//stack_view(); // Make view main 80,0,-25
-//stack_view(); // Make view front 90,0,0
+//assembled_view(); // Make view main 80,0,-25
+//assembled_view(); // Make view front 90,0,0
 //exploded_view(); // Make view exploded 70,0,-35
 //assembled_view(); // Make view back 60,0,150
 //assembled_view(back = false); // Make view inside 60,0,150
