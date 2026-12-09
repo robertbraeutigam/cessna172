@@ -6,7 +6,7 @@
 // frequencies like the real one, COM USE and STBY on the left, NAV USE
 // and STBY on the right, on red 7 segment LED digits behind red filters,
 // and the real face (Face design: white bezels round the displays, the
-// sunk band with the flip buttons, the real lettering), and has the real
+// real lettering), and has the real
 // knobs:
 // - COM and NAV frequency: a dual concentric knob each, the big outer
 //   knob for the MHz, the small inner one for the kHz (push: free button)
@@ -40,8 +40,8 @@
 //
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
-// lettering and the bezels' rims white, standing out of its front and the
-// band's floor, face_white), the knobs on their front (their rings,
+// lettering and the bezels' rims white, standing out of its front,
+// face_white), the knobs on their front (their rings,
 // pointers and PULL 25K white inlays flush with it; the COM inner knob is
 // knob_inner_com), the flip caps on their flange (white, the arrows black
 // inlays flush with the front), the Nano's keeper flat. Two
@@ -128,18 +128,14 @@ flip_z = 19.5;               // flip buttons
 // A white bezel rim round each half's display (COM, NAV), raised like the
 // lettering, its USE and STBY labels inside it under the digits; under the
 // displays, close under the bezels, "KX 155 TSO" at the left end and
-// "COMM", "NAV" right of the frequency knobs; under them a band sunk into
-// the face across the whole width, holding the flip buttons; below it
-// "OFF" left of the COM volume knob, "PULL TEST" and "PULL IDENT" right of
+// "COMM", "NAV" right of the frequency knobs; under them the flip
+// buttons; "OFF" left of the COM volume knob, "PULL TEST" and "PULL IDENT" right of
 // the volume knobs and the photocell's dot. Across each half (COM,
 // NAV) the volume knob, flip button and frequency knob stand where the
 // real one's do, scaled to unit_w (row)
 bezel_rim = 1.2;             // rim width
 bezel_clear = 1;             // window to the rim
 bezel_z = [28.5, 49.6];      // outer bottom, top
-band_z = [16, 23.5];
-band_depth = 0.4;            // sunk into the face's front
-band_end = 1.5;              // band to the face's left and right ends
 label_line = 3.4;            // two line labels: baseline to baseline
 cell_d = 2;                  // photocell dot, through the face
 cell_z = 7;
@@ -257,7 +253,7 @@ function radio_x(h) = row_x(k_freq, h) + o_skirt[0] / 2 + 1.5;
 radio_w = 9;                 // COMM's width at label_size, measured
 // PULL TEST, PULL IDENT: right of the volume knobs, upper line's baseline
 function pull_x(h) = row_x(k_vol, h) + v_skirt[0] / 2 + 1.5;
-pull_z = band_z[0] - 1 - label_size;
+pull_z = 12.6;
 // OFF left of the COM volume knob, a little below its middle: right end, baseline
 off_x = row_x(k_vol, 0) - v_skirt[0] / 2 - 1;
 off_z = 8.5;
@@ -404,16 +400,15 @@ assert(dig_z + win_h / 2 + bezel_clear <= bezel_z[1] - bezel_rim && bezel_z[1] <
 assert(bezel_box(0)[0] >= mount_inset + 5.6 / 2 + 0.5 && bezel_box(1)[2] <= unit_w - mount_inset - 5.6 / 2 - 0.5,
        "Display bezels run under the mount screws' heads");
 assert(bezel_box(0)[2] + 2 <= bezel_box(1)[0], "COM and NAV display bezels run together");
-assert(band_z[1] + 1 <= bezel_z[0], "The band runs into the display bezels");
-assert(band_z[0] + 0.5 <= flip_z - flip_btn.y / 2 && flip_z + flip_btn.y / 2 + 0.5 <= band_z[1], "Flip buttons are not in the band");
-assert(face_t - band_depth >= 0.6, "The band leaves the face too thin");
 // the labels' widths at label_size, with a millimetre each side
-assert(name_z - label_size >= band_z[1] + 0.5, "KX 155 TSO, COMM and NAV run into the band");
+assert(name_z - label_size >= flip_z + flip_btn.y / 2 + 1, "KX 155 TSO, COMM and NAV too close to the flip buttons");
 assert(bezel_box(0)[0] + kx_w + 1 <= bezel_box(0)[2], "KX 155 TSO is longer than the COM bezel");
-assert(radio_x(0) + radio_w + 1 <= bezel_box(1)[0] && radio_x(1) + radio_w <= unit_w - band_end, "No room for COMM or NAV");
+assert(radio_x(0) + radio_w + 1 <= bezel_box(1)[0] && radio_x(1) + radio_w <= unit_w - 1.5, "No room for COMM or NAV");
 for (h = [0, 1]) let (c = [row_x(k_freq, h), row_z], p = [radio_x(h), name_z - label_size])
    assert(norm(p - c) >= o_skirt[0] / 2 + 1, "COMM or NAV runs into the frequency knob");
-assert(pull_z + label_size <= band_z[0] - 0.5 && pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT do not fit under the band");
+assert(pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT run off the face's bottom");
+for (h = [0, 1]) assert(pull_x(h) >= row_x(k_flip, h) + flip_flange.x / 2 || pull_z + label_size <= flip_z - flip_btn.y / 2 - 1,
+                        "PULL TEST or PULL IDENT runs into a flip button");
 assert(off_x - off_w >= flange_w / 2 || off_z >= mount_inset + 5.6 / 2 + 0.5, "OFF runs onto the bottom left mount screw's head");
 assert(off_z >= row_z - v_skirt[0] / 2, "OFF is below the COM volume knob");
 for (r = [[o_ring, o_d, i_d], [i_ring, i_d, 0], [v_ring, v_d, 0]])
@@ -472,17 +467,6 @@ module bezels_2d() {
             translate([b[0], b[1]]) square([b[2] - b[0], b[3] - b[1]]);
             translate([b[0] + bezel_rim, b[1] + bezel_rim]) square([b[2] - b[0] - 2 * bezel_rim, b[3] - b[1] - 2 * bezel_rim]);
          }
-}
-
-// The band, sunk into the face's front, not over the pots' tab pockets
-// behind it
-module band_2d() {
-   difference() {
-      translate([band_end, band_z[0]]) square([unit_w - 2 * band_end, band_z[1] - band_z[0]]);
-      for (h = [0, 1])
-         let (b = pot_tab_box(row_x(k_vol, h), row_z))
-            translate([b[0] - 1, b[1] - 1]) square([b[2] - b[0] + 2, b[3] - b[1] + 2]);
-   }
 }
 
 // --- Printed parts ---
@@ -546,14 +530,12 @@ module unit_body() {
 }
 
 // The face, in front of the plate (y from -face_t to 0), a print of its
-// own, front side up, the band sunk into it; face_labels (and the
-// bezels' rims) stand out of its front and the band
+// own, front side up; face_labels (and the bezels' rims) stand out of
+// its front
 module face() {
    difference() {
       ext_y(-face_t, face_t)
          unit_face_2d(unit_w);
-      ext_y(-face_t - 1, band_depth + 1)
-         band_2d();
       ext_y(-face_t - 1, face_t + 2)
          union() {
             windows_2d();
