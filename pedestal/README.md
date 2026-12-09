@@ -33,8 +33,8 @@ mark.
   EC11 rotary encoder (the common one with 20 detents a turn), whose
   bushing is clamped with its nut in a plate right of the cheek. Every
   click sends X-Plane's pitch trim up or down command, so the wheel trims
-  from wherever the trim is and the [yoke's](../yoke/yoke.md) electric
-  trim rocker trims too, all set up in MobiFlight. On the 120 mm wheel a
+  from wherever the trim is, set up in MobiFlight (the
+  [yoke](../yoke/yoke.md) has no trim switch). On the 120 mm wheel a
   click is about 19 mm of rim, so the detents are barely felt.
 - **Resistance**: the bearings and the encoder's plate have slots open to
   the back: the wheel, the rod, the coupler and the encoder go in from

@@ -5,9 +5,9 @@
 // a curve, and an arm ("horn") at each end, flared at its root and leaning
 // 25 degrees inwards, going on into a head at about its width, square on
 // its end (its top sloping down towards the middle) and standing out
-// towards the pilot: a flat top pad (the PTT on the left one), a 45 degree
-// pad for the thumb between it and the pilot face (the trim rocker on the
-// left one) and a thumb rest (a separate print, screwed on) on its inner side:
+// towards the pilot: a flat top pad (the red A/P disconnect button on the
+// left one), a 45 degree pad for the thumb between it and the pilot face
+// (the black PTT button on the left one) and a thumb rest (a separate print, screwed on) on its inner side:
 // a shelf square to the side, tilted 30 degrees so its top faces the
 // pilot, its top a concave round from the side into the shelf, its
 // underside angled back into the side; all of it on the head's side.
@@ -42,7 +42,7 @@
 // its far end clamped by a printed keeper with one screw) on the back
 // center piece under the tube's hole, its USB jack up, the plug's end just
 // under the hole; a plug pushed in or pulled out does not move it. Inputs: D2
-// PTT, D3 trim nose down, D4 trim nose up, D5..D8 the top hat and D9..D12
+// PTT, D3 A/P disconnect, D5..D8 the top hat and D9..D12
 // the pad hat (up, down, left, right), all to GND (active low, the Nano's
 // internal pull-ups).
 //
@@ -62,10 +62,9 @@
 // Parts to buy:
 // - aluminium round tube tube_od x tube_wall (the control tube, as long
 //   as the force feedback base needs: ffb.scad's tube_len)
-// - 1x 12 mm momentary push button (ptt_*, MEASURE)
+// - 2x 12 mm momentary push button, a red and a black cap (btn_*, MEASURE)
 // - 8x tactile switch 6 x 6 mm, 5 mm high (tact, MEASURE; the radios')
 // - perfboard 2.54 mm, 2 pieces hat_board_hw * 2 square
-// - 1x momentary (ON)-OFF-(ON) mini rocker (trim_*, MEASURE)
 // - Arduino Nano (ATmega328P, 5 V, mini USB)
 // - mini USB cable, long enough through the tube to the powered USB hub
 // - 22x M3x12 socket head screws (shells), 2x M3x10 (heads), 4x M3x8
@@ -75,7 +74,7 @@
 //   4x M5x12 (into threads in the tube's wall)
 //
 // Assembly: screw the thumb rests onto the heads,
-// put the button and the rocker into the left head (nuts inside),
+// put the buttons into the left head (nuts inside),
 // solder a wire pair to each; solder the hat boards, put the caps into the
 // right head from inside and screw the boards over them (the pad hat
 // first). Bolt the collar onto the front center
@@ -116,7 +115,7 @@ arm_inner = [[123.5, 121.6], [136, 94.4], [147, 71.7], [153, 55]];
 
 // --- Heads ---
 // The arm goes on into the head at about its width: a flat top pad (the
-// PTT) and a 45 degree pad towards the pilot (thumb, the trim rocker)
+// A/P disconnect) and a 45 degree pad towards the pilot (thumb, the PTT)
 head = [36, 44];             // width, height (along the arm)
 head_bulge = 14;             // stands out towards the pilot beyond the shells
 head_chamfer = 22;           // the 45 degree pad between the top and the pilot face
@@ -191,20 +190,18 @@ tube_screw_seat = tube_screw_tip + tube_screw[1];              // their heads' s
 t_stop = 20;                 // N.m, ffb.scad's
 print_allow = 15;            // MPa, ffb.scad's
 
-// --- PTT, MEASURE: 12 mm momentary push button ---
+// --- Buttons, MEASURE: 12 mm momentary push button ---
+btn_hole = 12.2;
+btn_d = 12;
+btn_head = [14, 3];          // bezel diameter, height above the pad
+btn_body_len = 22;           // below the pad's face, with the solder tabs
+btn_nut_af = 16;
+btn_nut_t = 2.5;
+// A/P disconnect: red, on the top pad; PTT: black, on the 45 degree pad
+apd = [true, false];         // left, right head
+apd_pos = [0, 7];            // on the top pad (x, y)
 ptt = [true, false];         // left, right head
-ptt_hole = 12.2;
-ptt_d = 12;
-ptt_head = [14, 3];          // bezel diameter, height above the head
-ptt_body_len = 22;           // below the head's top, with the solder tabs
-ptt_nut_af = 16;
-ptt_pos = [0, 7];            // on the top pad, in front of the rocker
-
-// --- Trim rocker, MEASURE: momentary (ON)-OFF-(ON) mini rocker ---
-trim = [true, false];        // left, right head
-trim_cut = [13, 19];         // panel cut-out, across x along the 45 degree pad
-trim_depth = 20;             // body behind the face
-trim_bezel = [15, 21, 2];    // view only
+ptt_v = 0;                   // up along the 45 degree pad from its middle
 
 // --- Hats, on the right head: on the top pad and on the 45 degree pad ---
 // Tactile switch, MEASURE, the radios' (radio/radio.inc.scad tact): body
@@ -236,7 +233,7 @@ hat_pins = [["D5", "D6", "D7", "D8"], ["D9", "D10", "D11", "D12"]];   // top, pa
 // Standing on the back wall, its USB jack up, component side forward; seen
 // from the front (the panel side), the jack up, the digital row is on the
 // right (-x).
-input_pins = ["D2", "D3", "D4"];   // PTT, trim nose down, trim nose up (the hats: hat_pins)
+input_pins = ["D2", "D3"];   // PTT, A/P disconnect (the hats: hat_pins)
 
 // --- USB cable (lib/usb.inc.scad): the plug, from its end the cable bends
 // forward into the tube's hole ---
@@ -319,8 +316,9 @@ hat_posts = [for (x = [-1, 1], y = [-1, 1]) [x, y] * hat_post];
 hat_sw_half = max(hat_sw_r + tact.x / 2, hat_post * pb + pb_boss_d / 2, hat_flange.x / 2);
 hat_boxes = [[hat_sw_half, head_wall, hat_d_board], [hat_board_hw, hat_d_board, hat_d_back]];
 // A point of hat t (0 top, 1 pad) [up along it, depth] in the head's (y, z)
-function hat_pt(t, p) = t == 0 ? [hat_top_y + p.x, head.y - p.y]
-                               : head_pad + (hat_pad_v + p.x) * [1, 1] / sqrt(2) + p.y * [1, -1] / sqrt(2);
+// A point on the 45 degree pad [up along it from its middle, depth] in the head's (y, z)
+function pad_pt(v, d) = head_pad + v * [1, 1] / sqrt(2) + d * [1, -1] / sqrt(2);
+function hat_pt(t, p) = t == 0 ? [hat_top_y + p.x, head.y - p.y] : pad_pt(hat_pad_v + p.x, p.y);
 function hat_poly(t, b) = [for (c = [[-1, b[1]], [1, b[1]], [1, b[2]], [-1, b[2]]]) hat_pt(t, [c.x * b[0], c.y])];
 // Convex polygons: a point inside (at least m from the edges); how far
 // apart two are (negative: overlapping)
@@ -330,6 +328,11 @@ function in_poly(P, p, m) = let(s = poly_dir(P)) min([for (e = poly_edges(P)) s 
 function polys_apart(A, B) = max([for (Q = [A, B], e = poly_edges(Q))
    let(d = e[1] - e[0], n = [-d.y, d.x] / norm(d), a = [for (p = A) p * n], b = [for (p = B) p * n]) max(min(b) - max(a), min(a) - max(b))]);
 function square_at(p, r) = [p + [-r, -r], p + [r, -r], p + [r, r], p + [-r, r]];
+// The buttons' bodies and nuts in the head's (y, z): [[half width, depth from, to]]
+btn_nut_r = btn_nut_af / cos(30) / 2;
+btn_boxes = [[btn_d / 2, head_wall, btn_body_len], [btn_nut_r, head_wall, head_wall + btn_nut_t]];
+function apd_poly(b) = [for (c = [[-1, b[1]], [1, b[1]], [1, b[2]], [-1, b[2]]]) [apd_pos.y + c.x * b[0], head.y - c.y]];
+function ptt_poly(b) = [for (c = [[-1, b[1]], [1, b[1]], [1, b[2]], [-1, b[2]]]) pad_pt(ptt_v + c.x * b[0], c.y)];
 
 // Screw bosses (x, z), right half, mirrored for the left: hub; overlap of
 // the front center and back horn pieces; horn pieces (bar, arm root, arm)
@@ -395,21 +398,16 @@ assert(boss_d >= head_bore + 3, "Boss wall around the screw heads too thin");
 assert(head.x - 2 * head_r >= arm_w - 2 * edge_r, "Head narrower than the arm end");
 assert(arm_boss_s[0] - boss_d / 2 >= spigot_h + 1, "Head spigot runs into the top arm boss");
 assert(arm_boss_off - boss_d / 2 >= cable_d / 2 - arm_w / 2 + wall + 4, "Arm bosses leave no room for the wires");
-assert(abs(ptt_pos.x) + ptt_nut_af / cos(30) / 2 <= head.x / 2 - head_wall &&
-       ptt_pos.y - ptt_nut_af / cos(30) / 2 >= head_top_y0 &&
-       ptt_pos.y + ptt_nut_af / cos(30) / 2 <= head_y[1] - head_wall, "PTT nut does not fit under the top pad");
-assert(ptt_pos.y - ptt_head.x / 2 >= head_top_y0 + head_r && ptt_pos.y + ptt_head.x / 2 <= head_y[1] - head_r,
-       "PTT does not fit the flat top pad");
-assert(ptt_body_len <= head.y - head_wall - 2, "PTT body runs out of the head's bottom");
-assert(trim_cut.y + 4 <= head_chamfer * sqrt(2) - 2 * head_r && trim_cut.x + 4 <= head.x - 2 * head_r,
-       "Trim rocker does not fit the 45 degree pad");
-// the rocker body goes in square to the pad: its far end inside the head,
-// its upper far corner behind the PTT body
-assert(head_pad.y - (trim_depth + trim_cut.y / 2) / sqrt(2) >= head_wall + 1 &&
-       head_pad.x + (trim_depth - trim_cut.y / 2) / sqrt(2) <= head_y[1] - head_wall - 1, "Trim rocker body too deep for the head");
-assert(head_pad.x + (trim_depth + trim_cut.y / 2) / sqrt(2) <= ptt_pos.y - ptt_d / 2 - 1 ||
-       head_pad.y - (trim_depth - trim_cut.y / 2) / sqrt(2) >= head.y - ptt_body_len + 1,
-       "PTT body runs into the trim rocker");
+// buttons: the bezels on the pads' flat parts, the nuts across the head,
+// bodies and nuts inside it and clear of each other
+assert(apd_pos.y - btn_head.x / 2 >= head_top_y0 + head_r && apd_pos.y + btn_head.x / 2 <= head_y[1] - head_r &&
+       abs(apd_pos.x) + btn_head.x / 2 <= head.x / 2 - head_r, "A/P disconnect does not fit the flat top pad");
+assert(abs(ptt_v) + btn_head.x / 2 <= head_chamfer * sqrt(2) / 2 - head_r, "PTT does not fit the 45 degree pad");
+assert(abs(apd_pos.x) + btn_nut_r <= head.x / 2 - head_wall && btn_nut_r <= head.x / 2 - head_wall, "Button nuts too wide for the head");
+for (b = btn_boxes, p = concat(apd_poly(b), ptt_poly(b)))
+   assert(in_poly(head_profile(head_wall), p, -0.01), "A button runs out of the head");
+for (a = btn_boxes, b = btn_boxes)
+   assert(polys_apart(apd_poly(a), ptt_poly(b)) >= 1, "The PTT runs into the A/P disconnect");
 // thumb rest: its back on the side's flat part (inside the rounded edges)
 for (v = [-1, 1], w = [-1, 1]) let(p = thumb_side(v * thumb.y / 2, w * thumb.z / 2))
    assert(p.y >= head_r && p.x >= head_y[0] + head_r && p.x <= head_y[1] - head_r &&
@@ -419,7 +417,7 @@ assert(thumb_round + 2 <= thumb.x && thumb_t + thumb_round + 3 <= thumb.z, "Thum
 assert(thumb_depth(thumb_screw.y - head_bore / 2) >= thumb_seat + 0.5, "Thumb rest screw heads do not seat");
 // hats: each switch has a leg of each pair (joined inside), no hole is used
 // twice, the bodies, posts and the cap's ring apart
-for (i = [0, 1]) assert(!(hats[i] && (ptt[i] || trim[i])), "A hat is in a head with a button");
+for (i = [0, 1]) assert(!(hats[i] && (ptt[i] || apd[i])), "A hat is in a head with a button");
 hat_holes = [for (k = [0 : 3]) each hat_legs(k)];
 for (i = [0 : len(hat_holes) - 1], j = [0 : len(hat_holes) - 1])
    assert(i == j || hat_holes[i] != hat_holes[j], "Hat switches share a hole");
@@ -450,7 +448,9 @@ if (hats[0] || hats[1]) {
 }
 echo(hats_apart = min([for (a = hat_boxes, b = hat_boxes) polys_apart(hat_poly(0, a), hat_poly(1, b))]),
      hat_depth = hat_d_back);
-assert(-head.x / 2 + head_wall + thumb_pad.y <= -trim_cut.x / 2 - 1, "Thumb rest screw pads run into the trim rocker");
+for (b = btn_boxes, p = thumb_screws())
+   assert(-head.x / 2 + head_wall + thumb_pad.y <= -btn_nut_r - 1 ||
+          polys_apart(ptt_poly(b), square_at(p, thumb_pad.x / 2)) >= 0.5, "Thumb rest screw pads run into the PTT");
 for (p = thumb_screws())
    assert(p.y - thumb_pad.x / 2 >= head_wall + 1, "Thumb rest screw pads run into the head's bottom");
 // hub: collar, cable, Nano
@@ -733,6 +733,10 @@ module pad_frame() {
          children();
 }
 
+// The buttons, z out of their pads
+module apd_frame() translate([apd_pos.x, apd_pos.y, head.y]) children();
+module ptt_frame() pad_frame() translate([0, ptt_v, 0]) children();
+
 // Hat t (0 on the top pad, 1 on the 45 degree pad): z out of the pad,
 // y up (forward on the top pad, up along the 45 degree one), x outboard
 module hat_frame(t) {
@@ -807,9 +811,10 @@ module head(s) render() {
                translate([-head.x / 2 - 1, p.x, p.y])
                   rotate([0, 90, 0])
                      cylinder(d = pilot_d, h = head_wall + thumb_pad.y);
+            if (apd[i])
+               apd_frame() translate([0, 0, -head_wall - 1]) cylinder(d = btn_hole, h = head_wall + 2);
             if (ptt[i])
-               translate([ptt_pos.x, ptt_pos.y, head.y - head_wall - 1])
-                  cylinder(d = ptt_hole, h = head_wall + 2);
+               ptt_frame() translate([0, 0, -head_wall - 1]) cylinder(d = btn_hole, h = head_wall + 2);
             if (hats[i])
                for (t = [0, 1])
                   hat_frame(t) {
@@ -818,11 +823,6 @@ module head(s) render() {
                         translate([p.x * pb, p.y * pb, -hat_d_board - 0.01])
                            cylinder(d = pb_pilot, h = hat_screw[1] - board_t + 0.5, $fn = 24);
                   }
-            if (trim[i])
-               pad_frame()
-                  translate([0, 0, -head_wall - 1])
-                     linear_extrude(head_wall + 2)
-                        square([trim_cut.x, trim_cut.y], center = true);
             // version inside the front wall
             translate([0, head_y[1] - head_wall + 0.01, head.y - 14])
                rotate([90, 0, 0])
@@ -881,12 +881,12 @@ module print_head(s) translate([0, 0, head.y]) rotate([180, 0, 0]) rotate([0, ar
 
 c_shell = "#2b2d31";
 c_shell2 = "#3a3d42";
-c_collar = "#3d7bd9";
 c_steel = "#b9c0c8";
 c_pcb = "#1d4fa0";
 c_body = "#1d1f22";
 c_cable = "#3d7bd9";
 c_red = "#e8433a";
+c_cap = "#141516";           // the PTT's black cap
 c_perf = "#d9c79a";
 c_button = "#3a3a3a";
 
@@ -895,11 +895,11 @@ module tube_part() {
       y_cyl([0, z_shaft], tube_od, y_fwd, y_fwd + tube_view_len);
 }
 
-// Buttons and the rocker in the heads
+// Buttons and hats in the heads
 module controls_part(sides = [-1, 1]) {
    for (s = sides) {
+      apd_part(s);
       ptt_part(s);
-      trim_part(s);
       hats_part(s);
    }
 }
@@ -929,32 +929,24 @@ module hats_part(s) {
             }
 }
 
-// The PTT button in head s, if it has one
-module ptt_part(s) {
-   i = s > 0 ? 1 : 0;
-   if (ptt[i])
-      arm_frame(s)
-         translate([ptt_pos.x, ptt_pos.y, head.y]) {
-            color(c_steel) cylinder(d = ptt_head.x, h = ptt_head.y - 1.5);
-            color(c_red) cylinder(d = ptt_d - 4, h = ptt_head.y + 2);
-            color(c_body) translate([0, 0, -ptt_body_len]) cylinder(d = ptt_d, h = ptt_body_len);
-            color(c_steel)
-               translate([0, 0, -head_wall - 2.5])
-                  cylinder(d = ptt_nut_af / cos(30), h = 2.5, $fn = 6);
-         }
+// A push button, its cap in colour c, z out of its pad
+module button_part(c) {
+   color(c_steel) cylinder(d = btn_head.x, h = btn_head.y - 1.5);
+   color(c) cylinder(d = btn_d - 4, h = btn_head.y + 2);
+   color(c_body) translate([0, 0, -btn_body_len]) cylinder(d = btn_d, h = btn_body_len);
+   color(c_steel)
+      translate([0, 0, -head_wall - btn_nut_t])
+         cylinder(d = btn_nut_af / cos(30), h = btn_nut_t, $fn = 6);
 }
 
-// The trim rocker in head s, if it has one
-module trim_part(s) {
-   i = s > 0 ? 1 : 0;
-   if (trim[i])
-      arm_frame(s)
-         pad_frame()
-            color(c_body) {
-               translate([0, 0, trim_bezel.z / 2]) cube([trim_bezel.x, trim_bezel.y, trim_bezel.z], center = true);
-               translate([0, 0, trim_bezel.z]) rotate([0, 90, 0]) cylinder(d = 10, h = trim_cut.x - 3, center = true);
-               translate([0, 0, -trim_depth / 2]) cube([trim_cut.x, trim_cut.y, trim_depth], center = true);
-            }
+// The A/P disconnect (red) in head s, if it has one
+module apd_part(s) {
+   if (apd[s > 0 ? 1 : 0]) arm_frame(s) apd_frame() button_part(c_red);
+}
+
+// The PTT (black) in head s, if it has one
+module ptt_part(s) {
+   if (ptt[s > 0 ? 1 : 0]) arm_frame(s) ptt_frame() button_part(c_cap);
 }
 
 // The Nano: component side forward, its jack up
@@ -996,7 +988,7 @@ function head_pt(s, p) = let(c = cos(arm_tilt), n = sin(arm_tilt))
 
 // A wire from each button down the arm and along the bar to its pin
 module button_wires_part() {
-   // down the inner side of the arm: left D2 PTT, D3/D4 trim; right the
+   // down the inner side of the arm: left D2 PTT, D3 A/P disconnect; right the
    // hats, from the middle of each board's back
    function arm_path(s, off) = [for (q = [arm_pt(10, off), arm_pt(-10, off), arm_pt(-50, off - 2),
                                          arm_pt(-85, off), arm_pt(-108, off + 8), [150, 30 + off / 3]])
@@ -1066,7 +1058,7 @@ module assembled_view() {
    fwd_parts();
    aft_parts();
    heads_part();
-   color(c_collar) collar();
+   color(c_shell) collar();
    collar_bolts_part();
    tube_part();
 }
@@ -1097,7 +1089,7 @@ module exploded_view(e = explode) {
    color(c_shell2) center_aft();
    yoke_nano_part();
    translate([0, 3 * e, 0]) {
-      color(c_collar) collar();
+      color(c_shell) collar();
       translate([0, e, 0]) tube_part();
    }
 }
@@ -1131,8 +1123,8 @@ translate([0, 0, -y_fwd]) rotate([90, 0, 0]) translate([0, 0, -z_shaft]) collar(
 //color(c_shell2) thumb_in_place(1); // Make part thumb_rest_right 80,0,60
 //ptt_part(-1); // Make part ptt -40,0,60
 //hats_part(1); // Make part hats 40,0,60
-//trim_part(-1); // Make part trim_rocker -40,0,60
-//color(c_collar) collar(); // Make part collar 0,120,0
+//apd_part(-1); // Make part ap_disconnect -40,0,60
+//color(c_shell) collar(); // Make part collar 0,120,0
 //collar_bolts_part(); // Make part collar_bolts 0,120,0
 //tube_part(); // Make part tube 0,160,0
 //yoke_nano_part(); // Make part nano 0,0,0

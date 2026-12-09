@@ -7,7 +7,7 @@
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=yoke/yoke)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#yoke) · [Source](yoke.scad)
 
 The hollow Cessna control wheel, a 2.5 mm printed shell with a PTT button
-and an electric trim rocker on the left horn, two 4-way hats on the right
+and an A/P disconnect button on the left horn, two 4-way hats on the right
 one and an Arduino Nano inside, its USB cable out through the control
 tube.
 
@@ -87,10 +87,10 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 ### Inside
 
-- **Buttons:** a 12 mm momentary push button with a red cap, the PTT, on
-  the left head's top pad; on its 45 degree pad, under the thumb, a
-  momentary (ON)-OFF-(ON) mini rocker for the electric trim, as on the
-  real wheel. Their nuts are inside the head; the wires run down the inner
+- **Buttons:** two 12 mm momentary push buttons on the left head: a
+  red one on its top pad, the autopilot disconnect, and a black one on
+  its 45 degree pad under the thumb, the PTT (`apd`, `ptt`). Trim is the
+  [pedestal's](../pedestal/README.md) wheel. Their nuts are inside the head; the wires run down the inner
   side of the arms and along the bar into the hub.
 - **Hats:** the right head has a 4-way hat on its top pad and one on its
   45 degree pad (`hats`, `hat_top_y`, `hat_pad_v`). Each is four of the
@@ -117,10 +117,10 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   beside the plug at the top and one at the bottom; a printed keeper
   across the bottom end, one screw, clamps it. So plugging the cable in or
   pulling it out does not move it. Inputs, all to
-  GND (active low, the Nano's internal pull-ups): D2 PTT, D3 trim
-  nose down, D4 trim nose up, D5..D8 the top hat and D9..D12 the pad
+  GND (active low, the Nano's internal pull-ups): D2 PTT, D3 A/P
+  disconnect, D5..D8 the top hat and D9..D12 the pad
   hat (up, down, left, right; up is forward on the top pad and up the
-  45 degree pad). The analog pins are free (one, e.g. A0, could take a
+  45 degree pad). D4 and the analog pins are free (one, e.g. A0, could take a
   map light dimmer pot). So the yoke is
   tested on its own with nothing but its USB cable.
 - **Cable:** the USB cable comes out of the tube and bends down into the
@@ -154,11 +154,10 @@ on the [Yoke](README.md#hardware) page.
 
 | Qty | Part | Use |
 |-----|------|-----|
-| 1 | 12 mm momentary push button | PTT |
+| 2 | 12 mm momentary push button, one red and one black cap | A/P disconnect (red), PTT (black) |
 | 8 | tactile switch 6 x 6 mm, 5 mm high (the radios') | the two hats |
 | 1 | perfboard, 2.54 mm, two 23 x 23 mm pieces | the hat boards |
 | 8 | M2 x 6 self tapping screw | hat boards |
-| 1 | momentary (ON)-OFF-(ON) mini rocker, 13 x 19 mm cut-out | electric trim |
 | 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the yoke |
 | 1 | mini USB cable, high-flex (fine stranded, soft TPE or silicone jacket, at most 4 mm), long enough through the tube and the base's drag chain to the powered USB hub | to the PC; it bends in the drag chain |
 | 22 | M3 x 12 socket head screw | shell pieces |
@@ -168,9 +167,9 @@ on the [Yoke](README.md#hardware) page.
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
 | 4 | M5 x 12 socket head screw | the collar onto the tube (threads tapped in its wall) |
 
-**MEASURE:** the tube (`tube_od`, `tube_wall`), the button (`ptt_*`:
-hole, body length, nut size; the head's 2.5 mm top must be within its
-panel range), the rocker (`trim_*`: cut-out and body depth), the tactile
+**MEASURE:** the tube (`tube_od`, `tube_wall`), the buttons (`btn_*`:
+hole, body length, nut size; the head's 2.5 mm wall must be within their
+panel range), the tactile
 switches (`tact`, `tact_travel`; the cap's ring must touch the buttons:
 `hat_ring`), the USB
 plug and cable (`usb_plug`, `cable_d`, in
@@ -180,7 +179,7 @@ plug zone); the Nano's and its holder's values are in
 
 ## Assembly
 
-1. Put the button and the rocker into the left head (nuts inside) and
+1. Put the two buttons into the left head (nuts inside) and
    solder a long wire to each contact, GND one wire chained over them.
    Hats: cut off each switch's leg nearest its neighbour (`hat_legs`),
    solder the four switches onto each board, bridge the four inner GND
@@ -205,7 +204,7 @@ plug zone); the Nano's and its holder's values are in
    heads on (spigots into the arms, wires pulled through) and screw them
    on.
 7. In the MobiFlight Connector (the Nano flashed and named *Yoke*), D2
-   is a button for the PTT, D3 and D4 for the trim, D5..D12 the hats'
+   is a button for the PTT, D3 for the autopilot disconnect, D5..D12 the hats'
    directions (a diagonal is two of them at once).
 
 ## Views

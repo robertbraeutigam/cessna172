@@ -24,8 +24,8 @@
 //   a slot in a plate right of the cheek, open to the back like the
 //   bearings, clamped by its nut, so the wheel, the rod, the coupler and
 //   the encoder go in from behind as one. MobiFlight sends X-Plane's
-//   pitch trim up/down command for every click (D2, D3), so the wheel and
-//   the yoke's trim rocker both trim. Resistance: a felt (or rubber) pad
+//   pitch trim up/down command for every click (D2, D3), so the wheel
+//   trims from wherever the trim is. Resistance: a felt (or rubber) pad
 //   in a keeper's tongue presses on the rod or the coupler.
 // - The indicator: a rack slides up and down in a channel on the front
 //   plate's back, its pointer through the indicator slot. An SG90 servo
