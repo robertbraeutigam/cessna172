@@ -403,7 +403,7 @@ module knob_body(d, len, ribs, skirt = [0, 0], ch = 1) {
             skirt[0] > 0 ? [[0, 0], [skirt[0] / 2, 0], [skirt[0] / 2, skirt[1]], [d / 2, skirt[1] + (skirt[0] - d) / 2]]
                          : [[0, 0], [d / 2, 0]],
             [[d / 2, len - ch], [d / 2 - ch, len], [0, len]]));
-      for (i = [0 : ribs - 1])
+      if (ribs > 0) for (i = [0 : ribs - 1])
          rotate([0, 0, i * 360 / ribs])
             translate([d / 2, 0, skirt[1] + (skirt[0] > 0 ? (skirt[0] - d) / 2 : 0) + 0.5])
                rotate([0, 0, 45])

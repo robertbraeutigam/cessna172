@@ -41,9 +41,10 @@
 // Coordinates: radio.inc.scad (installed: x right, y backwards, z up).
 // Printed: the body front side down, the face front side up (its
 // lettering and the bezels' rims white, standing out of its front and the
-// band's floor, face_white), the
-// knobs on their front, the flip caps on their flange (white, the arrows
-// black inlays flush with the front), the Nano's keeper flat. Two
+// band's floor, face_white), the knobs on their front (their rings,
+// pointers and PULL 25K white inlays flush with it; the COM inner knob is
+// knob_inner_com), the flip caps on their flange (white, the arrows black
+// inlays flush with the front), the Nano's keeper flat. Two
 // colours: each a *_white (the flip cap's *_black) STL in the same place
 // as its part; load both into the slicer as one object with two parts and
 // give each its filament.
@@ -128,7 +129,8 @@ flip_z = 19.5;               // flip buttons
 // lettering, its USE and STBY labels inside it under the digits; under the
 // displays a band sunk into the face across the whole width, holding the
 // flip buttons, "KX 155 TSO" and "COMM", "NAV" left of the frequency
-// knobs; below it "OFF", "PULL TEST", "PULL IDENT" and the photocell's dot
+// knobs; below it "OFF", "PULL TEST", "PULL IDENT", the BENDIX/KING logo
+// and the photocell's dot
 bezel_rim = 1.2;             // rim width
 bezel_clear = 1;             // window to the rim
 bezel_z = [28.5, 49.6];      // outer bottom, top
@@ -147,13 +149,25 @@ o_d = 22;                    // outer frequency knob
 o_skirt = [25, 1.5];         // smooth flange at its back: diameter, height
 o_front = 1.5;               // in front of the outer shaft's tip
 o_ribs = 40;
-i_d = 13;                    // inner frequency knob
+i_d = 14;                    // inner frequency knob
 i_front = 2.5;
 i_ribs = 24;
-v_d = 12.5;                  // volume knob
+v_d = 12.5;                  // volume knob, smooth like the real one
 v_skirt = [14.5, 1.5];
 v_front = 1.5;
-v_ribs = 20;
+v_ribs = 0;
+// Their fronts, the real ones': white rings (inner, outer diameter), on
+// the COM inner knob PULL 25K (condensed to v_squeeze of its width, at
+// btn_text_min, reading upwards), a pointer on the volume knobs (from the
+// middle out to the ring); white inlays flush with the front
+o_ring = [16, 17.6];
+i_ring = [10.2, 11.8];
+v_ring = [8.6, 10.2];
+v_pointer = [2, 0.8];        // from this far out of the middle, wide
+pull_font = "Liberation Sans";   // regular: bold squeezed fills its letters in
+pull_squeeze = 0.6;
+pull_bold = 0.15;            // strokes wider each side, after the squeeze
+v_turn = [30, 140];          // COM, NAV pointer in the views, degrees left of up
 
 // --- Flip buttons ---
 flip_btn = [8, 4.5];         // x, z, at the face
@@ -239,6 +253,11 @@ function radio_gap(h) = [row_x(k_flip, h) + flip_btn.x / 2, row_x(k_freq, h) - o
 // PULL TEST, PULL IDENT: right of the volume knobs, upper line's baseline
 pull_z = band_z[0] - 1 - label_size;
 function pull_x(h) = row_x(k_vol, h) + v_skirt[0] / 2 + 1.5;
+// The BENDIX/KING logo under the band, between PULL TEST and the COM
+// frequency knob
+logo_font = "Liberation Sans:style=Bold Italic";
+logo_w = 25.6;               // its width at label_size, measured
+logo_gap = [pull_x(0) + 11, row_x(k_freq, 0) - o_skirt[0] / 2];
 // The photocell's dot, between the COM frequency knob and the NAV volume knob
 cell_x = (row_x(k_freq, 0) + o_skirt[0] / 2 + row_x(k_vol, 1) - v_skirt[0] / 2) / 2;
 
@@ -389,6 +408,10 @@ assert(kx_gap[1] - kx_gap[0] >= 20, "No room for KX 155 TSO in the band");
 for (h = [0, 1]) assert(radio_gap(h)[1] - radio_gap(h)[0] >= 11, "No room for COMM or NAV in the band");
 assert(pull_z + label_size <= band_z[0] - 0.5 && pull_z - label_line >= 1.5, "PULL TEST and PULL IDENT do not fit under the band");
 assert(row_z - v_skirt[0] / 2 - 1 - label_size >= 1.5, "OFF does not fit under the COM volume knob");
+assert(logo_gap[1] - logo_gap[0] >= logo_w + 2, "No room for the BENDIX/KING logo");
+for (r = [[o_ring, o_d, i_d], [i_ring, i_d, 0], [v_ring, v_d, 0]])
+   assert(r[0][1] <= r[1] - 2 && r[0][0] >= r[2] + 1 && r[0][1] - r[0][0] >= 1.2, "A knob's ring is off its front or too thin");
+assert(2 * btn_text_min + 0.8 <= i_ring[0] - 2 && pull_squeeze * 10.6 <= i_ring[0] - 2, "PULL 25K does not fit inside the inner knob's ring");
 assert(cell_x - cell_d / 2 >= row_x(k_freq, 0) + o_skirt[0] / 2 + 1 && cell_x + cell_d / 2 <= row_x(k_vol, 1) - v_skirt[0] / 2 - 1,
        "No room for the photocell's dot");
 
@@ -422,6 +445,10 @@ module labels_2d() {
          label_text(groups[i][0], size = label_size, halign = "center");
    translate([row_x(k_vol, 0), row_z - v_skirt[0] / 2 - 1 - label_size])
       label_text("OFF", size = label_size, halign = "center");
+   translate([(logo_gap[0] + logo_gap[1]) / 2, pull_z])
+      offset(delta = label_bold)
+         text("BENDIX/KING", size = label_size, font = logo_font, halign = "center",
+              spacing = 1 + 2 * label_bold / (0.45 * label_size));
    for (h = [0, 1])
       translate([pull_x(h), pull_z]) {
          label_text("PULL", size = label_size);
@@ -559,12 +586,49 @@ module knob_outer() {
       crush_bore(enc_outer[0], 0, o_bore);
       // Inner shaft through the front
       translate([0, 0, -1]) cylinder(d = enc_inner[0] + 1.2, h = o_len + 2, $fn = 32);
+      knob_inlay(o_len, 0.01) ring_2d(o_ring);
    }
 }
 
-module knob_inner() {
+// A knob's white inlay (its children, 2D), flush with its front at z=len
+module knob_inlay(len, over = 0) {
+   translate([0, 0, len - label_depth])
+      linear_extrude(label_depth + over)
+         children();
+}
+
+module ring_2d(r) {
+   difference() {
+      circle(d = r[1], $fn = 96);
+      circle(d = r[0], $fn = 96);
+   }
+}
+
+// The COM inner knob's PULL 25K, two lines reading upwards
+module pull_2d() {
+   rotate(90)
+      offset(delta = pull_bold)
+         scale([pull_squeeze, 1])
+            for (l = [0, 1])
+               translate([0, (0.5 - l) * (btn_text_min + 0.9) - btn_text_min / 2])
+                  text(["PULL", "25K"][l], size = btn_text_min, font = pull_font, halign = "center", spacing = 1.12);
+}
+
+module knob_inner_inlay_2d(com) {
+   ring_2d(i_ring);
+   if (com) pull_2d();
+}
+
+module knob_vol_inlay_2d() {
+   ring_2d(v_ring);
+   translate([-v_pointer[1] / 2, v_pointer[0]]) square([v_pointer[1], (v_ring[0] + v_ring[1]) / 4 - v_pointer[0]]);
+}
+
+// com: the COM knob, PULL 25K on its front
+module knob_inner(com = false) {
    difference() {
       knob_body(i_d, i_len, i_ribs);
+      knob_inlay(i_len, 0.01) knob_inner_inlay_2d(com);
       translate([0, 0, -1])
          intersection() {
             cylinder(d = enc_inner[0] + 2 * bore_play, h = i_bore + 1, $fn = 32);
@@ -579,6 +643,7 @@ module knob_vol() {
       knob_body(v_d, v_len, v_ribs, v_skirt);
       recesses(v_nut_recess, v_bush_recess);
       crush_bore(pot_shaft[0], 0, v_bore);
+      knob_inlay(v_len, 0.01) knob_vol_inlay_2d();
    }
 }
 
@@ -733,21 +798,27 @@ module place_knob(x, s) {
 }
 
 module outer_knobs_part(e = 0) {
-   color(c_knob)
-      for (h = [0, 1])
-         place_knob(row_x(k_freq, h), o_back + e) knob_outer();
+   for (h = [0, 1])
+      place_knob(row_x(k_freq, h), o_back + e) {
+         color(c_knob) knob_outer();
+         color(c_label) knob_inlay(o_len) ring_2d(o_ring);
+      }
 }
 
 module inner_knobs_part(e = 0) {
-   color(c_knob)
-      for (h = [0, 1])
-         place_knob(row_x(k_freq, h), i_back + 2 * e) knob_inner();
+   for (h = [0, 1])
+      place_knob(row_x(k_freq, h), i_back + 2 * e) {
+         color(c_knob) knob_inner(h == 0);
+         color(c_label) knob_inlay(i_len) knob_inner_inlay_2d(h == 0);
+      }
 }
 
 module volume_knobs_part(e = 0) {
-   color(c_knob)
-      for (h = [0, 1])
-         place_knob(row_x(k_vol, h), v_back + e) knob_vol();
+   for (h = [0, 1])
+      place_knob(row_x(k_vol, h), v_back + e) rotate(v_turn[h]) {
+         color(c_knob) knob_vol();
+         color(c_label) knob_inlay(v_len) knob_vol_inlay_2d();
+      }
 }
 
 module flip_caps_part(e = 0) {
@@ -856,21 +927,31 @@ module cockpit_kx155(second = false) {
 }
 
 module knobs_view() {
-   color(c_knob) {
-      knob_outer();
-      translate([0, 0, o_len + knob_gap_in]) knob_inner();
-      translate([30, 0, 0]) knob_vol();
-      color(c_label) translate([50, 0, 0]) flip_cap();
-      translate([50, 0, 0]) flip_arrows();
+   color(c_knob) knob_outer();
+   color(c_label) knob_inlay(o_len) ring_2d(o_ring);
+   translate([0, 0, o_len + knob_gap_in]) {
+      color(c_knob) knob_inner(true);
+      color(c_label) knob_inlay(i_len) knob_inner_inlay_2d(true);
    }
+   translate([30, 0, 0]) {
+      color(c_knob) knob_vol();
+      color(c_label) knob_inlay(v_len) knob_vol_inlay_2d();
+   }
+   color(c_label) translate([50, 0, 0]) flip_cap();
+   color(c_knob) translate([50, 0, 0]) flip_arrows();
 }
 
 rotate([90, 0, 0]) unit_body(); // Make module body
 rotate([-90, 0, 0]) face(); // Make module face
 rotate([-90, 0, 0]) face_labels(); // Make module face_white
 translate([0, 0, o_len]) rotate([180, 0, 0]) knob_outer(); // Make module knob_outer
+translate([0, 0, o_len]) rotate([180, 0, 0]) knob_inlay(o_len) ring_2d(o_ring); // Make module knob_outer_white
 translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(); // Make module knob_inner
+translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inlay(i_len) knob_inner_inlay_2d(false); // Make module knob_inner_white
+translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inner(true); // Make module knob_inner_com
+translate([0, 0, i_len]) rotate([180, 0, 0]) knob_inlay(i_len) knob_inner_inlay_2d(true); // Make module knob_inner_com_white
 translate([0, 0, v_len]) rotate([180, 0, 0]) knob_vol(); // Make module knob_vol
+translate([0, 0, v_len]) rotate([180, 0, 0]) knob_inlay(v_len) knob_vol_inlay_2d(); // Make module knob_vol_white
 flip_cap(); // Make module flip_cap white
 flip_arrows(); // Make module flip_cap_black
 nano_holder_keeper(print = true); // Make module nano_keeper
