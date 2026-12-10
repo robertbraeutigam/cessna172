@@ -29,12 +29,12 @@ Directories:
 - `pedestal/` — elevator trim wheel (EC11 encoder) and servo trim
   indicator, under the frame's bottom bar.
 - `switchpanel/` — 172N lower-left switch panel: `switches.scad` (rockers,
-  toggles, dummy breakers), `primer.scad`. Its Nano reads the switches
-  (D2..), ignition (A0..A4), primer (A7) and parking brake (D12).
+  toggles, dummy breakers), `primer.scad`. The switches and the primer
+  have a Nano each.
 - `ignition/` — `ignition.scad` key switch (cam lock, hall sensors),
-  `ignition.lua` (FlyWithLua starter hold).
-- `parkbrake/` — parking brake handle; its sensor goes to the switch
-  panel's Nano.
+  `ignition.lua` (FlyWithLua starter hold), a Nano of its own in its
+  back cap.
+- `parkbrake/` — parking brake handle, a Nano of its own.
 - `fuelselector/` — fuel selector (LEFT, BOTH, RIGHT, OFF; detents, hall
   sensors), hanging under the pedestal, a Nano of its own.
 - `pedals/` — rudder pedals on the floor under the desk: each slides
