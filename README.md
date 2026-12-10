@@ -1,6 +1,6 @@
 # Cessna 172 home cockpit
 
-A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed parts designed in [OpenSCAD](https://openscad.org/), around cheap off-the-shelf switches, potentiometers, steppers and servos. Most components run [MobiFlight](https://www.mobiflight.com/) on an Arduino Nano of their own (a few simple ones share one), the force feedback yoke runs on a [VPforce](https://docs.vpforce.eu/products/diy-kits/) controller, and the rudder pedals are a Bluetooth game controller of their own.
+A home cockpit of the Cessna 172N for the X-Plane flight simulator: 3D printed parts designed in [OpenSCAD](https://openscad.org/), around cheap off-the-shelf switches, potentiometers, steppers and servos. Most components run [MobiFlight](https://www.mobiflight.com/) on an Arduino Nano of their own, the force feedback yoke runs on a [VPforce](https://docs.vpforce.eu/products/diy-kits/) controller, and the rudder pedals are a Bluetooth game controller of their own.
 
 <a href="https://robertbraeutigam.github.io/cessna172/viewer/?m=frame/frame"><picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/frame/frame_hero_dark.png"><img alt="The complete cockpit: click to explore it in 3D" src="https://robertbraeutigam.github.io/cessna172/frame/frame_hero.png"></picture></a>
 
@@ -128,9 +128,7 @@ prints [qpdf](https://qpdf.sourceforge.io/). Output goes to `target/`.
 ## Connections
 
 Every component has its own Arduino Nano running
-[MobiFlight](https://www.mobiflight.com/) (each radio unit too; the
-parking brake's one sensor is on the switch panel's, the fuel
-selector's four on the pedestal's), with one USB
+[MobiFlight](https://www.mobiflight.com/) (each radio unit too), with one USB
 cable to a powered USB hub on the desk and one cable from there to the
 PC, so each component is tested on the bench with nothing but its
 cable. Switches go to GND on the Nano's internal pull-ups. The Nano sits
@@ -153,10 +151,10 @@ so the ignition's START is held by a FlyWithLua script (see
 
 It stands on the desk right of the yoke. The six-pack, the NAV
 indicators, the RPM, the compass, the four radio units, the lower panel
-(switch panel, throttle, flaps), the pedestal (with the fuel selector), the yoke (wheel and
-VPforce controller), the rudder pedals and the Saitek devices make
-about 24 ports: two
-hubs, one into the other, or a 16 port hub and a second one.
+(switch panel, ignition, primer, throttle, flaps), the parking brake,
+the pedestal, the fuel selector, the yoke (wheel and VPforce controller),
+the rudder pedals and the Saitek devices make about 28 ports: two
+16 port hubs, one into the other.
 
 The current is the limit, and it flows all the time: MobiFlight cannot
 switch a stepper's coils off at rest, so every 28BYJ-48 holds its
@@ -169,9 +167,9 @@ figure in its *USB* paragraph:
 | ASI, VSI, RPM, NAV 1, NAV 2 (1 stepper) | 0.3 A | 1.5 A |
 | AI, altimeter, HI, TC (2 steppers) | 0.55 A | 2.2 A |
 | Radio units | 0.1-0.15 A | 0.5 A |
-| Switch panel, throttle, flaps, pedestal, yoke | under 0.1 A | 0.25 A |
+| Switch panel, ignition, primer, parking brake, throttle, flaps, pedestal, fuel selector, yoke | under 0.05 A | 0.45 A |
 | Rudder pedals (ESP32, Bluetooth) | 0.15 A | 0.15 A |
-| **All the time** | | **about 4.8 A** |
+| **All the time** | | **about 5 A** |
 | Servos moving (NAV flags, trim and flaps indicators) | 0.15-0.3 A, 0.7 A stalled | up to 1 A more |
 
 So about 25 W at 5 V, steadily, and up to 6 A. That is more than most

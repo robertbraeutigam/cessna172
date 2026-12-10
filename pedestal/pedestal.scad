@@ -39,8 +39,8 @@
 //   cable bends back under the top plate, out of the open back.
 // - The fuel selector (fuelselector/) hangs under the bottom: two M3
 //   screws from inside down through it into the selector's bosses
-//   (fuel_bolts, an L hex key from the open back), its wires up through
-//   a hole (fuel_wire) to the Nano (D4..D7).
+//   (fuel_bolts, an L hex key from the open back). It has a Nano of its
+//   own; nothing of it comes up into the pedestal.
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; y = 0 is the face's front (the sheet's front), z = 0
@@ -157,9 +157,8 @@ label_raise = 0.6;           // lettering out of the face (white: thick enough n
 font = "Liberation Sans:style=Bold";
 label_size = 3.2;
 
-// --- Fuel selector under the bottom (copies of fuelselector/fuelselector.scad's bolts, wire_hole) ---
+// --- Fuel selector under the bottom (a copy of fuelselector/fuelselector.scad's bolts) ---
 fuel_bolts = [[-40, 55], [40, 55]];   // its screws down through the bottom, [x, y]
-fuel_wire = [20, 62, 8];              // its wires up, [x, y, diameter]
 fuel_screw_head = 5.5;                // M3 socket head
 fuel_clear_d = 3.3;
 
@@ -270,7 +269,6 @@ for (b = fuel_bolts) {
    assert(b.y - fuel_screw_head / 2 >= y_in + nano_holder_h + 1 || abs(b.x - nano_c.x) >= nano_rail_hw + fuel_screw_head / 2 + 1,
           "A fuel selector screw's head runs into the Nano's holder");
 }
-assert(fuel_wire.y + fuel_wire[2] / 2 <= body.y - 3 && abs(fuel_wire.x) + fuel_wire[2] / 2 <= side_in, "The fuel selector's wire hole off the bottom");
 
 // --- Helpers ---
 // along y from y0 to y1, a 2D shape in x (right) and z (up)
@@ -379,9 +377,8 @@ module body() {
       for (b = top_bolts) translate([b.x, b.y, top_in - 1]) cylinder(d = m5_d, h = top_t + 2);
       // the Nano's keeper's screw
       on_nano() nano_holder_holes();
-      // the fuel selector's screws and wires through the bottom
+      // the fuel selector's screws through the bottom
       for (b = fuel_bolts) translate([b.x, b.y, -1]) cylinder(d = fuel_clear_d, h = wall + 2, $fn = 24);
-      translate([fuel_wire.x, fuel_wire.y, -1]) cylinder(d = fuel_wire[2], h = wall + 2);
    }
 }
 

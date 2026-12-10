@@ -63,8 +63,8 @@ lettering white letters standing 0.6 mm out of it.
 
 The [fuel selector](../fuelselector/README.md) hangs under the box's
 bottom: two M3 screws from inside go down through two holes in the
-bottom into it, its wires come up through a third, and its four hall
-sensors go to this Nano (D4 to D7).
+bottom into it. It has a Nano of its own; nothing of it comes up into
+the pedestal.
 
 The build checks that the wheel clears the bottom, the top plate and the
 slot, that everything stays within the walls (the encoder's wires, the
@@ -166,13 +166,11 @@ back under the top plate and leaves through the open back.
 | GND | encoder C (the middle pin), servo brown |
 | 5V | servo red |
 | D9 | servo signal (orange) |
-| D4, D5, D6, D7 | the [fuel selector's](../fuelselector/README.md#wiring) RIGHT, BOTH, LEFT, OFF sensors (their 5 V and GND to 5V and GND) |
 
 The encoder's push switch pins (if it has them) stay free. Solder the
 470 uF capacitor across the servo's red and brown wires near the servo.
 
 **USB**: one port on the powered USB hub. The Nano takes about 20 mA,
-the fuel selector's sensors about 20 mA more;
 the servo 0.15-0.3 A while it moves, up to 0.7 A stalled (see [Powered USB hub](../README.md#powered-usb-hub) for servos on a Nano).
 
 ## MobiFlight
@@ -193,9 +191,6 @@ name (*Pedestal*). Add:
   If it moves backwards, swap the two ends. The TAKE OFF mark is at a
   trim of 0.12 (`to_trim`, from the X-Plane 172N's indicator); move it
   in the scad if X-Plane's takeoff trim differs.
-
-The fuel selector's four *Buttons* (D4 to D7) are on [its
-page](../fuelselector/README.md#mobiflight).
 
 How far one click trims is X-Plane's step for the command. Check the
 command and dataref names against the Connector's dialog and X-Plane's

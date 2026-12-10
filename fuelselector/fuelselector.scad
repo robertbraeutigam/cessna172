@@ -23,12 +23,19 @@
 //   in the rotor's rim, one for each position (the ignition's detent).
 // - Sensing: a magnet in the rotor's top face, 45 degrees from the
 //   pointer, comes under one of four A3144 hall sensors in pockets in the
-//   boss's bottom face, one for each position. They go to the pedestal's
-//   Nano (pedestal/: D4 RIGHT, D5 BOTH, D6 LEFT, D7 OFF, 5 V, GND), so each
-//   position is a switch to GND, closed while the handle is in it.
+//   boss's bottom face, one for each position. They go to its own Nano
+//   (D2 LEFT, D3 BOTH, D4 RIGHT, D5 OFF, 5 V, GND), so each position is a
+//   switch to GND, closed while the handle is in it.
+// - An Arduino Nano of its own (MobiFlight) in the shared holder
+//   (lib/nano.inc.scad) under the deck, behind the bearing, its component
+//   side down, its USB jack back: dropped into the holder, a keeper
+//   screwed over its far end. The USB cable leaves through a slot in the
+//   back wall (open at the bottom, the cable drops in), under the
+//   pedestal, to the powered USB hub. No wire leaves the box but the USB
+//   cable.
 // - Mounting: two M3 socket head screws from inside the pedestal (an L
 //   hex key from its open back) down through its bottom into bosses on
-//   the selector's top plate; the wires go up through a hole in both.
+//   the selector's top plate.
 //
 // Coordinates, installed: the pedestal's (pedestal/pedestal.scad): x to
 // the right (seen from the pilot), y backwards, z up; x = 0 the pedestal's
@@ -38,18 +45,22 @@
 // back towards the pilot).
 //
 // Prints: the body on its top (the deck on the bed: the walls, the
-// bosses and the detent block stand on it), the face front side up (the
+// bosses, the detent block and the Nano's holder stand on it), the face front side up (the
 // lettering on its top layers, face_white: two colours), the handle
 // standing on its bottom, the rotor on its bottom (the sleeve up).
 //
-// Parts to buy (README.md): 4 A3144 hall sensors, a 5 x 2 mm disc magnet
-// (two 5 x 1), a 6 mm steel ball and a spring (detent_spring_*), M3 x 35
-// socket head screw (the handle), 2 M3 x 12 socket head screws (onto the
-// pedestal), glue (CA or double sided tape) for the face.
+// Parts to buy (README.md): Arduino Nano and a mini USB cable, 4 A3144
+// hall sensors, a 5 x 2 mm disc magnet (two 5 x 1), a 6 mm steel ball and
+// a spring (detent_spring_*), M3 x 35 socket head screw (the handle), 2 M3
+// x 12 socket head screws (onto the pedestal), 1 M3 x 8 button head self
+// tapping screw (the Nano's keeper), glue (CA or double sided tape) for
+// the face.
 
 $fn = 60;
 
 include <stepper.inc.scad>
+include <nano.inc.scad>
+include <usb.inc.scad>
 
 // Preview: the handle's position (0 LEFT, 1 BOTH, 2 RIGHT, 3 OFF)
 view_pos = 1;
@@ -64,10 +75,9 @@ function pos_a(i) = positions[i][1];
 // --- Pedestal (pedestal/pedestal.scad) ---
 ped_size = [115, 120];       // its body: width, depth (from the face's front)
 ped_floor = 3;               // its bottom (wall)
-// Copies in pedestal.scad (fuel_bolts, fuel_wire): the screws down through
-// its bottom into the bosses, [x, y]; the wires' hole, [x, y, diameter]
+// Copy in pedestal.scad (fuel_bolts): the screws down through its bottom
+// into the bosses, [x, y]
 bolts = [[-40, 55], [40, 55]];
-wire_hole = [20, 62, 8];
 clear_d = 3.3;
 pilot_d = 2.8;               // M3 self tapping
 bolt_screw = [12, 5.5, 3];   // M3 x 12 socket head, MEASURE: length, head diameter, height
@@ -115,6 +125,13 @@ mag_r = 14;                  // the magnet (and the sensors) from the axis
 mag_a = 45;                  // the magnet from the pointer, so the sensors are clear of the detent block
 sensor_slack = 0.2;          // the sensor's face over the boss's bottom (in its pocket)
 mag_slack = 0.2;             // the magnet's face under the rotor's top
+pins = ["D2", "D3", "D4", "D5"];   // the sensors' Nano inputs, in the order of positions
+
+// --- Arduino Nano (lib/nano.inc.scad) under the deck, its jack back (+y),
+// the USB cable (lib/usb.inc.scad) out through a slot in the back wall ---
+nano_x = 0;
+plug_gap = 2;                // the plug's end to the back wall's inside
+cable_slot = cable_d + 1;    // the cable's slot in the back wall, open at the bottom
 
 // --- Handle: a blade standing on the face, pointing at the position ---
 tip = 45;                    // the axis to the pointer's tip
@@ -171,6 +188,9 @@ ax_cb = ax_screw[2] + 0.5;                     // its head sunk in the rotor's b
 ax_screw_top = z_rb + ax_cb + ax_screw[0];
 mag_gap = rotor_gap + sensor_slack + mag_slack;
 face_y = [body_y[0], -face_gap];
+// the Nano's middle: its plug ends plug_gap before the back wall
+nano_y = body_y[1] - wall - plug_gap - nano_holder_plug_box[3];
+z_usb = z_deck - nano_top_h - nano_usb.y / 2;     // the jack's and the cable's axis
 function sum(v, n) = n <= 0 ? 0 : v[n - 1] + sum(v, n - 1);
 // a line's baseline under the block's top
 function line_y(b, i) = sum(b[1], i + 1) + i * line_gap;
@@ -192,9 +212,14 @@ for (b = bolts) {
           "A mounting boss runs into a wall or out from under the pedestal");
    assert(abs(b.x) + bolt_screw[1] / 2 + 1 <= ped_size.x / 2 - 3, "A mounting screw's head runs into the pedestal's side wall");
    assert(bolt_screw[0] - ped_floor <= bolt_boss[1] - 2 && bolt_screw[0] - ped_floor >= 6, "Mounting screw too long or too short for its boss");
-   assert(norm(b - [wire_hole.x, wire_hole.y]) >= (bolt_boss[0] + wire_hole[2]) / 2 + 2, "Wire hole runs into a boss");
+   assert(abs(b.x - nano_x) - bolt_boss[0] / 2 >= nano_holder_box[2] + 1 || b.y - bolt_boss[0] / 2 >= nano_y + nano_holder_plug_box[3] + 1,
+          "A mounting boss runs into the Nano's holder or plug");
 }
-assert(wire_hole.y + wire_hole[2] / 2 <= body_y[1] - wall && wire_hole.y - wire_hole[2] / 2 >= 3, "Wire hole off the mount under the pedestal");
+assert(deck_t >= nano_holder_surface, "The deck too thin for the Nano's keeper's screw");
+assert(usb_plug.x <= nano_holder_plug.x, "The USB plug wider than the Nano's holder takes");
+assert(abs(nano_x) + nano_holder_box[2] <= body_w / 2 - wall - 1, "The Nano's holder runs into a side wall");
+assert(nano_y + nano_holder_box[1] >= ax_y + boss_d / 2 + 3, "The Nano's holder runs into the bearing's boss (or the sensors' legs)");
+assert(z_usb - usb_plug.y / 2 >= -body_h + 2, "The USB plug hangs out of the body's bottom");
 assert(ax_y + tip + 3 <= 0, "Handle (at BOTH) runs into the pedestal's face");
 assert(z_block >= -body_h + 2, "Rotor or detent block below the body's walls");
 assert(norm([body_w / 2 - wall, 0]) >= boss_d / 2 + 2 && ax_y - block_r1 >= body_y[0] + wall + 1, "Detent block or boss runs into the walls");
@@ -232,6 +257,12 @@ function polar(r, a) = [r * cos(a), r * sin(a)];
 // round the handle's axis, seen from above (angles from +x towards +y)
 module on_axis() {
    translate([0, ax_y, 0]) children();
+}
+
+// the Nano's own coordinates (lib/nano.inc.scad) under the deck: its
+// component side down, its jack back (+y)
+module on_nano() {
+   translate([nano_x, nano_y, z_deck]) rotate([0, 180, 0]) children();
 }
 
 // the body's outline from above, its front corners rounded
@@ -273,17 +304,24 @@ module body() {
             detent_block();
          }
          for (b = bolts) translate([b.x, b.y, -bolt_boss[1]]) cylinder(d = bolt_boss[0], h = bolt_boss[1]);
+         // the Nano's holder (lib/nano.inc.scad)
+         on_nano() nano_holder();
       }
       on_axis() {
          translate([0, 0, z_boss - 1]) cylinder(d = sleeve_hole, h = boss_h + deck_t + 2);
          detent_channel();
          for (i = [0 : 3]) sensor_pocket(pos_a(i) + mag_a);
       }
-      // the screws from the pedestal, the wires up into it
+      // the screws from the pedestal
       for (b = bolts) translate([b.x, b.y, -bolt_screw[0] + ped_floor - 1]) cylinder(d = pilot_d, h = bolt_screw[0], $fn = 24);
-      translate([wire_hole.x, wire_hole.y, z_deck - 1]) cylinder(d = wire_hole[2], h = deck_t + 2);
+      // the Nano's keeper's screw; the USB cable's slot in the back wall, open at the bottom
+      on_nano() nano_holder_holes();
+      translate([nano_x, body_y[1] - wall - 1, 0]) {
+         translate([-cable_slot / 2, 0, -body_h - 1]) cube([cable_slot, wall + 2, z_usb + body_h + 1]);
+         translate([0, 0, z_usb]) rotate([-90, 0, 0]) cylinder(d = cable_slot, h = wall + 2, $fn = 24);
+      }
       // version in the deck's underside, under the pedestal
-      translate([-20, 30, z_deck - 1])
+      translate([-45, 20, z_deck - 1])
          linear_extrude(1 + gitrev_depth) mirror([1, 0]) text("{{gitrev}}", size = 4, halign = "center", valign = "center");
    }
 }
@@ -458,6 +496,20 @@ module screws_part() {
    }
 }
 
+// the Nano in its holder, the keeper on it
+module nano_view_part() {
+   on_nano() nano_part();
+   color(c_body) on_nano() nano_holder_keeper();
+}
+// the USB plug in the jack and its cable out through the back wall
+module usb_cable_part() {
+   y0 = nano_y + nano_board.y / 2 + nano_usb_out;
+   color("#2a2a2a") {
+      translate([nano_x - usb_plug.x / 2, y0, z_usb - usb_plug.y / 2]) cube([usb_plug.x, usb_plug.z, usb_plug.y]);
+      translate([nano_x, y0 + usb_plug.z, z_usb]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = body_y[1] - y0 - usb_plug.z + 40);
+   }
+}
+
 // The pieces, each a part of the 3D view
 module body_part() { color(c_body) render() body(); }
 module face_part() {
@@ -477,6 +529,8 @@ module assembled(pos = view_pos, stub = true) {
    detent_part();
    sensors_part();
    screws_part();
+   nano_view_part();
+   usb_cable_part();
 }
 
 // The frame's complete cockpit (frame/frame.scad) takes the fuel selector
@@ -522,6 +576,10 @@ module exploded_view(e = explode) {
       sensors_part();
       detent_part();
    }
+   translate([0, 0, -2 * e]) {
+      nano_view_part();
+      usb_cable_part();
+   }
    translate([0, 0, e]) face_part();
    translate([0, 0, 2.5 * e]) handle_part(a);
    translate([0, 0, -3 * e]) {
@@ -540,6 +598,7 @@ face(); // Make module face black
 face_labels(); // Make module face_white
 handle(); // Make module handle silver wall_loops=4 sparse_infill_density=40%
 rotor(); // Make module rotor lightgrey wall_loops=4 sparse_infill_density=40%
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
 // exploded, like exploded_view()
@@ -551,6 +610,8 @@ rotor(); // Make module rotor lightgrey wall_loops=4 sparse_infill_density=40%
 //rotor_part(); // Make part rotor 0,0,-120
 //magnet_part(); // Make part magnet 0,0,-120
 //screws_part(); // Make part screws 0,0,-180
+//nano_view_part(); // Make part nano 0,0,-80
+//usb_cable_part(); // Make part usb_cable 0,0,-80
 
 //assembled(); // Make view main 50,0,-25
 //assembled(); // Make view top 0,0,0

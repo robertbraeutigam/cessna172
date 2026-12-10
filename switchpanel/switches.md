@@ -8,11 +8,11 @@
 
 The switch row of the 172N's lower left switch panel: master, avionics,
 lights and dummy circuit breakers, every switch position a raw input on
-the switch panel's Nano, which sits on a carrier on its back.
+the switch panel's own Nano, which sits on a carrier on its back.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own (shared with the ignition, primer and parking brake) | 1 port, under 100 mA (the whole switch panel) | none |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, under 50 mA | none |
 
 ## How it works
 
@@ -106,13 +106,12 @@ as well.
 | 1 | double rocker switch, 6 pin, black (there is no white one; printed white caps) | AVIONICS: BUS 1, BUS 2 |
 | 6 | toggle switch, M12 neck, 18 mm lever | PITOT HEAT, BCN, LAND, TAXI, NAV, STRB |
 | 6 | M3 x 10 pan head screw + nut | panel onto the cockpit sheet (`mount_count`) |
-| 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | all inputs, see [Nano](README.md#nano) |
+| 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | the switches, see [Nano](README.md#nano) |
 | 2 | M3 x 8 self tapping screw | carrier (`switches_carrier.stl`) onto the panel |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper (`switches_nano_keeper.stl`) |
 | 4 | printed rocker cap (`switches_cap.stl`, 2 in red, 2 in white) + CA glue or epoxy | the Cessna look, see [Rocker caps](#rocker-caps) |
 | 6 | printed dummy breaker (`switches_breakers.stl`) + glue | circuit breakers, see [Circuit breakers](#circuit-breakers) |
 | 1 | mini USB cable, long enough to the powered USB hub | the Nano to the PC |
-| 1 | 7 pin Dupont or JST connector (optional) | ignition cable, so the panels can be separated, see [Wiring](README.md#wiring) |
 | - | wire, heat shrink | see [Wiring](README.md#wiring) |
 
 ### Double rocker switches
@@ -169,9 +168,8 @@ amazon.de listings:
 
 1. Drop the Nano into its holder on the carrier, USB jack to the right,
    and screw its keeper down over the far end until the board is snug;
-   plug the cable in. The ignition cable (or
-   its connector) and the primer can be soldered on now; the carrier does
-   not need the panel yet, and it can be tested on the bench over USB.
+   plug the cable in. The carrier does not need the panel yet, and it can
+   be tested on the bench over USB.
 2. Solder the wires to the switches; the rockers are hard to get out
    again once snapped in. Glue the caps onto the rocker paddles.
 3. Put the face on the panel's front, the toggles in from the back and
@@ -184,9 +182,9 @@ amazon.de listings:
 
 ## Wiring
 
-The switches, the ignition, the primer and the parking brake are all on
-the one Nano on the carrier: its pins, its holder and the wiring of every
-input are on the [Switch panel](README.md#wiring) page.
+The switches are on the one Nano on the carrier: its pins, its holder
+and the wiring of every switch are on the [Switch panel](README.md#wiring)
+page.
 
 ## Views
 

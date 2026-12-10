@@ -12,7 +12,7 @@ on its key's height, in its own cut-out in the sheet.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | on the switch panel's Nano | on the switch panel's port | none |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/designed-dark.svg"><img alt="Designed" src="https://robertbraeutigam.github.io/cessna172/status/designed.svg"></picture> | Arduino Nano, own | 1 port, under 50 mA | none |
 
 ## How it works
 
@@ -51,12 +51,17 @@ over the pot's slider ear. The pot is the 75 mm one used for the carb heat.
   the rear wall. The collar only reaches it in the last 5 mm before the knob
   is in, so the locked lug holds it compressed, and unlocking pops the knob
   out that far; the rest of the stroke is free.
+- **Nano:** the primer's own Arduino Nano reads the pot. It sits in the
+  shared holder on a tail of the bracket's spine behind the rear wall,
+  beside the rod's end, its USB jack backwards (see [Wiring](#wiring)).
 
 The bracket is beside the rod towards the pilot's right, about 49 x 26 mm
 across (it reaches about 38 mm to the side of the rod, its walls 11 mm to
-the other side over the tube), and with the knob in, the rod ends about 193 mm behind the panel,
-under the ignition and clear of the frame's upright and brace. The
-bracket is wider than the cut-out, so it goes on from behind the sheet.
+the other side over the tube) and 149 mm long with the Nano's tail. With
+the knob in, the rod ends about 193 mm behind the panel and the USB plug
+about 227 mm, under the ignition and clear of the frame's upright and
+brace. The bracket is wider than the cut-out, so it goes on from behind
+the sheet.
 
 ## Print
 
@@ -65,7 +70,8 @@ side up, two colours: its label, white letters standing out of its
 front, is `primer_face_white.stl` in the same place, load both as one
 object with two parts), `primer_knob.stl` (the head, front down), `primer_stem.stl`
 (on its lug end), `primer_bracket.stl`
-(on its spine), `primer_strap.stl` (2x), `primer_carrier.stl`.
+(on its spine, the Nano's holder up), `primer_strap.stl` (2x),
+`primer_carrier.stl`, `primer_nano_keeper.stl` (flat).
 
 The stem prints solid (5 walls, 100 % infill): it is pulled along its
 axis, across the layers, at its stop. The knob prints with 4 walls and
@@ -83,7 +89,10 @@ axis, across the layers, at its stop. The knob prints with 4 walls and
 | 4 | M3 x 10 screw | pot straps onto the stands |
 | 1 | M3 x 4 socket head screw (`knob_screw`; an M3 x 5 needs a head under 2.5 mm) | knob onto the rod |
 | 4 | M3 x 10 pan head screw + nut | face flange onto the sheet |
-| - | 3 wires | pot to the switch panel's Nano |
+| 1 | Arduino Nano (ATmega328P, 5 V, mini USB) | MobiFlight board of the primer |
+| 1 | mini USB cable, long enough to the powered USB hub | the Nano to the PC |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
+| - | 3 wires | pot to the Nano |
 
 The pot's travel (`pot_travel`) is measured: 60 mm, so the 45 mm stroke
 uses the middle three quarters of it (the build fails if the stroke comes
@@ -95,35 +104,59 @@ stiffer spring pops harder, the pot slider's friction works against it.
 
 ## Assembly
 
-1. Push the panel through its
+1. On the bench: drop the Nano into its holder on the bracket's tail and
+   screw its keeper on. Solder three wires to the pot and, through the
+   hole in the rear wall, to the Nano (see [Wiring](#wiring)); it can be
+   tested in the MobiFlight Connector now.
+2. Push the panel through its
    cut-out, the face in front of it, and screw the flange onto the sheet.
-2. From behind: put the knob's stem into the tube, the lug in the keyway,
+3. From behind: put the knob's stem into the tube, the lug in the keyway,
    and push it in until its front end comes out of the face. Push the
    knob head onto it from the front, the flats lined up (the screw holes
    then line up too).
-3. Screw the bracket onto the end of the tube (hex key through the holes
+4. Screw the bracket onto the end of the tube (hex key through the holes
    in its rear wall).
-4. Solder three wires to the pot, put it onto its stands and screw the
-   straps on.
-5. Push the rod in from the back: through the rear wall, the spring, a collar, the
+5. Put the pot onto its stands and screw the straps on.
+6. Push the rod in from the back: through the rear wall, the spring, a collar, the
    carrier (its slot over the pot's ear), the other collar, the front wall
    and into the stem up to the head's front wall, and screw the knob screw
    through the head and the stem onto the rod.
-6. With the knob out, slide the carrier to where the ear is 22.5 mm
+7. With the knob out, slide the carrier to where the ear is 22.5 mm
    (`stroke / 2`) in front of the pot's middle, and tighten the collars
    against it so the rod still turns.
 
 ## Wiring
 
-The pot connects to the switch panel's [Nano](README.md#nano): its ends to 5 V
-and GND there, the wiper to A7 (an analog input). Which end goes to 5 V
-decides the direction; swap them, or invert the range in the MobiFlight
-Connector.
+The Nano lies in its holder (the shared one of
+[`lib/nano.inc.scad`](../lib/nano.inc.scad)) on the inside of the spine's
+tail, behind the rear wall, component side towards the rod, its USB jack
+backwards. It drops in between the holder's walls; the stops beside the
+jack take the plug's pull, the stop at its far end the plug's push, and
+the keeper screwed down over its far end (one screw, tightened until the
+board sits firmly) holds it down, so plugging the cable in and out does
+not move it. The USB cable (`usb_plug` in
+[`lib/usb.inc.scad`](../lib/usb.inc.scad), measure it) leads back and off
+to the hub; the primer has no other cable.
+
+The pot's three wires go from its solder tabs through the hole in the
+rear wall to the Nano:
+
+| Nano pin | To |
+|----------|----|
+| 5V | pot, end tab |
+| GND | pot, other end tab |
+| A0 | pot wiper |
+
+Which end goes to 5 V decides the direction; swap them, or invert the
+range in the MobiFlight Connector.
+
+**USB**: one port on the powered USB hub. The Nano and the pot take
+under 50 mA.
 
 ## MobiFlight
 
-In the MobiFlight Connector it is an analog input on A7 that writes the
-primer's dataref.
+It is a board of its own in the MobiFlight Connector (name it
+"Primer"): an analog input on A0 that writes the primer's dataref.
 
 ## In X-Plane
 

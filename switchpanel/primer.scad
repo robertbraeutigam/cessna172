@@ -32,8 +32,14 @@
 // - Pop out: a compression spring on the rod between the rear collar and
 //   the rear wall. The collar reaches it only in the last pop mm, so it
 //   pushes the knob out that far when unlocked and leaves it free after.
-// - The pot goes to the switch panel's Nano: 5 V, GND, and the wiper on
-//   A7 (an analog input).
+// - The pot goes to the primer's own Arduino Nano (MobiFlight): its ends
+//   to 5 V and GND, the wiper on A0 (an analog input). The Nano sits in
+//   the shared holder (lib/nano.inc.scad: dropped into a pocket, stops
+//   beside the plug and at the far end, a keeper screwed down over its far
+//   end) on a tail of the bracket's spine behind the rear wall, beside the
+//   rod's end, its USB jack backwards; the pot's three wires go through a
+//   hole in the rear wall. One USB cable runs to the powered USB hub
+//   (README.md, Connections), so the primer is tested on its own.
 //
 // Coordinates: z is the rod axis, z=0 is the back of the panel plate, +z
 // points backwards. x is to the pilot's left, y up (seen from the front,
@@ -49,9 +55,14 @@
 //   the panel
 // - 2x throttle/clamp.scad "plain" (clamp_plain.stl) as rod collars
 // - compression spring over the 6 mm rod (pop_spring_*)
+// - Arduino Nano (ATmega328P, 5 V, mini USB), a mini USB cable to the
+//   powered USB hub, 1x M3 x 8 button head self tapping screw (the Nano's
+//   keeper), 3 wires
 //
-// Assembly: panel and face through the sheet, screw the flange on. From
-// behind: knob stem into the tube (lug in the keyway) until its front end
+// Assembly: on the bench, drop the Nano into its holder on the bracket's
+// tail and screw its keeper on; solder the pot's three wires, through the
+// hole in the rear wall, to the Nano. Panel and face through the sheet,
+// screw the flange on. From behind: knob stem into the tube (lug in the keyway) until its front end
 // comes out of the face, the head onto it from the front (flats lined up,
 // screw holes aligned), bracket onto the
 // tube (hex key through the holes in the rear wall), pot onto its stands
@@ -65,6 +76,8 @@
 $fn = 60;
 
 include <panel.inc.scad>
+include <nano.inc.scad>
+include <usb.inc.scad>
 
 // Preview: knob pushed in by this much (0 = out, stroke = in), locked
 view_in = 0;
@@ -131,6 +144,12 @@ strap_t = 3;
 strap_nub = 1.2;             // presses the pot down
 strap_len = 7;
 
+// --- Arduino Nano (lib/nano.inc.scad) on the spine's tail behind the
+// rear wall, its component side towards the rod, the jack backwards ---
+wiper_pin = "A0";            // analog input; the pot's ends on 5V and GND
+nano_gap = 1;                // the holder's far end behind the rear wall
+wire_hole_d = 4.2;           // the pot's 3 wires through the rear wall
+
 // --- Calculated ---
 pot_w = small_pot_full_width;
 pot_h = small_pot_module_height;
@@ -182,9 +201,17 @@ z_rear = max(z_collar_in + pop_spring_len - pop,               // the spring tou
 z_end = z_rear + wall;
 rod_z0 = -panel_t - stroke - knob_len + 2;                     // rod front, knob out
 rod_len = ceil(z_end + 2 - rod_z0);
+// The Nano on the spine's tail: its middle along the rod, the tail's end,
+// the plug's end, the jack's axis (x)
+nano_cz = z_end + nano_gap - nano_holder_y0;
+z_tail = nano_cz + nano_rail_end;
+z_plug_end = nano_cz + nano_holder_plug_box[3];
+usb_x = spine_x + nano_top_h + nano_usb.y / 2;
+// the wires' hole in the rear wall, behind the pot's solder tabs
+wire_hole = [spine_x + stand_h + pot_h / 2, 0];
 
-echo(primer_back = back_w, primer_face = face_w, bracket_len = z_end - z_front,
-     behind_panel = z_end + stroke + 2, rod_len = rod_len);
+echo(primer_back = back_w, primer_face = face_w, primer_bracket = [-(spine_x - spine_t), br_h, z_tail - z_front],
+     primer_depth = max(z_end + stroke + 2, z_plug_end), rod_len = rod_len);
 
 // --- Checks ---
 assert(stroke <= pot_travel - 4, "Stroke longer than the pot travel");
@@ -216,6 +243,16 @@ assert(pot_z0 + pot_legs[1] - strap_len / 2 - 1 >= z_carrier + carrier_l / 2 + s
        "Pot ear runs into the rear strap");
 assert(norm([tube_screw, tube_screw]) - key_hole / 2 >= rod_hole / 2 + 2, "Key holes too close to the rod hole");
 assert(title_y + label_size <= back_w / 2 + flange_w - 1, "Title runs off the face");
+assert(spine_t >= nano_holder_surface, "Spine too thin for the Nano keeper's pilot hole");
+assert(br_h >= 2 * nano_rail_hw, "Spine's tail too narrow for the Nano's holder");
+assert(usb_x + usb_plug.y / 2 + 1 <= -rod_d / 2, "The Nano's USB plug runs into the rod's end");
+assert(spine_x + nano_holder_h + 1 <= -rod_d / 2, "The Nano's holder runs into the rod's end");
+assert(usb_x - usb_plug.y / 2 >= spine_x - spine_t, "The USB plug lower than the spine");
+assert(usb_plug.x <= nano_holder_plug.x, "The USB plug wider than the Nano's holder takes");
+assert(abs(wire_hole.x) - wire_hole_d / 2 >= pop_spring_od / 2 + 1 && wire_hole.x - wire_hole_d / 2 >= spine_x + 0.5,
+       "The wires' hole runs into the pop spring or the spine");
+assert(min([for (x = [-1, 1], y = [-1, 1]) norm(wire_hole - [x * tube_screw, y * tube_screw])]) >= (key_hole + wire_hole_d) / 2 + 1,
+       "The wires' hole runs into a key hole");
 
 // --- Helpers ---
 module sector(r_in, r_out, a0, a1, h) {
@@ -417,7 +454,15 @@ module bracket() {
             cube([tube_half - x0, br_h, wall]);
          for (l = pot_legs)
             stand(pot_z0 + l);
+         // the spine's tail behind the rear wall, the Nano's holder on it
+         translate([x0, -br_h / 2, z_end - 0.01])
+            cube([spine_t, br_h, z_tail - z_end + 0.01]);
+         on_nano() nano_holder();
       }
+      on_nano() nano_holder_holes();
+      // the pot's wires through the rear wall
+      translate([wire_hole.x, wire_hole.y, z_rear - 1])
+         cylinder(d = wire_hole_d, h = wall + 2);
       // rod
       for (z = [z_front, z_rear])
          translate([0, 0, z - 1])
@@ -431,6 +476,14 @@ module bracket() {
                linear_extrude(gitrev_depth + 1)
                   text("{{gitrev}}", size = 3, halign = "center", valign = "center");
    }
+}
+
+// The Nano's own coordinates (lib/nano.inc.scad) on the spine's tail: its
+// rails' surface the spine's inside, the jack backwards (+z)
+module on_nano() {
+   translate([spine_x, 0, nano_cz])
+      multmatrix([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
+         children();
 }
 
 // Strap over the pot's end cap, screwed onto the two posts of a stand
@@ -562,6 +615,25 @@ module bracket_parts() {
    straps_part();
 }
 
+// The Nano and its keeper in the holder
+module nano_parts() {
+   on_nano() nano_part();
+   color(c_bracket) on_nano() nano_holder_keeper();
+}
+
+// The USB plug in the jack, the cable back and off towards the pilot's
+// right (-x), to the hub
+module usb_cable_part() {
+   z0 = nano_cz + nano_board.y / 2 + nano_usb_out;
+   cz = z_plug_end + 15;
+   color("#333") {
+      translate([usb_x - usb_plug.y / 2, -usb_plug.x / 2, z0]) cube([usb_plug.y, usb_plug.x, usb_plug.z]);
+      translate([usb_x, 0, z_plug_end]) cylinder(d = cable_d, h = cz - z_plug_end);
+      translate([usb_x, 0, cz]) sphere(d = cable_d);
+      translate([usb_x, 0, cz]) rotate([0, -90, 0]) cylinder(d = cable_d, h = 60);
+   }
+}
+
 module straps_part() {
    color(c_carrier) for (i = [0, 1]) strap_in_place(i);
 }
@@ -575,6 +647,8 @@ module assembled_view(u = 0, locked = false) {
    bracket_parts();
    pot_part(u);
    rod_parts(u, t);
+   nano_parts();
+   usb_cable_part();
 }
 
 // Cut along the rod: the keyway, the lug in the lock pocket, the carrier on the ear
@@ -608,6 +682,8 @@ module exploded_view(e = explode) {
    translate([0, 0, 2 * e]) {
       color(c_bracket) bracket();
       translate([0, 0, 0]) pot_part(0);
+      nano_parts();
+      usb_cable_part();
       for (i = [0, 1]) translate([e, 0, 0]) color(c_carrier) strap_in_place(i);
       translate([0, 0, e]) rod_parts(0, 0);
    }
@@ -633,6 +709,7 @@ translate([knob_d, 0, stem_len]) rotate([180, 0, 0]) knob_stem(); // Make module
 translate([0, 0, -spine_x + spine_t]) rotate([0, -90, 0]) bracket(); // Make module bracket
 translate([0, 0, strap_t]) rotate([0, 90, 0]) strap(); // Make module strap
 carrier(); // Make module carrier
+translate([60, 0, 0]) nano_holder_keeper(print = true); // Make module nano_keeper
 
 //assembled_view(u = view_in, locked = view_locked); // Ignore module
 
@@ -651,6 +728,8 @@ carrier(); // Make module carrier
 //installed() carrier_part(0); // Make part pot_carrier 0,75,0
 //installed() collars_part(0, 0); // Make part rod_collars 0,75,0
 //installed() pop_spring_part(0); // Make part pop_spring 0,75,0
+//installed() nano_parts(); // Make part nano 0,50,0
+//installed() usb_cable_part(); // Make part usb_cable 0,50,0
 
 //installed() exploded_view(); // Make view main 62,0,-125
 //installed() assembled_view(u = 0); // Make view out 62,0,-125

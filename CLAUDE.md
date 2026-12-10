@@ -19,8 +19,8 @@ Cross-file copies (keep in sync):
 - `throttle/throttle_box.scad`'s view-only knob, clamp and pin copy
   `carb_heat_knob.scad`, `clamp.scad`, `pin.scad`.
 - `yoke/psu.scad`'s `dc_d` equals `yoke/ffb.scad`'s `psu_d`.
-- `fuelselector/fuelselector.scad`'s `bolts` and `wire_hole` are
-  `pedestal/pedestal.scad`'s `fuel_bolts` and `fuel_wire`.
+- `fuelselector/fuelselector.scad`'s `bolts` are
+  `pedestal/pedestal.scad`'s `fuel_bolts`.
 
 Directories:
 - `throttle/` — throttle quadrant (throttle, mixture, carb heat on linear
@@ -36,8 +36,7 @@ Directories:
 - `parkbrake/` — parking brake handle; its sensor goes to the switch
   panel's Nano.
 - `fuelselector/` — fuel selector (LEFT, BOTH, RIGHT, OFF; detents, hall
-  sensors), hanging under the pedestal; its sensors go to the pedestal's
-  Nano (D4..D7).
+  sensors), hanging under the pedestal, a Nano of its own.
 - `pedals/` — rudder pedals on the floor under the desk: each slides
   fore and aft on two 10 mm rods, linked by a rocker with centring
   springs; toe brakes pitch the pad onto a printed master cylinder with a

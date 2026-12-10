@@ -37,25 +37,22 @@
 //   and has the same height, rim, flange and mount holes (panel.inc.scad).
 //   The ignition sits higher, with the primer left of it (frame/), so
 //   both are panels of their own, each with a flange all round.
-// - An Arduino Nano running MobiFlight reads all of it (the switches, the
-//   ignition and the primer): it sits in the shared holder
+// - An Arduino Nano running MobiFlight reads the switches (the ignition,
+//   the primer and the parking brake have Nanos of their own): it sits in
+//   the shared holder
 //   (lib/nano.inc.scad: dropped into a pocket, stops beside the plug and
 //   at the far end, a keeper screwed down over its far end with one
 //   screw) on a separate carrier plate (`nano_carrier`), its USB jack to
 //   the right, so the cable plugs in and out without moving it.
 //   One USB cable runs to the powered USB hub (README.md,
-//   Connections). The carrier can
-//   be wired up on its own (ignition, primer) and tested before the panel
-//   is made, and is then screwed onto two bosses on the panel back, in the
-//   strip behind the breaker labels.
+//   Connections). The carrier is screwed onto two bosses on the panel
+//   back, in the strip behind the breaker labels.
 //
 // Wiring: every switch closes one contact: one side to a common GND wire,
 // the other to its own Nano pin (active low, like any switch to GND; the
 // Nano's internal pull-ups). ALT and BAT are independent, there is no
 // mechanical interlock between them. The switches in label order are on
-// D2.. (switch_pins), the ignition positions on A0..A4 (ignition_pins),
-// the primer pot on A7, the parking brake's hall sensor (parkbrake/) on
-// D12 (park_brake_pin; details in switches.md).
+// D2.. (switch_pins; details in switches.md).
 //
 // Coordinates: the front of the panel is at z=0, +z points towards the
 // pilot, x to the pilot's right, y up. The panel starts at x=-margin_x, the
@@ -74,8 +71,7 @@
 // - wire: one GND wire daisy chained over all switches, one wire per switch
 //
 // Assembly: drop the Nano into its holder on the carrier, screw its keeper
-// on (the ignition and
-// the primer can be soldered on now too). Then solder the wires to the
+// on. Then solder the wires to the
 // switches (the rockers are hard to get out again), glue the caps onto
 // the rocker paddles, put the toggles in
 // from the back and tighten their nuts, snap the rockers in from the
@@ -163,11 +159,7 @@ tg_pocket_depth = 1;         // body pocket in the back, keeps the toggle from t
 // side away from the panel. Seen
 // from the back, the jack pointing left, the digital row is the upper one.
 switch_pins = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12"];   // in label order; not D13 (its LED pulls it down)
-ignition_inputs = 5;         // OFF, R, L, BOTH, START
-ignition_pins = ["A0", "A1", "A2", "A3", "A4"];
-primer_pin = "A7";           // analog only
-park_brake_pin = "D12";      // the parking brake's hall sensor (parkbrake/), low when set
-nano_x = 45;                 // board center; left half, the ignition is left of the panel
+nano_x = 45;                 // board center
 nano_clear = 0.3;
 
 // --- USB cable (lib/usb.inc.scad): the plug beyond the jack end ---
@@ -392,7 +384,7 @@ min_on_cb_dist = min([for (u = units) if (is_rocker(u)) for (x = cb_xs)
 min_cb_rk_dist = min([for (u = units) if (is_rocker(u)) for (x = cb_xs)
                   box_dist([x, cb_y], [u[0], rk_y], rk_bezel) - cb_r]);
 
-echo(panel_size = panel_size, face_size = face_size, switches = switch_count, nano_inputs = switch_count + ignition_inputs, breakers = len(breakers), rk_y = rk_y);
+echo(panel_size = panel_size, face_size = face_size, switches = switch_count, breakers = len(breakers), rk_y = rk_y);
 
 // --- Sanity checks ---
 assert(face_size.x <= bed.x && face_size.y <= bed.y, "Panel does not fit the printer bed");
@@ -410,8 +402,6 @@ assert(min_web >= 1.2, "Too thin a wall between two pockets, increase tg_pitch o
 assert(panel_y0 + rim_w + 0.5 <= min(rk_y - rk_pocket.y / 2, -tg_pocket.y / 2), "Rim runs into a switch pocket, increase margin_bottom");
 assert(len(view_on) <= switch_count, "view_on has more entries than there are switches");
 assert(switch_count <= len(switch_pins), "More switches than Nano pins for them");
-assert(len([for (i = [0 : switch_count - 1]) if (switch_pins[i] == park_brake_pin) 1]) == 0
-       && len([for (p = ignition_pins) if (p == park_brake_pin) 1]) == 0, "The parking brake's pin is taken by a switch");
 assert(nano_y - carrier_size.y / 2 >= nano_switch_y + nano_clear, "Nano carrier runs into the switches, increase margin_top");
 assert(nano_x + carrier_x0 >= panel_x0 + rim_w + nano_clear && nano_x + carrier_x0 + carrier_size.x <= panel_x1 - rim_w - nano_clear,
        "Nano carrier does not fit inside the rim, move nano_x");
@@ -976,7 +966,7 @@ nano_joint_z = nano_top_z - 0.3;   // solder joints on the Nano's component side
 
 // GND daisy chained over the switches to the Nano's GND, a signal wire
 // from every switch to its pin (switch_wires_part), and the USB cable
-// (cable_part). The ignition's and the primer's wires are not shown.
+// (cable_part).
 module wires_part() {
    switch_wires_part();
    cable_part();

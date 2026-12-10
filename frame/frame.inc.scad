@@ -234,9 +234,9 @@ switch_back_y = 5 + switch_depth;   // the switch panel's back ends here
 primer_back = 27;            // back_w
 primer_flange = 10;          // flange_w
 primer_face = primer_back + 2 * primer_flange;
-primer_depth = 193;          // behind the panel with the knob in (view only)
+primer_depth = 226.8;         // behind the panel with the knob in (view only)
 primer_tube = 50.5;          // tube_len (view only)
-primer_bracket = [38.1, 26, 95.2];   // beside the rod towards the pilot's right, height, length (view only)
+primer_bracket = [38.1, 26, 149];   // beside the rod towards the pilot's right, height, length (view only)
 
 // --- Under the lower panel ---
 // Pedestal (trim wheel and trim indicator, pedestal/pedestal.scad): a box
