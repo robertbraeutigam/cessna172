@@ -25,17 +25,29 @@
 //   unless it is pulled out.
 // - Set or not: a magnet in the collar's side comes over an A3144 hall
 //   sensor in the tube wall only in the set position (the sensor at the
-//   left, behind where the quarter turn is). The sensor goes to the
-//   switch panel's Nano (switchpanel/: 5 V, GND, its output on D12), so
-//   the parking brake is a switch to GND like the others: set = pressed.
+//   left, behind where the quarter turn is). Its legs run back along a
+//   groove in the tube wall.
+// - An Arduino Nano of its own (MobiFlight) reads it: 5 V, GND, its output
+//   on D2 (nano_sensor_pin), so the parking brake is a switch to GND:
+//   set = pressed. The Nano is in the shared holder (lib/nano.inc.scad:
+//   dropped into a pocket, stops beside the plug and at the far end, a
+//   keeper screwed down over its far end with one screw) under the top
+//   plate, left of the tube, component side down, its USB jack back: the
+//   sensor's three short wires go across under the plate, and the USB
+//   cable leaves backwards under the bar to the powered USB hub. The
+//   holder starts behind the left bolt, so a hex key still reaches it
+//   from below, and a 45 degree lead-in under its front end lets the body
+//   print on its front wall without supports. The plate reaches back over
+//   the plug.
 // - The body hangs under the frame's bottom bar, below the sheet (like
 //   the real one, it is not part of the panel): a top plate under the bar
 //   (two M5 up into its bottom slot, their heads under the plate), the
 //   tube under it, and a front wall with the face glued onto it in the
 //   sheet's front plane (a print of its own, its label white letters
 //   standing out of it, face_white). It is open at the
-//   bottom (the lug's head turns under the tube) and at the tube's back
-//   (spring and collar go in from there).
+//   bottom (the lug's head turns under the tube, the Nano drops into its
+//   holder from below) and at the tube's back (spring and collar go in
+//   from there).
 //
 // Coordinates, installed: x to the right (seen from the pilot), y
 // backwards, z up; the rod's axis is x = z = 0, y = 0 the sheet's front
@@ -45,17 +57,26 @@
 //
 // Prints: the body on its front wall, the face front side up (two
 // colours: face_white in the same place, the label on its top layers), the
-// handle on its side, the collar on its end.
+// handle on its side, the collar on its end, the Nano's keeper flat.
 //
 // Parts to buy (README.md): 6 mm rod (rod_len), compression spring
-// (spring_*), A3144 hall sensor, 5 x 2 mm disc magnet (two 5 x 1), M3
-// screws: 1x M3x8 socket head (the lug), 1x M3x4 socket head (the
-// handle); 2x M5 button head + T-nuts (frame); glue (CA or double sided
-// tape) for the face.
+// (spring_*), A3144 hall sensor, 5 x 2 mm disc magnet (two 5 x 1),
+// Arduino Nano and a mini USB cable to the powered USB hub, M3 screws: 1x
+// M3x8 socket head (the lug), 1x M3x4 socket head (the handle), 1x M3x8
+// button head self tapping (the Nano's keeper); 2x M5 button head +
+// T-nuts (frame); glue (CA or double sided tape) for the face.
+//
+// Assembly (README.md): magnets, sensor and face glued in, spring, collar
+// and rod into the tube, the lug through the gate, the body bolted under
+// the bar, the handle onto the rod; the Nano into its holder from below,
+// its keeper screwed on, the sensor's wires soldered to it, the USB cable
+// plugged in.
 
 $fn = 60;
 
 include <stepper.inc.scad>
+include <nano.inc.scad>
+include <usb.inc.scad>
 
 // Preview: pulled out by view_pull, turned by view_turn (0 stowed .. turn)
 view_pull = 0;
@@ -98,12 +119,12 @@ pilot_d = 2.8;               // M3 self tapping
 // --- Body ---
 plate_t = 5;                 // the top plate, under the bar
 front_t = 5;                 // the face and the front wall behind it
-body_w = 50;
+body_w = 68;                 // wide enough for the Nano's holder left of the tube
 web_w = 8;                   // over the tube, up to the plate
 skin = 0.6;                  // tube wall left between the sensor and the collar
 
 // --- Face: in front of the front wall, in the sheet's front plane ---
-face = [-25, 38];            // x from, x to (frame: park_face_x); from the bar down to under the lug
+face = [-34, 38];            // x from, x to (frame: park_face_x); from the bar down to under the lug
 face_r = 4;                  // its lower corners rounded
 face_t = 1;                  // a print of its own, glued onto the front wall (the label on it)
 label_raise = 0.6;           // the label out of its front (white: thick enough not to look grey)
@@ -113,6 +134,12 @@ label = ["PARK", "BRAKE"];
 label_x = 26;                // the label's middle
 label_z = 6.5;               // its first line's baseline over the axis
 gitrev_depth = 0.4;
+
+// --- Arduino Nano (lib/nano.inc.scad) under the top plate, left of the
+// tube, component side down, its USB jack back ---
+nano_sensor_pin = "D2";      // the sensor's output, low when set
+nano_tube_gap = 1;           // the holder to the tube
+nano_bolt_gap = 0.5;         // its lead-in behind the left bolt's head
 
 // --- Handle ---
 // Traced from a photo of a 172's handle: a short round hub on the rod's
@@ -162,8 +189,16 @@ rod_in_col = col_len - 2;
 rod_len = ceil(y_cf + rod_in_col - (y_hub - rod_in_hub));
 spring_id = spring_od - 2 * spring_wire;
 function arc(len, r) = len / r * 180 / PI;
+z_pl = axis_h - plate_t;                      // the plate's underside, the holder's surface
+nano_lead = nano_holder_wall_h;               // the 45 degree lead-in under the holder's front end
+nano_x = -(tube_r + nano_tube_gap + nano_rail_hw);   // the board's middle
+nano_y = bolt_y + m5_head[0] / 2 + nano_bolt_gap + nano_lead - nano_holder_y0;
+nano_y0 = nano_y + nano_holder_y0;            // the holder's front end
+nano_jack_y = nano_y + nano_board.y / 2 + nano_usb_out;
+usb_z = z_pl - nano_top_h - nano_usb.y / 2;   // the jack's axis
+y_pl1 = max(y_b1, ceil(nano_y + nano_holder_plug_box[3]));   // the plate's back, over the plug
 
-echo(park_size = [body_w, y_b1 - y_b0, axis_h - face_z0], park_axis_h = axis_h, park_pull = pull,
+echo(park_size = [body_w, y_pl1 - y_b0, axis_h - face_z0], park_axis_h = axis_h, park_pull = pull,
      park_set_out = set_out, park_face_x = face, park_bolt_dx = bolt_dx, park_handle = handle_len,
      rod_len = rod_len, spring_preload = spring_free - spring_rest);
 
@@ -189,6 +224,13 @@ assert(113 * hs - rod_in_hub >= 3, "Rod too close to the horn's front");
 assert(hub_screw_v + pilot_d / 2 + 1 <= rod_in_hub && hub_screw_v - (hub_screw[1] + 0.7) / 2 >= hub_len,
        "Handle screw misses the rod or runs into the hub");
 assert(label_z + label_size <= axis_h - 1, "Label runs into the bar");
+assert(-nano_x + nano_rail_hw <= body_w / 2, "The Nano's holder runs off the plate's left edge");
+assert(nano_x + nano_rail_hw <= -tube_r - 0.5, "The Nano's holder runs into the tube");
+assert(nano_y0 - nano_lead >= bolt_y + m5_head[0] / 2, "The Nano's holder over the left bolt (no hex key from below)");
+assert(plate_t >= nano_holder_surface, "The plate too thin for the Nano's keeper's screw");
+assert(usb_plug.x <= nano_holder_plug.x, "The USB plug wider than the Nano's holder takes");
+assert(nano_x + usb_plug.x / 2 <= -tube_r - 0.5, "The USB plug runs into the tube");
+assert(z_pl - nano_holder_h >= face_z0, "The Nano hangs below the face");
 assert(label_x + 9 <= face[1] - 1 && label_x - 9 >= hub_r + 2, "Label off the face or behind the handle's hub");
 
 // --- Helpers ---
@@ -223,11 +265,15 @@ module slot(a0, y0, a1, y1) {
 module body() {
    difference() {
       union() {
-         translate([-body_w / 2, y_f, axis_h - plate_t]) cube([body_w, y_b1 - y_f, plate_t]);
+         translate([-body_w / 2, y_f, z_pl]) cube([body_w, y_pl1 - y_f, plate_t]);
          rotate([90, 0, 0]) translate([0, 0, -y_wall]) linear_extrude(y_wall - y_f) face_2d();
          ax() translate([0, 0, y_f]) cylinder(r = tube_r, h = y_b1 - y_f, $fn = 90);
          translate([-web_w / 2, y_f, 0]) cube([web_w, y_b1 - y_f, axis_h]);
+         // the Nano's holder and the lead-in under its front end
+         on_nano() nano_holder();
+         nano_lead_in();
       }
+      on_nano() nano_holder_holes();
       // rod, collar
       ax() translate([0, 0, y_b0 - 1]) cylinder(d = rod_hole, h = front_t + 2);
       ax() translate([0, 0, y_wall]) cylinder(d = bore, h = y_b1, $fn = 90);
@@ -242,6 +288,21 @@ module body() {
       // version under the plate's back end
       translate([body_w / 2 - 5, (y_wall + y_b1) / 2, axis_h - plate_t - 1 + gitrev_depth])
          linear_extrude(1) mirror([1, 0]) rotate(90) text("{{gitrev}}", size = 3, halign = "center", valign = "center");
+   }
+}
+
+// The Nano's own coordinates (lib/nano.inc.scad) under the plate: its
+// surface the plate's underside, the component side down, the jack back
+module on_nano() {
+   translate([nano_x, nano_y, z_pl]) rotate([0, 180, 0]) children();
+}
+
+// A 45 degree wedge under the holder's front end (the body prints on its
+// front wall, so the holder's walls and seat stand on it)
+module nano_lead_in() {
+   hull() {
+      translate([nano_x - nano_rail_hw, nano_y0 - 0.01, z_pl - nano_lead]) cube([2 * nano_rail_hw, 0.01, nano_lead + 0.01]);
+      translate([nano_x - nano_rail_hw, nano_y0 - nano_lead, z_pl - 0.01]) cube([2 * nano_rail_hw, 0.01, 0.02]);
    }
 }
 
@@ -384,6 +445,38 @@ module sensor_part() {
    }
 }
 
+// The Nano and its keeper
+module nano_view_part() {
+   on_nano() nano_part();
+   on_nano() color(c_body) nano_holder_keeper();
+}
+
+// The USB plug in the jack and the cable back under the bar
+module usb_cable_part() {
+   color("#202020") {
+      translate([nano_x - usb_plug.x / 2, nano_jack_y, usb_z - usb_plug.y / 2]) cube([usb_plug.x, usb_plug.z, usb_plug.y]);
+      translate([nano_x, nano_jack_y + usb_plug.z, usb_z]) rotate([-90, 0, 0]) cylinder(d = cable_d, h = 40);
+   }
+}
+
+// The sensor's three wires from its legs (at the groove's end) to the Nano
+module wires_part() {
+   r = bore / 2 + skin + 0.8;                  // the legs, left of the axis
+   y = y_set + sensor[2] / 2 + 14;             // their ends
+   pins = [["5V", "analog", "#d03030"], ["GND", "analog", "#202020"], [nano_sensor_pin, "digital", "#f0f0f0"]];
+   for (i = [0 : 2]) let(p = nano_pin(pins[i][0], pins[i][1]), a = [-r, y, 1.27 * (1 - i)],
+                         b = [nano_x - p.x, nano_y + p.y, z_pl - nano_top_h - 1.5], m = [(a.x + b.x) / 2, (a.y + b.y) / 2, b.z])
+      color(pins[i][2]) {
+         hull() { translate(a) sphere(d = 1, $fn = 8); translate(m) sphere(d = 1, $fn = 8); }
+         hull() { translate(m) sphere(d = 1, $fn = 8); translate(b) sphere(d = 1, $fn = 8); }
+      }
+}
+
+module electronics_part() {
+   nano_view_part();
+   wires_part();
+}
+
 // Pulled out by p, turned by t (0 .. turn)
 module moving_parts(p, t) {
    a = a_lug + t;
@@ -423,6 +516,8 @@ module assembled(p = view_pull, t = view_turn, bar = true) {
    color(c_body) face();
    color(c_white) face_labels();
    sensor_part();
+   electronics_part();
+   usb_cable_part();
    moving_parts(p, t);
 }
 
@@ -450,6 +545,8 @@ module section_view(p = 0, t = 0) {
 module gate_view(p = set_out, t = turn) {
    color(c_body) body();
    sensor_part();
+   electronics_part();
+   usb_cable_part();
    moving_parts(p, t);
 }
 
@@ -460,6 +557,8 @@ module exploded_view(e = explode) {
       color(c_white) face_labels();
    }
    sensor_part();
+   translate([0, 0, -1.5 * e]) electronics_part();
+   translate([0, 1.5 * e, -1.5 * e]) usb_cable_part();
    color(c_handle) translate([0, -3.5 * e, 0]) handle_in_place(0, a_stow) handle();
    color(c_steel) ax() translate([0, 0, y_hub - rod_in_hub - e]) cylinder(d = rod_d, h = rod_len);
    translate([0, 3 * e, 0]) {
@@ -475,6 +574,8 @@ module cockpit_parkbrake(set = false) {
    color(c_body) body();
    color(c_body) face();
    color(c_white) face_labels();
+   nano_view_part();
+   usb_cable_part();
    moving_parts(set ? set_out : 0, set ? turn : 0);
 }
 
@@ -483,6 +584,7 @@ rotate([-90, 0, 0]) face(); // Make module face darkgrey
 rotate([-90, 0, 0]) face_labels(); // Make module face_white
 handle(); // Make module handle wall_loops=4 sparse_infill_density=40%
 collar(); // Make module collar petg wall_loops=4 sparse_infill_density=100%
+nano_holder_keeper(print = true); // Make module nano_keeper
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
 // exploded, like exploded_view()
@@ -494,6 +596,8 @@ collar(); // Make module collar petg wall_loops=4 sparse_infill_density=100%
 //spring_part(0); // Make part spring 0,30,0
 //collar_part(); // Make part collar 0,60,0
 //lug_part(0, a_lug); // Make part lug_screw 0,60,20
+//electronics_part(); // Make part nano 0,0,-30
+//usb_cable_part(); // Make part usb_cable 0,30,-30
 
 //assembled(); // Make view main 70,0,-35
 //states_view(); // Make view states 90,0,0

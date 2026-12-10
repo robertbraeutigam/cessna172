@@ -268,9 +268,9 @@ fuel_handle = [45, 22];
 // the handle lies sideways (left), almost flush; set, it is pulled out by
 // park_set_out and points down (to turn it, it is pulled out by
 // park_pull).
-park_size = [50, 85, 29];
+park_size = [68, 105, 29];
 park_axis_h = 15;            // the rod under the bar's bottom
-park_face_x = [-25, 38];
+park_face_x = [-34, 38];
 park_bolt_dx = 17;           // bolts from its center, into the bottom bar's bottom slot
 park_pull = 50;              // pull
 park_set_out = 42;           // set_out
