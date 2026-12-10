@@ -8,7 +8,7 @@
 
 The OFF - R - L - BOTH - START key switch, built around a mailbox cam lock,
 with a spring-return START, a hall sensor per position and its own Nano
-under the back cap.
+held in the back cap.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
@@ -67,33 +67,40 @@ closed by a cover:
   The holder's two ears go under the two cover screws on the switch panel
   side and are clamped by the cap. A 3 x 5 piece works too, with the legs
   in its second row (`board_rows = 5`, `board_leg_row = 1`).
-- **Nano:** the ignition's own Arduino Nano (MobiFlight) lies on the back
-  of the cover as well, in the half without sensors, beside the START
-  pin's head: component side up, its USB jack down at the cap wall. It is
-  in the shared holder of [`lib/nano.inc.scad`](../lib/nano.inc.scad),
-  printed on the cover: it drops straight down into a pocket, wires and
-  all (walls with ledges along its long edges, two stops beside the plug,
-  one at the far end), and a printed keeper (`ignition_nano_keeper.stl`)
+- **Nano:** the ignition's own Arduino Nano (MobiFlight) is held in the
+  back cap, under its back, over the half of the cover without sensors
+  (beside the START pin's head): component side towards the cover, its
+  USB jack down at the cap wall. It is in the shared holder of
+  [`lib/nano.inc.scad`](../lib/nano.inc.scad), printed on the inside of
+  the cap's back: with the cap back down, the Nano drops straight down
+  into a pocket (walls with ledges along its long edges, two stops beside
+  the plug, one at the far end), and a printed keeper
+  (`ignition_nano_keeper.stl`)
   over its far end is screwed down with one M3 x 8 button head self
   tapping screw, so the plug goes in and out without moving it. The walls
   are tight on purpose (0.15 mm a side): measure your Nano's width
-  (`nano_board`), clones differ. The sensor boards' wires run to it
-  inside the cap (see [Wiring](#wiring)).
+  (`nano_board`), clones differ. The sensor boards' wires run to its
+  pins on the component side, which faces the cover with 7.9 mm of room
+  for them (see [Wiring](#wiring)). The cover is the one built before
+  the Nano came (sensors glued in, legs soldered): nothing of the Nano is
+  on it, so a built ignition only needs the new cap and the keeper.
 - **Back cap:** a cap over the cover protects the boards, the Nano, their
   solder joints and the wires: no wire leaves the housing. The USB plug
   goes in through a slot in its bottom wall (open towards the cover), and
   the cable hangs down behind the sheet and on to the powered USB hub; the
   Nano's holder takes the plug's pull and push. The cover screws go
   through the cap as well. The cap goes on only one way (the pockets for
-  the holder's ears). `assert`s check that the Nano's holder clears the
-  sensor boards, their holder, the cover's labels, the START pin's head
-  and the cap's corners, and that the Nano and its plug fit under the
-  cap.
+  the holder's ears). Its back is 3 mm thick for the keeper screw's pilot
+  hole. `assert`s check that the Nano's holder is beside the sensor
+  boards, their holder and the START pin's head and clear of the cap's
+  corners, and that the Nano, its plug and its wires fit under the cap.
 
 ## Print
 
-Printed parts: panel, housing, rotor, shoe, cover (with the Nano's
-holder on its back), holder, cap, the Nano's keeper.
+Printed parts: panel, housing, rotor, shoe, cover, holder, cap (with
+the Nano's holder on the inside of its back; print it back down), the
+Nano's keeper. To add the Nano to an ignition built without it, print
+only the cap and the keeper.
 
 The panel is 97 x 100 mm (the back 77 x 80 mm), with the flange all
 round; it used to have none on its right end, where it met the switch
@@ -154,10 +161,12 @@ screw bosses solid). The slicer project has these settings.
 7. Solder the legs to the boards and trim them. Solder the wires into the
    next row, each next to its leg, and bridge them to it: 5 V and GND
    chained from board to board, one signal wire each.
-8. Solder the wires' other ends to the Nano (see [Wiring](#wiring)), drop
-   it into its holder on the cover and screw the keeper on.
-9. Screw on the cap with the M3 x 30 screws (it clamps the holder's ears)
-   and plug the USB cable in through the slot in its bottom wall.
+8. Lay the cap on its back, drop the Nano into its holder, component side
+   up, and screw the keeper on. Solder the wires' other ends to it (see
+   [Wiring](#wiring)), on its component side, bent flat.
+9. Turn the cap over onto the cover, screw it on with the M3 x 30 screws
+   (it clamps the holder's ears) and plug the USB cable in through the
+   slot in its bottom wall.
 
 OFF, R, L and BOTH are 30° apart, OFF at 10 o'clock and L straight up;
 START is 60° past BOTH, straight to the right (3 o'clock), as on the real
