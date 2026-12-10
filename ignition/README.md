@@ -7,11 +7,12 @@
 **[Explore in 3D](https://robertbraeutigam.github.io/cessna172/viewer/?m=ignition/ignition)** · [STLs and prints](https://robertbraeutigam.github.io/cessna172/#ignition) · [Source](ignition.scad)
 
 The OFF - R - L - BOTH - START key switch, built around a mailbox cam lock,
-with a spring-return START and a hall sensor per position.
+with a spring-return START, a hall sensor per position and its own Nano
+under the back cap.
 
 | Status | Board | USB | Prints |
 |---|---|---|---|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/built-dark.svg"><img alt="Built" src="https://robertbraeutigam.github.io/cessna172/status/built.svg"></picture> | on the switch panel's Nano | – | none |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://robertbraeutigam.github.io/cessna172/status/older-dark.svg"><img alt="Built (older version)" src="https://robertbraeutigam.github.io/cessna172/status/older.svg"></picture> | Arduino Nano, own | 1 port, under 50 mA | none |
 
 ## How it works
 
@@ -66,24 +67,33 @@ closed by a cover:
   The holder's two ears go under the two cover screws on the switch panel
   side and are clamped by the cap. A 3 x 5 piece works too, with the legs
   in its second row (`board_rows = 5`, `board_leg_row = 1`).
-- **Back cap:** a cap over the cover protects the boards, their solder
-  joints and the wires. The 7 wires (5 signals, 5 V, GND) leave through a
-  slot in its wall towards the switch panel, side by side in one flat row.
-  Outside the wall they lie in a groove under a block on the cap, and a
-  printed clamp bar under them is pulled up against the block by two M3 x 10
-  screws from the back. Tight, the bar sits flat on the block and squeezes
-  the wires by `wire_squeeze` (0.25 mm, `wire_d` is the measured diameter
-  over the insulation), so pulling them does not pull on the solder joints.
-  The cover screws go through the cap as well. The cap goes on only one way
-  (the pockets for the holder's ears). The housing also fits the panel
-  turned 180° (with the rotor turned to match), but then the slot faces
-  away from the switch panel: print the cap with `cable_side = 1` for such
-  a housing.
+- **Nano:** the ignition's own Arduino Nano (MobiFlight) lies on the back
+  of the cover as well, in the half without sensors, beside the START
+  pin's head: component side up, its USB jack down at the cap wall. It is
+  in the shared holder of [`lib/nano.inc.scad`](../lib/nano.inc.scad),
+  printed on the cover: it drops straight down into a pocket, wires and
+  all (walls with ledges along its long edges, two stops beside the plug,
+  one at the far end), and a printed keeper (`ignition_nano_keeper.stl`)
+  over its far end is screwed down with one M3 x 8 button head self
+  tapping screw, so the plug goes in and out without moving it. The walls
+  are tight on purpose (0.15 mm a side): measure your Nano's width
+  (`nano_board`), clones differ. The sensor boards' wires run to it
+  inside the cap (see [Wiring](#wiring)).
+- **Back cap:** a cap over the cover protects the boards, the Nano, their
+  solder joints and the wires: no wire leaves the housing. The USB plug
+  goes in through a slot in its bottom wall (open towards the cover), and
+  the cable hangs down behind the sheet and on to the powered USB hub; the
+  Nano's holder takes the plug's pull and push. The cover screws go
+  through the cap as well. The cap goes on only one way (the pockets for
+  the holder's ears). `assert`s check that the Nano's holder clears the
+  sensor boards, their holder, the cover's labels, the START pin's head
+  and the cap's corners, and that the Nano and its plug fit under the
+  cap.
 
 ## Print
 
-Printed parts: panel, housing, rotor, shoe, cover, holder, cap,
-cable clamp.
+Printed parts: panel, housing, rotor, shoe, cover (with the Nano's
+holder on its back), holder, cap, the Nano's keeper.
 
 The panel is 97 x 100 mm (the back 77 x 80 mm), with the flange all
 round; it used to have none on its right end, where it met the switch
@@ -118,8 +128,9 @@ screw bosses solid). The slicer project has these settings.
 | 5 | A3144 hall sensor | one per position (OFF included: it is needed, see [In X-Plane](#in-x-plane)) |
 | 1 | prototype board, 2.54 mm pitch | 5 pieces of 3 x 4 holes, one on each sensor's legs |
 | 5 | M2 x 6 screw | sensor boards onto the holder |
+| 1 | Arduino Nano (ATmega328P, 5 V, mini USB), mini USB cable | MobiFlight board of the ignition, the cable to the powered USB hub |
+| 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 4 | M3 x 30 screw | cap and cover (M3 x 10 to test without the cap) |
-| 2 | M3 x 10 screw | wire clamp bar |
 | 4 | M3 x 10 screw | panel to housing |
 | 1 | M3 x 8 screw | START pin |
 | 4 | M3 x 10 pan head screw + nut | panel onto the cockpit sheet |
@@ -143,15 +154,44 @@ screw bosses solid). The slicer project has these settings.
 7. Solder the legs to the boards and trim them. Solder the wires into the
    next row, each next to its leg, and bridge them to it: 5 V and GND
    chained from board to board, one signal wire each.
-8. Lay the wires into the cap's slot, screw on the cap with the M3 x 30
-   screws (it clamps the holder's ears), lay the wires side by side in the
-   groove under the clamp block and screw the clamp bar up against it with
-   the M3 x 10 screws.
+8. Solder the wires' other ends to the Nano (see [Wiring](#wiring)), drop
+   it into its holder on the cover and screw the keeper on.
+9. Screw on the cap with the M3 x 30 screws (it clamps the holder's ears)
+   and plug the USB cable in through the slot in its bottom wall.
 
 OFF, R, L and BOTH are 30° apart, OFF at 10 o'clock and L straight up;
 START is 60° past BOTH, straight to the right (3 o'clock), as on the real
 switch, its label's letters stacked
 downwards beside it.
+
+## Wiring
+
+Each sensor's OUT pulls low over the magnet, like a switch to GND; 5 V and
+GND are chained from board to board and go to the Nano from the first
+board (OFF). One signal wire from each board's OUT column, soldered
+straight into the Nano (`sensor_pins`):
+
+| Pin | Input | Pin | Input |
+|-----|-------|-----|-------|
+| D2 | OFF | D5 | BOTH |
+| D3 | R | D6 | START |
+| D4 | L | 5V, GND | the sensors' supply |
+
+The other pins are free; D13 is not used (its LED pulls an input down).
+
+**USB**: one port on the powered USB hub (see
+[Connections](../README.md#connections)), the Nano about 20 mA and the
+five sensors a few mA each, under 50 mA.
+
+## MobiFlight
+
+Flash the Nano with the MobiFlight firmware in the Connector and give it a
+name (*Ignition*). Each position is a *Button* with the Nano's internal
+pull-up on its pin (D2..D6): a position sets the key position on press,
+START holds the starter through the FlyWithLua script (see
+[In X-Plane](#in-x-plane)). The OFF sensor is needed: a position is only
+set on press, so without it turning the key back to OFF would leave the
+key at R.
 
 ## In X-Plane
 
@@ -162,8 +202,8 @@ through `ignition/ignition.lua`, a FlyWithLua script: it creates the
 dataref `cessna172/ignition/start` and holds `sim/starters/engage_starter_1`
 while it is 1. Copy it to `X-Plane/Resources/plugins/FlyWithLua/Scripts/`.
 
-In the MobiFlight Connector (pins A0..A4 of the switch panel's Nano, see
-[Inputs](../switchpanel/README.md#inputs)):
+In the MobiFlight Connector (the ignition's Nano, D2..D6, see
+[Wiring](#wiring)):
 
 | Input | On press | On release |
 |-------|----------|------------|

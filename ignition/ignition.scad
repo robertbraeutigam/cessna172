@@ -25,7 +25,9 @@
 //   digital hall sensor per position in the cover, e.g. A3144. The output is
 //   open collector and pulls low over the magnet, so it wires to a MobiFlight
 //   input like a switch to GND (needs 5V and GND too). Check which magnet
-//   face triggers the sensor before gluing the magnet in.
+//   face triggers the sensor before gluing the magnet in. They go to the
+//   ignition's own Arduino Nano (MobiFlight): OFF, R, L, BOTH, START on
+//   D2..D6 (sensor_pins).
 // - Sensor boards: the sensor legs come out of the back of the cover, bent
 //   90 degrees. A small piece of prototype board (board_*) slips onto each
 //   sensor's legs, where they have spread to 2.54 mm, and the wires are
@@ -34,15 +36,19 @@
 //   board_z above the cover, one M2 screw each through a hole drilled in
 //   the board's outer row, in the OUT leg's column (board_out_side). The holder's two ears are clamped under the cap
 //   by the cover screws.
-// - Back cap: a cap over the cover protects the boards, their solder joints
-//   and the wires. The 7 wires (5 signals, 5 V, GND) leave through a slot
-//   in its wall towards the switch panel in one flat row. Outside the wall
-//   a printed bar (cable_clamp) is screwed up against a block on the cap
-//   with 2 M3 screws from the back and squeezes them in a groove, so
-//   pulling the wires does not pull on the solder joints. The cover screws
-//   go through the cap too. The cap fits the housing only one way (the
-//   holder's ears); for a housing mounted turned 180 degrees in the panel
-//   (it fits, with the rotor turned too) print it with cable_side = 1.
+// - Nano: the Arduino Nano lies on the back of the cover too, beside the
+//   boards (the half without sensors), in the shared holder
+//   (lib/nano.inc.scad: dropped into a pocket, stops beside the plug and
+//   at the far end, a keeper screwed down over its far end with one
+//   screw), component side up, its USB jack down at the cap wall. The
+//   boards' wires run to it inside the cap; no wire leaves the housing.
+// - Back cap: a cap over the cover protects the boards, the Nano, their
+//   solder joints and the wires. The USB plug goes in through a slot in
+//   its bottom wall (open towards the cover) and the cable hangs down
+//   behind the sheet to the powered USB hub (README.md, Connections); the
+//   holder takes the plug's pull and push. The cover screws go through
+//   the cap too. The cap fits the housing only one way (the holder's
+//   ears).
 //
 // Coordinates: z is the key axis, z=0 is the back of the panel, +z points
 // backwards. Positive rotation is clockwise seen from the front. All parts
@@ -56,8 +62,10 @@
 // - 5x5x5 mm cube magnet (magnet_*), 5x A3144 hall sensors (OFF too: it is needed)
 // - prototype board (2.54 mm pitch), 5 pieces of 3 x board_rows holes,
 //   5x M2x6 screws to hold them on the holder
+// - Arduino Nano (ATmega328P, 5 V, mini USB), a mini USB cable to the
+//   powered USB hub, 1x M3x8 button head self tapping screw (its keeper)
 // - M3 screws: 4x M3x30 for the cap and cover, 4x panel to housing, 1x M3x8 as the
-//   START pin, 2x M3x10 for the wire clamp, 4x to mount the panel
+//   START pin, 4x to mount the panel
 //
 // The panel is printed as well. It has the same height, rim, mount holes and
 // lettering as the switch panel (panel.inc.scad, a copy of the one in
@@ -77,13 +85,15 @@
 // glue in magnet and sensors, screw on the cover (short screws to
 // test), then the pin. Put the holder on the cover, slip the boards onto the
 // legs, screw them onto the posts, solder the legs and the wires to the
-// boards, lay the wires in the cap's slot, screw on the cap (it clamps the
-// holder's ears), lay the wires side by side in the clamp groove and screw
-// the clamp bar on.
+// boards. Solder the wires' other ends to the Nano, drop it into its
+// holder on the cover and screw its keeper on, then screw on the cap (it
+// clamps the holder's ears) and plug the USB cable in through its slot.
 
 $fn = 60;
 
 include <panel.inc.scad>
+include <nano.inc.scad>
+include <usb.inc.scad>
 
 // Preview: shown key position (0=OFF .. 4=START), cover lift
 view_pos = 3;
@@ -202,27 +212,21 @@ holder_clamp = 0.2;          // the ears stand this much out of their pocket in 
 
 // --- Back cap over the sensor boards ---
 cap_floor = 2;
-cap_depth = 12;              // room behind the cover for the boards, solder joints and wires
+cap_depth = 12;              // room behind the cover for the boards, the Nano, solder joints and wires
 cap_wall = 2;
 leg_stub = board_z + board_t + 1;  // legs trimmed to this behind the cover, after soldering
 cover_screw_len = 30;        // through cap and cover into the housing
 
-// --- Wire clamp on the cap ---
-// The wires leave through a slot in the cap wall in one flat row and lie
-// in a groove in the underside of a block on the outside of the wall. A
-// bar under them is pulled up against the block by two M3 screws from the
-// back; tight, it sits flat on the block and squeezes the wires by
-// wire_squeeze.
-cable_side = -1;             // -1: the wall over the holder's ears, towards the switch panel; 1: the opposite wall (housing turned 180 degrees in the panel)
-wire_d = 1.0;                // MEASURE: wire diameter over the insulation (28 AWG)
-wire_n = 7;                  // 5 signals, 5 V, GND
-wire_squeeze = 0.25;
-groove_clear = 2.6;          // room across the row, so the wires lie side by side
-clamp_z0 = board_z + board_t + 2;  // block underside (the wire row) above the cover
-clamp_len = 8;               // block and bar, out of the wall
-clamp_bar_t = 6;
-clamp_screw_len = 10;        // M3 x 10, through the block into the bar
-clamp_room = 10;             // room past the panel's back towards the switch panel (its back is 22 mm away, frame/)
+// --- Arduino Nano (lib/nano.inc.scad: the board, its pinout and its
+// holder) on the back of the cover, beside the START pin's head (the half
+// without sensors), component side up, its USB jack down (-y) at the cap
+// wall; the plug goes in through a slot in the cap's bottom wall. Seen
+// from the back, the digital row is the left one (towards the boards). ---
+sensor_pins = ["D2", "D3", "D4", "D5", "D6"];   // OFF, R, L, BOTH, START
+nano_clear = 0.3;            // the holder to the cap wall and the START pin's head
+start_pin_head_d = 5.5;      // M3 socket head
+plug_clear = 0.3;            // the USB plug in its slot, each side
+wire_d = 1.0;                // view only: wire diameter over the insulation (28 AWG)
 
 // --- Derived ---
 function arc_deg(len, r) = len / r * 180 / PI;
@@ -260,13 +264,6 @@ slot_narrow_end = start_pin_angle + arc_deg(start_pin_d / 2 + 0.5, start_pin_r) 
 slot_wide_end = slot_step - arc_deg(start_shoe_len + start_spring_inst, start_pin_r);
 pin_protrusion = start_pin_len - cover_t - gap;
 
-groove_w = wire_n * wire_d + groove_clear;
-groove_d = wire_d - wire_squeeze;
-clamp_block_t = cap_h - clamp_z0;
-clamp_screw_y = groove_w / 2 + 1 + clear_d / 2;
-clamp_w = 2 * (clamp_screw_y + clear_d / 2 + 2);
-clamp_thread = clamp_screw_len - clamp_block_t;   // in the bar
-wire_row_z = clamp_z0 + groove_d - wire_d / 2;     // wire centres, above the cover
 
 leg_r = magnet_r + sensor_h / 2 + 0.5;   // where the legs come out of the cover
 board_w = board_cols * board_pitch;
@@ -280,6 +277,19 @@ board_screw_a = atan2(board_screw_y, board_screw_r);   // vs. the sensor's angle
 holder_a0 = lug_angle + min(0, board_screw_a) - arc_deg(holder_post_d / 2, board_screw_r);
 holder_a1 = lug_angle + sweep + max(0, board_screw_a) + arc_deg(holder_post_d / 2, board_screw_r);
 holder_ears = [[-screw_xy, screw_xy], [-screw_xy, -screw_xy]];
+
+// The Nano's middle on the cover's back (its jack end at the cap wall,
+// clear of the START pin's head), the jack's middle above the cover and
+// the plug's slot in the cap's bottom wall, from the cover
+start_pin_xy = start_pin_r * [cos(start_pin_angle), sin(start_pin_angle)];
+nano_c = [start_pin_xy.x + start_pin_head_d / 2 + nano_clear + nano_rail_hw,
+          -(half - cap_wall - nano_clear) + nano_rail_end];
+nano_jack_y = nano_c.y - nano_board.y / 2 - nano_usb_out;   // the jack's end
+usb_lz = nano_top_h + nano_usb.y / 2;
+plug_slot = [usb_plug.x + 2 * plug_clear, usb_lz + usb_plug.y / 2 + plug_clear];   // width, height from the cover
+// The holder's box on the cover, [x0, y0, x1, y1] (turned: the jack down)
+nano_box = [nano_c.x - nano_holder_box[2], nano_c.y - nano_holder_box[3],
+            nano_c.x - nano_holder_box[0], nano_c.y - nano_holder_box[1]];
 
 // Panel back, centered on the key, as wide as the housing needs inside
 // the rim. The flange is all round: the panel sits higher than the switch
@@ -326,16 +336,27 @@ assert(magnet_r * min(pitch, start_pitch) * PI / 180 >= sensor_w + 4, "Hall sens
 assert(cap_depth >= 3 + 1, "Cap runs into the START pin screw head");
 assert(leg_stub + 2 <= cap_depth, "No room for the solder joints in the cap");
 assert(cap_depth >= board_z + board_t + 4, "No room for the wires on the boards in the cap");
-assert(cable_side == -1 || cable_side == 1, "cable_side is -1 or 1");
-assert(groove_d >= 0.5 && wire_squeeze >= 0.1, "Wire clamp groove: check wire_d and wire_squeeze");
-assert(clamp_z0 >= board_z + board_t + 1.5, "Wire row too low, the wires cannot pass over the boards");
-assert(clamp_z0 + groove_d + 0.5 <= cap_depth - 1, "Wire slot too deep for the cap");
-assert(clamp_block_t >= 4, "Wire clamp block too thin");
-assert(clamp_thread >= 4 && clamp_thread <= clamp_bar_t, "Wire clamp screw length does not fit block + bar");
-assert(clamp_len >= 5.5 + 2, "Wire clamp too short for the screw heads");
-assert(clamp_w / 2 <= half - corner_r, "Wire clamp wider than the straight part of the cap wall");
-assert(clamp_len - rim_w - 0.5 <= clamp_room, "Wire clamp sticks out too far towards the switch panel");
-assert(z_cap + clamp_z0 - clamp_bar_t >= rim_h + 2, "Wire clamp bar runs into the panel rim");
+// The Nano: clear of the boards, their holder, the cover labels and the
+// START pin's head, inside the cap (its solid corners too), the plug's
+// slot in the straight part of the bottom wall, under the cap's back
+assert(nano_box[0] >= start_pin_xy.x + start_pin_head_d / 2 + nano_clear - 0.01, "The Nano's holder runs into the START pin's head");
+assert(nano_box[0] >= max([for (i = [0 : 4]) let(a = lug_angle + pos_angle(i))
+          max(board_r1 * cos(a), board_r0 * cos(a)) + board_w / 2 * abs(sin(a))]) + 1,
+       "The Nano's holder runs into a sensor board");
+assert(nano_box[0] >= max([for (i = [0 : 4]) (magnet_r + 7) * cos(lug_angle + pos_angle(i))]) + 6, "The Nano's holder runs onto a cover label");
+assert(nano_box[0] >= max([for (e = holder_ears) e.x]) + holder_ear_r + 1
+       && nano_box[0] >= board_screw_r * cos(holder_a0) + holder_post_d / 2 + 1, "The Nano's holder runs into the board holder");
+assert(nano_box[1] >= -(half - cap_wall) && nano_box[3] <= half - cap_wall && nano_box[2] <= half - cap_wall,
+       "The Nano's holder does not fit in the cap");
+function box_pt_dist(b, c) = norm([max(0, b[0] - c.x, c.x - b[2]), max(0, b[1] - c.y, c.y - b[3])]);
+assert(min([for (y = [-1, 1]) box_pt_dist(nano_box, [screw_xy, y * screw_xy])]) >= corner_r + nano_clear,
+       "The Nano's holder runs into a cap corner");
+assert(nano_c.x + plug_slot.x / 2 <= half - corner_r - 1, "The USB plug's slot not in the straight part of the cap wall");
+assert(usb_lz - usb_plug.y / 2 >= 0.5, "The USB plug runs into the cover");
+assert(plug_slot.y <= cap_depth - 1 && nano_holder_h <= cap_depth - 1, "The Nano or its plug do not fit under the cap");
+assert(cover_t >= nano_holder_surface, "Cover too thin for the Nano keeper's pilot hole");
+assert(usb_plug.x <= nano_holder_plug.x, "The USB plug wider than the Nano's holder takes");
+assert(len(sensor_pins) == 5, "One Nano pin per position");
 assert(board_leg_row >= 0 && board_leg_row < board_rows - 1, "Board needs a row for the screw outside the legs");
 assert(board_r0 * sin(min(pitch, start_pitch) / 2) >= board_w / 2 + 0.5, "Sensor boards run into each other");
 assert(board_r1 <= half - cap_wall - 0.5, "Sensor boards run into the cap wall, use fewer rows");
@@ -480,6 +501,24 @@ module shoe_in_place(theta) {
 }
 
 module cover() {
+   difference() {
+      union() {
+         cover_plate();
+         on_nano() nano_holder();
+      }
+      on_nano() nano_holder_holes();
+   }
+}
+
+// The Nano's own coordinates (lib/nano.inc.scad) on the back of the cover:
+// the jack down (-y), the component side away from the cover
+module on_nano() {
+   translate([nano_c.x, nano_c.y, z_cap])
+      rotate([0, 0, 180])
+         children();
+}
+
+module cover_plate() {
    translate([0, 0, z_back])
       difference() {
          linear_extrude(cover_t)
@@ -503,7 +542,7 @@ module cover() {
                      linear_extrude(1)
                         text(position_names[i], size = 3, halign = "center", valign = "center");
             }
-         translate([half / 2, -half + 6, cover_t - 0.4])
+         translate([nano_c.x, (nano_box[3] + half - cap_wall) / 2, cover_t - 0.4])
             linear_extrude(1)
                text("{{gitrev}}", size = 3, halign = "center", valign = "center");
       }
@@ -545,24 +584,13 @@ module holder() {
       }
 }
 
-// Puts the wire clamp, modeled on the -x wall, on the cable_side wall
-module on_cable_side(side = cable_side) {
-   scale([-side, 1, 1])
-      children();
-}
-
-// Back cap on the cover, open towards it: the cover closes the wire slot
-module cap(side = cable_side) {
+// Back cap on the cover, open towards it, the USB plug's slot in its
+// bottom wall
+module cap() {
    translate([0, 0, z_cap])
       difference() {
-         union() {
-            linear_extrude(cap_h)
-               outline();
-            // Wire clamp block on the wall, flush with the cap's back
-            on_cable_side(side)
-               translate([-half - clamp_len, -clamp_w / 2, clamp_z0])
-                  cube([clamp_len + cap_wall / 2, clamp_w, clamp_block_t]);
-         }
+         linear_extrude(cap_h)
+            outline();
          translate([0, 0, -1])
             linear_extrude(cap_depth + 1)
                difference() {
@@ -579,38 +607,10 @@ module cap(side = cable_side) {
             linear_extrude(holder_t - holder_clamp + 1)
                offset(delta = 0.3)
                   holder_ears_2d();
-         on_cable_side(side) {
-            // Wire slot in the wall, open towards the cover
-            translate([-half - 1, -groove_w / 2 - 0.5, -1])
-               cube([cap_wall + 2, groove_w + 1, clamp_z0 + groove_d + 1.5]);
-            // Groove for the wire row in the block's underside
-            translate([-half - clamp_len - 1, -groove_w / 2, clamp_z0 - 1])
-               cube([clamp_len + cap_wall + 2, groove_w, groove_d + 1]);
-            for (y = [-1, 1])
-               translate([-half - clamp_len / 2, y * clamp_screw_y, clamp_z0 - 1])
-                  cylinder(d = clear_d, h = clamp_block_t + 2);
-         }
+         // The USB plug's slot in the bottom wall, open towards the cover
+         translate([nano_c.x - plug_slot.x / 2, -half - 1, -1])
+            cube([plug_slot.x, cap_wall + 2, plug_slot.y + 1]);
       }
-}
-
-// Clamp bar under the block, M3 self tapping into it from the back
-module cable_clamp(side = cable_side) {
-   on_cable_side(side)
-      translate([-half - clamp_len, -clamp_w / 2, z_cap + clamp_z0 - clamp_bar_t])
-         difference() {
-            cube([clamp_len - 0.3, clamp_w, clamp_bar_t]);
-            for (y = [-1, 1])
-               translate([clamp_len / 2, clamp_w / 2 + y * clamp_screw_y, -1])
-                  cylinder(d = pilot_d, h = clamp_bar_t + 2);
-            // Rounded edge where the wires leave the clamp
-            translate([0, -1, clamp_bar_t])
-               rotate([-90, 0, 0])
-                  linear_extrude(clamp_w + 2)
-                     difference() {
-                        square(2, center = true);
-                        translate([1, 1]) circle(r = 1, $fn = 24);
-                     }
-         }
 }
 
 // Position labels and ticks, mirrored so they read from the front
@@ -929,10 +929,10 @@ module board_parts() {
       }
 }
 
-// Wire k (0: 5 V, 1: GND, 2..6: OFF..START) in the clamp's row, x along
-// the wall's outward normal
+// Wire k: 0 5 V, 1 GND, 2..6 OFF..START
 wire_colors = ["#d03030", "#202020", "#f0f0f0", "#e0c020", "#30a050", "#3070d0", "#e07020"];
-function wire_row(k, x) = [cable_side * x, (k - (wire_n - 1) / 2) * wire_d, z_cap + wire_row_z];
+// A Nano pin on the cover's back, just over the board's component side
+function cover_nano_pin(name) = let(p = nano_pin(name)) [nano_c.x - p.x, nano_c.y - p.y, z_cap + nano_top_h + wire_d / 2 + 0.3];
 
 module wire_seg(a, b, c, wd = wire_d) {
    color(c)
@@ -944,22 +944,52 @@ module wire_seg(a, b, c, wd = wire_d) {
 
 // Wires soldered to the boards (view only): 5 V and GND chained (in on the
 // row next to the legs, on to the next board from the row after it), a
-// signal each from the OUT column, to the slot in the cap
+// signal each from the OUT column, to the Nano's pins
 module wire_parts() {
    z = z_cap + board_z + board_t + wire_d / 2 + 0.3;
    out_j = board_out_side + 1;
    vcc_j = 2 - out_j;
    function p(i, j, k = board_leg_row + 1) = let(a = lug_angle + pos_angle(i), y = (j - 1) * board_pitch, r = board_row_r(k))
       [r * cos(a) - y * sin(a), r * sin(a) + y * cos(a), z];
-   function exit(k) = wire_row(k, half - cap_wall - 1);
+   // over the boards and the Nano, then down onto the pin
+   module to_pin(a, name, c) {
+      q = cover_nano_pin(name);
+      m = [q.x, q.y, z_cap + max(nano_holder_h, board_z + board_t) + 1.5];
+      wire_seg(a, [a.x, a.y, m.z], c);
+      wire_seg([a.x, a.y, m.z], m, c);
+      wire_seg(m, q, c);
+   }
    for (i = [0 : 3]) {
       wire_seg(p(i, vcc_j, board_leg_row + 2), p(i + 1, vcc_j), wire_colors[0]);
       wire_seg(p(i, 1, board_leg_row + 2), p(i + 1, 1), wire_colors[1]);
    }
-   wire_seg(p(0, vcc_j), exit(0), wire_colors[0]);
-   wire_seg(p(0, 1), exit(1), wire_colors[1]);
+   to_pin(p(0, vcc_j), "5V", wire_colors[0]);
+   to_pin(p(0, 1), "GND", wire_colors[1]);
    for (i = [0 : 4])
-      wire_seg(p(i, out_j), exit(i + 2), wire_colors[i + 2]);
+      to_pin(p(i, out_j), sensor_pins[i], wire_colors[i + 2]);
+}
+
+// The Nano and its keeper (view only)
+module nano_parts() {
+   on_nano() nano_part();
+   on_nano() color(c_holder) nano_holder_keeper();
+}
+
+// The USB plug in the jack, out through the cap's slot, the cable down
+// and on towards the switch panel (view only)
+module usb_cable_part() {
+   l = 15;                          // down past the plug before it bends
+   color("#202020") {
+      translate([nano_c.x - usb_plug.x / 2, nano_jack_y - usb_plug.z, z_cap + usb_lz - usb_plug.y / 2])
+         cube([usb_plug.x, usb_plug.z, usb_plug.y]);
+      translate([nano_c.x, nano_jack_y - usb_plug.z, z_cap + usb_lz]) {
+         rotate([90, 0, 0]) cylinder(d = cable_d, h = l);
+         translate([0, -l, 0]) {
+            sphere(d = cable_d);
+            rotate([0, -90, 0]) cylinder(d = cable_d, h = nano_c.x + half + 30);
+         }
+      }
+   }
 }
 
 // Cover with the engraved labels filled in
@@ -986,19 +1016,6 @@ module start_pin_screw() {
    rotate([0, 0, start_pin_angle])
       translate([start_pin_r, 0, z_cap])
          m3_screw(start_pin_len);
-}
-
-// The wire row through the slot and the clamp (stubs)
-module cable_part() {
-   for (k = [0 : wire_n - 1])
-      wire_seg(wire_row(k, half - cap_wall - 1), wire_row(k, half + clamp_len + 12), wire_colors[k]);
-}
-
-module clamp_screws() {
-   on_cable_side()
-      for (y = [-1, 1])
-         translate([-half - clamp_len / 2, y * clamp_screw_y, z_cap + cap_h])
-            m3_screw(clamp_screw_len);
 }
 
 // Everything in place, explode lifts the cover off
@@ -1046,10 +1063,9 @@ module exploded_view(pos = 0, e = 16) {
    translate([0, 0, 5.4 * e]) start_pin_screw();
    translate([0, 0, 6.2 * e]) color(c_holder) holder();
    translate([0, 0, 7.2 * e]) board_parts();
+   translate([0, 0, 7.2 * e]) nano_parts();
    translate([0, 0, 8.4 * e]) color(c_cover) cap();
-   translate([0, 0, 7.8 * e]) color(c_holder) cable_clamp();
    translate([0, 0, 9.4 * e]) cover_screws();
-   translate([0, 0, 9.4 * e]) clamp_screws();
 }
 
 module assembled_view(pos = 3) {
@@ -1064,10 +1080,9 @@ module assembled_view(pos = 3) {
    color(c_holder) holder();
    board_parts();
    wire_parts();
+   nano_parts();
    color(c_cover, 0.35) cap();
-   color(c_holder) cable_clamp();
-   clamp_screws();
-   cable_part();
+   usb_cable_part();
 }
 
 // The frame's cockpit view (frame/frame.scad) takes the panel from here,
@@ -1078,7 +1093,8 @@ module cockpit_ignition() {
       assembled_view(pos = 3);
 }
 
-// The back of the cover with the holder, the boards and the wires, no cap
+// The back of the cover with the holder, the boards, the Nano and the
+// wires, no cap
 module boards_view() {
    color(c_housing) housing();
    cover_part();
@@ -1087,6 +1103,8 @@ module boards_view() {
    color(c_holder) holder();
    board_parts();
    wire_parts();
+   nano_parts();
+   usb_cable_part();
 }
 
 // Back view without the cover, to see the mechanism work
@@ -1127,7 +1145,7 @@ translate([half + 10, 0, 0]) shoe_print(); // Make module shoe
 translate([0, 0, explode]) cover(); // Make module cover
 translate([0, 0, 1.5 * explode]) holder(); // Make module holder
 translate([0, 0, 2 * explode]) rotate([0, 180, 0]) cap(); // Make module cap
-translate([0, 0, 2.5 * explode]) cable_clamp(); // Make module cable_clamp
+translate([half + 10, half + 10, 0]) nano_holder_keeper(print = true); // Make module nano_keeper
 
 //bought_parts(pos_angle(view_pos), explode); // Ignore module
 
@@ -1154,11 +1172,10 @@ translate([0, 0, 2.5 * explode]) cable_clamp(); // Make module cable_clamp
 //color(c_holder) holder(); // Make part holder 0,0,99.2
 //board_parts(); // Make part boards 0,0,115.2
 //wire_parts(); // Make part wiring 0,0,115.2
-//cable_part(); // Make part cable 0,0,115.2
-//color(c_holder) cable_clamp(); // Make part cable_clamp 0,0,124.8
+//nano_parts(); // Make part nano 0,0,115.2
+//usb_cable_part(); // Make part usb_cable 0,0,115.2
 //color(c_cover, 0.35) cap(); // Make part cap 0,0,134.4
 //cover_screws(); // Make part cover_screws 0,0,150.4
-//clamp_screws(); // Make part clamp_screws 0,0,150.4
 
 //exploded_view(pos = 0); // Make view main 62,0,32
 //assembled_view(pos = 3); // Make view assembled 50,0,35
