@@ -113,11 +113,19 @@ two 2040 bars of the frame's desk part (see
   Configurator's Debug tab has a *Fan Test*). VPforce does not say
   whether the DIY board does the same, or how much current its fan
   outputs give: take fans of about 0.1 A (`fan_i`).
-- **Homing:** both motors turn more than once over the travel (roll 2.1
-  turns, pitch 2.1 turns). The controller only knows the position from
-  where it starts. Centre the wheel (roll level, pitch in the middle)
-  before powering on, or set the centre in the VPforce configurator.
-  The [control lock](lock.md) holds it there while the rig is off.
+- **Homing:** each motor's encoder is absolute within one motor turn
+  only (0 to 4095); the controller counts the turns while it is on and
+  forgets them when it is off, and both motors turn more than once over
+  the travel (roll 2.1 turns, pitch 2.1 turns). At power-on it takes the
+  encoder's reading as the turn round 2048, so the wheel must be at the
+  centre then: roll level and pitch exactly in the middle of its
+  travel, with the encoders reading near 2048 there (assembly step 12),
+  far from the wrap at 0 / 4095. Setting the centre in the Configurator
+  does not replace this: it does not tell the controller which turn it
+  is in. The [control lock](lock.md) holds the wheel at that centre
+  while the rig is off: power on with the pin in, take it out after.
+  VPforce plans a soft homing, not released yet
+  ([The Multi-Turn Problem](https://docs.vpforce.eu/community-projects/tips-and-tricks/#the-multi-turn-problem)).
 
 ### Electronics and cables
 
@@ -639,10 +647,23 @@ bars (`petg_hold`, `mu_bar`), and PETG on PETG (`mu_petg`).
     terminals. Outside, lead the three cables up over the frame's rear
     rail. Wire them to the board (MOT1, MOT2, PWR, the RS485 plugs, USB).
     Plug the pitch fan into FAN1 and the roll fan's lead into FAN2, and
-    press *Fan Test* in the Configurator's Debug tab. Centre the wheel,
-    power on, set it up in the VPforce configurator (axis directions,
-    the roll range +-90 degrees, forces).
-12. Screw the case hoods on. After a week, tighten the M5 that hold the
+    press *Fan Test* in the Configurator's Debug tab.
+12. Align the encoders with the centre. Mark the carriage's middle: push
+    it to each stop, the middle is halfway between. In the
+    Configurator's FFB Axes Setup set both axes' range to 0 to 4096,
+    the spring to 100 %, and apply (do not store): each motor turns to
+    2048 and holds there. The wheel should now be level and the
+    carriage on its mark. If one is off by more than half a belt tooth
+    (roll about 3 degrees, pitch 2.5 mm), slacken that belt, move it one
+    tooth on its motor's pulley and tension it again (steps 6 and 8):
+    the pulleys sit on the shafts' flats, so the belt is the only
+    adjustment. Then switch off, hold the wheel level and the carriage
+    on its mark, power on, and set it up in the VPforce configurator:
+    axis directions, auto calibration from stop to stop, the roll range
+    +-90 degrees, forces; the center (`C:`) must read near 2048 (black,
+    not red). Store the settings. Fit the [control lock](lock.md) now,
+    its hole drilled at this centre.
+13. Screw the case hoods on. After a week, tighten the M5 that hold the
     printed blocks on the bars again (`petg_hold`).
 
 ## Wiring

@@ -19,8 +19,11 @@ in the middle of its travel while the rig is off, so the
 
 The VPforce motors' encoders are absolute within one motor turn only,
 and each axis takes 2.1 turns over its travel, so the controller must
-start near the middle to count the turns right (see *Homing* in
-[Force feedback base](ffb.md#how-it-works)). The lock makes that a
+wake up at the centre its encoders were aligned to (both near 2048) to
+count the turns right (see *Homing* in
+[Force feedback base](ffb.md#how-it-works)). So the lock holds the
+wheel exactly there: roll level and pitch exactly in the middle of its
+travel, not wherever the wheel happens to be. The lock makes that a
 habit, as in the airplane: it goes in before the rig is switched off and
 comes out after it is switched on, before the first flight.
 
@@ -90,8 +93,12 @@ checks assume (`print_allow`, the force feedback base's).
    behind the sheet, the tube through both, and screw the collar on
    through the sheet into the bracket (M3 x 16). Bolt the foot down
    (M5 x 10 with washers).
-4. Power the base on and centre the wheel in the VPforce Configurator
-   (both axes 0), then switch it off and hold the wheel there.
+4. Align the base's encoders with the centre first (step 12 of the
+   [force feedback base](ffb.md#assembly)). Power it on with the wheel
+   level and the carriage exactly in the middle of its travel, check
+   both axes read 0 in the VPforce Configurator, then switch it off and
+   hold the wheel there: the hole must be drilled exactly at this
+   centre, in pitch as in roll.
 5. Drill through the boss's bore into the tube's top, 6 mm, to the
    depth in the build's echo (16.5 mm from the boss's top), with the
    bore as the guide. Deburr the hole and blow the chips out of the
