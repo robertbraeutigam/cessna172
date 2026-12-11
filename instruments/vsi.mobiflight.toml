@@ -1,0 +1,18 @@
+# Vertical speed indicator: MobiFlight board and configs (vsi.md,
+# MobiFlight; mobiflight/mobiflight.py makes the files). The value is in
+# steps, 0 at 0 ft/min (the needle's home), climbs positive.
+board = "VSI"
+
+[devices]
+NEEDLE = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+
+# vsi_cal, both ways; beyond 2000 ft/min it stays at the end (change it
+# with vsi_cal). If the Connector does not go to negative positions, add
+# 962 to every step value and press the needle on at DOWN 20.
+[[outputs]]
+name = "Needle"
+device = "NEEDLE"
+dataref = "sim/cockpit2/gauges/indicators/vvi_fpm_pilot"
+interpolation = [[-2000, -962], [-1500, -770], [-1000, -543], [-500, -283], [0, 0],
+                 [500, 283], [1000, 543], [1500, 770], [2000, 962]]
+test = 500

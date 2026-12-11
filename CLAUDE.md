@@ -62,6 +62,12 @@ Directories:
   `usb.inc.scad`. Their names are global: a component must not reuse them
   or name an include like them.
 - `viewer/` — not a component: the three.js 3D viewer page and `glb.py`.
+- `mobiflight/` — not a component: `mobiflight.py` makes each Nano's
+  board config (`.mfmc`) and the cockpit's MobiFlight project
+  (`cessna172.mfproj`) from the `<dir>/<file>.mobiflight.toml` next to
+  each page (`make mobiflight`, into `mobiflight/target/`). A spec is
+  the page's wiring table and MobiFlight setup: keep them in sync; a new
+  Nano gets one.
 - `slicer/` — not a component: `project.py` makes the slicer projects,
   `template.3mf` (a project saved in Anycubic Slicer Next) gives their
   printer, process and filament settings (a filament of each material).

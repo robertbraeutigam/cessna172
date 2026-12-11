@@ -1,0 +1,26 @@
+# Attitude indicator: MobiFlight board and configs (ai.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The values are in steps.
+board = "AI"
+
+[devices]
+ROLL = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+PITCH = {type = "Stepper", pins = ["D7", "D8", "D9", "D10"], home = "D11"}
+
+# Compass mode: a roll past 180 degrees takes the short way round. Add
+# the roll offset (steps) after homing until the dial is level.
+[[outputs]]
+name = "Roll"
+device = "ROLL"
+dataref = "sim/cockpit2/gauges/indicators/roll_vacuum_deg_pilot"
+compass = true
+transform = "$*5.661+0"
+test = 30
+
+# 16.98 steps a degree; it homes 33 degrees nose down. If homing turns
+# it away from its sensor: pins D10..D7 and -(...)
+[[outputs]]
+name = "Pitch"
+device = "PITCH"
+dataref = "sim/cockpit2/gauges/indicators/pitch_vacuum_deg_pilot"
+transform = "(Max(-30,Min(30,$))+33)*16.98+0"
+test = 0

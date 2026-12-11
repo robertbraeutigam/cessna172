@@ -1,0 +1,61 @@
+# Heading indicator: MobiFlight board and configs (hi.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The values are in steps.
+board = "HI"
+
+[devices]
+CARD = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+BUG = {type = "Stepper", pins = ["D7", "D8", "D9", "D10"], home = "D11"}
+# GUESS encoder_type 0 (one detent a cycle); try 1 if a click is no step or two
+GYRO = {type = "Encoder", pins = ["D12", "A0"], encoder_type = 0}
+SYNC = {type = "Button", pin = "A1"}
+HDG = {type = "Encoder", pins = ["A2", "A3"], encoder_type = 0}
+HDGSYNC = {type = "Button", pin = "A4"}
+
+# The vacuum gyro's heading, for the bug (no device)
+[[outputs]]
+name = "Heading"
+dataref = "sim/cockpit2/gauges/indicators/heading_vacuum_deg_mag_pilot"
+
+# Offsets after homing: add steps so the card shows N and the bug sits
+# at the index
+[[outputs]]
+name = "Card"
+device = "CARD"
+dataref = "sim/cockpit2/gauges/indicators/heading_vacuum_deg_mag_pilot"
+compass = true
+transform = "$*2038/360+0"
+test = 90
+
+# 10190 steps a turn (5 motor turns): the bug minus the heading
+[[outputs]]
+name = "Bug"
+device = "BUG"
+dataref = "sim/cockpit/autopilot/heading_mag"
+refs = [{output = "Heading", placeholder = "#"}]
+output_rev = 10190
+compass = true
+transform = "((($-#)%360+360)%360)*10190/360+0"
+test = 90
+
+# GUESS: left is the encoder's counterclockwise turn
+[[inputs]]
+name = "Gyro knob"
+device = "GYRO"
+on_left = {command = "sim/instruments/DG_sync_down"}
+on_right = {command = "sim/instruments/DG_sync_up"}
+
+[[inputs]]
+name = "Gyro sync"
+device = "SYNC"
+on_press = {command = "sim/instruments/DG_sync_mag"}
+
+[[inputs]]
+name = "Bug knob"
+device = "HDG"
+on_left = {command = "sim/autopilot/heading_down"}
+on_right = {command = "sim/autopilot/heading_up"}
+
+[[inputs]]
+name = "Bug sync"
+device = "HDGSYNC"
+on_press = {command = "sim/autopilot/heading_sync"}

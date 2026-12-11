@@ -1,0 +1,16 @@
+# Airspeed indicator: MobiFlight board and configs (asi.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The value is in steps.
+board = "ASI"
+
+[devices]
+NEEDLE = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+
+# asi_cal: steps = degrees x 2038 / 360; above 170 kt it stays at 1863
+# (change it with asi_cal)
+[[outputs]]
+name = "Needle"
+device = "NEEDLE"
+dataref = "sim/cockpit2/gauges/indicators/airspeed_kts_pilot"
+interpolation = [[0, 0], [40, 215], [60, 521], [80, 793], [100, 1053], [120, 1296],
+                 [140, 1528], [160, 1755], [170, 1863]]
+test = 100

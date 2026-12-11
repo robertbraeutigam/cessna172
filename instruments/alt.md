@@ -175,7 +175,7 @@ at rest), both following `sim/cockpit2/gauges/indicators/altitude_ft_pilot`
   on at 0; fine tune with an offset in the transform.
 - **Kollsman**: an *Analog input* on A7 that sets
   `sim/cockpit2/gauges/actuators/barometer_setting_in_hg_pilot` to
-  `Round(28.1+($-L)*2.9/(H-L),2)`, where L and H are the input's values
+  `Round(28.1+(@-L)*2.9/(H-L),2)` (`@` is the reading), where L and H are the input's values
   (the Connector shows them) with 28.1 and 31.0 at the inHg index. About
   3 counts per 0.01 inHg; raise the input's sensitivity if the value
   flickers.

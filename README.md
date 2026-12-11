@@ -147,6 +147,16 @@ command while a button is pressed
 so the ignition's START is held by a FlyWithLua script (see
 [In X-Plane](ignition/README.md#in-x-plane)).
 
+The Connector's files are made from a spec next to each page,
+`<component>/<file>.mobiflight.toml` (the board's devices on their pins
+and its datarefs and commands): `make mobiflight` (Python 3.11 or newer)
+writes each Nano's board configuration, `mobiflight/target/<name>.mfmc`
+(in the Connector's controller settings: load it onto the named Nano
+and upload it), and the cockpit's project, `cessna172.mfproj`, with a
+config file per Nano, bound to the Nanos by their names. Values marked
+GUESS or VERIFY in a spec are to be checked in DataRefTool and on the
+bench.
+
 ## Powered USB hub
 
 It stands on the desk right of the yoke. The six-pack, the NAV

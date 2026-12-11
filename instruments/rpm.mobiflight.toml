@@ -1,0 +1,14 @@
+# RPM indicator: MobiFlight board and configs (rpm.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The value is in steps.
+board = "RPM"
+
+[devices]
+NEEDLE = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+
+# 3500 RPM is 240 degrees: 2038 / 360 x 240 / 3500 steps an RPM
+[[outputs]]
+name = "Needle"
+device = "NEEDLE"
+dataref = "sim/cockpit2/engine/indicators/engine_speed_rpm[0]"
+transform = "$*0.3882"
+test = 2000

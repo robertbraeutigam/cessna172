@@ -219,7 +219,7 @@ For NAV 2 the same with `nav2` in the datarefs.
   angles a little.
 - **Course**: an *Analog input* on A7 that sets
   `sim/cockpit2/radios/actuators/nav1_obs_deg_mag_pilot` to
-  `Round(((($-Z)+1024)%1024)*360/1024,0)%360`, where Z is the input's
+  `Round((((@-Z)+1024)%1024)*360/1024,0)%360` (`@` is the reading), where Z is the input's
   value with N under the index (the Connector shows it). About 2.8
   counts a degree; raise the input's sensitivity if the course flickers.
   If the course goes down as the knob turns clockwise, tie the AS5600's

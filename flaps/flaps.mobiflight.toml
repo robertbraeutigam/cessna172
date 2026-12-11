@@ -1,0 +1,24 @@
+# Flaps: MobiFlight board and configs (README.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The lever's reading goes
+# through the build's lever_table, the indicator through indicator_table:
+# put your measured readings in (the page's tables are the design's).
+board = "Flaps"
+
+[devices]
+LEVER = {type = "AnalogInput", pin = "A0"}
+IND = {type = "Servo", pin = "D9"}
+
+# lever_table: 287 0°, 478 10°, 569 20°, 655 30°, 736 40°
+[[inputs]]
+name = "Flaps lever"
+device = "LEVER"
+on_change = {dataref = "sim/cockpit2/controls/flap_ratio", value = "Max(0, Min(1, if(@ < 478, (@ - 287) / 191 * 0.25, if(@ < 569, 0.25 + (@ - 478) / 91 * 0.25, if(@ < 655, 0.5 + (@ - 569) / 86 * 0.25, 0.75 + (@ - 655) / 81 * 0.25)))))"}
+
+# indicator_table: flap ratio to servo degrees (backwards: 180 minus each)
+[[outputs]]
+name = "Flaps indicator"
+device = "IND"
+dataref = "sim/cockpit2/controls/flap_handle_deploy_ratio"
+interpolation = [[0, 155.9], [0.125, 123.2], [0.25, 100.5], [0.375, 90], [0.5, 79.5],
+                 [0.625, 68.6], [0.75, 56.8], [0.875, 43.1], [1, 24.1]]
+test = 0.5

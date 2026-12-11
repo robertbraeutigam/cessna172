@@ -1,0 +1,27 @@
+# Pedestal: MobiFlight board and configs (README.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files).
+board = "Pedestal"
+
+[devices]
+# GUESS encoder_type 0 (one detent a cycle, detent at 11, as most EC11s);
+# if a click gives no step or two, try 1
+TRIM = {type = "Encoder", pins = ["D2", "D3"], encoder_type = 0}
+IND = {type = "Servo", pin = "D9"}
+
+# Rolling the wheel up is nose down. GUESS: up is the encoder's right
+# turn; if it trims backwards, swap the two commands
+[[inputs]]
+name = "Trim wheel"
+device = "TRIM"
+on_right = {command = "sim/flight_controls/pitch_trim_down"}
+on_left = {command = "sim/flight_controls/pitch_trim_up"}
+
+# -1 (nose down) at the top of the slot, 1 at the bottom: sv_sweep (160°)
+# round the servo's middle. GUESS: 10° is the top; if it moves
+# backwards, swap 10 and 170
+[[outputs]]
+name = "Trim indicator"
+device = "IND"
+dataref = "sim/cockpit2/controls/elevator_trim"
+interpolation = [[-1, 10], [1, 170]]
+test = 0

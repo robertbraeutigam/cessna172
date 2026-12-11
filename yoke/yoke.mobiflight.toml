@@ -1,0 +1,82 @@
+# Control wheel: MobiFlight board and configs (yoke.md, Inside and
+# Assembly; mobiflight/mobiflight.py makes the files). A diagonal of a
+# hat is two of its directions at once.
+board = "Yoke"
+
+[devices]
+PTT = {type = "Button", pin = "D2"}
+APD = {type = "Button", pin = "D3"}
+TOP_UP = {type = "Button", pin = "D5"}
+TOP_DN = {type = "Button", pin = "D6"}
+TOP_L = {type = "Button", pin = "D7"}
+TOP_R = {type = "Button", pin = "D8"}
+PAD_UP = {type = "Button", pin = "D9"}
+PAD_DN = {type = "Button", pin = "D10"}
+PAD_L = {type = "Button", pin = "D11"}
+PAD_R = {type = "Button", pin = "D12"}
+
+# GUESS (the page gives no functions beyond PTT and A/P disconnect):
+# PTT is X-Plane's ATC contact, the top hat looks around (repeating
+# while held), the pad hat zooms (up, down) and turns the view in steps
+# (left, right). VERIFY the commands in X-Plane's keyboard settings.
+[[inputs]]
+name = "PTT"
+device = "PTT"
+on_press = {command = "sim/operation/contact_atc"}
+
+[[inputs]]
+name = "AP disconnect"
+device = "APD"
+on_press = {command = "sim/autopilot/servos_off_any"}
+
+[[inputs]]
+name = "Top hat up"
+device = "TOP_UP"
+on_press = {command = "sim/general/hat_switch_up"}
+on_hold = {command = "sim/general/hat_switch_up"}
+repeat_delay = 50
+
+[[inputs]]
+name = "Top hat down"
+device = "TOP_DN"
+on_press = {command = "sim/general/hat_switch_down"}
+on_hold = {command = "sim/general/hat_switch_down"}
+repeat_delay = 50
+
+[[inputs]]
+name = "Top hat left"
+device = "TOP_L"
+on_press = {command = "sim/general/hat_switch_left"}
+on_hold = {command = "sim/general/hat_switch_left"}
+repeat_delay = 50
+
+[[inputs]]
+name = "Top hat right"
+device = "TOP_R"
+on_press = {command = "sim/general/hat_switch_right"}
+on_hold = {command = "sim/general/hat_switch_right"}
+repeat_delay = 50
+
+[[inputs]]
+name = "Pad hat up"
+device = "PAD_UP"
+on_press = {command = "sim/general/zoom_in"}
+on_hold = {command = "sim/general/zoom_in"}
+repeat_delay = 50
+
+[[inputs]]
+name = "Pad hat down"
+device = "PAD_DN"
+on_press = {command = "sim/general/zoom_out"}
+on_hold = {command = "sim/general/zoom_out"}
+repeat_delay = 50
+
+[[inputs]]
+name = "Pad hat left"
+device = "PAD_L"
+on_press = {command = "sim/general/rot_left"}
+
+[[inputs]]
+name = "Pad hat right"
+device = "PAD_R"
+on_press = {command = "sim/general/rot_right"}

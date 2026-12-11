@@ -1,0 +1,32 @@
+# Altimeter: MobiFlight board and configs (alt.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The values are in steps.
+board = "Altimeter"
+
+[devices]
+FT100 = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+FT1000 = {type = "Stepper", pins = ["D7", "D8", "D9", "D10"], home = "D11"}
+# GUESS sensitivity: raise it if the setting flickers
+KOLLSMAN = {type = "AnalogInput", pin = "A7", sensitivity = 5}
+
+[[outputs]]
+name = "100 ft"
+device = "FT100"
+dataref = "sim/cockpit2/gauges/indicators/altitude_ft_pilot"
+compass = true
+transform = "((($%1000)+1000)%1000)*2.038"
+test = 500
+
+# 20000 ft a motor turn; the needle turns the other way from the motor
+[[outputs]]
+name = "1000 ft"
+device = "FT1000"
+dataref = "sim/cockpit2/gauges/indicators/altitude_ft_pilot"
+transform = "$*0.1019"
+test = 5000
+
+# 28.1 .. 31.0 inHg. GUESS L = 100, H = 900: put in the readings with
+# 28.1 and 31.0 at the index (the Connector shows them)
+[[inputs]]
+name = "Kollsman"
+device = "KOLLSMAN"
+on_change = {dataref = "sim/cockpit2/gauges/actuators/barometer_setting_in_hg_pilot", value = "Round(28.1+(@-100)*2.9/(900-100),2)"}
