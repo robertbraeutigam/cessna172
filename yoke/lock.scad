@@ -6,8 +6,10 @@
 // travel. Here it also tells the force feedback base where it is: the
 // VPforce motors' encoders are absolute within one motor turn only, and
 // each axis takes 2.1 turns (ffb.scad), so the controller must wake up
-// near the middle to count the turns right. The lock goes in before the
-// rig is switched off and comes out after it is switched on.
+// at the centre its encoders were aligned to (near 2048) to count the
+// turns right: the lock holds roll level and pitch exactly in the middle
+// of its travel. The lock goes in before the rig is switched off and
+// comes out after it is switched on.
 //
 // - Collar: in front of the yoke sheet round the column hole, a flange on
 //   the sheet (a spigot in the hole centres it), a ring round the tube
@@ -26,7 +28,9 @@
 //   lower row, under the HI's knobs (the frame checks them).
 // - The hole in the tube: drilled in place through the collar's bore
 //   (the bore is the drill's guide) with the wheel at the controller's
-//   centre (both axes 0 in the VPforce Configurator), to the depth echoed
+//   centre (roll level, pitch exactly in the middle of its travel, the
+//   encoders aligned there: ffb.md step 12; both axes 0 in the VPforce
+//   Configurator), to the depth echoed
 //   (drill_depth, from the boss's top), blind: the tube's 5 mm wall keeps
 //   the wheel's USB cable in the bore safe.
 //
