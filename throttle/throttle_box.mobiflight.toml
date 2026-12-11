@@ -1,0 +1,24 @@
+# Throttle quadrant: MobiFlight board and configs (README.md, Wiring and
+# MobiFlight; mobiflight/mobiflight.py makes the files). Every pot reads
+# 0..1023, scaled to 0..1 (if one reads backwards: 1-@/1023).
+board = "Throttle"
+
+[devices]
+THR = {type = "AnalogInput", pin = "A0"}
+MIX = {type = "AnalogInput", pin = "A1"}
+CARB = {type = "AnalogInput", pin = "A2"}
+
+[[inputs]]
+name = "Throttle"
+device = "THR"
+on_change = {dataref = "sim/cockpit2/engine/actuators/throttle_ratio_all", value = "@/1023"}
+
+[[inputs]]
+name = "Mixture"
+device = "MIX"
+on_change = {dataref = "sim/cockpit2/engine/actuators/mixture_ratio_all", value = "@/1023"}
+
+[[inputs]]
+name = "Carb heat"
+device = "CARB"
+on_change = {dataref = "sim/cockpit2/engine/actuators/carb_heat_ratio[0]", value = "@/1023"}

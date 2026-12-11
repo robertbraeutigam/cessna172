@@ -1,0 +1,13 @@
+# Primer: MobiFlight board and configs (primer.md, Wiring and In X-Plane;
+# mobiflight/mobiflight.py makes the files).
+board = "Primer"
+
+[devices]
+PRIMER = {type = "AnalogInput", pin = "A0"}
+
+# VERIFY: the page leaves the primer's dataref open. GUESS: the generic
+# primer position, 0 in .. 1 out (if the pot reads backwards: 1-@/1023)
+[[inputs]]
+name = "Primer"
+device = "PRIMER"
+on_change = {dataref = "sim/cockpit2/engine/actuators/primer_ratio[0]", value = "@/1023"}

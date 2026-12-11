@@ -1,0 +1,139 @@
+# KX 155 NAV/COM: MobiFlight board and configs (kx155.md, Wiring and In
+# X-Plane; mobiflight/mobiflight.py makes the files). One spec, two
+# Nanos: the second unit is the same with com2/nav2 ({n}).
+units = [{board = "COM1", n = "1"}, {board = "COM2", n = "2"}]
+
+[devices]
+# 4 MAX7219s chained: COM USE, COM STBY, NAV USE, NAV STBY (modules 1..4);
+# keep the brightness low (the digits are fed from the Nano's 5V)
+DIGITS = {type = "LedModule", din = "D2", cs = "D3", clk = "D4", modules = 4, brightness = 4}
+# GUESS encoder_type 0 (one detent a cycle); try 1 if a click is no step or two
+COM_OUT = {type = "Encoder", pins = ["D5", "D6"], encoder_type = 0}
+COM_IN = {type = "Encoder", pins = ["D7", "D8"], encoder_type = 0}
+NAV_OUT = {type = "Encoder", pins = ["D9", "D10"], encoder_type = 0}
+NAV_IN = {type = "Encoder", pins = ["D11", "D12"], encoder_type = 0}
+COM_PUSH = {type = "Button", pin = "A0"}
+NAV_PUSH = {type = "Button", pin = "A1"}
+COM_FLIP = {type = "Button", pin = "A2"}
+NAV_FLIP = {type = "Button", pin = "A3"}
+COM_PWR = {type = "Button", pin = "A4"}
+NAV_PWR = {type = "Button", pin = "A5"}
+COM_VOL = {type = "AnalogInput", pin = "A6"}
+NAV_VOL = {type = "AnalogInput", pin = "A7"}
+
+# The radios' power (no device), for blanking the digits
+[[outputs]]
+name = "COM power"
+dataref = "sim/cockpit2/radios/actuators/com{n}_power"
+
+[[outputs]]
+name = "NAV power"
+dataref = "sim/cockpit2/radios/actuators/nav{n}_power"
+
+# COM: 6 digits on DIG0..5 (DIG0 leftmost), point after the 3rd, in kHz
+# (8.33 kHz spacing); blank while off
+[[outputs]]
+name = "COM USE"
+device = "DIGITS"
+module = 1
+digits = [0, 1, 2, 3, 4, 5]
+points = [2]
+dataref = "sim/cockpit2/radios/actuators/com{n}_frequency_hz_833"
+refs = [{output = "COM power", placeholder = "#"}]
+transform = "if(#=0,'      ','$')"
+test = 118005
+
+[[outputs]]
+name = "COM STBY"
+device = "DIGITS"
+module = 2
+digits = [0, 1, 2, 3, 4, 5]
+points = [2]
+dataref = "sim/cockpit2/radios/actuators/com{n}_standby_frequency_hz_833"
+refs = [{output = "COM power", placeholder = "#"}]
+transform = "if(#=0,'      ','$')"
+test = 121500
+
+# NAV: 5 digits, the last 5 of the 6 (DIG1..5), point after the 3rd
+# shown, in 10 kHz
+[[outputs]]
+name = "NAV USE"
+device = "DIGITS"
+module = 3
+digits = [1, 2, 3, 4, 5]
+points = [3]
+dataref = "sim/cockpit2/radios/actuators/nav{n}_frequency_hz"
+refs = [{output = "NAV power", placeholder = "#"}]
+transform = "if(#=0,'     ','$')"
+test = 10800
+
+[[outputs]]
+name = "NAV STBY"
+device = "DIGITS"
+module = 4
+digits = [1, 2, 3, 4, 5]
+points = [3]
+dataref = "sim/cockpit2/radios/actuators/nav{n}_standby_frequency_hz"
+refs = [{output = "NAV power", placeholder = "#"}]
+transform = "if(#=0,'     ','$')"
+test = 11795
+
+# GUESS: left is the encoder's counterclockwise turn (down)
+[[inputs]]
+name = "COM outer"
+device = "COM_OUT"
+on_left = {command = "sim/radios/stby_com{n}_coarse_down"}
+on_right = {command = "sim/radios/stby_com{n}_coarse_up"}
+
+[[inputs]]
+name = "COM inner"
+device = "COM_IN"
+on_left = {command = "sim/radios/stby_com{n}_fine_down_833"}
+on_right = {command = "sim/radios/stby_com{n}_fine_up_833"}
+
+[[inputs]]
+name = "NAV outer"
+device = "NAV_OUT"
+on_left = {command = "sim/radios/stby_nav{n}_coarse_down"}
+on_right = {command = "sim/radios/stby_nav{n}_coarse_up"}
+
+[[inputs]]
+name = "NAV inner"
+device = "NAV_IN"
+on_left = {command = "sim/radios/stby_nav{n}_fine_down"}
+on_right = {command = "sim/radios/stby_nav{n}_fine_up"}
+
+[[inputs]]
+name = "COM flip"
+device = "COM_FLIP"
+on_press = {command = "sim/radios/com{n}_standy_flip"}
+
+[[inputs]]
+name = "NAV flip"
+device = "NAV_FLIP"
+on_press = {command = "sim/radios/nav{n}_standy_flip"}
+
+# GUESS: the pot's switch closes (to GND) when the radio is on
+[[inputs]]
+name = "COM on"
+device = "COM_PWR"
+on_press = {dataref = "sim/cockpit2/radios/actuators/com{n}_power", value = "1"}
+on_release = {dataref = "sim/cockpit2/radios/actuators/com{n}_power", value = "0"}
+
+[[inputs]]
+name = "NAV on"
+device = "NAV_PWR"
+on_press = {dataref = "sim/cockpit2/radios/actuators/nav{n}_power", value = "1"}
+on_release = {dataref = "sim/cockpit2/radios/actuators/nav{n}_power", value = "0"}
+
+[[inputs]]
+name = "COM volume"
+device = "COM_VOL"
+on_change = {dataref = "sim/cockpit2/radios/actuators/audio_volume_com{n}", value = "@/1023"}
+
+[[inputs]]
+name = "NAV volume"
+device = "NAV_VOL"
+on_change = {dataref = "sim/cockpit2/radios/actuators/audio_volume_nav{n}", value = "@/1023"}
+
+# The encoders' pushes (COM_PUSH, NAV_PUSH) are free: no configs

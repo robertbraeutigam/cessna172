@@ -1,0 +1,81 @@
+# Switch panel: MobiFlight board and configs (switches.md, Inputs and
+# MobiFlight; mobiflight/mobiflight.py makes the files). Every switch is a
+# Button on its pin (internal pull-up): ON sets its dataref to 1, OFF to 0.
+board = "Switch panel"
+
+[devices]
+ALT = {type = "Button", pin = "D2"}
+BAT = {type = "Button", pin = "D3"}
+PITOT = {type = "Button", pin = "D4"}
+BCN = {type = "Button", pin = "D5"}
+LAND = {type = "Button", pin = "D6"}
+TAXI = {type = "Button", pin = "D7"}
+NAV = {type = "Button", pin = "D8"}
+STRB = {type = "Button", pin = "D9"}
+AV1 = {type = "Button", pin = "D10"}
+AV2 = {type = "Button", pin = "D11"}
+
+# VERIFY all with DataRefTool on the X-Plane 172 (GUESS: the generic
+# cockpit2 switches; the 172 may move its switches with others)
+[[inputs]]
+name = "MASTER ALT"
+device = "ALT"
+on_press = {dataref = "sim/cockpit2/electrical/generator_on[0]", value = "1"}
+on_release = {dataref = "sim/cockpit2/electrical/generator_on[0]", value = "0"}
+
+[[inputs]]
+name = "MASTER BAT"
+device = "BAT"
+on_press = {dataref = "sim/cockpit2/electrical/battery_on[0]", value = "1"}
+on_release = {dataref = "sim/cockpit2/electrical/battery_on[0]", value = "0"}
+
+[[inputs]]
+name = "PITOT HEAT"
+device = "PITOT"
+on_press = {dataref = "sim/cockpit2/ice/ice_pitot_heat_on_pilot", value = "1"}
+on_release = {dataref = "sim/cockpit2/ice/ice_pitot_heat_on_pilot", value = "0"}
+
+[[inputs]]
+name = "BCN"
+device = "BCN"
+on_press = {dataref = "sim/cockpit2/switches/beacon_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/beacon_on", value = "0"}
+
+[[inputs]]
+name = "LAND"
+device = "LAND"
+on_press = {dataref = "sim/cockpit2/switches/landing_lights_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/landing_lights_on", value = "0"}
+
+[[inputs]]
+name = "TAXI"
+device = "TAXI"
+on_press = {dataref = "sim/cockpit2/switches/taxi_light_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/taxi_light_on", value = "0"}
+
+[[inputs]]
+name = "NAV"
+device = "NAV"
+on_press = {dataref = "sim/cockpit2/switches/navigation_lights_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/navigation_lights_on", value = "0"}
+
+[[inputs]]
+name = "STRB"
+device = "STRB"
+on_press = {dataref = "sim/cockpit2/switches/strobe_lights_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/strobe_lights_on", value = "0"}
+
+# GUESS: X-Plane has one avionics switch; both bus switches drive it
+# (the 172N has one too: AVIONICS BUS 2 can stay a dummy, active = false)
+[[inputs]]
+name = "AVIONICS BUS 1"
+device = "AV1"
+on_press = {dataref = "sim/cockpit2/switches/avionics_power_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/avionics_power_on", value = "0"}
+
+[[inputs]]
+name = "AVIONICS BUS 2"
+device = "AV2"
+active = false
+on_press = {dataref = "sim/cockpit2/switches/avionics_power_on", value = "1"}
+on_release = {dataref = "sim/cockpit2/switches/avionics_power_on", value = "0"}

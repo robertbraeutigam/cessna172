@@ -1,0 +1,227 @@
+# KMA 26 audio panel: MobiFlight board and configs (kma26.md, Wiring and
+# In X-Plane; mobiflight/mobiflight.py makes the files). Short device
+# names: the Nano has little memory for its configuration.
+board = "KMA 26"
+
+[devices]
+MUX = {type = "InputMultiplexer", data = "D2", select = ["D6", "D5", "D4", "D3"]}   # S0..S3
+EMG = {type = "Button", pin = "A1"}
+C1 = {type = "Button", pin = "A2"}
+C2 = {type = "Button", pin = "A3"}
+C3 = {type = "Button", pin = "A4"}
+PA = {type = "Button", pin = "A5"}
+LAMPS = {type = "ShiftRegister", data = "D12", clock = "D13", latch = "A0", modules = 2}
+VOL = {type = "AnalogInput", pin = "A7"}
+
+# Helpers (no device): the avionics power blanks the bars and lamps, TEST
+# lights the lamps while it is held
+[[outputs]]
+name = "Avionics"
+dataref = "sim/cockpit2/switches/avionics_power_on"
+
+[[outputs]]
+name = "Test"
+variable = "KMA_TEST"
+
+# Bars: Q0..Q7 of the first chip COM1, COM2, COM3, NAV1, NAV2, MKR, DME,
+# ADF; Q0..Q4 of the second (8..12) AUX, MONI and the lamps O, M, I
+[[outputs]]
+name = "COM1 bar"
+device = "LAMPS"
+output = 0
+dataref = "sim/cockpit2/radios/actuators/audio_selection_com1"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "COM2 bar"
+device = "LAMPS"
+output = 1
+dataref = "sim/cockpit2/radios/actuators/audio_selection_com2"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "COM3 bar"
+device = "LAMPS"
+output = 2
+variable = "KMA_COM3"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "NAV1 bar"
+device = "LAMPS"
+output = 3
+dataref = "sim/cockpit2/radios/actuators/audio_selection_nav1"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "NAV2 bar"
+device = "LAMPS"
+output = 4
+dataref = "sim/cockpit2/radios/actuators/audio_selection_nav2"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "MKR bar"
+device = "LAMPS"
+output = 5
+dataref = "sim/cockpit2/radios/actuators/audio_marker_enabled"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "DME bar"
+device = "LAMPS"
+output = 6
+dataref = "sim/cockpit2/radios/actuators/audio_dme_enabled"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "ADF bar"
+device = "LAMPS"
+output = 7
+dataref = "sim/cockpit2/radios/actuators/audio_selection_adf1"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "AUX bar"
+device = "LAMPS"
+output = 8
+variable = "KMA_AUX"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+[[outputs]]
+name = "MONI bar"
+device = "LAMPS"
+output = 9
+variable = "KMA_MONI"
+refs = [{output = "Avionics", placeholder = "#"}]
+transform = "$*#"
+
+# Lamps: lit by the marker or TEST (& is TEST), while the avionics are on
+[[outputs]]
+name = "O lamp"
+device = "LAMPS"
+output = 10
+dataref = "sim/cockpit2/radios/indicators/outer_marker_lit"
+refs = [{output = "Avionics", placeholder = "#"}, {output = "Test", placeholder = "&"}]
+transform = "Max($,&)*#"
+
+[[outputs]]
+name = "M lamp"
+device = "LAMPS"
+output = 11
+dataref = "sim/cockpit2/radios/indicators/middle_marker_lit"
+refs = [{output = "Avionics", placeholder = "#"}, {output = "Test", placeholder = "&"}]
+transform = "Max($,&)*#"
+
+[[outputs]]
+name = "I lamp"
+device = "LAMPS"
+output = 12
+dataref = "sim/cockpit2/radios/indicators/inner_marker_lit"
+refs = [{output = "Avionics", placeholder = "#"}, {output = "Test", placeholder = "&"}]
+transform = "Max($,&)*#"
+
+# Mux channels: C0..C9 the buttons COM1, COM2, COM3, NAV1, NAV2, MKR,
+# DME, ADF, AUX, MONI; C10 MKR MUTE, C11 HI SENS, C12 TEST, C13 PILOT,
+# C14 ALL. VERIFY the monitor commands in DataRefTool
+[[inputs]]
+name = "COM1"
+device = "MUX"
+channel = 0
+on_press = {command = "sim/audio_panel/monitor_audio_com1"}
+
+[[inputs]]
+name = "COM2"
+device = "MUX"
+channel = 1
+on_press = {command = "sim/audio_panel/monitor_audio_com2"}
+
+# COM3, AUX, MONI: nothing in the 172, they toggle their bar's variable
+[[inputs]]
+name = "COM3"
+device = "MUX"
+channel = 2
+on_press = {variable = "KMA_COM3", value = "Abs($-1)"}
+
+[[inputs]]
+name = "NAV1"
+device = "MUX"
+channel = 3
+on_press = {command = "sim/audio_panel/monitor_audio_nav1"}
+
+[[inputs]]
+name = "NAV2"
+device = "MUX"
+channel = 4
+on_press = {command = "sim/audio_panel/monitor_audio_nav2"}
+
+[[inputs]]
+name = "MKR"
+device = "MUX"
+channel = 5
+on_press = {command = "sim/audio_panel/monitor_audio_mkr"}
+
+[[inputs]]
+name = "DME"
+device = "MUX"
+channel = 6
+on_press = {command = "sim/audio_panel/monitor_audio_dme"}
+
+[[inputs]]
+name = "ADF"
+device = "MUX"
+channel = 7
+on_press = {command = "sim/audio_panel/monitor_audio_adf1"}
+
+[[inputs]]
+name = "AUX"
+device = "MUX"
+channel = 8
+on_press = {variable = "KMA_AUX", value = "Abs($-1)"}
+
+[[inputs]]
+name = "MONI"
+device = "MUX"
+channel = 9
+on_press = {variable = "KMA_MONI", value = "Abs($-1)"}
+
+[[inputs]]
+name = "TEST"
+device = "MUX"
+channel = 12
+on_press = {variable = "KMA_TEST", value = "1"}
+on_release = {variable = "KMA_TEST", value = "0"}
+
+# MIC: EMG is COM1, like in the real one; C3 and PA do nothing in the 172
+[[inputs]]
+name = "MIC EMG"
+device = "EMG"
+on_press = {dataref = "sim/cockpit2/radios/actuators/audio_com_selection", value = "6"}
+
+[[inputs]]
+name = "MIC C1"
+device = "C1"
+on_press = {dataref = "sim/cockpit2/radios/actuators/audio_com_selection", value = "6"}
+
+[[inputs]]
+name = "MIC C2"
+device = "C2"
+on_press = {dataref = "sim/cockpit2/radios/actuators/audio_com_selection", value = "7"}
+
+[[inputs]]
+name = "INTERCOM VOL"
+device = "VOL"
+on_change = {dataref = "sim/operation/sound/radio_volume_ratio", value = "@/1023"}
+
+# Nothing in the 172: MKR MUTE (C10), HI SENS (C11), PILOT (C13), ALL
+# (C14), MIC C3 and PA; HI/LO SENS can go to X-Plane's marker
+# sensitivity if your version has it

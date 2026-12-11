@@ -1,0 +1,183 @@
+# KT 76C transponder: MobiFlight board and configs (kt76c.md, Wiring and
+# In X-Plane; mobiflight/mobiflight.py makes the files).
+board = "KT 76C"
+
+[devices]
+MUX = {type = "InputMultiplexer", data = "D2", select = ["D6", "D5", "D4", "D3"]}   # S0..S3
+DIGITS = {type = "LedModule", din = "D7", cs = "D8", clk = "D9", modules = 1, brightness = 4}
+R = {type = "Output", pin = "A0"}
+FL = {type = "Output", pin = "A1"}
+ALT = {type = "Output", pin = "A2"}
+ON = {type = "Output", pin = "A3"}
+GND = {type = "Output", pin = "A4"}
+SBY = {type = "Output", pin = "A5"}
+
+# Mode (no device): 0 OFF, 1 SBY, 2 ON, 3 ALT, 4 TST (everything lit,
+# 888 / 8888); OFF blanks the display and the annunciators
+[[outputs]]
+name = "Mode"
+dataref = "sim/cockpit2/radios/actuators/transponder_mode"
+
+# The code on DIG3..6 (DIG0 leftmost), leading zeros
+[[outputs]]
+name = "Code"
+device = "DIGITS"
+module = 1
+digits = [3, 4, 5, 6]
+dataref = "sim/cockpit2/radios/actuators/transponder_code"
+refs = [{output = "Mode", placeholder = "#"}]
+modifiers = [{padding = {length = 4, char = "0"}}, {transform = "if(#=0,'    ',if(#=4,'8888','$'))"}]
+test = 7000
+
+# The flight level on DIG0..2, only in ALT (and TST), leading zeros;
+# X-Plane's pressure altitude is always valid, below 0 it shows 000
+[[outputs]]
+name = "Flight level"
+device = "DIGITS"
+module = 1
+digits = [0, 1, 2]
+dataref = "sim/flightmodel2/position/pressure_altitude"
+refs = [{output = "Mode", placeholder = "#"}]
+modifiers = [{transform = "Max(0,Round($/100,0))"}, {padding = {length = 3, char = "0"}},
+             {transform = "if(#=4,'888',if(#=3,'$','   '))"}]
+test = 4500
+
+[[outputs]]
+name = "SBY"
+device = "SBY"
+dataref = "sim/cockpit2/radios/actuators/transponder_mode"
+transform = "if($=1 or $=4,1,0)"
+
+[[outputs]]
+name = "ON"
+device = "ON"
+dataref = "sim/cockpit2/radios/actuators/transponder_mode"
+transform = "if($=2 or $=4,1,0)"
+
+[[outputs]]
+name = "ALT"
+device = "ALT"
+dataref = "sim/cockpit2/radios/actuators/transponder_mode"
+transform = "if($=3 or $=4,1,0)"
+
+[[outputs]]
+name = "FL"
+device = "FL"
+dataref = "sim/cockpit2/radios/actuators/transponder_mode"
+transform = "if($=3 or $=4,1,0)"
+
+# On the ground in ON or ALT
+[[outputs]]
+name = "GND"
+device = "GND"
+dataref = "sim/flightmodel/failures/onground_any"
+refs = [{output = "Mode", placeholder = "#"}]
+transform = "if(#=4 or ($=1 and (#=2 or #=3)),1,0)"
+
+# Reply (and the ident), while not OFF
+[[outputs]]
+name = "R"
+device = "R"
+dataref = "sim/cockpit/radios/transponder_light"
+refs = [{output = "Mode", placeholder = "#"}]
+transform = "if(#=4 or ($>0 and #>0),1,0)"
+
+# Mux: C0..C7 code buttons 0..7 (entered from the left), C8 CLR, C9 VFR,
+# C10 IDT, C11 OFF, C12 SBY, C13 TST, C14 ON, C15 ALT.
+# VERIFY the command names in DataRefTool
+[[inputs]]
+name = "0"
+device = "MUX"
+channel = 0
+on_press = {command = "sim/transponder/transponder_digit_0"}
+
+[[inputs]]
+name = "1"
+device = "MUX"
+channel = 1
+on_press = {command = "sim/transponder/transponder_digit_1"}
+
+[[inputs]]
+name = "2"
+device = "MUX"
+channel = 2
+on_press = {command = "sim/transponder/transponder_digit_2"}
+
+[[inputs]]
+name = "3"
+device = "MUX"
+channel = 3
+on_press = {command = "sim/transponder/transponder_digit_3"}
+
+[[inputs]]
+name = "4"
+device = "MUX"
+channel = 4
+on_press = {command = "sim/transponder/transponder_digit_4"}
+
+[[inputs]]
+name = "5"
+device = "MUX"
+channel = 5
+on_press = {command = "sim/transponder/transponder_digit_5"}
+
+[[inputs]]
+name = "6"
+device = "MUX"
+channel = 6
+on_press = {command = "sim/transponder/transponder_digit_6"}
+
+[[inputs]]
+name = "7"
+device = "MUX"
+channel = 7
+on_press = {command = "sim/transponder/transponder_digit_7"}
+
+[[inputs]]
+name = "CLR"
+device = "MUX"
+channel = 8
+on_press = {command = "sim/transponder/transponder_CLR"}
+
+# VFR: 7000 (1200 in the US)
+[[inputs]]
+name = "VFR"
+device = "MUX"
+channel = 9
+on_press = {dataref = "sim/cockpit2/radios/actuators/transponder_code", value = "7000"}
+
+[[inputs]]
+name = "IDT"
+device = "MUX"
+channel = 10
+on_press = {command = "sim/transponder/transponder_ident"}
+
+[[inputs]]
+name = "OFF"
+device = "MUX"
+channel = 11
+on_press = {command = "sim/transponder/transponder_off"}
+
+[[inputs]]
+name = "SBY"
+device = "MUX"
+channel = 12
+on_press = {command = "sim/transponder/transponder_standby"}
+
+[[inputs]]
+name = "TST"
+device = "MUX"
+channel = 13
+on_press = {command = "sim/transponder/transponder_test"}
+
+[[inputs]]
+name = "ON"
+device = "MUX"
+channel = 14
+on_press = {command = "sim/transponder/transponder_on"}
+
+[[inputs]]
+name = "ALT"
+device = "MUX"
+channel = 15
+on_press = {command = "sim/transponder/transponder_alt"}

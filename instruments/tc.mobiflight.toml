@@ -1,0 +1,24 @@
+# Turn coordinator: MobiFlight board and configs (tc.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The values are in steps.
+board = "TC"
+
+[devices]
+PLANE = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+BALL = {type = "Stepper", pins = ["D7", "D8", "D9", "D10"], home = "D11"}
+
+# Offsets after homing: wings level, the ball between the wires
+[[outputs]]
+name = "Airplane"
+device = "PLANE"
+dataref = "sim/cockpit2/gauges/indicators/turn_rate_roll_deg_pilot"
+transform = "$*2038/360+0"
+test = 20
+
+# 10190 steps a turn (5 motor turns), limited to the tube's ends (slot_a)
+[[outputs]]
+name = "Ball"
+device = "BALL"
+dataref = "sim/cockpit2/gauges/indicators/slip_deg"
+output_rev = 10190
+transform = "Max(-32,Min(32,$))*10190/360+0"
+test = 10

@@ -1,0 +1,39 @@
+# Ignition: MobiFlight board and configs (README.md, Wiring and In
+# X-Plane; mobiflight/mobiflight.py makes the files). A position sets the
+# key on press; START goes through ignition.lua's dataref (start X-Plane,
+# or reload the Lua scripts, before connecting MobiFlight).
+board = "Ignition"
+
+[devices]
+OFF = {type = "Button", pin = "D2"}
+R = {type = "Button", pin = "D3"}
+L = {type = "Button", pin = "D4"}
+BOTH = {type = "Button", pin = "D5"}
+START = {type = "Button", pin = "D6"}
+
+# VERIFY the key values with DataRefTool: 0 OFF, 3 BOTH; which of 1 and 2 is L
+[[inputs]]
+name = "OFF"
+device = "OFF"
+on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "0"}
+
+[[inputs]]
+name = "R"
+device = "R"
+on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "1"}
+
+[[inputs]]
+name = "L"
+device = "L"
+on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "2"}
+
+[[inputs]]
+name = "BOTH"
+device = "BOTH"
+on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "3"}
+
+[[inputs]]
+name = "START"
+device = "START"
+on_press = {dataref = "cessna172/ignition/start", value = "1"}
+on_release = {dataref = "cessna172/ignition/start", value = "0"}

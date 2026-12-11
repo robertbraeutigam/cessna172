@@ -1,0 +1,31 @@
+# Fuel selector: MobiFlight board and configs (README.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). A position sets the selector
+# on press; between positions the sim keeps the last one.
+board = "Fuel selector"
+
+[devices]
+LEFT = {type = "Button", pin = "D2"}
+BOTH = {type = "Button", pin = "D3"}
+RIGHT = {type = "Button", pin = "D4"}
+OFF = {type = "Button", pin = "D5"}
+
+# VERIFY with DataRefTool: 0 none, 1 left, 2 center, 3 right, 4 all
+[[inputs]]
+name = "LEFT"
+device = "LEFT"
+on_press = {dataref = "sim/cockpit2/fuel/fuel_tank_selector", value = "1"}
+
+[[inputs]]
+name = "BOTH"
+device = "BOTH"
+on_press = {dataref = "sim/cockpit2/fuel/fuel_tank_selector", value = "4"}
+
+[[inputs]]
+name = "RIGHT"
+device = "RIGHT"
+on_press = {dataref = "sim/cockpit2/fuel/fuel_tank_selector", value = "3"}
+
+[[inputs]]
+name = "OFF"
+device = "OFF"
+on_press = {dataref = "sim/cockpit2/fuel/fuel_tank_selector", value = "0"}

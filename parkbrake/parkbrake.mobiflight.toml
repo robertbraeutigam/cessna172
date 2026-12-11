@@ -1,0 +1,14 @@
+# Parking brake: MobiFlight board and configs (README.md, MobiFlight;
+# mobiflight/mobiflight.py makes the files). The hall sensor pulls D2 low
+# while the brake is set.
+board = "Parking brake"
+
+[devices]
+BRAKE = {type = "Button", pin = "D2"}
+
+# VERIFY with DataRefTool that the X-Plane 172 moves its handle with it
+[[inputs]]
+name = "Parking brake"
+device = "BRAKE"
+on_press = {dataref = "sim/cockpit2/controls/parking_brake_ratio", value = "1"}
+on_release = {dataref = "sim/cockpit2/controls/parking_brake_ratio", value = "0"}

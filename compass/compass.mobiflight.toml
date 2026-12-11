@@ -1,0 +1,19 @@
+# Magnetic compass: MobiFlight board and configs (README.md, Wiring and
+# MobiFlight; mobiflight/mobiflight.py makes the files).
+board = "Compass"
+
+[devices]
+CARD = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}
+
+# Degrees in, 2038 steps a turn, compass mode (the short way round).
+# N offset: with the value at 0, read the card under the lubber line, r
+# degrees, and make the transform ($+360-r)%360 (direction reversed:
+# (720-$-r)%360). r = 0 until measured.
+[[outputs]]
+name = "Card"
+device = "CARD"
+dataref = "sim/cockpit2/gauges/indicators/compass_heading_deg_mag"
+input_rev = 360
+compass = true
+transform = "($+360-0)%360"
+test = 90
