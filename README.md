@@ -163,9 +163,8 @@ ignores: copy `mobiflight/local.example.toml` (every board and setting
 with its default, commented out) and set what differs, a table per
 board: `enabled` (the boards you have built), `serial` (the Nano's, so
 the project binds to it at once; `python3 mobiflight/mobiflight.py
---serials <a project the Connector saved>` prints them), `name` (the
-Nano's, if not the board's) and the spec's calibration settings, such as
-the [compass](compass/README.md#mobiflight)'s N `offset`. After a `git
+--serials <a project the Connector saved>` prints them) and the spec's
+calibration settings, such as the [compass](compass/README.md#mobiflight)'s N `offset`. After a `git
 pull`, run `make mobiflight` and import the project again: changes and
 your values both come through.
 

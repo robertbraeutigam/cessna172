@@ -5,7 +5,6 @@
 # enabled  false leaves the board out (no .mfmc, nothing in the project)
 # serial   the Nano's serial, so the project binds to it straight away
 #          (mobiflight.py --serials <a project the Connector saved>)
-# name     the Nano's name in the Connector, if not the board's
 # the rest are the spec's [settings] (see the spec's comments)
 
 # compass/compass.mobiflight.toml

@@ -33,7 +33,6 @@ default, all commented out) is merged over the specs, a table per board:
     serial = "SN-FDG-26C"           # the Nano's serial: the project binds
                                     # to it straight away (--serials reads
                                     # them from a project the Connector saved)
-    name = "Compass"                # the Nano's name, if not the board's
     offset = 14                     # a setting of the spec (below)
 
 Checks: pins exist on the Nano and are used once, A6/A7 only as analog
@@ -116,7 +115,7 @@ RESERVED = set(".:;,#/|")
 STEPS = 2038          # a 28BYJ-48 turn in full steps (63.68:1 gearbox)
 FULL_STEP_PROFILE = 0  # the Connector's "28BYJ - Full-step mode (classic)"
 SPEED, ACCELERATION = 467, 800   # that profile's (UI/Panels/Device/MFStepperPanel.cs)
-LOCAL_KEYS = {"enabled", "serial", "name"}   # a local.toml table's own keys
+LOCAL_KEYS = {"enabled", "serial"}   # a local.toml table's own keys
 LOCAL = ROOT / "mobiflight" / "local.toml"
 EXAMPLE = ROOT / "mobiflight" / "local.example.toml"
 
@@ -295,7 +294,7 @@ def modifiers(o):
 def controller(spec):
     # Without a serial bound by name: the Connector binds it to the one
     # Nano of that name
-    board = spec["name"]
+    board = spec["board"]
     slug = re.sub(r"[^a-z0-9]+", "", board.lower())[:8]
     return {"Name": board, "Serial": spec.get("serial") or f"SN-{slug}"}
 
@@ -442,7 +441,6 @@ def load(path, local):
         settings = defaults | {k: v for k, v in mine.items() if k not in LOCAL_KEYS}
         s = subst(spec, unit | settings)
         s["board"] = board
-        s["name"] = mine.get("name", board)
         s["enabled"] = mine.get("enabled", enabled)
         if "serial" in mine:
             s["serial"] = mine["serial"]
@@ -470,7 +468,7 @@ def build(local):
                     raise SpecError(f"board {board} twice")
                 boards.add(board)
                 devices = spec.get("devices", {})
-                xml, size = board_devices(spec["name"], devices)
+                xml, size = board_devices(board, devices)
                 names = [o["name"] for o in spec.get("outputs", [])]
                 if len(set(names)) != len(names):
                     raise SpecError(f"{board}: two outputs of the same name")
@@ -487,7 +485,7 @@ def build(local):
                        f"{len(spec.get('inputs', []))} inputs, {len(spec.get('outputs', []))} outputs"
                        + (", serial " + spec["serial"] if "serial" in spec else ""))
             print(summary)
-            result.append((spec["name"], xml, {"Label": board, "FileName": None, "ReferenceOnly": False,
+            result.append((board, xml, {"Label": board, "FileName": None, "ReferenceOnly": False,
                                                "EmbedContent": True, "ConfigItems": items}))
     unknown = set(local) - known
     if unknown:
@@ -517,7 +515,6 @@ def example():
              "# enabled  false leaves the board out (no .mfmc, nothing in the project)",
              "# serial   the Nano's serial, so the project binds to it straight away",
              "#          (mobiflight.py --serials <a project the Connector saved>)",
-             "# name     the Nano's name in the Connector, if not the board's",
              "# the rest are the spec's [settings] (see the spec's comments)"]
     for path in sorted(ROOT.glob("*/*.mobiflight.toml")):
         for spec, defaults, enabled in load(path, {}):
@@ -543,8 +540,8 @@ def serials(path):
             out += [table(name), f"serial = {json.dumps(serial)}", ""]
         else:
             out += [f"# The Nano \"{name}\" (configs {', '.join(configs)}) is no board of the",
-                    "# specs: put it under its board's table, with its name:",
-                    f"# [<board>]", f"# serial = {json.dumps(serial)}", f"# name = {json.dumps(name)}", ""]
+                    "# specs: rename it to its board's name and put this under its table:",
+                    f"# serial = {json.dumps(serial)}", ""]
     return "\n".join(out)
 
 
