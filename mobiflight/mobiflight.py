@@ -22,8 +22,8 @@ input and output configs (the page's datarefs and commands). From them:
   (Extras > Controller Bindings shows it).
 
 The formats are the Connector's own (MobiFlight 11): an .mfmc is the
-board's XML (Firmware/Config.cs), the project is in its JSON schema 0.9
-(the last released one; newer Connectors migrate it on opening).
+board's XML (Firmware/Config.cs), the project is in its JSON schema
+0.11 (Base/Project.cs's SchemaVersion, what the Connector saves).
 Your own cockpit: mobiflight/local.toml (not committed; copy
 local.example.toml, which lists every board and setting with its
 default, all commented out) is merged over the specs, a table per board:
@@ -317,22 +317,20 @@ def input_items(board, spec, devices, outputs_by_name):
                           "LongReleaseDelay": 350, "HoldDelay": i.get("hold_delay", 350),
                           "RepeatDelay": i.get("repeat_delay", 0)}
         if t == "Button":
-            item |= {"button": button(), "Device": {"Type": "Button", "Name": dname},
-                     "DeviceType": "Button", "DeviceName": dname}
+            item |= {"button": button(), "Device": {"Type": "Button", "Name": dname}}
         elif t == "InputMultiplexer":
             ch = i["channel"]
             if not 0 <= ch < 16:
                 raise SpecError(f"{where}: a channel is 0..15")
-            item |= {"inputMultiplexer": {"DataPin": ch} | button(),
-                     "DeviceType": "InputMultiplexer", "DeviceName": dname}
+            # a channel is a button "<multiplexer>:<channel>" (schema 0.10)
+            item |= {"button": button(), "Device": {"Type": "Button", "Name": f"{dname}:{ch}"}}
         elif t == "Encoder":
             item |= {"encoder": {"onLeft": action(i.get("on_left"), where), "onLeftFast": None,
                                  "onRight": action(i.get("on_right"), where), "onRightFast": None},
-                     "Device": {"Type": "Encoder", "Name": dname}, "DeviceType": "Encoder", "DeviceName": dname}
+                     "Device": {"Type": "Encoder", "Name": dname}}
         elif t == "AnalogInput":
             item |= {"analog": {"onChange": action(i.get("on_change"), where)},
-                     "Device": {"Type": "AnalogInput", "Name": dname}, "DeviceType": "AnalogInput",
-                     "DeviceName": dname}
+                     "Device": {"Type": "AnalogInput", "Name": dname}}
         else:
             raise SpecError(f"{where}: {dname} is an output")
         items.append(item)
@@ -377,7 +375,7 @@ def output_device(o, devices, where):
         # The firmware writes the value's first character to the highest
         # DIG line of the mask; these boards show DIG0 leftmost, so the
         # digits are mirrored and the Connector reverses them back.
-        return {"DisplayLedAddress": dname, "DisplayLedConnector": o["module"], "DisplayLedModuleSize": 8,
+        return {"DisplayLedAddress": f"{dname}:{o['module']}", "DisplayLedModuleSize": 8,
                 "DisplayLedPadding": False, "DisplayLedPaddingChar": "0",
                 "DisplayLedDigits": [str(7 - g) for g in o["digits"]],
                 "DisplayLedDecimalPoints": [str(7 - g) for g in o.get("points", [])],
@@ -402,10 +400,7 @@ def output_items(board, spec, devices, outputs_by_name):
                                                 "Float64": float(test), "String": None}}
         if "device" in o:
             dev = output_device(o, devices, where)
-            dname = o["device"]
-            item |= {"Device": dev, "DeviceType": dev["Type"], "DeviceName": dname, "Controller": controller(spec)}
-        else:
-            item |= {"DeviceType": "-", "DeviceName": ""}
+            item |= {"Device": dev, "Controller": controller(spec)}
         item |= {"GUID": outputs_by_name[o["name"]], "Active": o.get("active", True), "Name": o["name"],
                  "Type": "OutputConfigItem", "Preconditions": preconditions(o, outputs_by_name, where),
                  "Modifiers": modifiers(o), "ConfigRefs": refs(o, outputs_by_name, where)}
@@ -494,8 +489,8 @@ def build(local):
 
 
 def project(config_files):
-    return {"Name": "Cessna 172N home cockpit", "Sim": "xplane", "Aircraft": [],
-            "Features": {"FSUIPC": False, "ProSim": False}, "ConfigFiles": config_files, "_version": "0.9"}
+    return {"Name": "Cessna 172N home cockpit", "Sim": "xplane", "Aircraft": [{"Name": "Generic", "Vendor": "Laminar Research"}],
+            "Features": {"FSUIPC": False, "ProSim": False}, "ConfigFiles": config_files, "_version": "0.11"}
 
 
 def table(board):
