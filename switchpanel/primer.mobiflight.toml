@@ -1,6 +1,7 @@
 # Primer: MobiFlight board and configs (primer.md, Wiring and In X-Plane;
 # mobiflight/mobiflight.py makes the files).
 board = "Primer"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 PRIMER = {type = "AnalogInput", pin = "A0"}

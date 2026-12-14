@@ -1,6 +1,7 @@
 # Attitude indicator: MobiFlight board and configs (ai.md, MobiFlight;
 # mobiflight/mobiflight.py makes the files). The values are in steps.
 board = "AI"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 ROLL = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}

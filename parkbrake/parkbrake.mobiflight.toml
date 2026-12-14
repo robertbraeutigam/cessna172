@@ -2,6 +2,7 @@
 # mobiflight/mobiflight.py makes the files). The hall sensor pulls D2 low
 # while the brake is set.
 board = "Parking brake"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 BRAKE = {type = "Button", pin = "D2"}

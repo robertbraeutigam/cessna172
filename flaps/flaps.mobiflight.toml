@@ -3,6 +3,7 @@
 # through the build's lever_table, the indicator through indicator_table:
 # put your measured readings in (the page's tables are the design's).
 board = "Flaps"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 LEVER = {type = "AnalogInput", pin = "A0"}

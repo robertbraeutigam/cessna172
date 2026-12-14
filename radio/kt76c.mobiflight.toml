@@ -1,6 +1,7 @@
 # KT 76C transponder: MobiFlight board and configs (kt76c.md, Wiring and
 # In X-Plane; mobiflight/mobiflight.py makes the files).
 board = "KT 76C"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 MUX = {type = "InputMultiplexer", data = "D2", select = ["D6", "D5", "D4", "D3"]}   # S0..S3

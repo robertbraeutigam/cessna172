@@ -1,0 +1,125 @@
+# Your cockpit's own values: copy this file to local.toml (not
+# committed) and uncomment what differs; make mobiflight merges it
+# over the specs. Made by mobiflight.py --example from the specs.
+#
+# enabled  false leaves the board out (no .mfmc, nothing in the project)
+# serial   the Nano's serial, so the project binds to it straight away
+#          (mobiflight.py --serials <a project the Connector saved>)
+# name     the Nano's name in the Connector, if not the board's
+# the rest are the spec's [settings] (see the spec's comments)
+
+# compass/compass.mobiflight.toml
+# [Compass]
+# enabled = true
+# serial = "SN-..."
+# offset = 0
+
+# flaps/flaps.mobiflight.toml
+# [Flaps]
+# enabled = false
+# serial = "SN-..."
+
+# fuelselector/fuelselector.mobiflight.toml
+# ["Fuel selector"]
+# enabled = false
+# serial = "SN-..."
+
+# ignition/ignition.mobiflight.toml
+# [Ignition]
+# enabled = true
+# serial = "SN-..."
+
+# instruments/ai.mobiflight.toml
+# [AI]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/alt.mobiflight.toml
+# [Altimeter]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/asi.mobiflight.toml
+# [ASI]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/cdi.mobiflight.toml
+# ["CDI 1"]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/cdi.mobiflight.toml
+# ["CDI 2"]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/hi.mobiflight.toml
+# [HI]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/rpm.mobiflight.toml
+# [RPM]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/tc.mobiflight.toml
+# [TC]
+# enabled = false
+# serial = "SN-..."
+
+# instruments/vsi.mobiflight.toml
+# [VSI]
+# enabled = false
+# serial = "SN-..."
+
+# parkbrake/parkbrake.mobiflight.toml
+# ["Parking brake"]
+# enabled = false
+# serial = "SN-..."
+
+# pedestal/pedestal.mobiflight.toml
+# [Pedestal]
+# enabled = false
+# serial = "SN-..."
+
+# radio/kma26.mobiflight.toml
+# ["KMA 26"]
+# enabled = false
+# serial = "SN-..."
+
+# radio/kt76c.mobiflight.toml
+# ["KT 76C"]
+# enabled = false
+# serial = "SN-..."
+
+# radio/kx155.mobiflight.toml
+# [COM1]
+# enabled = false
+# serial = "SN-..."
+
+# radio/kx155.mobiflight.toml
+# [COM2]
+# enabled = false
+# serial = "SN-..."
+
+# switchpanel/primer.mobiflight.toml
+# [Primer]
+# enabled = false
+# serial = "SN-..."
+
+# switchpanel/switches.mobiflight.toml
+# ["Switch panel"]
+# enabled = false
+# serial = "SN-..."
+
+# throttle/throttle_box.mobiflight.toml
+# [Throttle]
+# enabled = false
+# serial = "SN-..."
+
+# yoke/yoke.mobiflight.toml
+# [Yoke]
+# enabled = false
+# serial = "SN-..."

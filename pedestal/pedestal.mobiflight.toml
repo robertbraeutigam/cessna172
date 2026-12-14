@@ -1,6 +1,7 @@
 # Pedestal: MobiFlight board and configs (README.md, MobiFlight;
 # mobiflight/mobiflight.py makes the files).
 board = "Pedestal"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 # GUESS encoder_type 0 (one detent a cycle, detent at 11, as most EC11s);

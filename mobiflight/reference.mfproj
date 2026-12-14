@@ -1,0 +1,195 @@
+{
+  "Name": "Cessna 172 Home Cockpit",
+  "ConfigFiles": [
+    {
+      "Label": "New file",
+      "ReferenceOnly": false,
+      "EmbedContent": true,
+      "ConfigItems": [
+        {
+          "button": {
+            "onPress": {
+              "InputType": "Command",
+              "Path": "sim/magnetos/magnetos_off",
+              "Expression": "0",
+              "Type": "XplaneInputAction"
+            },
+            "LongReleaseDelay": 350,
+            "HoldDelay": 350,
+            "RepeatDelay": 0
+          },
+          "Device": {
+            "Type": "Button",
+            "Name": "IgnOff"
+          },
+          "GUID": "09a1bae3-ccd9-4dc1-9d7f-d7a3e74e03c2",
+          "Active": true,
+          "Name": "Ignition Off",
+          "Type": "InputConfigItem",
+          "Controller": {
+            "Name": "Switch",
+            "Serial": "SN-118-F46"
+          }
+        },
+        {
+          "button": {
+            "onPress": {
+              "InputType": "Command",
+              "Path": "sim/magnetos/magnetos_right_1",
+              "Expression": "1",
+              "Type": "XplaneInputAction"
+            },
+            "LongReleaseDelay": 350,
+            "HoldDelay": 350,
+            "RepeatDelay": 0
+          },
+          "Device": {
+            "Type": "Button",
+            "Name": "MagR"
+          },
+          "GUID": "9ebf47a7-701d-4363-9fa2-257288a84339",
+          "Active": true,
+          "Name": "Magnetos Left",
+          "Type": "InputConfigItem",
+          "Controller": {
+            "Name": "Switch",
+            "Serial": "SN-118-F46"
+          }
+        },
+        {
+          "button": {
+            "onPress": {
+              "InputType": "Command",
+              "Path": "sim/magnetos/magnetos_left_1",
+              "Expression": "2",
+              "Type": "XplaneInputAction"
+            },
+            "LongReleaseDelay": 350,
+            "HoldDelay": 350,
+            "RepeatDelay": 0
+          },
+          "Device": {
+            "Type": "Button",
+            "Name": "MagL"
+          },
+          "GUID": "b7f5da25-7f71-4f1d-969c-146f81c0b0e0",
+          "Active": true,
+          "Name": "Magnetos Right",
+          "Type": "InputConfigItem",
+          "Controller": {
+            "Name": "Switch",
+            "Serial": "SN-118-F46"
+          }
+        },
+        {
+          "button": {
+            "onPress": {
+              "InputType": "Command",
+              "Path": "sim/magnetos/magnetos_both_1",
+              "Expression": "3",
+              "Type": "XplaneInputAction"
+            },
+            "LongReleaseDelay": 350,
+            "HoldDelay": 350,
+            "RepeatDelay": 0
+          },
+          "Device": {
+            "Type": "Button",
+            "Name": "MagBoth"
+          },
+          "GUID": "94813d35-9a2b-4edb-8f83-14b4dd559414",
+          "Active": true,
+          "Name": "Magnetos Both",
+          "Type": "InputConfigItem",
+          "Controller": {
+            "Name": "Switch",
+            "Serial": "SN-118-F46"
+          }
+        },
+        {
+          "button": {
+            "onPress": {
+              "InputType": "DataRef",
+              "Path": "cessna172/ignition/start",
+              "Expression": "1",
+              "Type": "XplaneInputAction"
+            },
+            "onRelease": {
+              "InputType": "DataRef",
+              "Path": "cessna172/ignition/start",
+              "Expression": "0",
+              "Type": "XplaneInputAction"
+            },
+            "LongReleaseDelay": 350,
+            "HoldDelay": 350,
+            "RepeatDelay": 0
+          },
+          "Device": {
+            "Type": "Button",
+            "Name": "IgnStart"
+          },
+          "GUID": "25c561c3-69ce-4339-94b9-c22e0c0f4709",
+          "Active": true,
+          "Name": "Ignition Start",
+          "Type": "InputConfigItem",
+          "Controller": {
+            "Name": "Switch",
+            "Serial": "SN-118-F46"
+          }
+        },
+        {
+          "Source": {
+            "XplaneDataRef": {
+              "Path": "sim/cockpit2/gauges/indicators/compass_heading_deg_mag"
+            },
+            "Type": "XplaneSource"
+          },
+          "TestValue": {
+            "type": 0,
+            "Float64": 0.0
+          },
+          "Device": {
+            "Name": "Stepper",
+            "Address": "Stepper",
+            "InputRev": 360,
+            "TestValue": 500,
+            "OutputRev": 2038,
+            "CompassMode": true,
+            "Acceleration": 800,
+            "Speed": 467,
+            "Type": "Stepper"
+          },
+          "GUID": "5628dc4e-6ee0-4dbb-b8f8-a2d26746118a",
+          "Active": true,
+          "Name": "Compass",
+          "Type": "OutputConfigItem",
+          "Controller": {
+            "Name": "Compass",
+            "Serial": "SN-FDG-26C"
+          },
+          "Modifiers": {
+            "Items": [
+              {
+                "Type": "Transformation",
+                "Expression": "(720-$-14)%360",
+                "Active": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "Sim": "xplane",
+  "Aircraft": [
+    {
+      "Name": "Generic",
+      "Vendor": "Laminar Research"
+    }
+  ],
+  "Features": {
+    "FSUIPC": false,
+    "ProSim": false
+  },
+  "_version": "0.11"
+}

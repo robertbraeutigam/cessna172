@@ -2,6 +2,7 @@
 # MobiFlight; mobiflight/mobiflight.py makes the files). Every switch is a
 # Button on its pin (internal pull-up): ON sets its dataref to 1, OFF to 0.
 board = "Switch panel"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 ALT = {type = "Button", pin = "D2"}

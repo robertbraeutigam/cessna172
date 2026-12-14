@@ -2,6 +2,7 @@
 # mobiflight/mobiflight.py makes the files). A position sets the selector
 # on press; between positions the sim keeps the last one.
 board = "Fuel selector"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 LEFT = {type = "Button", pin = "D2"}

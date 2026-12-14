@@ -1,6 +1,7 @@
 # Altimeter: MobiFlight board and configs (alt.md, MobiFlight;
 # mobiflight/mobiflight.py makes the files). The values are in steps.
 board = "Altimeter"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 FT100 = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}

@@ -2,6 +2,7 @@
 # MobiFlight; mobiflight/mobiflight.py makes the files). Every pot reads
 # 0..1023, scaled to 0..1 (if one reads backwards: 1-@/1023).
 board = "Throttle"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 THR = {type = "AnalogInput", pin = "A0"}

@@ -2,6 +2,7 @@
 # Assembly; mobiflight/mobiflight.py makes the files). A diagonal of a
 # hat is two of its directions at once.
 board = "Yoke"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 PTT = {type = "Button", pin = "D2"}
