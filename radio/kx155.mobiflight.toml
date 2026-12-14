@@ -2,6 +2,7 @@
 # X-Plane; mobiflight/mobiflight.py makes the files). One spec, two
 # Nanos: the second unit is the same with com2/nav2 ({n}).
 units = [{board = "COM1", n = "1"}, {board = "COM2", n = "2"}]
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 # 4 MAX7219s chained: COM USE, COM STBY, NAV USE, NAV STBY (modules 1..4);

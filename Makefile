@@ -17,7 +17,8 @@ colorschemes:
 	@$(MAKE) --no-print-directory -C $(firstword $(COMPONENTS)) colorschemes
 
 # The MobiFlight files (board configs and the cockpit's project) from the
-# components' *.mobiflight.toml, into mobiflight/target/
+# components' *.mobiflight.toml and mobiflight/local.toml, into
+# mobiflight/target/
 mobiflight:
 	@python3 mobiflight/mobiflight.py
 

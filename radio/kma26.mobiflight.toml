@@ -2,6 +2,7 @@
 # In X-Plane; mobiflight/mobiflight.py makes the files). Short device
 # names: the Nano has little memory for its configuration.
 board = "KMA 26"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 MUX = {type = "InputMultiplexer", data = "D2", select = ["D6", "D5", "D4", "D3"]}   # S0..S3

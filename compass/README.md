@@ -238,8 +238,9 @@ as they change between versions.
   count: home, turn it 10 times, see how far it is off.
 - **Direction**: as the heading grows, the card turns counterclockwise
   seen from above (the numbers under the lubber line grow, E moves in from
-  the left). If it turns the wrong way, use the output's transform
-  (`360-$`) or give it the pins the other way round (D5..D2).
+  the left). The motor turns it the other way round, so the output's
+  transform reverses it (`720-$`); if yours still turns the wrong way,
+  give it the pins the other way round (D5..D2).
 - **Pin order**: if the motor only hums or shakes, swap the middle pins
   (IN2 and IN3) in the stepper's settings.
 - **Coils on**: the stepper's coils cannot be switched off at rest, so
@@ -249,10 +250,11 @@ as they change between versions.
   set its direction first, then the offset. With the output's value at 0
   (the Connector's test value, or the airplane heading north), read the
   card under the lubber line, say `r` degrees (N = 0, 3 = 30, ... 33 =
-  330; between ticks as well as you can). Then make the transform
-  `($+360-r)%360` (for `r` = 40: `($+320)%360`; with the direction
-  reversed, `(720-$-r)%360`) and check N again. The `%360` keeps the value
-  in 0..359 for the compass mode. The sensor trips at the same place at
+  330; between ticks as well as you can). The transform is
+  `(720-$-r)%360`: put `offset = r` under `[Compass]` in
+  `mobiflight/local.toml` (see [Connections](../README.md#connections)),
+  run `make mobiflight`, import the project again and check N. The `%360`
+  keeps the value in 0..359 for the compass mode. The sensor trips at the same place at
   every start, so the offset holds; it changes only if the drum is pulled
   off and pressed on again, or the magnet moves.
 

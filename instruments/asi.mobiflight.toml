@@ -1,6 +1,7 @@
 # Airspeed indicator: MobiFlight board and configs (asi.md, MobiFlight;
 # mobiflight/mobiflight.py makes the files). The value is in steps.
 board = "ASI"
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 NEEDLE = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}

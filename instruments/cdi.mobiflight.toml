@@ -2,6 +2,7 @@
 # MobiFlight; mobiflight/mobiflight.py makes the files). One spec, two
 # Nanos: NAV 1 and NAV 2 ({n} in the datarefs).
 units = [{board = "CDI 1", n = "1"}, {board = "CDI 2", n = "2"}]
+enabled = false   # not built yet (local.toml can enable it)
 
 [devices]
 NEEDLE = {type = "Stepper", pins = ["D2", "D3", "D4", "D5"], home = "D6"}

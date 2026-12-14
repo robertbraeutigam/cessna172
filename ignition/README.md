@@ -216,13 +216,11 @@ In the MobiFlight Connector (the ignition's Nano, D2..D6, see
 
 | Input | On press | On release |
 |-------|----------|------------|
-| OFF, R, L, BOTH | `sim/cockpit2/engine/actuators/ignition_key[0]` = the position | nothing |
+| OFF, R, L, BOTH | command `sim/magnetos/magnetos_off`, `magnetos_right_1`, `magnetos_left_1`, `magnetos_both_1` | nothing |
 | START | `cessna172/ignition/start` = 1 | `cessna172/ignition/start` = 0 |
 
 Releasing START springs the key back to BOTH, whose sensor sets the key
-position again. **VERIFY** the key values (0 is OFF, 3 is BOTH; check
-which of 1 and 2 is L) with DataRefTool while turning the key in the
-virtual cockpit. Start X-Plane (or reload the Lua scripts) before
+position again. Start X-Plane (or reload the Lua scripts) before
 connecting MobiFlight, the START dataref only exists once the script has
 run. If MobiFlight disconnects in START, the starter keeps cranking until
 the key is turned in the cockpit or the scripts are reloaded.

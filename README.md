@@ -155,7 +155,18 @@ writes each Nano's board configuration, `mobiflight/target/<name>.mfmc`
 and upload it), and the cockpit's project, `cessna172.mfproj`, with a
 config file per Nano, bound to the Nanos by their names. Values marked
 GUESS or VERIFY in a spec are to be checked in DataRefTool and on the
-bench.
+bench. A board not built yet is `enabled = false` in its spec and left
+out.
+
+Your own cockpit's values go in `mobiflight/local.toml`, which git
+ignores: copy `mobiflight/local.example.toml` (every board and setting
+with its default, commented out) and set what differs, a table per
+board: `enabled` (the boards you have built), `serial` (the Nano's, so
+the project binds to it at once; `python3 mobiflight/mobiflight.py
+--serials <a project the Connector saved>` prints them) and the spec's
+calibration settings, such as the [compass](compass/README.md#mobiflight)'s N `offset`. After a `git
+pull`, run `make mobiflight` and import the project again: changes and
+your values both come through.
 
 ## Powered USB hub
 

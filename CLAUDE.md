@@ -67,7 +67,10 @@ Directories:
   (`cessna172.mfproj`) from the `<dir>/<file>.mobiflight.toml` next to
   each page (`make mobiflight`, into `mobiflight/target/`). A spec is
   the page's wiring table and MobiFlight setup: keep them in sync; a new
-  Nano gets one.
+  Nano gets one (`enabled = false` until built). Per-unit calibration is
+  a spec's `[settings]`, overridden in the gitignored `local.toml`;
+  `mobiflight.py --example` rewrites `local.example.toml` (the build fails
+  while it is stale).
 - `slicer/` — not a component: `project.py` makes the slicer projects,
   `template.3mf` (a project saved in Anycubic Slicer Next) gives their
   printer, process and filament settings (a filament of each material).

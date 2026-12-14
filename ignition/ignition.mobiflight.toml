@@ -11,26 +11,27 @@ L = {type = "Button", pin = "D4"}
 BOTH = {type = "Button", pin = "D5"}
 START = {type = "Button", pin = "D6"}
 
-# VERIFY the key values with DataRefTool: 0 OFF, 3 BOTH; which of 1 and 2 is L
+# The magneto commands set the key; their value is not used (the
+# Connector keeps it as the expression)
 [[inputs]]
 name = "OFF"
 device = "OFF"
-on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "0"}
+on_press = {command = "sim/magnetos/magnetos_off", value = "0"}
 
 [[inputs]]
 name = "R"
 device = "R"
-on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "1"}
+on_press = {command = "sim/magnetos/magnetos_right_1", value = "1"}
 
 [[inputs]]
 name = "L"
 device = "L"
-on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "2"}
+on_press = {command = "sim/magnetos/magnetos_left_1", value = "2"}
 
 [[inputs]]
 name = "BOTH"
 device = "BOTH"
-on_press = {dataref = "sim/cockpit2/engine/actuators/ignition_key[0]", value = "3"}
+on_press = {command = "sim/magnetos/magnetos_both_1", value = "3"}
 
 [[inputs]]
 name = "START"

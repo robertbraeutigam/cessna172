@@ -2,6 +2,10 @@
 """Makes the MobiFlight files of the cockpit from each component's spec.
 
     mobiflight.py [<out dir>]        (default: mobiflight/target)
+    mobiflight.py --example          rewrites mobiflight/local.example.toml
+    mobiflight.py --serials <saved .mfproj>
+                                     prints the boards' serials in it as
+                                     local.toml tables
 
 Every Arduino Nano running MobiFlight has a spec next to its page,
 <component>/<file>.mobiflight.toml: the board (its name in the
@@ -20,6 +24,17 @@ input and output configs (the page's datarefs and commands). From them:
 The formats are the Connector's own (MobiFlight 11): an .mfmc is the
 board's XML (Firmware/Config.cs), the project is in its JSON schema 0.9
 (the last released one; newer Connectors migrate it on opening).
+Your own cockpit: mobiflight/local.toml (not committed; copy
+local.example.toml, which lists every board and setting with its
+default, all commented out) is merged over the specs, a table per board:
+
+    [Compass]
+    enabled = true                  # false: no .mfmc, not in the project
+    serial = "SN-FDG-26C"           # the Nano's serial: the project binds
+                                    # to it straight away (--serials reads
+                                    # them from a project the Connector saved)
+    offset = 14                     # a setting of the spec (below)
+
 Checks: pins exist on the Nano and are used once, A6/A7 only as analog
 inputs, D13 never as an input, device names (16 characters, no
 .:;,#/|), the Nano's device limits and the size of its EEPROM config
@@ -30,6 +45,11 @@ A spec (TOML):
     board = "Throttle"              # the Nano's name in the Connector
     # units = [{board = "COM1", n = "1"}, ...]   one spec, several Nanos:
     #                               every "{n}" in a string becomes n
+    enabled = false                 # not built yet (default true)
+
+    [settings]                      # per-unit calibration, local.toml's
+    offset = 0                      # to change: every "{offset}" in a
+                                    # string becomes the value
 
     [devices]                       # name = {type, pins}, names <= 16
     THR = {type = "AnalogInput", pin = "A0"}          # sensitivity = 5
@@ -47,7 +67,7 @@ A spec (TOML):
     device = "THR"
     on_change = {dataref = "sim/...", value = "@/1023"}   # @ is the input's value
     # on_press, on_release, on_hold (Button, MUX), on_left, on_right (Encoder):
-    # {dataref, value} | {command} | {variable, value}  ($ is the current value)
+    # {dataref, value} | {command, value} | {variable, value}  ($ is the current value)
     # hold_delay, repeat_delay (ms) for on_hold; preconditions as below
 
     [[outputs]]
@@ -56,7 +76,8 @@ A spec (TOML):
     dataref = "sim/..."             # or variable = "NAME"
     transform = "$*2"               # and/or interpolation = [[x, y], ...],
     # modifiers = [{padding = {length = 4}}, {transform = ...}] in order
-    # Stepper: input_rev, output_rev (default: steps = value), compass = true
+    # Stepper: input_rev, output_rev (default: steps = value), compass = true,
+    #   speed, acceleration (default: the full-step profile's 467, 800)
     # Servo: min = 0, max = 180 (the value is the angle)
     # LedModule: module (1..), digits (the MAX7219's DIG lines, DIG0 the
     #   leftmost shown), points (DIG lines with the decimal point); pad
@@ -66,7 +87,8 @@ A spec (TOML):
     # refs = [{output = "Heading", placeholder = "#"}]
     # preconditions = [{output = "Power", op = "=", value = "1"}]
     #   (or {variable = "X", ...}); several are and-ed
-    # test = 1                      # the Connector's test value
+    # test = 1                      # the Connector's test value (an integer
+    #                                 is tested as one, a float as a float)
 
 Only the standard library.
 """
@@ -92,6 +114,10 @@ MODULE_TYPE = "MobiFlight Nano"
 RESERVED = set(".:;,#/|")
 STEPS = 2038          # a 28BYJ-48 turn in full steps (63.68:1 gearbox)
 FULL_STEP_PROFILE = 0  # the Connector's "28BYJ - Full-step mode (classic)"
+SPEED, ACCELERATION = 467, 800   # that profile's (UI/Panels/Device/MFStepperPanel.cs)
+LOCAL_KEYS = {"enabled", "serial"}   # a local.toml table's own keys
+LOCAL = ROOT / "mobiflight" / "local.toml"
+EXAMPLE = ROOT / "mobiflight" / "local.example.toml"
 
 
 class SpecError(Exception):
@@ -217,7 +243,8 @@ def action(a, where):
     if a is None:
         return None
     if "command" in a:
-        return {"Type": "XplaneInputAction", "InputType": "Command", "Path": a["command"], "Expression": "$"}
+        return {"Type": "XplaneInputAction", "InputType": "Command", "Path": a["command"],
+                "Expression": str(a.get("value", "$"))}
     if "dataref" in a:
         return {"Type": "XplaneInputAction", "InputType": "DataRef", "Path": a["dataref"],
                 "Expression": str(a.get("value", "@"))}
@@ -264,10 +291,12 @@ def modifiers(o):
     return {"Items": items}
 
 
-def controller(board):
-    # Bound by name: the Connector binds it to the one Nano of that name
+def controller(spec):
+    # Without a serial bound by name: the Connector binds it to the one
+    # Nano of that name
+    board = spec["board"]
     slug = re.sub(r"[^a-z0-9]+", "", board.lower())[:8]
-    return {"Name": board, "Serial": f"SN-{slug}"}
+    return {"Name": board, "Serial": spec.get("serial") or f"SN-{slug}"}
 
 
 def input_items(board, spec, devices, outputs_by_name):
@@ -279,7 +308,7 @@ def input_items(board, spec, devices, outputs_by_name):
             raise SpecError(f"{where}: no device {dname}")
         t = devices[dname]["type"]
         item = {"GUID": guid(board, "in", i["name"]), "Active": i.get("active", True), "Name": i["name"],
-                "Type": "InputConfigItem", "Controller": controller(board),
+                "Type": "InputConfigItem", "Controller": controller(spec),
                 "Preconditions": preconditions(i, outputs_by_name, where),
                 "Modifiers": {"Items": []}, "ConfigRefs": refs(i, outputs_by_name, where)}
         button = lambda: {"onPress": action(i.get("on_press"), where),
@@ -329,7 +358,8 @@ def output_device(o, devices, where):
     if t == "Stepper":
         rev = o.get("output_rev", STEPS)
         return {"Address": dname, "InputRev": o.get("input_rev", rev), "TestValue": o.get("test_steps", 500),
-                "OutputRev": rev, "CompassMode": o.get("compass", False), "Acceleration": 0, "Speed": 0,
+                "OutputRev": rev, "CompassMode": o.get("compass", False),
+                "Acceleration": o.get("acceleration", ACCELERATION), "Speed": o.get("speed", SPEED),
                 "Type": "Stepper"}
     if t == "Servo":
         return {"Address": dname, "Min": str(o.get("min", 0)), "Max": str(o.get("max", 180)),
@@ -366,11 +396,14 @@ def output_items(board, spec, devices, outputs_by_name):
                       "Type": "VariableSource"}
         else:
             raise SpecError(f"{where}: a dataref or a variable")
-        item = {"Source": source, "TestValue": {"type": 1, "Float64": float(o.get("test", 1)), "String": None}}
+        test = o.get("test", 1)
+        # FSUIPCOffsetType: 0 Integer, 1 Float
+        item = {"Source": source, "TestValue": {"type": 0 if isinstance(test, int) else 1,
+                                                "Float64": float(test), "String": None}}
         if "device" in o:
             dev = output_device(o, devices, where)
             dname = o["device"]
-            item |= {"Device": dev, "DeviceType": dev["Type"], "DeviceName": dname, "Controller": controller(board)}
+            item |= {"Device": dev, "DeviceType": dev["Type"], "DeviceName": dname, "Controller": controller(spec)}
         else:
             item |= {"DeviceType": "-", "DeviceName": ""}
         item |= {"GUID": outputs_by_name[o["name"]], "Active": o.get("active", True), "Name": o["name"],
@@ -380,27 +413,59 @@ def output_items(board, spec, devices, outputs_by_name):
     return items
 
 
-def load(path):
+def read_local(path=LOCAL):
+    """local.toml's tables, {board: {key: value}}; none without the file."""
+    if not path.exists():
+        return {}
+    local = tomllib.loads(path.read_text())
+    for board, table in local.items():
+        if not isinstance(table, dict):
+            raise SpecError(f"{path.name}: {board} is not a [table]")
+    return local
+
+
+def load(path, local):
+    """A spec's boards (one per unit), local.toml merged over them."""
     spec = tomllib.loads(path.read_text())
     units = spec.pop("units", None) or [{"board": spec["board"]}]
+    defaults = spec.pop("settings", {})
+    enabled = spec.pop("enabled", True)
     result = []
     for unit in units:
-        s = subst(spec, unit)
-        s["board"] = unit["board"]
-        result.append(s)
+        board = unit["board"]
+        mine = local.get(board, {})
+        unknown = set(mine) - LOCAL_KEYS - set(defaults)
+        if unknown:
+            raise SpecError(f"local.toml [{board}]: no setting {', '.join(sorted(unknown))} "
+                            f"(the spec's are {', '.join(sorted(defaults)) or 'none'})")
+        settings = defaults | {k: v for k, v in mine.items() if k not in LOCAL_KEYS}
+        s = subst(spec, unit | settings)
+        s["board"] = board
+        s["enabled"] = mine.get("enabled", enabled)
+        if "serial" in mine:
+            s["serial"] = mine["serial"]
+        result.append((s, defaults, enabled))
     return result
 
 
-def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "mobiflight" / "target"
+def build(local):
+    """Every spec checked: the enabled boards' (name, xml, config file)
+    and the errors."""
     specs = sorted(ROOT.glob("*/*.mobiflight.toml"))
-    config_files, boards, errors = [], set(), []
+    result, boards, known, errors = [], set(), set(), []
     for path in specs:
-        for spec in load(path):
+        raw = tomllib.loads(path.read_text())
+        known |= {u["board"] for u in raw.get("units", [raw])}
+        try:
+            loaded = load(path, local)
+        except (SpecError, KeyError) as e:
+            errors.append(f"{path.relative_to(ROOT)}: {e}")
+            continue
+        for spec, _, _ in loaded:
             board = spec["board"]
             try:
                 if board in boards:
-                    raise SpecError(f"{path}: board {board} twice")
+                    raise SpecError(f"board {board} twice")
                 boards.add(board)
                 devices = spec.get("devices", {})
                 xml, size = board_devices(board, devices)
@@ -413,18 +478,100 @@ def main():
             except (SpecError, KeyError) as e:
                 errors.append(f"{path.relative_to(ROOT)}: {e}")
                 continue
-            out.mkdir(parents=True, exist_ok=True)
-            (out / f"{board}.mfmc").write_text(mfmc(board, xml))
-            config_files.append({"Label": board, "FileName": None, "ReferenceOnly": False, "EmbedContent": True,
-                                 "ConfigItems": items})
-            print(f"{board:14} {len(devices):2} devices, EEPROM {size:3}/{EEPROM}, "
-                  f"{len(spec.get('inputs', []))} inputs, {len(spec.get('outputs', []))} outputs")
+            if not spec["enabled"]:
+                print(f"{board:14} disabled")
+                continue
+            summary = (f"{board:14} {len(devices):2} devices, EEPROM {size:3}/{EEPROM}, "
+                       f"{len(spec.get('inputs', []))} inputs, {len(spec.get('outputs', []))} outputs"
+                       + (", serial " + spec["serial"] if "serial" in spec else ""))
+            print(summary)
+            result.append((board, xml, {"Label": board, "FileName": None, "ReferenceOnly": False,
+                                               "EmbedContent": True, "ConfigItems": items}))
+    unknown = set(local) - known
+    if unknown:
+        errors.append(f"local.toml: no board {', '.join(sorted(unknown))}")
+    return result, errors
+
+
+def project(config_files):
+    return {"Name": "Cessna 172N home cockpit", "Sim": "xplane", "Aircraft": [],
+            "Features": {"FSUIPC": False, "ProSim": False}, "ConfigFiles": config_files, "_version": "0.9"}
+
+
+def table(board):
+    return f"[{board}]" if re.fullmatch(r"[A-Za-z0-9_-]+", board) else f"[{json.dumps(board)}]"
+
+
+def toml_value(v):
+    return json.dumps(v) if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else str(v)
+
+
+def example():
+    """local.example.toml: every board with its defaults, commented out."""
+    lines = ["# Your cockpit's own values: copy this file to local.toml (not",
+             "# committed) and uncomment what differs; make mobiflight merges it",
+             "# over the specs. Made by mobiflight.py --example from the specs.",
+             "#",
+             "# enabled  false leaves the board out (no .mfmc, nothing in the project)",
+             "# serial   the Nano's serial, so the project binds to it straight away",
+             "#          (mobiflight.py --serials <a project the Connector saved>)",
+             "# the rest are the spec's [settings] (see the spec's comments)"]
+    for path in sorted(ROOT.glob("*/*.mobiflight.toml")):
+        for spec, defaults, enabled in load(path, {}):
+            lines += ["", f"# {path.relative_to(ROOT)}", f"# {table(spec['board'])}",
+                      f"# enabled = {toml_value(enabled)}", '# serial = "SN-..."']
+            lines += [f"# {k} = {toml_value(v)}" for k, v in defaults.items()]
+    return "\n".join(lines) + "\n"
+
+
+def serials(path):
+    """local.toml tables of the serials of the boards in a saved project."""
+    saved = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    found = {}
+    for f in saved.get("ConfigFiles", []):
+        for item in f.get("ConfigItems", []):
+            c = item.get("Controller") or {}
+            if c.get("Serial") and c["Serial"] != "-":
+                found.setdefault((c.get("Name"), c["Serial"]), []).append(item.get("Name", "?"))
+    boards = {spec["board"] for p in ROOT.glob("*/*.mobiflight.toml") for spec, _, _ in load(p, {})}
+    out = []
+    for (name, serial), configs in sorted(found.items()):
+        if name in boards:
+            out += [table(name), f"serial = {json.dumps(serial)}", ""]
+        else:
+            out += [f"# The Nano \"{name}\" (configs {', '.join(configs)}) is no board of the",
+                    "# specs: rename it to its board's name and put this under its table:",
+                    f"# serial = {json.dumps(serial)}", ""]
+    return "\n".join(out)
+
+
+def main():
+    args = sys.argv[1:]
+    try:
+        if args[:1] == ["--example"]:
+            EXAMPLE.write_text(example())
+            print(EXAMPLE)
+            return
+        if args[:1] == ["--serials"]:
+            print(serials(args[1]), end="")
+            return
+        local = read_local()
+        stale = not EXAMPLE.exists() or EXAMPLE.read_text() != example()
+    except SpecError as e:
+        sys.exit(str(e))
+    out = Path(args[0]) if args else ROOT / "mobiflight" / "target"
+    boards, errors = build(local)
+    if stale:
+        errors.append(f"{EXAMPLE.relative_to(ROOT)} is out of date: mobiflight.py --example")
     if errors:
         sys.exit("\n".join(errors))
-    project = {"Name": "Cessna 172N home cockpit", "Sim": "xplane", "Aircraft": [],
-               "Features": {"FSUIPC": False, "ProSim": False}, "ConfigFiles": config_files, "_version": "0.9"}
-    (out / "cessna172.mfproj").write_text(json.dumps(project, indent=2) + "\n")
-    print(f"{out / 'cessna172.mfproj'}: {len(config_files)} boards")
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.mfmc"):
+        old.unlink()   # a disabled or renamed board's
+    for name, xml, _ in boards:
+        (out / f"{name}.mfmc").write_text(mfmc(name, xml))
+    (out / "cessna172.mfproj").write_text(json.dumps(project([b[2] for b in boards]), indent=2) + "\n")
+    print(f"{out / 'cessna172.mfproj'}: {len(boards)} boards" + (", with local.toml" if local else ""))
 
 
 if __name__ == "__main__":
