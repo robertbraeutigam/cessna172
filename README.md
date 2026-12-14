@@ -167,9 +167,7 @@ the project binds to it at once; `python3 mobiflight/mobiflight.py
 Nano's, if not the board's) and the spec's calibration settings, such as
 the [compass](compass/README.md#mobiflight)'s N `offset`. After a `git
 pull`, run `make mobiflight` and import the project again: changes and
-your values both come through. `make mobiflight` first checks the
-generator against `mobiflight/reference.mfproj`, a project with the
-compass and the ignition set up by hand in the Connector.
+your values both come through.
 
 ## Powered USB hub
 

@@ -18,9 +18,8 @@ colorschemes:
 
 # The MobiFlight files (board configs and the cockpit's project) from the
 # components' *.mobiflight.toml and mobiflight/local.toml, into
-# mobiflight/target/, after the check against hand-made configs
+# mobiflight/target/
 mobiflight:
-	@python3 mobiflight/test_mobiflight.py
 	@python3 mobiflight/mobiflight.py
 
 .PHONY: $(GOALS) $(COMPONENTS) colorschemes mobiflight

@@ -70,8 +70,7 @@ Directories:
   Nano gets one (`enabled = false` until built). Per-unit calibration is
   a spec's `[settings]`, overridden in the gitignored `local.toml`;
   `mobiflight.py --example` rewrites `local.example.toml` (the build fails
-  while it is stale). `test_mobiflight.py` checks the output against the
-  hand-made `reference.mfproj`.
+  while it is stale).
 - `slicer/` — not a component: `project.py` makes the slicer projects,
   `template.3mf` (a project saved in Anycubic Slicer Next) gives their
   printer, process and filament settings (a filament of each material).
