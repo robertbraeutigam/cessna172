@@ -28,9 +28,13 @@
 // - M3 screws from the front (the side the pilot does not see) go through
 //   bosses in the front pieces into bosses in the back pieces. A lip
 //   around the back pieces' rim goes into the front pieces and lines them up.
-// - The heads are separate prints (top face down): a spigot under each goes
-//   into the arm's open end, one M3 from the front holds it. They stand
-//   out towards the pilot (head_bulge), which the flat shells can not.
+// - The heads are separate prints (top face down), cups open underneath
+//   so the hats and buttons go in from below on the bench. A base (printed
+//   on its front face) closes each: a plate in the head's bottom opening,
+//   held by two M3 from below (where the head stands out beyond the arm)
+//   and one from the front, and a spigot under it that goes into the arm's
+//   open end, one M3 from the front holds it. The heads stand out towards
+//   the pilot (head_bulge), which the flat shells can not.
 // - The control tube (bought aluminium tube, ffb.scad's) goes into a collar, a separate
 //   print that is bolted onto the front of the hub with 4 M4 (nuts inside)
 //   and holds the tube with four short M5 screws (two pairs at right
@@ -67,18 +71,20 @@
 // - perfboard 2.54 mm, 2 pieces hat_board_hw * 2 square
 // - Arduino Nano (ATmega328P, 5 V, mini USB)
 // - mini USB cable, long enough through the tube to the powered USB hub
-// - 22x M3x12 socket head screws (shells), 2x M3x10 (heads), 4x M3x8
-//   socket head (thumb rests), 1x M3x8 button head self tapping (the Nano's
+// - 22x M3x12 socket head screws (shells), 2x M3x10 (heads), 10x M3x8
+//   socket head (4 thumb rests, 6 head bases), 1x M3x8 button head self tapping (the Nano's
 //   keeper), 8x M2x6 self tapping (the hat boards),
 //   4x M4x20 + nuts + washers (collar onto the hub),
 //   4x M5x12 (into threads in the tube's wall)
 //
 // Assembly: screw the thumb rests onto the heads,
 // put the buttons into the left head (nuts inside),
-// solder a wire pair to each; solder the hat boards, put the caps into the
-// right head from inside and screw the boards over them (the pad hat
-// first). Bolt the collar onto the front center
-// piece (nuts inside), push the tube into the collar up to the hub, drill
+// solder a wire pair to each; solder the hat boards; with the right head
+// upside down drop the caps into their holes and screw the boards over
+// them straight in through its open bottom (the pad hat first). Thread
+// the wires through the bases' spigots and screw the bases into the heads
+// (two from below, one from the front). Bolt the collar onto the front
+// center piece (nuts inside), push the tube into the collar up to the hub, drill
 // it through the collar's side holes (4.2 mm, through both walls), tap M5,
 // screw the four screws in; push the USB cable through the tube. Lay the back pieces face down side by side, push the head wires down
 // the arms and along the bar, solder them to the Nano, drop it into its
@@ -144,6 +150,20 @@ spigot_wall = 2;
 spigot_clear = 0.3;
 head_screw_z = 6;            // below the arm end, M3 from the front into the spigot
 head_screw_pad = 4;
+// The head's base: a plate in the head's bottom opening (base_clear all
+// round, its front flush with the spigot's), the spigot under it. Two M3
+// x 8 from below, where the head stands out towards the pilot beyond the
+// arm, through pads on the plate (heads sunk) into bosses in the head's
+// back corners; one M3 x 8 from the front through the head's front wall
+// into a boss on the plate
+base_clear = 0.2;
+base_boss_d = 7;
+base_pad_h = 5;              // the plate's pads, up to the head's bosses
+base_seat = 1.8;             // under the screw heads
+base_boss_top = 11.5;        // the head's bosses, their tops sloping 45 degrees up to the pilot face's wall
+base_screw_len = 8;
+base_front_z = 7.5;          // the screw from the front, above the arm end
+base_front_d = 8;            // its boss, back from the plate's front
 
 // --- Cuts into printable pieces ---
 xs_fwd = 115;                // front center piece |x| <= xs_fwd
@@ -278,6 +298,18 @@ head_pad = [head_y[0] + head_chamfer / 2, head.y - head_chamfer / 2];  // 45 deg
 head_top_y0 = head_y[0] + head_chamfer;      // top pad from here to the front
 spigot = [arm_w - 2 * wall - 2 * spigot_clear, yoke_d - 2 * wall - 2 * spigot_clear];
 spigot_r = edge_r - wall + 1.5;
+// The base's plate: front (flush with the spigot's front), back, width
+base_y = [head_y[0] + head_wall + base_clear, spigot.y / 2];
+base_w = head.x - 2 * head_wall - 2 * base_clear;
+base_r = max(head_r - head_wall, 0.5) + base_clear;
+// The screws from below (x, y), in the head's back corners
+base_screws = [for (s = [-1, 1]) [s * (base_w / 2 - head_bore / 2 - 0.8), head_y[0] + head_wall + base_boss_d / 2 - 1]];
+// What the head's bosses and the base's front boss take in the head's (y,
+// z): the boss's slope up the pilot face's wall, the front boss
+base_boss_y1 = base_screws[0].y + base_boss_d / 2;
+base_boss_poly = let(y0 = head_y[0] + head_wall)
+   [[y0, base_pad_h], [base_boss_y1, base_pad_h], [base_boss_y1, base_boss_top], [y0, base_boss_top + base_boss_y1 - y0]];
+base_front_poly = [[base_y[1] - base_front_d, 0], [base_y[1], 0], [base_y[1], base_front_z + base_boss_d / 2], [base_y[1] - base_front_d, base_front_z + base_boss_d / 2]];
 // The head's side profile (y, z) offset inwards by o (o = head_wall: its
 // cavity): front, top pad, 45 degree pad, pilot face
 function head_profile(o) = let(c = head_chamfer - o * (2 - sqrt(2)), y0 = head_y[0] + o, y1 = head_y[1] - o, h = head.y - o)
@@ -453,6 +485,27 @@ for (b = btn_boxes, p = thumb_screws())
           polys_apart(ptt_poly(b), square_at(p, thumb_pad.x / 2)) >= 0.5, "Thumb rest screw pads run into the PTT");
 for (p = thumb_screws())
    assert(p.y - thumb_pad.x / 2 >= head_wall + 1, "Thumb rest screw pads run into the head's bottom");
+// head base: the screws from below off the arm, their heads sunk in the
+// plate, their ends in the head's bosses; the front screw on the front
+// face's flat part; the bosses clear of the hats, the buttons and the
+// thumb rest's pads
+assert(base_y[1] <= head_y[1] - head_wall - 0.1, "Head base runs into the head's front wall");
+assert(base_screws[0].y + head_bore / 2 <= y_aft - 1, "Head base screws from below are under the arm");
+assert(abs(base_screws[0].x) + head_bore / 2 + 0.5 <= base_w / 2, "Head base screw heads run out of the plate");
+assert(base_pad_h - base_seat >= 3 && base_seat >= 1.5, "Head base screw heads do not seat");
+assert(base_pad_h - base_seat + base_screw_len <= base_boss_top - 0.3 &&
+       base_pad_h - base_seat + base_screw_len >= base_pad_h + 4, "Head base screws do not fit the head's bosses");
+assert(base_front_z - head_bore / 2 >= head_r && base_front_z - base_boss_d / 2 >= head_wall, "Head base front screw off the head's flat front");
+assert(base_screw_len - head_wall - 0.3 <= base_front_d - 1, "Head base front screw comes out of its boss");
+assert(base_y[1] - base_front_d >= -spigot.y / 2 + spigot_wall + 10, "Head base front boss closes the spigot");
+for (q = [base_boss_poly, base_front_poly]) {
+   for (t = [0, 1], b = hat_boxes) if (hats[0] || hats[1])
+      assert(polys_apart(hat_poly(t, b), q) >= 0.5, "A head base boss runs into a hat");
+   for (b = btn_boxes)
+      assert(polys_apart(apd_poly(b), q) >= 0.5 && polys_apart(ptt_poly(b), q) >= 0.5, "A head base boss runs into a button");
+   for (p = thumb_screws())
+      assert(polys_apart(square_at(p, thumb_pad.x / 2), q) >= 0.5, "A head base boss runs into the thumb rest's screw pads");
+}
 // hub: collar, cable, Nano
 assert(z_shaft + collar_flange.x / 2 <= hub_top.y - round - 2 &&
        collar_flange.x / 2 + wall <= hub_hw(z_shaft + collar_flange.x / 2), "Collar flange does not fit the hub");
@@ -767,8 +820,22 @@ module hat_cap() render() {
    }
 }
 
+// The head's boss for a base screw from below at p: into the side and
+// the pilot face's walls, its top sloping up the latter at 45 degrees (the
+// head prints upside down)
+module base_boss(p) {
+   y0 = head_y[0] + head_wall - 0.5;
+   x1 = sign(p.x) * (head.x / 2 - head_wall + 0.5);
+   hull() {
+      translate([p.x, p.y, base_pad_h]) cylinder(d = base_boss_d, h = base_boss_top - base_pad_h);
+      translate([min(p.x, x1), y0, base_pad_h]) cube([abs(x1 - p.x), base_boss_y1 - y0, base_boss_top - base_pad_h]);
+      translate([min(p.x - sign(p.x) * base_boss_d / 2, x1), y0, base_pad_h])
+         cube([abs(x1 - p.x) + base_boss_d / 2, 0.5, base_boss_top - base_pad_h + base_boss_y1 - y0 - 0.5]);
+   }
+}
+
 // Head on the right arm (s=1) or the left one (s=-1), in place: its
-// bottom on the arm end, a spigot down into the arm
+// bottom on the arm end, open underneath (its base closes it)
 module head(s) render() {
    i = s > 0 ? 1 : 0;
    arm_frame(s)
@@ -777,23 +844,14 @@ module head(s) render() {
                difference() {
                   head_block(0);
                   head_block(head_wall);
+                  translate([0, 0, -head_wall - 3]) head_block(head_wall);
                }
+               for (p = base_screws) base_boss(p);
                // pads for the thumb rest screws, inside the inner side
                for (p = thumb_screws())
                   translate([-head.x / 2 + 0.5, p.x, p.y])
                      rotate([0, 90, 0])
                         cylinder(d = thumb_pad.x, h = head_wall - 0.5 + thumb_pad.y);
-               // spigot, with a pad for the screw from the front
-               translate([0, 0, -spigot_h])
-                  linear_extrude(spigot_h + head_wall)
-                     difference() {
-                        rrect(spigot, spigot_r);
-                        rrect(spigot - 2 * [spigot_wall, spigot_wall], spigot_r - spigot_wall);
-                     }
-               intersection() {
-                  translate([0, 0, -spigot_h]) linear_extrude(spigot_h) rrect(spigot, spigot_r);
-                  y_cyl([0, -head_screw_z], 8, spigot.y / 2 - spigot_wall - head_screw_pad, spigot.y / 2);
-               }
                // posts under the pads for the hat boards
                if (hats[i])
                   for (t = [0, 1], p = hat_posts)
@@ -801,11 +859,10 @@ module head(s) render() {
                         translate([p.x * pb, p.y * pb, -hat_d_board])
                            cylinder(d = pb_boss_d, h = hat_d_board - head_wall + 0.5, $fn = 24);
             }
-            // open into the arm
-            translate([0, 0, -spigot_h - 1])
-               linear_extrude(spigot_h + head_wall + 2)
-                  rrect(spigot - 2 * [spigot_wall, spigot_wall], spigot_r - spigot_wall);
-            y_cyl([0, -head_screw_z], pilot_d, 0, spigot.y);
+            // the base's screws: from below into the bosses, from the front
+            for (p = base_screws)
+               translate([p.x, p.y, base_pad_h - 1]) cylinder(d = pilot_d, h = base_boss_top - 0.3 - base_pad_h + 1);
+            y_cyl([0, base_front_z], clear_d, head_y[1] - head_wall - 1, head_y[1] + 1);
             // pilot holes for the thumb rest's screws
             for (p = thumb_screws())
                translate([-head.x / 2 - 1, p.x, p.y])
@@ -830,6 +887,48 @@ module head(s) render() {
                      text("{{gitrev}}", size = 3, halign = "center", valign = "center");
          }
 }
+
+// The head's base, in the head's frame: a plate in the head's bottom
+// opening with pads and a front boss for its screws, the spigot under it
+// into the arm, with a pad for the screw from the front
+module head_base_local() {
+   plate = [base_w, base_y[1] - base_y[0]];
+   module plate_2d() translate([0, (base_y[0] + base_y[1]) / 2]) rrect(plate, base_r);
+   inner = spigot - 2 * [spigot_wall, spigot_wall];
+   difference() {
+      union() {
+         difference() {
+            union() {
+               linear_extrude(head_wall) plate_2d();
+               intersection() {
+                  linear_extrude(base_pad_h) plate_2d();
+                  for (p = base_screws) translate(p) cylinder(d = base_boss_d, h = base_pad_h);
+               }
+               translate([0, 0, -spigot_h]) linear_extrude(spigot_h + head_wall) rrect(spigot, spigot_r);
+            }
+            translate([0, 0, -spigot_h - 1])
+               linear_extrude(spigot_h + head_wall + 2)
+                  rrect(inner, spigot_r - spigot_wall);
+         }
+         intersection() {
+            translate([0, 0, -spigot_h]) linear_extrude(spigot_h) rrect(spigot, spigot_r);
+            y_cyl([0, -head_screw_z], 8, spigot.y / 2 - spigot_wall - head_screw_pad, spigot.y / 2);
+         }
+         hull() {
+            y_cyl([0, base_front_z], base_boss_d, base_y[1] - base_front_d, base_y[1]);
+            translate([-base_boss_d / 2, base_y[1] - base_front_d, 0]) cube([base_boss_d, base_front_d, base_front_z]);
+         }
+      }
+      y_cyl([0, -head_screw_z], pilot_d, 0, spigot.y);
+      y_cyl([0, base_front_z], pilot_d, base_y[1] - base_front_d + 1, base_y[1] + 1);
+      for (p = base_screws) {
+         translate([p.x, p.y, -1]) cylinder(d = clear_d, h = base_pad_h + 2);
+         translate([p.x, p.y, -1]) cylinder(d = head_bore, h = base_pad_h - base_seat + 1);
+      }
+   }
+}
+
+module head_base(s) render() arm_frame(s) head_base_local();
 
 // Collar on the hub front: the flange at y_fwd, the socket forward
 module collar() render() {
@@ -872,6 +971,9 @@ module print_aft() translate([0, 0, -y_aft]) rotate([90, 0, 0]) children();
 module print_thumb() translate([0, 0, -head.x / 2]) rotate([0, 90, 0]) children();
 
 // Hat cap, the knob's top on the bed
+// Head base on its front face (plate, spigot and boss flush there)
+module print_base() translate([0, 0, base_y[1]]) rotate([-90, 0, 0]) children();
+
 module print_hat_cap() translate([0, 0, hat_knob.y]) rotate([180, 0, 0]) children();
 
 module print_head(s) translate([0, 0, head.y]) rotate([180, 0, 0]) rotate([0, arm_tilt, 0])
@@ -1050,6 +1152,7 @@ module aft_parts() {
 
 module heads_part() {
    color(c_shell) for (s = [-1, 1]) head(s);
+   color(c_shell2) for (s = [-1, 1]) head_base(s);
    color(c_shell2) for (s = [-1, 1]) thumb_in_place(s);
    controls_part();
 }
@@ -1082,6 +1185,7 @@ module exploded_view(e = explode) {
       translate([s * e, 2 * e, 0]) color(c_shell2) horn_fwd(s);
       translate([s * e, 0, 0]) color(c_shell) horn_aft(s);
       translate([s * e, 0, 1.5 * e]) color(c_shell) head(s);
+      translate([s * e, 0, 0.75 * e]) color(c_shell2) head_base(s);
       translate([s * e, 0, 1.5 * e]) controls_part([s]);
       translate([s * 2 * e, 0, 1.5 * e]) color(c_shell2) thumb_in_place(s);
    }
@@ -1103,6 +1207,7 @@ print_aft() horn_aft(-1); // Make module horn_aft_left wall_loops=3 top_shell_la
 print_aft() horn_aft(1); // Make module horn_aft_right wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
 print_head(-1) head(-1); // Make module head_left wall_loops=4 sparse_infill_density=40%
 print_head(1) head(1); // Make module head_right wall_loops=4 sparse_infill_density=40%
+for (x = [-1, 1]) translate([x * (base_w / 2 + 3), 0, 0]) print_base() head_base_local(); // Make module head_bases wall_loops=4 sparse_infill_density=40%
 mirror([1, 0, 0]) print_thumb() thumb_rest(); // Make module thumb_left
 print_thumb() thumb_rest(); // Make module thumb_right
 for (x = [-1, 1]) translate([x * (hat_flange.x / 2 + 2), 0, 0]) print_hat_cap() hat_cap(); // Make module hat_caps
@@ -1119,6 +1224,8 @@ translate([0, 0, -y_fwd]) rotate([90, 0, 0]) translate([0, 0, -z_shaft]) collar(
 //color(c_shell) horn_aft(1); // Make part horn_aft_right 40,0,0
 //color(c_shell) head(-1); // Make part head_left -40,0,60
 //color(c_shell) head(1); // Make part head_right 40,0,60
+//color(c_shell2) head_base(-1); // Make part head_base_left -40,0,30
+//color(c_shell2) head_base(1); // Make part head_base_right 40,0,30
 //color(c_shell2) thumb_in_place(-1); // Make part thumb_rest_left -80,0,60
 //color(c_shell2) thumb_in_place(1); // Make part thumb_rest_right 80,0,60
 //ptt_part(-1); // Make part ptt -40,0,60

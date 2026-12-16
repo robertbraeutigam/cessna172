@@ -61,8 +61,15 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   pieces and lines them up.
 - **Heads:** separate prints, top face down (the 45 degree pad prints
   without supports), 36 mm wide and 44 mm high (`head`, `head_chamfer`). They stand out 14 mm
-  towards the pilot (`head_bulge`), which the flat shells could not. A spigot under each goes into the arm's
-  open end, one M3 x 10 through the front of the arm holds it.
+  towards the pilot (`head_bulge`), which the flat shells could not. Each
+  is a cup open underneath, so the buttons and the hat boards go in
+  from below on the bench, straight onto their posts. A base closes it
+  (`head_base`): a plate in the head's bottom opening, held by two M3 x 8
+  from below where the head stands out beyond the arm (heads sunk in pads
+  on the plate, into bosses in the head's back corners) and one M3 x 8
+  from the front through the head's front wall into a boss on the plate
+  (`base_*`). A spigot under the plate goes into the arm's open end, one
+  M3 x 10 through the front of the arm holds it.
 - **Thumb rests:** separate prints, back face down (no supports), only on
   the head's flat inner side, nothing below it. Profile: a concave 9 mm
   round from the side into a shelf at 90 degrees, 16 mm out of the side,
@@ -137,13 +144,14 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 | File | Parts |
 |------|-------|
-| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `thumb_left/right`, `hat_caps` (both hat caps), `collar` |
+| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `head_bases` (both head bases), `thumb_left/right`, `hat_caps` (both hat caps), `collar` |
 
 PLA, except the collar: PETG, 4 walls, 40 % infill, like the base's
 loaded parts, as it carries the wheel's whole load into the tube. The
 shells print with 3 walls and 6 top and bottom layers (their 2.5 mm
-walls and faces solid round the self tapping screws), the heads with 4
-walls and 40 % (the spigot into the arm is loaded across the layers),
+walls and faces solid round the self tapping screws), the heads and
+their bases with 4 walls and 40 % (the bases on their front face, plate,
+spigot and front boss flush there; the spigot into the arm is loaded),
 the hat caps knob down (the flange's top is a 45 degree cone).
 The slicer project has these settings.
 
@@ -162,7 +170,7 @@ on the [Yoke](README.md#hardware) page.
 | 1 | mini USB cable, high-flex (fine stranded, soft TPE or silicone jacket, at most 4 mm), long enough through the tube and the base's drag chain to the powered USB hub | to the PC; it bends in the drag chain |
 | 22 | M3 x 12 socket head screw | shell pieces |
 | 2 | M3 x 10 screw | heads |
-| 4 | M3 x 8 socket head screw | thumb rests |
+| 10 | M3 x 8 socket head screw | thumb rests (4), head bases (6) |
 | 1 | M3 x 8 button head self tapping screw | the Nano's keeper |
 | 4 | M4 x 20 socket head screw, nut, washer | collar onto the hub |
 | 4 | M5 x 12 socket head screw | the collar onto the tube (threads tapped in its wall) |
@@ -184,9 +192,11 @@ plug zone); the Nano's and its holder's values are in
    Hats: cut off each switch's leg nearest its neighbour (`hat_legs`),
    solder the four switches onto each board, bridge the four inner GND
    legs, and solder a long wire to each signal leg and one to GND. Drill
-   the four screw holes to 2.4 mm. Push a cap into the right head's 45
-   degree pad from inside and screw its board over it (through the
-   spigot, at an angle), then the top one.
+   the four screw holes to 2.4 mm. Lay the right head upside down, drop
+   the caps into their holes and screw the boards over them, straight in
+   through its open bottom: the 45 degree pad's first, then the top one.
+   Thread each head's wires through its base's spigot and screw the base
+   in: two screws from below, one from the front.
 2. Flash the Nano with MobiFlight (step 7), so it can be tested on the bench.
 3. Bolt the collar onto the front center piece (nuts inside), push the
    tube into the collar up to the hub, drill it through the collar's side
@@ -201,8 +211,8 @@ plug zone); the Nano's and its holder's values are in
 5. Put the front pieces on, the lips into them, and screw them on from the
    front: the center piece first, then the horn pieces.
 6. Screw the thumb rests onto the heads. Put the
-   heads on (spigots into the arms, wires pulled through) and screw them
-   on.
+   heads on (the bases' spigots into the arms, wires pulled through) and
+   screw them on.
 7. In the MobiFlight Connector (the Nano flashed and named *Yoke*), D2
    is a button for the PTT, D3 for the autopilot disconnect, D5..D12 the hats'
    directions (a diagonal is two of them at once).
