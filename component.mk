@@ -98,6 +98,14 @@ COMMENT_MARKERS=-e "s/{{gitrev}}/$(GITREV)/g" \
 .SECONDEXPANSION:
 # The names of a file's markers of a kind: $(call marker_names,<kind>,<file>)
 marker_names=$(shell grep -o "Make $(1) [^ ]*" $(2) 2>/dev/null | cut -d " " -f 3)
+# A file's marker is made again when an output of it is missing (a render
+# that failed without stopping make, or an output deleted by hand), not
+# only when a source changed: $(call missing,<outputs>) is FORCE then
+missing=$(if $(filter-out $(wildcard $(1)),$(1)),FORCE)
+# Its STLs: one per module, or the whole model (no modules, views or prints)
+model_stls=$(if $(call marker_names,module,$(1).scad),\
+	$(foreach m,$(call marker_names,module,$(1).scad),target/$(1)_$(m).stl),\
+	$(if $(shell grep -l "Make view\|Make print" $(1).scad),,target/$(1).stl))
 # A module's, view's or part's file and name
 MARKER_FILE=$(basename $*)
 MARKER_NAME=$(patsubst .%,%,$(suffix $*))
@@ -138,7 +146,8 @@ target/%.module: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS)
 	@touch $@
 
 target/%: %.scad $(INCLUDE_COPIES) $(USE_DEPS) \
-		$$(foreach m,$$(call marker_names,module,$$*.scad),target/$$*.$$(m).module)
+		$$(foreach m,$$(call marker_names,module,$$*.scad),target/$$*.$$(m).module) \
+		$$(call missing,$$(call model_stls,$$*))
 	@mkdir -p target/
 	@sed $(COMMENT_MARKERS) <$< >target/$<
 	@if grep "Make module" >/dev/null $<; \
@@ -207,6 +216,7 @@ target/%.view: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS) \
 
 target/%.views: %.scad $(INCLUDE_COPIES) $(USE_DEPS) $(wildcard ../viewer/colorschemes/*.json) \
 		$$(foreach v,$$(call marker_names,view,$$*.scad),target/$$*.$$(v).view) \
+		$$(call missing,$$(foreach v,$$(call marker_names,view,$$*.scad),target/$$*_$$(v).png)) \
 		| $(COLORSCHEMES)
 	@mkdir -p target/
 	@if grep "Make view" >/dev/null $< && command -v convert >/dev/null; \
@@ -246,7 +256,8 @@ target/%.part: $$(basename $$*).scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb
 	@touch $@
 
 target/%.parts: %.scad $(INCLUDE_COPIES) $(USE_DEPS) ../viewer/glb.py \
-		$$(foreach p,$$(call marker_names,part,$$*.scad),target/$$*.$$(p).part)
+		$$(foreach p,$$(call marker_names,part,$$*.scad),target/$$*.$$(p).part) \
+		$$(call missing,$$(foreach p,$$(call marker_names,part,$$*.scad),target/$$*_$$(p).glb.gz))
 	@mkdir -p target/
 	@rm -f target/$*_parts.json
 	@if grep "Make part" >/dev/null $<; \
@@ -288,4 +299,6 @@ target/%.project.3mf: target/% ../slicer/project.py ../slicer/template.3mf
 clean:
 	rm -rf target
 
-.PHONY: build models views parts projects colorschemes clean
+.PHONY: build models views parts projects colorschemes clean FORCE
+
+FORCE:
