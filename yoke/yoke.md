@@ -47,7 +47,9 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
   panel) and a back half (towards the pilot), and each half across the bar
   into a center piece and two horn pieces. The front half is cut further
   out (`xs_fwd`, 115 mm from the middle) than the back half (`xs_aft`,
-  70 mm), so the pieces overlap like bricks: the front center piece (230 x
+  70 mm; the arm's top leans in over 115 mm, so above 100 mm the front
+  cut steps in to 75 mm, `cut_z`, `cut_x`, and the arm's top stays on the
+  horn piece), so the pieces overlap like bricks: the front center piece (230 x
   157 mm) reaches over both joints of the back half and holds the back
   horn pieces, the front horn pieces sit on the back horn pieces. All six
   print outer face down, without supports (the rounded edges are printed
@@ -144,7 +146,7 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 | File | Parts |
 |------|-------|
-| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `head_bases` (both head bases), `thumb_left/right`, `hat_caps` (both hat caps), `collar` |
+| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `head_base` (print two), `thumb_left/right`, `hat_caps` (both hat caps), `collar` |
 
 PLA, except the collar: PETG, 4 walls, 40 % infill, like the base's
 loaded parts, as it carries the wheel's whole load into the tube. The

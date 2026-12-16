@@ -22,7 +22,8 @@
 //   the panel, fwd) and a back half (towards the pilot, aft);
 // - each half is cut across the bar into a center piece and two horn
 //   pieces, at a different place for the front and the back half
-//   (xs_fwd, xs_aft), so the pieces overlap like bricks: the front center
+//   (xs_fwd, xs_aft; above cut_z the front cut steps in to cut_x, as the
+//   arm's top leans in over xs_fwd), so the pieces overlap like bricks: the front center
 //   piece reaches over the joints of the back half and holds the back horn
 //   pieces, the front horn pieces sit on the back horn pieces.
 // - M3 screws from the front (the side the pilot does not see) go through
@@ -168,6 +169,10 @@ base_front_d = 8;            // its boss, back from the plate's front
 // --- Cuts into printable pieces ---
 xs_fwd = 115;                // front center piece |x| <= xs_fwd
 xs_aft = 70;                 // back center piece |x| <= xs_aft
+// The arm's top leans in over xs_fwd: above cut_z a center piece ends at
+// cut_x, between the hub and the arm
+cut_z = 100;
+cut_x = 75;
 lip_w = 1.6;                 // lip on the back pieces' rim, into the front pieces
 lip_h = 2.5;
 lip_clear = 0.2;
@@ -421,6 +426,11 @@ assert(center_fwd_size.x <= bed.x && center_fwd_size.y <= bed.y, "Front center p
 assert(horn_aft_size.x <= bed.x && horn_aft_size.y <= bed.y, "Back horn piece does not fit the bed");
 assert(head.x <= bed.x && yoke_d + head_bulge <= bed.y, "Head does not fit the bed");
 assert(bar_top[0].x + 5 <= xs_aft, "Back center cut runs into the hub");
+assert(cut_x >= hub_top.x + 10 && cut_x <= arm_top_in.x - 10 && cut_z >= bar_top[0].y + 20,
+       "The center pieces' step does not run between the hub and the arms");
+// the arm's inner edge (arm_inner, from its top down) is beyond the cut at cut_z
+assert(lerp(arm_inner[1].x, arm_inner[0].x, (cut_z - arm_inner[1].y) / (arm_inner[0].y - arm_inner[1].y)) >= xs_fwd + 10,
+       "The arm's inner edge crosses the front cut below cut_z");
 assert(xs_fwd - xs_aft >= 2 * boss_d + 10, "Front and back cuts too close for the overlap screws");
 assert(xs_fwd + 2 <= horn_bar_x - boss_d, "Horn piece bosses too close to the cut");
 assert(boss_dz - boss_d / 2 >= cable_d / 2, "Bar bosses leave no room for the wires");
@@ -678,12 +688,31 @@ module lip() {
 
 // --- Pieces ---
 
-// side 1: front (y >= 0), -1: back (y <= 0); x from x0 to x1
-module piece(x0, x1, side) render() {
+// A center piece cut at xs (x, z): |x| <= xs, above cut_z |x| <= cut_x
+module center_2d(xs) {
+   translate([-xs, -50]) square([2 * xs, cut_z + 50]);
+   translate([-min(xs, cut_x), -50]) square([2 * min(xs, cut_x), 450]);
+}
+
+// The center piece (s=0) or the horn piece on side s of a half cut at xs,
+// shrunk by o
+module piece_region(xs, s, o = 0) {
+   y_extrude(-50, 50)
+      offset(delta = -o)
+         if (s == 0) center_2d(xs);
+         else difference() {
+            translate([s > 0 ? 0 : -400, -50]) square([400, 450]);
+            center_2d(xs);
+         }
+}
+
+// side 1: front (y >= 0), -1: back (y <= 0); the center piece (s=0) or
+// the horn piece on side s of the half cut at xs
+module piece(xs, s, side) render() {
    intersection() {
       yoke();
-      translate([x0, side > 0 ? 0 : -50, -50])
-         cube([x1 - x0, 50, 400]);
+      piece_region(xs, s);
+      translate([-400, side > 0 ? 0 : -50, -50]) cube([800, 50, 450]);
    }
    if (side < 0)
       intersection() {
@@ -691,14 +720,14 @@ module piece(x0, x1, side) render() {
             lip();
             holes();
          }
-         translate([x0 + 0.01, -50, -50]) cube([x1 - x0 - 0.02, 100, 400]);
+         piece_region(xs, s, 0.01);
       }
 }
 
-module center_fwd() piece(-xs_fwd, xs_fwd, 1);
-module center_aft() piece(-xs_aft, xs_aft, -1);
-module horn_fwd(s) if (s > 0) piece(xs_fwd, x_max + 1, 1); else piece(-x_max - 1, -xs_fwd, 1);
-module horn_aft(s) if (s > 0) piece(xs_aft, x_max + 1, -1); else piece(-x_max - 1, -xs_aft, -1);
+module center_fwd() piece(xs_fwd, 0, 1);
+module center_aft() piece(xs_aft, 0, -1);
+module horn_fwd(s) piece(xs_fwd, s, 1);
+module horn_aft(s) piece(xs_aft, s, -1);
 
 module rrect(size, r) {
    offset(r = r) square(size - 2 * [r, r], center = true);
@@ -1207,7 +1236,7 @@ print_aft() horn_aft(-1); // Make module horn_aft_left wall_loops=3 top_shell_la
 print_aft() horn_aft(1); // Make module horn_aft_right wall_loops=3 top_shell_layers=6 bottom_shell_layers=6
 print_head(-1) head(-1); // Make module head_left wall_loops=4 sparse_infill_density=40%
 print_head(1) head(1); // Make module head_right wall_loops=4 sparse_infill_density=40%
-for (x = [-1, 1]) translate([x * (base_w / 2 + 3), 0, 0]) print_base() head_base_local(); // Make module head_bases wall_loops=4 sparse_infill_density=40%
+print_base() head_base_local(); // Make module head_base wall_loops=4 sparse_infill_density=40%
 mirror([1, 0, 0]) print_thumb() thumb_rest(); // Make module thumb_left
 print_thumb() thumb_rest(); // Make module thumb_right
 for (x = [-1, 1]) translate([x * (hat_flange.x / 2 + 2), 0, 0]) print_hat_cap() hat_cap(); // Make module hat_caps
