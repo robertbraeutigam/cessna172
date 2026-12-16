@@ -146,7 +146,7 @@ The wheel is a 2.5 mm shell, hollow from one head to the other:
 
 | File | Parts |
 |------|-------|
-| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `head_base` (print two), `thumb_left/right`, `hat_caps` (both hat caps), `collar` |
+| `yoke.scad` | `center_fwd`, `center_aft`, `horn_fwd_left/right`, `horn_aft_left/right` (shells), `head_left/right`, `head_base` (print two), `thumb_rest` (print two, the left one is the right one turned over), `hat_cap` (print two), `collar` |
 
 PLA, except the collar: PETG, 4 walls, 40 % infill, like the base's
 loaded parts, as it carries the wheel's whole load into the tube. The

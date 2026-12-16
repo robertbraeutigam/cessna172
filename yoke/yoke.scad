@@ -1237,9 +1237,10 @@ print_aft() horn_aft(1); // Make module horn_aft_right wall_loops=3 top_shell_la
 print_head(-1) head(-1); // Make module head_left wall_loops=4 sparse_infill_density=40%
 print_head(1) head(1); // Make module head_right wall_loops=4 sparse_infill_density=40%
 print_base() head_base_local(); // Make module head_base wall_loops=4 sparse_infill_density=40%
-mirror([1, 0, 0]) print_thumb() thumb_rest(); // Make module thumb_left
-print_thumb() thumb_rest(); // Make module thumb_right
-for (x = [-1, 1]) translate([x * (hat_flange.x / 2 + 2), 0, 0]) print_hat_cap() hat_cap(); // Make module hat_caps
+// The thumb rest is symmetric along its line, so the left one is the right
+// one turned over: one STL, printed twice
+print_thumb() thumb_rest(); // Make module thumb_rest
+print_hat_cap() hat_cap(); // Make module hat_cap
 translate([0, 0, -y_fwd]) rotate([90, 0, 0]) translate([0, 0, -z_shaft]) collar(); // Make module collar petg wall_loops=4 sparse_infill_density=40%
 
 // The interactive 3D view's parts (viewer/), each moved by its offset when
