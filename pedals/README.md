@@ -77,7 +77,8 @@ braking for steering on the ground).
   the side plates stiffen it) for
   the stomp, against 15 MPa allowed for printed PETG.
 - **Linking the pedals**: an M5 rod end on a boss on each carriage
-  (outboard) and an M5 threaded rod forward to a second rod end on the
+  (outboard; a spare boss inboard makes the carriage symmetric, so both
+  pedals use the same print) and an M5 threaded rod forward to a second rod end on the
   rocker. The rocker is a 244 mm 2020 turning flat on a vertical M8 bolt
   (two 608 in its printed hub) on a post on the rocker bar, 60 mm ahead
   of the front slide bar: the pedals are too close for a rocker between
@@ -186,7 +187,8 @@ The build also checks the following:
   ears guide the cheeks with little play, the
   cheeks clear the carriage fully pressed, the pads clear the rails and
   each other.
-- The rod end's boss stays on the carriage, clear of the tower. The
+- The rod end's boss stays on the carriage, clear of the tower, and the
+  two carriages' spare inboard bosses clear each other. The
   rocker clears the front supports, the rails and both cylinders at every
   travel; the links and their rod ends clear the cylinders. The inner rod
   supports of the two pedals clear each other.
@@ -208,12 +210,11 @@ The build also checks the following:
 
 | File | Parts |
 |------|-------|
-| `pedals.scad` | 2 pads, left and right carriage, 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, bungee lever, tube and 2 caps, the board's box and lid, 6 heel board risers |
+| `pedals.scad` | 2 pads, 2 carriages (`carriage`, one STL: it is symmetric), 2 hinge brackets, 2 cylinders (tube with the pot's box), cylinder covers, caps, pistons and top eyes, rocker post (with the rotary pot's bracket), rocker hub (with the gear sector), pinion, bungee lever, tube and 2 caps, the board's box and lid, 6 heel board risers |
 
 Print in PETG. The pads stand on their bottoms (the side plates, the
 solid block under the ledge and the horn on the bed, the face leaning
-37 degrees), with 5 walls and 30 % infill. The carriages stand on their back ends (as `carriage_left` and
-`carriage_right` lie: the bearing bores upright and round, the clevis
+37 degrees), with 5 walls and 30 % infill. The carriages stand on their back ends (as `carriage` lies: the bearing bores upright and round, the clevis
 up), the brackets on their skirts (45 degrees out to the plate). The
 cylinders stand on their top end (the bore round), the posts on their
 feet, the rocker hub on its sector, the bungee's tube standing on an end
