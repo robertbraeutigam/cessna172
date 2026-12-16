@@ -31,6 +31,15 @@ PROJECT_SCADS=$(filter-out /dev/null,$(sort $(shell grep -l "Make module" /dev/n
 PROJECTS=$(PROJECT_SCADS:%.scad=target/%.project.3mf)
 GITREV=$(shell git rev-parse --short HEAD)
 
+# OpenSCAD is $(OPENSCAD): unset, a recipe line "@$(OPENSCAD) -o ..." would
+# start with "-", which make takes as "ignore errors", and the markers would
+# be made without their STLs
+ifeq ($(strip $(OPENSCAD)),)
+ifneq ($(filter-out clean colorschemes,$(or $(MAKECMDGOALS),build)),)
+$(error OPENSCAD is not set: set it to the OpenSCAD command (see README.md, Building))
+endif
+endif
+
 # Views are rendered at twice the size, then trimmed, scaled down (that is
 # the anti-aliasing) and centered with a margin, if ImageMagick is available.
 # Every view comes in two themes (the design system's light and dark
