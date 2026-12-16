@@ -145,7 +145,7 @@ boss_r = lm[0] / 2 + 4;      // round the bearings
 tower = [32, 74];            // the post's socket: across x and y, its top
 car_sock = 32;               // the socket's depth
 car_under = 20;              // its back end slides under the heel board at its stop (the tower and boss sloped down there)
-link_dx = 35;                // the rod end's boss inboard of the pedal's middle
+link_dx = 35;                // the rod end's boss outboard of the pedal's middle (a spare one as far inboard)
 clevis_t = 6;                // the cylinder's clevis plates
 
 // --- Pad: the toe brake (in its frame) ---
@@ -492,6 +492,7 @@ assert(pedal_dx + pad_w / 2 + 10 <= rail_x - ext / 2, "Pad over the rail");
 assert(2 * (pedal_dx - pad_w / 2) >= 25, "Pads too close together");
 assert(pedal_dx - rod_dx - sk[0] / 2 >= 8, "Inner rod supports of the two pedals run into each other");
 assert(link_dx - re_d[1] / 2 >= tower[0] / 2 + 2 && link_dx + 8 <= rod_dx + boss_r, "Rod end's boss off the carriage or into the post's tower");
+assert(2 * (pedal_dx - link_dx - 8) >= 20, "The carriages' spare inboard bosses run into each other");
 assert(z_rocker >= bar_top + sk[2] + 2, "Rocker runs into the front rod supports");
 assert(pot_max <= 0.45 * pot_turn, "The rudder turns the pot past its ends");
 assert(pot_max >= 0.25 * pot_turn, "The rudder uses too little of the pot");
@@ -592,10 +593,10 @@ module gear_2d(z, m = gear_m, play = gear_play) {
 
 // --- Parts ---
 
-// The carriage (right pedal; the left is its mirror) in the pedal's frame:
-// the bearings' two bosses, the post's tower, the rod end's boss inboard,
-// the cylinder's clevis in front. The tower and the boss run to the back
-// end, which it prints on.
+// The carriage in the pedal's frame: the bearings' two bosses, the post's
+// tower, the rod end's boss outboard and a spare one inboard (so the carriage
+// is symmetric and both pedals print the same one), the cylinder's clevis in
+// front. The tower and the bosses run to the back end, which it prints on.
 module carriage() {
    yb = -car_len / 2;
    difference() {
@@ -606,10 +607,10 @@ module carriage() {
          }
          // the post's tower
          translate([-tower[0] / 2, yb, rod_z]) cube([tower[0], car_len / 2 + tower[0] / 2, tower[1] - rod_z]);
-         // the rod end's boss, outboard
-         hull() {
-            translate([link_dx, 0, rod_z]) cylinder(d = 16, h = z_link - re_up - rod_z);
-            translate([link_dx - 8, yb, rod_z]) cube([16, 1, z_link - re_up - rod_z]);
+         // the rod end's boss outboard, the spare inboard
+         for (s = [-1, 1]) hull() {
+            translate([s * link_dx, 0, rod_z]) cylinder(d = 16, h = z_link - re_up - rod_z);
+            translate([s * link_dx - 8, yb, rod_z]) cube([16, 1, z_link - re_up - rod_z]);
          }
          // the clevis
          for (s = [-1, 1]) xprof(s > 0 ? cyl_eye[1] / 2 + 0.5 : -cyl_eye[1] / 2 - 0.5 - clevis_t, s > 0 ? cyl_eye[1] / 2 + 0.5 + clevis_t : -cyl_eye[1] / 2 - 0.5)
@@ -627,18 +628,20 @@ module carriage() {
       // the post's socket, its M5 up from below
       translate([-(ext + 0.4) / 2, -(ext + 0.4) / 2, post_z[0]]) cube([ext + 0.4, ext + 0.4, tower[1]]);
       translate([0, 0, post_z[0]]) m5_cb_up(post_z[0] - rod_z + boss_r);
-      // the rod end's M5 from above, its nut pushed in from outboard
-      translate([link_dx, 0, rod_z + 4]) cylinder(d = m5_d, h = 100, $fn = 20);
-      translate([link_dx, 0, z_link - re_up - 14]) hull() {
-         cylinder(d = m5_nut / cos(30), h = 4.2, $fn = 6);
-         translate([20, 0, 0]) cylinder(d = m5_nut / cos(30), h = 4.2, $fn = 6);
+      // the rod end's M5 from above, its nut pushed in from the side (both bosses)
+      for (s = [-1, 1]) {
+         translate([s * link_dx, 0, rod_z + 4]) cylinder(d = m5_d, h = 100, $fn = 20);
+         translate([s * link_dx, 0, z_link - re_up - 14]) hull() {
+            cylinder(d = m5_nut / cos(30), h = 4.2, $fn = 6);
+            translate([s * 20, 0, 0]) cylinder(d = m5_nut / cos(30), h = 4.2, $fn = 6);
+         }
       }
       // the clevis's M4
       xcyl(anchor, -20, 20, m4_hole);
       // its back under the heel board at the stop: the tower and the boss sloped down at 45 degrees
       xprof(-100, 100) polygon([[yb - 1, heel_z - 2], [yb + car_under + 2, heel_z - 2], [yb + car_under + 102, heel_z + 98], [yb - 1, heel_z + 98]]);
-      // version, on the top inboard
-      translate([-rod_dx + 4, -car_len / 4, rod_z + boss_r - gitrev_depth]) rotate(90)
+      // version, on the top inboard, between the tower and the spare boss
+      translate([-(tower[0] / 2 + link_dx - 8) / 2, -car_len / 4, rod_z + boss_r - gitrev_depth]) rotate(90)
          linear_extrude(1) text("{{gitrev}}", size = 4, halign = "center", valign = "center");
    }
 }
@@ -1228,12 +1231,11 @@ module cockpit_pedals() {
 }
 
 // Print layouts
-module carriage_print(s = 1) {
-   mirror([s > 0 ? 0 : 1, 0, 0]) translate([0, 0, car_len / 2]) rotate([90, 0, 0]) carriage();
+module carriage_print() {
+   translate([0, 0, car_len / 2]) rotate([90, 0, 0]) carriage();
 }
 
-carriage_print(1); // Make module carriage_right grey petg wall_loops=5 sparse_infill_density=40%
-carriage_print(-1); // Make module carriage_left grey petg wall_loops=5 sparse_infill_density=40%
+carriage_print(); // Make module carriage grey petg wall_loops=5 sparse_infill_density=40%
 translate([0, 0, -brk_z0]) bracket(); // Make module bracket grey petg wall_loops=5 sparse_infill_density=50%
 translate([0, 0, pad_low]) rotate([-pad_flat, 0, 0]) pad(); // Make module pad black petg wall_loops=5 sparse_infill_density=30%
 rotate([180, 0, 0]) translate([0, 0, -cyl_top]) cyl_tube(); // Make module cylinder lightgrey petg wall_loops=4
